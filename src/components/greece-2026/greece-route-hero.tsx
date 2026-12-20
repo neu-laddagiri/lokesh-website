@@ -22,6 +22,8 @@ import { sentenceCase } from "./text";
 const HEADER_H = 64;
 /** The filter row plus the itinerary rail, measured from the hero bottom. */
 const RAIL_H = 392;
+/** The flag, title, subtitle, and facts row, measured from the hero top. */
+const TITLE_H = 268;
 
 const stat = (label: string) => greeceStats.find((s) => s.label === label)?.value;
 const WEEKS = stat("Weeks abroad");
@@ -57,7 +59,7 @@ export function GreeceRouteHero() {
    * The title sits over the top of the map and the rail over the bottom, so the
    * route is fitted into the band between them rather than the whole viewport.
    */
-  const insets = useMemo(() => ({ top: 150, bottom: RAIL_H, left: 40, right: 356 }), []);
+  const insets = useMemo(() => ({ top: TITLE_H, bottom: RAIL_H, left: 40, right: 356 }), []);
 
   const handleFilter = (next: FlightFilterId) => {
     const nextFlights = filterFlights(greeceFlights, next);
@@ -126,6 +128,7 @@ export function GreeceRouteHero() {
           </p>
 
           <ul className="mt-5 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-[14px] text-white/70">
+            <li className="font-bold text-white">{sentenceCase(greeceHero.eyebrow)}</li>
             <li>
               <span className="pnum font-bold text-white">{WEEKS}</span> weeks
             </li>

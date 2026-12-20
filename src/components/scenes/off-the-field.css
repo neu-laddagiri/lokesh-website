@@ -595,7 +595,9 @@ html:not(.js) .oft-card:focus-within .oft-card__flip {
 }
 .oft-map__land {
   fill: none;
-  stroke: var(--rule-strong);
+  /* Graphite, thinned: reads in both themes without competing with the route. */
+  stroke: var(--graphite);
+  stroke-opacity: 0.36;
   stroke-width: 4.2;
   stroke-linecap: round;
 }
@@ -673,7 +675,7 @@ html:not(.js) .oft-card:focus-within .oft-card__flip {
 .oft-stop[data-place="end"] {
   align-items: flex-end;
   text-align: right;
-  transform: translate(calc(-100% - 26px), -50%);
+  transform: translate(calc(-100% - 34px), -50%);
 }
 
 .oft-clock {

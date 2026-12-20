@@ -158,8 +158,9 @@ function fitMapToFilter(
   const horizontal = Math.max(26, Math.min(56, rect.width * 0.1));
   const vertical = Math.max(30, Math.min(64, rect.height * 0.12));
   const padding = {
-    top: Math.min(insets.top ?? vertical, rect.height * 0.42),
-    bottom: Math.min(insets.bottom ?? vertical, rect.height * 0.42),
+    // The title and the rail can take most of a phone screen; leave the route the band between them.
+    top: Math.min(insets.top ?? vertical, rect.height * 0.38),
+    bottom: Math.min(insets.bottom ?? vertical, rect.height * 0.5),
     left: Math.min(insets.left ?? horizontal, rect.width * 0.4),
     right: Math.min(insets.right ?? horizontal, rect.width * 0.4),
   };
