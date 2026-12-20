@@ -7,6 +7,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/greece-2026" },
   title: "Greece 2026",
   description:
     "Study abroad in Athens, Greece. Academic growth, international business, and unforgettable experiences at the American College of Greece.",

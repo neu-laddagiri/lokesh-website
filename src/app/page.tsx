@@ -10,6 +10,7 @@ import { COOP_SHARE } from "@/lib/coop";
 
 /** The link in the announcement post points here, so the preview is the announcement. */
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   openGraph: {
     title: COOP_SHARE.title,
     description: COOP_SHARE.description,
