@@ -1,0 +1,437 @@
+/* The consulting page (/fbc). Tokens live in globals.css; the funnel styles itself. */
+
+.fbc {
+  --fbc-ink-rgb: 22, 25, 29;
+  overflow-x: clip;
+}
+.dark .fbc {
+  --fbc-ink-rgb: 236, 239, 241;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark) .fbc {
+    --fbc-ink-rgb: 236, 239, 241;
+  }
+}
+
+/* ---------- Hero ---------- */
+
+.fbc-hero {
+  padding-top: 32px;
+}
+.fbc-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--graphite);
+  font-size: 15px;
+  text-decoration: none;
+  transition: color var(--dur-hover) var(--ease-out);
+}
+.fbc-back:hover {
+  color: var(--ink);
+}
+.fbc-back-arrow {
+  position: relative;
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform var(--dur-hover) var(--ease-out);
+}
+.fbc-back-arrow::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translate(0, -50%) rotate(45deg);
+  transform-origin: center;
+}
+.fbc-back:hover .fbc-back-arrow {
+  transform: translateX(-3px);
+}
+
+.fbc-title {
+  margin: 20px 0 0;
+  max-width: 15em;
+  font-size: clamp(2.5rem, 1.15rem + 4vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+/* A single box (never split across lines) so the headline can morph in from the home page. */
+.fbc-title-text {
+  display: block;
+}
+.fbc-lede {
+  margin: 28px 0 0;
+  max-width: 34em;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.fbc-about {
+  margin: 14px 0 0;
+  max-width: 40em;
+  color: var(--graphite);
+  font-size: 17px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+@media (max-width: 767px) {
+  .fbc-hero {
+    padding-top: 16px;
+  }
+  .fbc-lede {
+    margin-top: 20px;
+    font-size: 19px;
+  }
+}
+
+/* Four facts on one hairline strip, not cards. */
+.fbc-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 40px 0 0;
+  border-top: 1px solid var(--ink);
+}
+.fbc-fact {
+  padding: 14px 24px 4px 0;
+}
+.fbc-fact + .fbc-fact {
+  padding-left: 24px;
+  border-left: 1px solid var(--rule);
+}
+.fbc-fact dt {
+  font-size: 14px;
+  color: var(--graphite);
+}
+.fbc-fact dd {
+  margin: 4px 0 0;
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--ink);
+}
+@media (max-width: 899px) {
+  .fbc-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fbc-fact:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .fbc-fact:nth-child(n + 3) {
+    border-top: 1px solid var(--rule);
+  }
+}
+.fbc-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -10px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--dur-hover) var(--ease-out);
+}
+.fbc-link:hover {
+  text-decoration-color: var(--estimate);
+}
+
+/* ---------- Shared text ---------- */
+
+.fbc-body {
+  margin: 0;
+  max-width: 40em;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.fbc-body + .fbc-body {
+  margin-top: 14px;
+}
+.fbc-term {
+  margin: 0;
+  font-size: 15px;
+  color: var(--graphite);
+}
+
+/* ---------- Roles ---------- */
+
+.fbc-roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 64px;
+}
+.fbc-role {
+  padding-top: 4px;
+}
+.fbc-role + .fbc-role {
+  padding-left: 64px;
+  margin-left: -64px;
+  border-left: 1px solid var(--rule);
+}
+.fbc-role-title {
+  margin: 4px 0 12px;
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+@media (max-width: 767px) {
+  .fbc-roles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .fbc-role + .fbc-role {
+    padding-left: 0;
+    margin-left: 0;
+    padding-top: 28px;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+}
+
+/* ---------- The Rifflect case ---------- */
+
+.fbc-case {
+  padding-bottom: 8px;
+}
+.fbc-case-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  color: var(--graphite);
+  font-size: 16px;
+}
+.fbc-case-meta p {
+  margin: 0;
+}
+.fbc-case-name {
+  margin: 0;
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.fbc-case-role {
+  color: var(--ink);
+}
+
+.fbc-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 32px;
+  margin: 24px 0 0;
+}
+.fbc-stat {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.fbc-stat-value {
+  margin: 0;
+  font-size: clamp(2.5rem, 1.6rem + 2.2vw, 3.5rem);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.fbc-stat-label {
+  margin-top: 10px;
+  max-width: 24em;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--graphite);
+}
+@media (max-width: 899px) {
+  .fbc-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 24px;
+  }
+}
+.fbc-funnel {
+  margin-top: 64px;
+}
+@media (max-width: 767px) {
+  .fbc-funnel {
+    margin-top: 48px;
+  }
+}
+
+/* ---------- What I did ---------- */
+
+.fbc-work {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 64px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fbc-work-item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-content: start;
+  column-gap: 12px;
+  padding: 22px 0 28px;
+  border-top: 1px solid var(--rule);
+}
+.fbc-work-n {
+  grid-row: 1 / span 2;
+  padding-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--graphite);
+}
+.fbc-work-title {
+  margin: 0 0 8px;
+  font-size: 21px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.fbc-work-item .fbc-body {
+  font-size: 17px;
+}
+@media (max-width: 899px) {
+  .fbc-work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.fbc-client {
+  margin-top: 24px;
+  padding-top: 28px;
+  border-top: 1px solid var(--ink);
+}
+.fbc-client-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.fbc-talks {
+  margin: 16px 0 0;
+}
+.fbc-talk {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 4px 32px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.fbc-talk dt {
+  font-weight: 700;
+  font-size: 16px;
+  padding-top: 2px;
+}
+.fbc-talk dd {
+  margin: 0;
+  max-width: 40em;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.55;
+}
+@media (max-width: 767px) {
+  .fbc-talk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.fbc-note {
+  margin: 16px 0 0;
+  max-width: 46em;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--graphite);
+}
+
+/* ---------- People (TeamCredits, restyled here without touching its props) ---------- */
+
+.fbc-people-title {
+  margin: 32px 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--graphite);
+}
+.fbc-people > .fbc-people-title:first-child {
+  margin-top: 0;
+}
+.fbc-people ul {
+  gap: 0 32px;
+}
+.fbc-people ul > li > :is(a, .glass),
+.fbc-people ul > li.glass {
+  border: 0 !important;
+  border-top: 1px solid var(--rule) !important;
+  border-radius: 0;
+  background: none;
+  padding: 14px 2px;
+  min-height: 72px;
+  /* Tailwind 4 lifts with the translate property; the rows here stay put. */
+  translate: none !important;
+  transition: background-color var(--dur-hover) var(--ease-out);
+}
+.fbc-people ul > li > a:hover {
+  background: var(--card);
+}
+.fbc-people ul > li > a:hover .truncate {
+  text-decoration: underline;
+  text-decoration-color: var(--estimate);
+  text-underline-offset: 4px;
+}
+.fbc-people .truncate {
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  font-size: 17px;
+}
+/* The "LinkedIn profile" caption sits under 14 px in the shared component. */
+.fbc-people ul span.inline-flex {
+  font-size: 14px;
+  color: var(--graphite);
+}
+.fbc-solo {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+/* ---------- Club website ---------- */
+
+.fbc-site {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 32px 64px;
+  align-items: start;
+}
+.fbc-site .btn-quiet {
+  margin-top: 12px;
+  margin-left: -4px;
+}
+@media (max-width: 899px) {
+  .fbc-site {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.fbc-last {
+  padding-bottom: 120px;
+}
+@media (max-width: 767px) {
+  .fbc-last {
+    padding-bottom: 88px;
+  }
+}

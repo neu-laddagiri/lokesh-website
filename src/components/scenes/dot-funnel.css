@@ -1,0 +1,461 @@
+/*
+ * Rifflect dot funnel (dot-funnel.tsx). The default is the static reading:
+ * every step listed beside the final figure, which is what visitors without
+ * scripts, with reduced motion, or on very short screens get. The pinned,
+ * scroll-driven version only switches on when scripts run (html.js) and the
+ * visitor has not asked for less motion. The engine reads --df-live to know.
+ */
+
+.df {
+  --df-top: 64px;
+  --df-pink: #ec4899;
+  position: relative;
+}
+
+/* ---------- Layout ---------- */
+
+.df-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px 64px;
+  align-items: start;
+}
+@media (max-width: 899px) {
+  .df-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+/* ---------- Steps ---------- */
+
+.df-progress {
+  display: none;
+}
+.df-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.df-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 16px;
+  padding-bottom: 28px;
+}
+.df-step:last-child {
+  padding-bottom: 0;
+}
+/* The rail between markers. In the live version its ink fill follows the reader. */
+.df-step:not(:last-child)::before,
+.df-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 34px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--rule);
+}
+.df-step:not(:last-child)::after {
+  background: var(--ink);
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+}
+.df-mark {
+  grid-row: 1 / span 2;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+.df-step-title {
+  margin: 2px 0 0;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.df-step-inner > p {
+  margin: 6px 0 0;
+  max-width: 40em;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.df-body-short {
+  display: none;
+}
+
+/* The sensitivity result as a small grid (static reading only). */
+.df-mini {
+  margin: 14px 0 0;
+}
+.df-mini svg {
+  display: block;
+  overflow: visible;
+}
+.df-mini-num {
+  font-family: var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 500;
+  font-size: 12px;
+  fill: var(--graphite);
+}
+.df-mini-held {
+  fill: var(--ink);
+}
+.df-mini-lost {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 1.5;
+}
+.df-mini figcaption {
+  margin-top: 8px;
+  max-width: 34em;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--graphite);
+}
+
+/* ---------- Figure ---------- */
+
+.df-fig {
+  min-width: 0;
+}
+.df-readout--live {
+  display: none;
+}
+.df-readout--static {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 16px;
+}
+.df-big {
+  margin: 0;
+  font-size: clamp(2.1rem, 1.3rem + 2.2vw, 3.25rem);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.df-small {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--graphite);
+}
+.df-stage {
+  position: relative;
+}
+.df-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.df-canvas {
+  display: none;
+}
+.df-dot {
+  fill: var(--rule-strong);
+}
+.df-dot--short {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 2;
+}
+.df-dot--six {
+  fill: var(--df-pink);
+}
+
+.df-foot {
+  margin-top: 16px;
+}
+.df-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.df-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.df-key {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.df-key--six {
+  width: 12px;
+  height: 12px;
+  background: var(--df-pink);
+}
+.df-key--short {
+  border: 2px solid var(--graphite);
+}
+.df-key--out {
+  background: var(--rule-strong);
+}
+.df-caption {
+  margin: 8px 0 0;
+  max-width: 46em;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--graphite);
+  text-wrap: pretty;
+}
+
+/* ---------- Live: pinned and scroll-driven ---------- */
+
+/* Live on wide screens at least 560 px tall, and on phones at least 700 px tall
+   (a shorter phone gets the static figure, which reads better than a crushed one). */
+@media (prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 560px), (prefers-reduced-motion: no-preference) and (max-width: 899px) and (min-height: 700px) {
+  .js .df {
+    --df-live: 1;
+  }
+  .js .df-track {
+    height: 380vh;
+    height: 380svh;
+  }
+  .js .df[data-variant="full"] .df-track {
+    height: 540vh;
+    height: 540svh;
+  }
+  .js .df-frame {
+    position: sticky;
+    top: var(--df-top);
+    height: calc(100vh - var(--df-top));
+    height: calc(100svh - var(--df-top));
+    overflow: hidden;
+  }
+  .js .df-inner {
+    height: 100%;
+    align-items: center;
+    padding-block: 20px 24px;
+  }
+
+  .js .df-fig {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+    max-height: 760px;
+  }
+  .js .df-readout--static {
+    display: none;
+  }
+  .js .df-readout--live {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: 14px;
+  }
+  .js .df-small {
+    min-height: 1.5em;
+  }
+  .js .df-stage {
+    min-height: 0;
+    height: 100%;
+  }
+  .js .df-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* Until the canvas draws, the SVG stands in as the opening grid. */
+  .js .df-dot {
+    fill: var(--graphite);
+    stroke: none;
+  }
+  .js .df[data-ready] .df-svg {
+    visibility: hidden;
+  }
+  .js .df-canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .js .df-foot {
+    margin-top: 14px;
+  }
+  .js .df-legend {
+    opacity: 0;
+    transition: opacity 420ms var(--ease-out);
+  }
+  .js .df[data-final] .df-legend {
+    opacity: 1;
+  }
+  .js .df-mini {
+    display: none;
+  }
+
+  /* Steps: the active one opens, the rest stay as a table of contents. */
+  .js .df-step {
+    padding-bottom: 18px;
+  }
+  .js .df-step-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 520ms var(--ease-out),
+      opacity 300ms var(--ease-out);
+  }
+  .js .df-step-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .js .df-step[data-active] .df-step-body {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition:
+      grid-template-rows 520ms var(--ease-out),
+      opacity 420ms var(--ease-out) 120ms;
+  }
+  .js .df-step-title {
+    color: var(--graphite);
+    transition: color var(--dur-ui) var(--ease-out);
+  }
+  .js .df-step[data-active] .df-step-title {
+    color: var(--ink);
+  }
+  .js .df-mark {
+    border-color: var(--rule-strong);
+    color: var(--graphite);
+    transition:
+      background-color var(--dur-ui) var(--ease-out),
+      border-color var(--dur-ui) var(--ease-out),
+      color var(--dur-ui) var(--ease-out);
+  }
+  .js .df-step[data-done] .df-mark {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .js .df-step[data-active] .df-mark {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  .js .df-step:not(:last-child)::after {
+    transform: scaleY(clamp(0, calc(var(--df-p, 0) - var(--k, 0)), 1));
+  }
+}
+
+/* Phones: one step at a time above the stage, with a progress hairline. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 899px) and (min-height: 700px) {
+  .js .df-inner {
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: 12px;
+    padding-block: 14px 16px;
+  }
+  .js .df-progress {
+    display: block;
+    height: 2px;
+    margin-bottom: 14px;
+    border-radius: 2px;
+    background: var(--rule);
+    overflow: hidden;
+  }
+  .js .df-progress-fill {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+    transform-origin: 0 50%;
+    transform: scaleX(calc(var(--df-p, 0) / 5));
+  }
+  .js .df-steps {
+    display: grid;
+  }
+  .js .df-step {
+    grid-area: 1 / 1;
+    padding-bottom: 0;
+    opacity: 0;
+    transition: opacity 260ms var(--ease-out);
+  }
+  .js .df-step[data-active] {
+    opacity: 1;
+  }
+  .js .df-step::before,
+  .js .df-step::after {
+    display: none;
+  }
+  .js .df-step .df-step-body {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .js .df-step-title {
+    font-size: 18px;
+  }
+  .js .df-step-inner > p {
+    font-size: 16px;
+    line-height: 1.5;
+    margin-top: 4px;
+  }
+  .js .df-step .df-body-full {
+    display: none;
+  }
+  .js .df-step .df-body-short {
+    display: block;
+  }
+  .js .df-fig {
+    max-height: none;
+  }
+  /* One row: the number, then its label (three lines reserved, so a longer
+     label never resizes the stage mid-scroll). */
+  .js .df-readout--live {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 6px;
+  }
+  .js .df-big {
+    font-size: 2rem;
+  }
+  .js .df-small {
+    min-height: 4.5em;
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .js .df-foot {
+    margin-top: 8px;
+  }
+  .js .df-legend {
+    font-size: 14px;
+    gap: 2px 16px;
+  }
+  .js .df-caption {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+}
