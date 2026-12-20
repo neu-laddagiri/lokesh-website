@@ -22,8 +22,12 @@ import {
  * card on the old page, so its preview caption is its description, and its
  * section heading titles the Documents section.
  *
- * The violet badge above the title repeated it ("Honors Discovery"); it is
- * kept as the `kicker`. The page's violet and red tints are not carried over.
+ * The project's badge is the page's own "capstone project"; the old badge,
+ * "Honors StoryMap Capstone", repeated the project's name.
+ *
+ * The violet badge above the course title repeated that title ("Honors
+ * Discovery"); it is kept as the `kicker`. The page's violet and red tints
+ * are not carried over.
  */
 export const honr1102 = {
   slug: "honr1102",
@@ -70,7 +74,7 @@ export const honr1102 = {
   featured: {
     id: "honors-storymap",
     title: "Interactive Honors StoryMap",
-    badge: "Honors StoryMap capstone",
+    badge: "Capstone project",
     headline: "Youth mental health, mapped place by place.",
     situation: [
       "My Honors StoryMap unfolds in three movements. It opens with my Honors student biography: the personal background that led me to youth mental health and digital access as an impact area. The narrative then explores that issue in depth, examining who is affected and why geography matters when access is uneven. The final section maps organizations creating change, from Boston Children's Hospital and the Digital Wellness Lab to JED, Crisis Text Line, and community programs across Massachusetts, showing how interdisciplinary teams address a challenge no single institution can solve alone.",

@@ -97,7 +97,7 @@ export const acct1201 = {
     },
     {
       id: "financial-model",
-      title: "Financial reporting analysis workbook",
+      title: "Financial Reporting Analysis workbook",
       description:
         "Excel workbook with linked financial statements and ratio calculations for Tesla, with Ford as the competitor.",
       href: "/documents/acct1201-financial-model.xlsx",

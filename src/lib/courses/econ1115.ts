@@ -4,6 +4,10 @@ import type { CourseData } from "@/lib/course-schema";
  * ECON 1115, moved out of src/app/coursework/econ1115/page.tsx. Every sentence
  * below is the page's own.
  *
+ * The project's badge is the kind of project in the page's own words,
+ * "partnered project". The old badge named the data source, IMF World Economic
+ * Outlook, which the project paragraph already names.
+ *
  * The page reports no result for the Malaysia poster, so there is no action
  * title and no exhibit: the poster's figures are approximate readings of an
  * IMF series the page does not print. The page names the partner but not who
@@ -59,7 +63,7 @@ export const econ1115 = {
   featured: {
     id: "malaysia-poster",
     title: "Malaysia: Savings, Investment and Net Capital Flows (2000 to 2026)",
-    badge: "IMF World Economic Outlook",
+    badge: "Partnered project",
     headline: "Malaysia: savings, investment and capital flows.",
     situation: [
       "Done with a partner, Nevin Kannalath. We analyzed Malaysia's long-run economic performance using IMF World Economic Outlook data (April 2025) by examining GDP per capita, national savings, investment, current account balances, and government fiscal policy. The poster asks how domestic saving finances investment, how policy responded to global crises, and whether Malaysia invests enough.",

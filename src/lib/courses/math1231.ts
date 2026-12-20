@@ -2,8 +2,8 @@ import type { CourseData } from "@/lib/course-schema";
 
 /**
  * MATH 1231, moved out of src/app/coursework/math1231/page.tsx. Every sentence
- * below is the page's own; labels, link text and document titles moved to
- * sentence case.
+ * below is the page's own; labels, link text and generic document titles
+ * moved to sentence case. The deck keeps the campaign's name as its title.
  *
  * The page states its conclusion in a bullet, "Recommended a final selling
  * price of $20", so that bullet is the action title. The prices come from the
@@ -93,7 +93,7 @@ export const math1231 = {
   deliverables: [
     {
       id: "tshirt-campaign",
-      title: "Northeastern Hockey T-shirt sales campaign",
+      title: "Northeastern Hockey T-Shirt Sales Campaign",
       description:
         "Scroll through the campaign presentation, from market research and demand modeling to optimization results and the final pricing recommendation.",
       href: "/documents/math1231-tshirt-sales-campaign.pdf",
@@ -140,7 +140,7 @@ export const math1231 = {
     {
       kind: "pdf",
       deliverable: "tshirt-campaign",
-      title: "Northeastern Hockey T-shirt sales campaign presentation",
+      title: "Northeastern Hockey T-Shirt Sales Campaign presentation",
       size: "full",
     },
   ],
