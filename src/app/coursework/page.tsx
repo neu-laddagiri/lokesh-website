@@ -1,27 +1,20 @@
 "use client";
 
-import { CoopNewsButton } from "@/components/coop/coop-news-button";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { SubpageFooter, SubpageNav } from "@/components/subpage-nav";
 import {
   academicSemesters,
   navFilters,
-  inProgressCourses,
   type CourseEntry,
   type Semester,
-  type InProgressCourse,
 } from "@/lib/coursework-archive";
 import { archiveStats } from "@/lib/site-facts";
-import { resumeLinkProps } from "@/lib/profile-links";
-import { subpageNavLinks as navLinks } from "@/lib/site-nav";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useMounted } from "@/lib/use-mounted";
 
 const ACCENT = "#2997ff";
 const ACCENT_RGB = "41, 151, 255";
-
-const COPYRIGHT_YEAR = 2026;
 
 const EASE = [0.25, 0.4, 0.25, 1] as const;
 
@@ -100,38 +93,6 @@ function CheckIcon() {
     >
       <path d="M20 6L9 17l-5-5" />
     </svg>
-  );
-}
-
-function ChevronIcon({ open }: { open: boolean }) {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-      className={`shrink-0 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
-    >
-      <path d="M6 9l6 6 6-6" />
-    </svg>
-  );
-}
-
-function SectionDivider() {
-  return (
-    <div className="py-3" aria-hidden>
-      <div
-        className="h-px w-full"
-        style={{
-          background: `linear-gradient(90deg, transparent, rgba(${ACCENT_RGB}, 0.18), transparent)`,
-        }}
-      />
-    </div>
   );
 }
 
@@ -357,121 +318,6 @@ function StatCard({ value, label }: { value: string; label: string }) {
   );
 }
 
-function InProgressCourseCard({
-  course,
-  index,
-}: {
-  course: InProgressCourse;
-  index: number;
-}) {
-  const [open, setOpen] = useState(false);
-  const previewFocus = course.focus.slice(0, 4);
-
-  return (
-    <motion.article
-      custom={index}
-      variants={fadeUp}
-      layout
-      className="glass-strong group relative flex h-full flex-col overflow-hidden rounded-2xl border px-4 py-4 transition-all duration-500"
-      style={{
-        borderColor: open
-          ? `rgba(${ACCENT_RGB}, 0.38)`
-          : `rgba(${ACCENT_RGB}, 0.2)`,
-        boxShadow: open
-          ? `0 0 32px rgba(${ACCENT_RGB}, 0.14)`
-          : `0 0 20px rgba(${ACCENT_RGB}, 0.06)`,
-      }}
-      onMouseEnter={(e) => {
-        if (!open) {
-          e.currentTarget.style.borderColor = `rgba(${ACCENT_RGB}, 0.32)`;
-          e.currentTarget.style.boxShadow = `0 0 28px rgba(${ACCENT_RGB}, 0.12)`;
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (!open) {
-          e.currentTarget.style.borderColor = `rgba(${ACCENT_RGB}, 0.2)`;
-          e.currentTarget.style.boxShadow = `0 0 20px rgba(${ACCENT_RGB}, 0.06)`;
-        }
-      }}
-    >
-      <span
-        className="inline-flex w-fit rounded-full border px-2 py-0.5 text-[9px] font-bold tracking-[0.12em] uppercase"
-        style={{
-          borderColor: `rgba(${ACCENT_RGB}, 0.35)`,
-          backgroundColor: `rgba(${ACCENT_RGB}, 0.1)`,
-          color: ACCENT,
-        }}
-      >
-        In Progress
-      </span>
-
-      <p
-        className="mt-3 text-[11px] font-semibold tracking-[0.12em] uppercase"
-        style={{ color: ACCENT }}
-      >
-        {course.code}
-      </p>
-
-      <h3 className="mt-1.5 line-clamp-3 text-[13px] font-semibold leading-[1.35] tracking-[-0.02em] text-foreground">
-        {course.title}
-      </h3>
-
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {previewFocus.map((item) => (
-          <span
-            key={item}
-            className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[10px] font-medium text-foreground-secondary"
-          >
-            {item}
-          </span>
-        ))}
-      </div>
-
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="mt-auto flex w-full items-center justify-between gap-2 border-t border-white/[0.06] pt-3 text-left"
-        aria-expanded={open}
-      >
-        <span className="text-[11px] font-medium text-muted transition-colors group-hover:text-foreground-secondary">
-          {open ? "Hide details" : "View details"}
-        </span>
-        <ChevronIcon open={open} />
-      </button>
-
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: EASE }}
-            className="overflow-hidden"
-          >
-            <p className="mt-3 text-[12px] leading-[1.65] text-muted">
-              {course.description}
-            </p>
-            <ul className="mt-3 space-y-1.5 border-t border-white/[0.06] pt-3">
-              {course.focus.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-center gap-2 text-[11px] text-foreground-secondary"
-                >
-                  <span
-                    className="h-1 w-1 shrink-0 rounded-full"
-                    style={{ backgroundColor: ACCENT }}
-                  />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.article>
-  );
-}
-
 function SemesterSection({
   semester,
   index,
@@ -556,10 +402,8 @@ function SemesterSection({
 }
 
 export default function CourseworkPage() {
-  const [navScrolled, setNavScrolled] = useState(false);
   const motionReady = useMounted();
   const [activeSection, setActiveSection] = useState("archive-hero");
-  const { scrollY } = useScroll();
 
   useEffect(() => {
     const sectionIds = navFilters.map((f) => f.id);
@@ -583,9 +427,6 @@ export default function CourseworkPage() {
     return () => observers.forEach((o) => o.disconnect());
   }, []);
 
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setNavScrolled(latest > 40);
-  });
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background text-foreground">
@@ -598,55 +439,7 @@ export default function CourseworkPage() {
         <div className="ambient-grid absolute inset-0" />
       </div>
 
-      <motion.header
-        initial={{ y: -20, opacity: 0 }}
-        animate={motionReady ? { y: 0, opacity: 1 } : { y: -20, opacity: 0 }}
-        transition={{ duration: 0.7, ease: EASE }}
-        className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
-          navScrolled
-            ? "border-b border-border bg-background/60 backdrop-blur-2xl"
-            : "bg-transparent"
-        }`}
-      >
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-8 lg:py-5">
-          <Link
-            href="/"
-            className="text-sm font-semibold tracking-[-0.02em] text-foreground transition-opacity hover:opacity-70"
-          >
-            Lokesh Addagiri
-          </Link>
-
-          <div className="hidden items-center gap-9 md:flex">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className={`text-[13px] transition-colors duration-200 ${
-                  link.label === "Coursework"
-                    ? "text-foreground"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <CoopNewsButton />
-            <ThemeToggle />
-            <button
-              type="button"
-              aria-label="Open menu"
-              className="glass flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full md:hidden"
-            >
-              <span className="block h-[1.5px] w-4 bg-muted" />
-              <span className="block h-[1.5px] w-4 bg-muted" />
-            </button>
-          </div>
-        </nav>
-      </motion.header>
+      <SubpageNav />
 
       <main className="relative z-10">
         {/* Hero */}
@@ -699,7 +492,7 @@ export default function CourseworkPage() {
               <motion.div
                 custom={4}
                 variants={fadeUp}
-                className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+                className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4"
               >
                 {archiveStats.map((stat) => (
                   <StatCard key={stat.label} value={stat.value} label={stat.label} />
@@ -714,33 +507,6 @@ export default function CourseworkPage() {
         </section>
 
         <div className="mx-auto max-w-6xl space-y-10 px-6 pb-16 lg:space-y-12 lg:px-8">
-          {/* In progress */}
-          <motion.section
-            id="in-progress"
-            initial="hidden"
-            whileInView="visible"
-            viewport={viewport}
-            variants={staggerContainer}
-            className="scroll-mt-32"
-          >
-            <motion.div variants={fadeUp} custom={0}>
-              <p className="text-[12px] font-medium tracking-[0.2em] text-muted uppercase">
-                In Progress
-              </p>
-              <h2 className="mt-2 text-[clamp(1.5rem,3.5vw,2rem)] font-semibold tracking-[-0.03em] text-foreground">
-                Fall 2026 coursework, underway now
-              </h2>
-            </motion.div>
-
-            <div className="mt-5 grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {inProgressCourses.map((course, i) => (
-                <InProgressCourseCard key={course.code} course={course} index={i + 1} />
-              ))}
-            </div>
-          </motion.section>
-
-          <SectionDivider />
-
           {/* Academic timeline */}
           <div id="academic-timeline" className="scroll-mt-32 space-y-4">
             <motion.div
@@ -771,25 +537,7 @@ export default function CourseworkPage() {
         </div>
       </main>
 
-      <footer className="relative z-10 border-t border-border px-6 py-12 lg:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 sm:flex-row">
-          <p className="text-[13px] text-muted">
-            © {COPYRIGHT_YEAR} Lokesh Addagiri. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-6">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className="text-[13px] text-muted transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <SubpageFooter />
     </div>
   );
 }

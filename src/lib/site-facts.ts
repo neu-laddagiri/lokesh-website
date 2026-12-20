@@ -1,5 +1,5 @@
 import { COOP } from "@/lib/coop";
-import { academicSemesters, inProgressCourses } from "@/lib/coursework-archive";
+import { academicSemesters } from "@/lib/coursework-archive";
 
 /**
  * Canonical facts about Lokesh. Everything the site states about availability,
@@ -55,7 +55,7 @@ export const EDUCATION = {
 
 /** One line of evidence, not adjectives. Used in the hero and in metadata. */
 export const HEADLINE_EVIDENCE =
-  "I pulled roughly 35,000 consumer complaints through the CFPB API to test whether enforcement actions change bank behavior, and I ship web apps that run Monte Carlo simulations in the browser.";
+  "I pulled roughly 35,000 consumer complaints through the CFPB API to chart how bank complaints moved around enforcement actions, and I ship web apps that run Monte Carlo simulations in the browser.";
 
 /** Counted from the archive so the number can never drift from the content. */
 export const coursesCompleted = academicSemesters.reduce(
@@ -63,15 +63,13 @@ export const coursesCompleted = academicSemesters.reduce(
   0,
 );
 
-export const coursesInProgress = inProgressCourses.length;
-
 export const termsCompleted = academicSemesters.length;
 
 /**
  * Reports, presentations, models, and posters published under /documents.
  * Excludes syllabi, assignment prompts, and the resume. Recount when adding files.
  */
-export const documentsPublished = 24;
+export const documentsPublished = 29;
 
 export type Stat = {
   value: string;
@@ -81,15 +79,14 @@ export type Stat = {
 /** The four shown on the homepage. */
 export const siteStats: readonly Stat[] = [
   { value: String(coursesCompleted), label: "Courses Completed" },
-  { value: String(coursesInProgress), label: "In Progress" },
+  { value: String(termsCompleted), label: "Terms Completed" },
   { value: String(documentsPublished), label: "Documents Published" },
   { value: EDUCATION.gpa.split(" ")[0], label: "GPA" },
 ];
 
-/** The same numbers, plus terms, for the coursework archive hero. */
+/** The same numbers for the coursework archive hero. */
 export const archiveStats: readonly Stat[] = [
   ...siteStats.slice(0, 3),
-  { value: String(termsCompleted), label: "Terms Completed" },
   { value: EDUCATION.gpa.split(" ")[0], label: "Current GPA" },
 ];
 
@@ -197,6 +194,9 @@ export type ExperienceEntry = {
   location: string;
   period: string;
   points: readonly string[];
+  /** An internal page with more on this role. */
+  href?: string;
+  linkLabel?: string;
 };
 
 /** Newest first, as on the resume and LinkedIn. Future tense until the co-op starts. */
@@ -224,15 +224,18 @@ export const experience: readonly ExperienceEntry[] = [
     ],
   },
   {
-    role: "Junior Technology Consultant",
+    role: "Technology Consultant",
     org: "Family Business Consulting Club, Northeastern University",
     location: "Boston, MA",
     period: "Sep 2026 to present",
     points: [
       "Selected through case interviews for a newly created technical role at a 30-member student consultancy.",
-      "Support consulting teams of 8 to 15 on data workstreams for clients in specialty finance, adtech, and consumer software.",
-      "Own the club's client-facing website, auditing it and ranking six fixes by priority in a remediation plan.",
+      "Led the expansion strategy for Rifflect on a nine-person team, screening 195 New England schools down to six launch campuses with a weighted score and nine sensitivity tests.",
+      "Own the club's client-facing website, which I audited with the club president, ranking six fixes by priority.",
+      "Offered and accepted the Project Manager role for Spring 2027.",
     ],
+    href: "/fbc",
+    linkLabel: "Read the FBC case study",
   },
   {
     role: "Project Lead",

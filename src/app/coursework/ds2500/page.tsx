@@ -1,23 +1,20 @@
 "use client";
 
-import { CoopNewsButton } from "@/components/coop/coop-news-button";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { resumeLinkProps } from "@/lib/profile-links";
-import { subpageNavLinks as navLinks } from "@/lib/site-nav";
 import {
   SyllabusHeaderButton,
   type CourseAccent,
 } from "@/components/coursework/artifact-cards";
 import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useScroll,
-} from "framer-motion";
+  CourseLinks,
+  TeamCredits,
+} from "@/components/coursework/course-credits";
+import { SubpageFooter, SubpageNav } from "@/components/subpage-nav";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { courseColors } from "@/lib/course-colors";
+import { courseTeams } from "@/lib/teams";
 import { useMounted } from "@/lib/use-mounted";
 
 /** Deep blue / cyan: data science accent, page-local only */
@@ -38,8 +35,6 @@ const SYLLABUS_PDF = "/documents/ds2500-syllabus.pdf";
 const FINAL_REPORT = "/documents/ds2500-banking-fraud-final-report.pdf";
 const PRESENTATION = "/documents/ds2500-banking-fraud-presentation.pdf";
 const PROJECT_SPEC = "/documents/ds2500-project-spec.pdf";
-
-const COPYRIGHT_YEAR = 2026;
 
 const heroTags = [
   "Python",
@@ -84,14 +79,14 @@ const projectPreviews = [
     title: "Wells Fargo Analysis",
     alt: "Wells Fargo complaint analysis visualization",
     caption:
-      "Institution-level comparison examining Wells Fargo complaint patterns around enforcement events.",
+      "Institution-level view of Wells Fargo complaint patterns, set against the bank's enforcement history.",
   },
   {
     src: "/images/coursework/ds2500/ds2500-td-bank-trends.png",
     title: "TD Bank Trends",
     alt: "TD Bank complaint volume trends over time",
     caption:
-      "Time-series visualization tracking TD Bank complaint volume and behavioral shifts across periods.",
+      "Time-series visualization of TD Bank complaint volume across the collection window.",
   },
 ] as const;
 
@@ -99,7 +94,7 @@ const downloads = [
   {
     title: "Final Report",
     description:
-      "Full written research report on regulatory penalties and consumer complaint patterns across major banks.",
+      "Written report on consumer complaint patterns across seven major banks, with enforcement context.",
     href: FINAL_REPORT,
     actionLabel: "Open PDF",
     icon: "report",
@@ -340,7 +335,7 @@ function AccentLinkButton({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex h-12 flex-1 items-center justify-center rounded-full border px-6 text-[15px] font-medium tracking-[-0.01em] text-foreground transition-all duration-300 hover:text-white"
+      className="inline-flex h-12 items-center justify-center rounded-full border px-6 sm:flex-1 text-[15px] font-medium tracking-[-0.01em] text-foreground transition-all duration-300 hover:text-white"
       style={{
         borderColor: `rgba(${ACCENT_RGB}, 0.28)`,
         backgroundColor: `rgba(${ACCENT_RGB}, 0.07)`,
@@ -528,14 +523,8 @@ function ImageLightbox({
 }
 
 export default function DS2500Page() {
-  const [navScrolled, setNavScrolled] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<GalleryImage | null>(null);
   const motionReady = useMounted();
-  const { scrollY } = useScroll();
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setNavScrolled(latest > 40);
-  });
 
   const closeLightbox = useCallback(() => setLightboxImage(null), []);
 
@@ -570,57 +559,7 @@ export default function DS2500Page() {
         <div className="ambient-grid absolute inset-0" />
       </div>
 
-      <motion.header
-        initial={{ y: -20, opacity: 0 }}
-        animate={
-          motionReady ? { y: 0, opacity: 1 } : { y: -20, opacity: 0 }
-        }
-        transition={{ duration: 0.7, ease: EASE }}
-        className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
-          navScrolled
-            ? "border-b border-border bg-background/60 backdrop-blur-2xl"
-            : "bg-transparent"
-        }`}
-      >
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-8 lg:py-5">
-          <Link
-            href="/"
-            className="text-sm font-semibold tracking-[-0.02em] text-foreground transition-opacity hover:opacity-70"
-          >
-            Lokesh Addagiri
-          </Link>
-
-          <div className="hidden items-center gap-9 md:flex">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className={`text-[13px] transition-colors duration-200 ${
-                  link.label === "Coursework"
-                    ? "text-foreground"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <CoopNewsButton />
-            <ThemeToggle />
-            <button
-              type="button"
-              aria-label="Open menu"
-              className="glass flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full md:hidden"
-            >
-              <span className="block h-[1.5px] w-4 bg-muted" />
-              <span className="block h-[1.5px] w-4 bg-muted" />
-            </button>
-          </div>
-        </nav>
-      </motion.header>
+      <SubpageNav />
 
       <main className="relative z-10">
         <section className="px-6 pt-28 pb-10 lg:px-8 lg:pt-32 lg:pb-12">
@@ -694,6 +633,10 @@ export default function DS2500Page() {
                   </span>
                 ))}
               </motion.div>
+
+              <motion.div custom={5} variants={fadeUp}>
+                <CourseLinks slug="ds2500" accent={courseAccent} />
+              </motion.div>
             </motion.div>
           </div>
         </section>
@@ -719,12 +662,12 @@ export default function DS2500Page() {
                 software engineering workflow.
               </p>
               <p className="mt-5 text-[17px] leading-[1.8] text-muted">
-                The semester culminated in a team research project analyzing
-                consumer banking complaints using live CFPB data. We collected
-                roughly 35,000 records through the CFPB API, explored complaint
-                patterns across major institutions, and evaluated whether
-                regulatory enforcement actions appear to change harmful consumer
-                outcomes, my first complete end-to-end data science pipeline.
+                The semester&apos;s team project analyzed consumer banking complaints
+                using live CFPB data. We collected 35,000 records through the
+                CFPB API and compared complaint patterns across seven banks,
+                with enforcement actions as context. Our conclusions stayed
+                descriptive. It was my first complete end-to-end data science
+                pipeline.
               </p>
             </div>
           </motion.section>
@@ -816,15 +759,16 @@ export default function DS2500Page() {
                 className="mt-3 text-[18px] font-medium tracking-[-0.02em]"
                 style={{ color: ACCENT_LIGHT }}
               >
-                Do Regulatory Penalties Change Bank Behavior?
+                How Do Complaint Patterns Look Around Enforcement Actions?
               </p>
               <p className="mt-6 max-w-3xl text-[17px] leading-[1.8] text-muted">
-                Using roughly 35,000 CFPB consumer complaints collected through
-                the CFPB API, our team investigated whether major enforcement
-                actions against large banks appear to reduce harmful consumer
-                complaint patterns. The project combined API-based data
-                collection, exploratory analysis, visualization, and statistical
-                comparisons across multiple financial institutions.
+                Using 35,000 CFPB consumer complaints collected through the CFPB
+                API, our team compared complaint patterns across seven large
+                banks and read them alongside public enforcement actions. The
+                window is short, so the report makes no causal claims. The
+                project combined API-based data collection, exploratory
+                analysis, visualization, and summary statistics across the
+                banks.
               </p>
 
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -836,6 +780,22 @@ export default function DS2500Page() {
                 </AccentLinkButton>
               </div>
             </motion.article>
+          </motion.section>
+
+          <motion.section
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewport}
+            variants={fadeUp}
+            custom={0}
+          >
+            <SectionLabel>Team</SectionLabel>
+            <SectionHeading>Built with three classmates.</SectionHeading>
+            <TeamCredits
+              members={courseTeams.ds2500!.members}
+              accent={courseAccent}
+              className="mt-8"
+            />
           </motion.section>
 
           <motion.section
@@ -903,8 +863,8 @@ export default function DS2500Page() {
                 style={{ backgroundColor: `rgba(${ACCENT_RGB}, 0.1)` }}
               />
               <p className="relative text-[15px] leading-[1.7] text-foreground-secondary">
-                DS 2500 significantly strengthened my programming abilities
-                beyond introductory Python. I learned to work with real-world
+                DS 2500 took my programming past introductory Python. I learned
+                to work with real-world
                 APIs, clean messy datasets that never arrive in tidy CSV form,
                 and build reproducible analysis pipelines my teammates could
                 trust. Creating professional visualizations and communicating
@@ -914,7 +874,7 @@ export default function DS2500Page() {
               <p className="relative mt-5 text-[15px] leading-[1.7] text-muted">
                 The CFPB banking project was my first complete end-to-end data
                 science workflow, from API collection through exploratory
-                analysis to a defended conclusion. Collaborating with Git,
+                analysis to a written, descriptive conclusion. Collaborating with Git,
                 dividing analytical responsibilities, and integrating our work
                 into a single narrative taught me how data science actually
                 happens in teams. That foundation directly prepared me for
@@ -926,25 +886,7 @@ export default function DS2500Page() {
         </div>
       </main>
 
-      <footer className="relative z-10 border-t border-border px-6 py-12 lg:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 sm:flex-row">
-          <p className="text-[13px] text-muted">
-            © {COPYRIGHT_YEAR} Lokesh Addagiri. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-6">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className="text-[13px] text-muted transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <SubpageFooter />
     </div>
   );
 }

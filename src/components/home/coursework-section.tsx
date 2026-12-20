@@ -4,8 +4,11 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { fadeIn, fadeUp, staggerContainer, viewport } from "@/components/home/motion";
 import { ArrowIcon, SectionHeader } from "@/components/home/section";
-import { academicSemesters, inProgressCourses } from "@/lib/coursework-archive";
+import { academicSemesters } from "@/lib/coursework-archive";
 import { courseworkTopics, siteStats } from "@/lib/site-facts";
+
+/** The newest term in the archive, shown course by course. */
+const latestTerm = academicSemesters[academicSemesters.length - 1];
 
 export function CourseworkSection() {
   return (
@@ -59,24 +62,29 @@ export function CourseworkSection() {
             className="glass-strong rounded-2xl p-6"
           >
             <div className="flex items-center gap-2.5">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2997ff] opacity-70" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#2997ff]" />
-              </span>
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#2997ff]" />
               <p className="text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">
-                In progress, Fall 2026
+                Latest term, {latestTerm.label}
               </p>
             </div>
 
-            <ul className="mt-4 space-y-2.5">
-              {inProgressCourses.map((course) => (
-                <li key={course.code} className="flex items-baseline gap-3">
-                  <span className="w-[68px] shrink-0 text-[11px] font-semibold tracking-[0.08em] text-[#2997ff] uppercase">
-                    {course.code}
-                  </span>
-                  <span className="text-[14px] leading-snug font-medium tracking-[-0.02em] text-foreground">
-                    {course.title}
-                  </span>
+            <ul className="mt-4 space-y-1">
+              {latestTerm.courses.map((course) => (
+                <li key={course.code}>
+                  <Link
+                    href={course.href}
+                    className="group/link -mx-2 flex items-baseline gap-3 rounded-lg px-2 py-1 transition-colors hover:bg-card-hover"
+                  >
+                    <span className="w-[68px] shrink-0 text-[11px] font-semibold tracking-[0.08em] text-[#2997ff] uppercase">
+                      {course.code}
+                    </span>
+                    <span className="flex-1 text-[14px] leading-snug font-medium tracking-[-0.02em] text-foreground">
+                      {course.title}
+                    </span>
+                    <span className="self-center text-muted">
+                      <ArrowIcon />
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>

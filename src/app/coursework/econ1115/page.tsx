@@ -1,21 +1,18 @@
 "use client";
 
-import { CoopNewsButton } from "@/components/coop/coop-news-button";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { resumeLinkProps } from "@/lib/profile-links";
-import { subpageNavLinks as navLinks } from "@/lib/site-nav";
 import {
   SyllabusHeaderButton,
   type CourseAccent,
 } from "@/components/coursework/artifact-cards";
 import {
-  motion,
-  useMotionValueEvent,
-  useScroll,
-} from "framer-motion";
+  CourseLinks,
+  TeamCredits,
+} from "@/components/coursework/course-credits";
+import { SubpageFooter, SubpageNav } from "@/components/subpage-nav";
+import { motion } from "framer-motion";
 import Link from "next/link";
-import { useState } from "react";
 import { courseColors } from "@/lib/course-colors";
+import { courseTeams } from "@/lib/teams";
 import { useMounted } from "@/lib/use-mounted";
 
 /** Malaysia flag red & gold: page-local accent only */
@@ -38,8 +35,6 @@ const courseAccent: CourseAccent = {
 const POSTER_PDF = "/documents/econ1115-malaysia-analysis-poster.pdf";
 const INSTRUCTIONS_PDF = "/documents/econ1115-project-instructions.pdf";
 const SYLLABUS_PDF = "/documents/econ1115-syllabus.pdf";
-
-const COPYRIGHT_YEAR = 2026;
 
 const heroTags = [
   "Macroeconomics",
@@ -70,7 +65,7 @@ const visualStoryItems = [
     src: POSTER_PDF,
     alt: "First page of the Malaysia macroeconomic analysis poster",
     caption:
-      "Research poster summarizing savings, investment, and net capital flows in Malaysia (2000–2026).",
+      "Research poster summarizing savings, investment, and net capital flows in Malaysia (2000 to 2026), made with a partner.",
     actionLabel: "Open Poster",
   },
   {
@@ -78,7 +73,7 @@ const visualStoryItems = [
     src: INSTRUCTIONS_PDF,
     alt: "First page of the Malaysia macroeconomics project instructions",
     caption:
-      "Capstone assignment guidelines, IMF data requirements, and deliverable specifications.",
+      "Assignment guidelines, IMF data requirements, and deliverable specifications for the partnered project.",
     actionLabel: "Open Instructions",
   },
   {
@@ -95,14 +90,14 @@ const downloads = [
   {
     title: "Malaysia Analysis Poster",
     description:
-      "Full research poster on Malaysia's savings, investment, and net capital flows using IMF WEO data.",
+      "Research poster on Malaysia's savings, investment, and net capital flows using IMF WEO data, made with a partner.",
     href: POSTER_PDF,
     actionLabel: "Open PDF",
   },
   {
     title: "Project Instructions",
     description:
-      "Complete project brief, data sources, and analytical requirements for the capstone.",
+      "Project brief, data sources, and analytical requirements for the partnered project.",
     href: INSTRUCTIONS_PDF,
     actionLabel: "Open PDF",
   },
@@ -327,7 +322,7 @@ function AccentLinkButton({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex h-12 flex-1 items-center justify-center rounded-full border px-6 text-[15px] font-medium tracking-[-0.01em] text-foreground transition-all duration-300 hover:text-white"
+      className="inline-flex h-12 items-center justify-center rounded-full border px-6 sm:flex-1 text-[15px] font-medium tracking-[-0.01em] text-foreground transition-all duration-300 hover:text-white"
       style={{
         borderColor: isGold
           ? `rgba(${GOLD_RGB}, 0.35)`
@@ -367,13 +362,7 @@ function AccentLinkButton({
 }
 
 export default function ECON1115Page() {
-  const [navScrolled, setNavScrolled] = useState(false);
   const motionReady = useMounted();
-  const { scrollY } = useScroll();
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setNavScrolled(latest > 40);
-  });
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background text-foreground">
@@ -389,57 +378,7 @@ export default function ECON1115Page() {
         <div className="ambient-grid absolute inset-0" />
       </div>
 
-      <motion.header
-        initial={{ y: -20, opacity: 0 }}
-        animate={
-          motionReady ? { y: 0, opacity: 1 } : { y: -20, opacity: 0 }
-        }
-        transition={{ duration: 0.7, ease: EASE }}
-        className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
-          navScrolled
-            ? "border-b border-border bg-background/60 backdrop-blur-2xl"
-            : "bg-transparent"
-        }`}
-      >
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-8 lg:py-5">
-          <Link
-            href="/"
-            className="text-sm font-semibold tracking-[-0.02em] text-foreground transition-opacity hover:opacity-70"
-          >
-            Lokesh Addagiri
-          </Link>
-
-          <div className="hidden items-center gap-9 md:flex">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className={`text-[13px] transition-colors duration-200 ${
-                  link.label === "Coursework"
-                    ? "text-foreground"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <CoopNewsButton />
-            <ThemeToggle />
-            <button
-              type="button"
-              aria-label="Open menu"
-              className="glass flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full md:hidden"
-            >
-              <span className="block h-[1.5px] w-4 bg-muted" />
-              <span className="block h-[1.5px] w-4 bg-muted" />
-            </button>
-          </div>
-        </nav>
-      </motion.header>
+      <SubpageNav />
 
       <main className="relative z-10">
         <section className="px-6 pt-28 pb-10 lg:px-8 lg:pt-32 lg:pb-12">
@@ -511,6 +450,10 @@ export default function ECON1115Page() {
                   </span>
                 ))}
               </motion.div>
+
+              <motion.div custom={5} variants={fadeUp}>
+                <CourseLinks slug="econ1115" accent={courseAccent} />
+              </motion.div>
             </motion.div>
           </div>
         </section>
@@ -536,12 +479,13 @@ export default function ECON1115Page() {
                 investment, and capital flows across borders.
               </p>
               <p className="mt-5 text-[17px] leading-[1.8] text-muted">
-                The semester culminated in an international macroeconomic
-                research project analyzing Malaysia&apos;s economy using IMF
-                World Economic Outlook data from 2000–2026, examining how
-                domestic saving finances investment, how policy responded to
-                global crises, and how net capital flows shape long-run growth
-                trajectories.
+                The final project was a partnered macroeconomic analysis. Each
+                pair chose one of four topics, and my partner and I took the
+                Savings, Investment, and Net Capital Flows option for
+                Malaysia, using IMF World Economic Outlook data from 2000 to
+                2026. We looked at how domestic saving finances investment, how
+                policy responded to the 2009 and 2020 downturns, and how net
+                capital flows relate to long-run growth.
               </p>
             </div>
           </motion.section>
@@ -627,15 +571,16 @@ export default function ECON1115Page() {
               </span>
 
               <h3 className="mt-6 text-[clamp(1.75rem,4vw,2.5rem)] font-semibold tracking-[-0.04em] text-foreground">
-                Malaysia: Savings, Investment and Net Capital Flows (2000–2026)
+                Malaysia: Savings, Investment and Net Capital Flows (2000 to 2026)
               </h3>
               <p className="mt-6 max-w-3xl text-[17px] leading-[1.8] text-muted">
-                Analyze Malaysia&apos;s long-run economic performance using IMF
-                World Economic Outlook data by examining GDP per capita, national
-                savings, investment, current account balances, and government
-                fiscal policy. Evaluate how domestic saving finances investment,
-                how policy responds to global crises, and how international
-                capital flows influence long-run economic growth.
+                Done with a partner, Nevin Kannalath. We analyzed Malaysia&apos;s
+                long-run economic performance using IMF World Economic Outlook
+                data (April 2025) by examining GDP per capita, national savings,
+                investment, current account balances, and government fiscal
+                policy. The poster asks how domestic saving finances investment,
+                how policy responded to global crises, and whether Malaysia
+                invests enough.
               </p>
 
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -653,11 +598,27 @@ export default function ECON1115Page() {
             initial="hidden"
             whileInView="visible"
             viewport={viewport}
+            variants={fadeUp}
+            custom={0}
+          >
+            <SectionLabel>Team</SectionLabel>
+            <SectionHeading>Built with a partner.</SectionHeading>
+            <TeamCredits
+              members={courseTeams.econ1115!.members}
+              accent={courseAccent}
+              className="mt-8"
+            />
+          </motion.section>
+
+          <motion.section
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewport}
             variants={staggerContainer}
           >
             <motion.div variants={fadeUp} custom={0}>
               <SectionLabel>Visual Story</SectionLabel>
-              <SectionHeading>Research deliverables at a glance.</SectionHeading>
+              <SectionHeading>Project and course documents at a glance.</SectionHeading>
             </motion.div>
 
             <div className="mt-6 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-3">
@@ -717,37 +678,17 @@ export default function ECON1115Page() {
                 with far more precision than before.
               </p>
               <p className="relative mt-5 text-[15px] leading-[1.7] text-muted">
-                The Malaysia project provided practical experience using
+                The Malaysia project gave me practical experience using
                 real-world international economic data to evaluate investment,
-                savings, and policy decisions, not simply learning
-                macroeconomic theory in the abstract. That combination of
-                institutional data literacy and policy analysis is exactly what
-                professional economics and finance environments demand.
+                savings, and policy decisions, not only macroeconomic theory in
+                the abstract.
               </p>
             </motion.div>
           </motion.section>
         </div>
       </main>
 
-      <footer className="relative z-10 border-t border-border px-6 py-12 lg:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 sm:flex-row">
-          <p className="text-[13px] text-muted">
-            © {COPYRIGHT_YEAR} Lokesh Addagiri. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-6">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className="text-[13px] text-muted transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <SubpageFooter />
     </div>
   );
 }

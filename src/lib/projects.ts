@@ -34,7 +34,7 @@ export const projects: readonly Project[] = [
     name: "Banking Fraud and Corporate Misconduct",
     role: "DS 2500 capstone, four-person team",
     period: "Spring 2026",
-    premise: "Do regulatory penalties change bank behavior?",
+    premise: "How did consumer complaints at big banks move around major enforcement actions?",
     bullets: [
       "Collected roughly 35,000 consumer complaints through the CFPB API, handling paginated JSON and restructuring nested payloads into analysis-ready tables.",
       "Compared complaint patterns at Wells Fargo and TD Bank around major enforcement events.",
@@ -57,9 +57,43 @@ export const projects: readonly Project[] = [
     note: "My first complete end-to-end data science pipeline.",
   },
   {
+    id: "rifflect",
+    name: "Rifflect Campus Expansion Strategy",
+    role: "Family Business Consulting Club, nine-person client team",
+    period: "Fall 2026",
+    premise:
+      "Rifflect, an early-stage startup in music and college dating, asked where to launch next and how to enter each campus. I led the expansion strategy.",
+    tagline:
+      "Screened 195 New England schools down to six launch campuses for a college startup, then tested the ranking nine ways.",
+    bullets: [
+      "Screened 195 New England schools down to 11 candidates, then 6 launch campuses, with one score out of 100 built from eight factors weighted by the client's own priorities.",
+      "Ran nine sensitivity tests on the ranking: the same six schools came out on top in six of them, and five held in all nine.",
+      "Built a campus data tool over 410 colleges in five states from public federal and college data, with filters, weights, and per-college source links.",
+      "Cleaned 609 Instagram and TikTok posts from a competitor to separate the campuses it listed from the ones where it was active.",
+      "Presented the launch plan and conclusion, slides 22 to 28, at the final client meeting on December 17.",
+    ],
+    stack: [
+      "Weighted Scoring",
+      "Sensitivity Analysis",
+      "Excel",
+      "IPEDS",
+      "Competitor Research",
+    ],
+    links: [
+      {
+        label: "Read the case study",
+        href: "/fbc",
+        internal: true,
+        primary: true,
+      },
+    ],
+    accent: "#ec4899",
+    note: "School names, scores, and budgets belong to the client and are not shown.",
+  },
+  {
     id: "shms-rollout",
     name: "Smart Health Monitoring System Rollout Plan",
-    role: "Project Management capstone (MG 4057), American College of Greece, team project",
+    role: "Project Management capstone (MG 4057), American College of Greece, individual project",
     period: "Summer 2026",
     premise:
       "Planned a 195-day, 55-task rollout across a healthcare network: scope and governance, a work breakdown structure, a Microsoft Project schedule across five phases with dependencies and milestones, a power-interest stakeholder matrix, and ten ranked risks.",
@@ -200,10 +234,10 @@ export const projects: readonly Project[] = [
   {
     id: "sec-football",
     name: "SEC Football Spending vs. Performance",
-    role: "Business Statistics capstone (MGSC 2301)",
+    role: "Business Statistics final project (MGSC 2301), four-person team",
     period: "Summer 2026",
     premise:
-      "Modeled athletic department spending against final conference standings across 70 SEC program-seasons from 2020 to 2024. Spending was statistically significant (p = 0.013) but explained only 8.7% of performance variance, which gives weak support for spend-to-win budgets.",
+      "Modeled athletic department spending against final conference standings across 70 SEC program-seasons from 2020 to 2024. Spending was statistically significant (p = 0.013) but explained only 8.7% of performance variance, which gives weak support for spend-to-win budgets. Standings are ranks, not a continuous scale, so the report flags the linear model as a first pass.",
     tagline:
       "Across 70 SEC program-seasons, spending was significant (p = 0.013) but explained only 8.7% of performance variance.",
     bullets: [],

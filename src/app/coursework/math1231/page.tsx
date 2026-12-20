@@ -1,9 +1,11 @@
 "use client";
 
-import { CoopNewsButton } from "@/components/coop/coop-news-button";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { resumeLinkProps } from "@/lib/profile-links";
-import { subpageNavLinks as navLinks } from "@/lib/site-nav";
+import { SubpageFooter, SubpageNav } from "@/components/subpage-nav";
+import {
+  CourseLinks,
+  TeamCredits,
+} from "@/components/coursework/course-credits";
+import { courseTeams } from "@/lib/teams";
 import {
   artifactGridClassName,
   InteractiveArtifactCard,
@@ -11,12 +13,7 @@ import {
   SyllabusHeaderButton,
   type CourseAccent,
 } from "@/components/coursework/artifact-cards";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useScroll,
-} from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -440,13 +437,7 @@ function ImageLightbox({
 }
 
 export default function MATH1231Page() {
-  const [navScrolled, setNavScrolled] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<GalleryImage | null>(null);
-  const { scrollY } = useScroll();
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setNavScrolled(latest > 40);
-  });
 
   const closeLightbox = useCallback(() => setLightboxImage(null), []);
 
@@ -483,56 +474,7 @@ export default function MATH1231Page() {
         />
       </div>
 
-      {/* Navigation */}
-      <motion.header
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7, ease: EASE }}
-        className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
-          navScrolled
-            ? "border-b border-border bg-background/60 backdrop-blur-2xl"
-            : "bg-transparent"
-        }`}
-      >
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-8 lg:py-5">
-          <Link
-            href="/"
-            className="text-sm font-semibold tracking-[-0.02em] text-foreground transition-opacity hover:opacity-70"
-          >
-            Lokesh Addagiri
-          </Link>
-
-          <div className="hidden items-center gap-9 md:flex">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className={`text-[13px] transition-colors duration-200 ${
-                  link.label === "Coursework"
-                    ? "text-foreground"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <CoopNewsButton />
-            <ThemeToggle />
-            <button
-              type="button"
-              aria-label="Open menu"
-              className="glass flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full md:hidden"
-            >
-              <span className="block h-[1.5px] w-4 bg-muted" />
-              <span className="block h-[1.5px] w-4 bg-muted" />
-            </button>
-          </div>
-        </nav>
-      </motion.header>
+      <SubpageNav />
 
       <main className="relative z-10">
         {/* Hero */}
@@ -589,6 +531,10 @@ export default function MATH1231Page() {
                 Applying derivatives, optimization, and mathematical modeling
                 to real business decisions.
               </motion.p>
+
+              <motion.div custom={4} variants={fadeUp}>
+                <CourseLinks slug="math1231" accent={courseAccent} />
+              </motion.div>
             </motion.div>
           </div>
         </section>
@@ -768,6 +714,23 @@ export default function MATH1231Page() {
             </motion.article>
           </motion.section>
 
+          {/* Team */}
+          <motion.section
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewport}
+            variants={fadeUp}
+            custom={0}
+          >
+            <SectionLabel>Team</SectionLabel>
+            <SectionHeading>Built with four classmates.</SectionHeading>
+            <TeamCredits
+              members={courseTeams.math1231!.members}
+              accent={courseAccent}
+              className="mt-8"
+            />
+          </motion.section>
+
           {/* Project Design & Analysis Gallery */}
           <motion.section
             initial="hidden"
@@ -778,7 +741,7 @@ export default function MATH1231Page() {
             <motion.div variants={fadeUp} custom={0}>
               <SectionLabel>Project Design and Analysis</SectionLabel>
               <SectionHeading>
-                Turning survey data into a complete product and pricing strategy.
+                Turning survey data into a product and a pricing recommendation.
               </SectionHeading>
             </motion.div>
 
@@ -843,7 +806,7 @@ export default function MATH1231Page() {
             <SectionLabel>Presentation</SectionLabel>
             <SectionHeading>Full project slideshow.</SectionHeading>
             <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-muted">
-              Scroll through the complete campaign presentation, from market
+              Scroll through the campaign presentation, from market
               research and demand modeling to optimization results and the final
               pricing recommendation.
             </p>
@@ -975,26 +938,7 @@ export default function MATH1231Page() {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-border px-6 py-12 lg:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 sm:flex-row">
-          <p className="text-[13px] text-muted">
-            © {new Date().getFullYear()} Lokesh Addagiri. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-6">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className="text-[13px] text-muted transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <SubpageFooter />
     </div>
   );
 }

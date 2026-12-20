@@ -1,20 +1,13 @@
 "use client";
 
-import { CoopNewsButton } from "@/components/coop/coop-news-button";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { resumeLinkProps } from "@/lib/profile-links";
-import { subpageNavLinks as navLinks } from "@/lib/site-nav";
+import { SubpageFooter, SubpageNav } from "@/components/subpage-nav";
+import { CourseLinks } from "@/components/coursework/course-credits";
 import {
   SyllabusHeaderButton,
   type CourseAccent,
 } from "@/components/coursework/artifact-cards";
-import {
-  motion,
-  useMotionValueEvent,
-  useScroll,
-} from "framer-motion";
+import { motion } from "framer-motion";
 import Link from "next/link";
-import { useState } from "react";
 import { courseColors } from "@/lib/course-colors";
 import { useMounted } from "@/lib/use-mounted";
 
@@ -32,7 +25,6 @@ const courseAccent: CourseAccent = {
 };
 
 const SYLLABUS_PDF = "/documents/cs1800-syllabus.pdf";
-const COPYRIGHT_YEAR = 2026;
 
 const heroTags = [
   "Khoury College",
@@ -52,6 +44,7 @@ const skills = [
   "Probability",
   "Mathematical Induction",
   "Graph Theory",
+  "Sequences & Summations",
   "Big-O Analysis",
   "Problem Solving",
   "Analytical Thinking",
@@ -62,38 +55,37 @@ const courseTopics = [
     title: "Logic & Proofs",
     badge: "Foundations",
     description:
-      "Propositional logic, truth tables, logical equivalence, and predicate logic formed the language of rigorous reasoning. I learned to construct direct proofs, proofs by contradiction and contraposition, and arguments grounded in formal structure rather than intuition alone.",
+      "Propositional logic, truth tables, logical equivalence, and predicate logic formed the language of rigorous reasoning. I learned to write proofs by contraposition and by induction, and arguments grounded in formal structure rather than intuition alone.",
     points: [
       "Propositional & predicate logic",
       "Logical equivalence",
-      "Direct proof & contradiction",
-      "Contraposition",
+      "Contrapositive proofs",
       "Mathematical induction",
+      "Number bases & circuits",
     ],
   },
   {
     title: "Discrete Mathematics",
     badge: "Structures",
     description:
-      "Sets, combinatorics, and probability provided the counting tools behind algorithm analysis. From the product and sum rules to permutations, combinations, and conditional probability, this block built fluency in quantifying discrete possibilities.",
+      "Sets, combinatorics, and probability provided the counting tools. From permutations and combinations to stars and bars, Bayes' rule, and expected value, this block built fluency in quantifying discrete possibilities.",
     points: [
       "Sets & set operations",
-      "Product & sum rules",
       "Permutations & combinations",
       "Pigeonhole principle",
-      "Probability & expected value",
+      "Conditional probability & Bayes' rule",
+      "Expected value",
     ],
   },
   {
     title: "Graph Theory & Algorithms",
     badge: "Connections",
     description:
-      "Graphs modeled relationships between entities: vertices, edges, trees, traversals, and connectivity. Asymptotic analysis tied these structures to efficiency, asking how algorithms scale as inputs grow.",
+      "Graphs modeled relationships between entities as vertices and edges, studied through graph algorithms and graph proofs. Summations and sequences, then asymptotic time complexity, tied these structures to how algorithms scale as inputs grow.",
     points: [
       "Graph definitions & structure",
-      "Trees & traversals",
-      "Connectivity",
-      "Graph proofs",
+      "Graph algorithms & proofs",
+      "Sequences & summations",
       "Asymptotic time complexity",
     ],
   },
@@ -101,10 +93,12 @@ const courseTopics = [
 
 const timelineSteps = [
   "Logic",
+  "Number Bases & Circuits",
   "Sets",
   "Counting",
   "Probability",
   "Induction",
+  "Sequences & Summations",
   "Graph Theory",
   "Asymptotic Analysis",
 ] as const;
@@ -286,13 +280,7 @@ function AmbientParticles() {
 }
 
 export default function CS1800Page() {
-  const [navScrolled, setNavScrolled] = useState(false);
   const motionReady = useMounted();
-  const { scrollY } = useScroll();
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setNavScrolled(latest > 40);
-  });
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background text-foreground">
@@ -310,57 +298,7 @@ export default function CS1800Page() {
         <div className="ambient-grid absolute inset-0" />
       </div>
 
-      <motion.header
-        initial={{ y: -20, opacity: 0 }}
-        animate={
-          motionReady ? { y: 0, opacity: 1 } : { y: -20, opacity: 0 }
-        }
-        transition={{ duration: 0.7, ease: EASE }}
-        className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
-          navScrolled
-            ? "border-b border-border bg-background/60 backdrop-blur-2xl"
-            : "bg-transparent"
-        }`}
-      >
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-8 lg:py-5">
-          <Link
-            href="/"
-            className="text-sm font-semibold tracking-[-0.02em] text-foreground transition-opacity hover:opacity-70"
-          >
-            Lokesh Addagiri
-          </Link>
-
-          <div className="hidden items-center gap-9 md:flex">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className={`text-[13px] transition-colors duration-200 ${
-                  link.label === "Coursework"
-                    ? "text-foreground"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <CoopNewsButton />
-            <ThemeToggle />
-            <button
-              type="button"
-              aria-label="Open menu"
-              className="glass flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full md:hidden"
-            >
-              <span className="block h-[1.5px] w-4 bg-muted" />
-              <span className="block h-[1.5px] w-4 bg-muted" />
-            </button>
-          </div>
-        </nav>
-      </motion.header>
+      <SubpageNav />
 
       <main className="relative z-10">
         <section className="px-6 pt-28 pb-10 lg:px-8 lg:pt-32 lg:pb-12">
@@ -432,6 +370,10 @@ export default function CS1800Page() {
                   </span>
                 ))}
               </motion.div>
+
+              <motion.div custom={5} variants={fadeUp}>
+                <CourseLinks slug="cs1800" accent={courseAccent} />
+              </motion.div>
             </motion.div>
           </div>
         </section>
@@ -451,20 +393,20 @@ export default function CS1800Page() {
             <div className="glass-strong mt-8 rounded-2xl p-6 sm:p-10">
               <p className="text-[17px] leading-[1.8] text-foreground-secondary">
                 CS 1800 introduces the abstract discrete structures that underpin
-                computing. Per the Fall 2025 syllabus, the course begins with
-                mathematical notation, logic, and sets, then progresses through
-                proof techniques, combinatorics, probability, mathematical
-                induction, graph theory, and asymptotic notation, building
-                familiarity with structures used throughout computer science.
+                computing. In Fall 2025 it ran as handwritten problem sets and
+                paper quizzes: seven homeworks and four in-lecture quizzes,
+                covering logic, number bases and circuits, sets, counting,
+                probability, induction, sequences and summations, graph theory,
+                and asymptotic complexity.
               </p>
               <p className="mt-5 text-[17px] leading-[1.8] text-muted">
                 Topics including logic, predicate logic, sets, proof techniques,
                 induction, counting, probability, graph theory, and asymptotic
                 analysis appear far beyond the classroom. They shape how
                 software engineers reason about correctness, how data scientists
-                model uncertainty, and how algorithms are evaluated for
-                efficiency at scale. This course established the rigorous
-                vocabulary I still use when approaching technical problems.
+                model uncertainty, and how algorithms are judged by how they
+                scale. This course established the vocabulary I still use when
+                approaching technical problems.
               </p>
             </div>
           </motion.section>
@@ -580,9 +522,10 @@ export default function CS1800Page() {
 
             <div className="glass-strong mt-8 rounded-3xl p-6 sm:p-8">
               <p className="mb-6 max-w-2xl text-[15px] leading-[1.7] text-muted">
-                Following the syllabus topic sequence, CS 1800 moved from formal
-                logic through sets and counting, into probability and induction,
-                and concluded with graph theory and asymptotic analysis.
+                Following the syllabus topic order, CS 1800 moved from formal
+                logic through number bases and circuits, sets, counting, and
+                probability, into induction and summations, and closed with
+                graph theory and asymptotic complexity.
               </p>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-2.5">
                 {timelineSteps.map((step, i) => (
@@ -643,8 +586,7 @@ export default function CS1800Page() {
                   CS 1800 Syllabus
                 </h3>
                 <p className="relative z-10 mt-3 flex-1 text-[15px] leading-[1.7] text-muted">
-                  Fall 2025 Khoury syllabus covering course objectives, topic
-                  sequence, evaluation structure, and CS 1802 recitation details.
+                  Fall 2025 syllabus for Khoury&apos;s Discrete Structures course.
                 </p>
                 <span
                   className="relative z-10 mt-6 inline-flex h-11 w-full items-center justify-center rounded-full border text-[14px] font-medium tracking-[-0.01em] text-foreground transition-all duration-300 group-hover:border-[#17A398] group-hover:bg-[#17A398] group-hover:text-[#0a0f0e] group-hover:shadow-[0_0_40px_rgba(23, 163, 152,0.35)]"
@@ -683,7 +625,7 @@ export default function CS1800Page() {
                 style={{ backgroundColor: `rgba(${ACCENT_RGB}, 0.07)` }}
               />
               <p className="relative text-[15px] leading-[1.7] text-foreground-secondary">
-                CS 1800 fundamentally changed how I approach technical problems.
+                CS 1800 changed how I approach technical problems.
                 Before this course, I could follow instructions and write code,
                 but I had not yet learned to think rigorously about whether a
                 solution was actually correct. Discrete Structures pushed me to
@@ -720,25 +662,7 @@ export default function CS1800Page() {
         </div>
       </main>
 
-      <footer className="relative z-10 border-t border-border px-6 py-12 lg:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 sm:flex-row">
-          <p className="text-[13px] text-muted">
-            © {COPYRIGHT_YEAR} Lokesh Addagiri. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-6">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className="text-[13px] text-muted transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <SubpageFooter />
     </div>
   );
 }

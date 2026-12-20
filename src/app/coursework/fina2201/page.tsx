@@ -1,20 +1,13 @@
 "use client";
 
-import { CoopNewsButton } from "@/components/coop/coop-news-button";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { resumeLinkProps } from "@/lib/profile-links";
-import { subpageNavLinks as navLinks } from "@/lib/site-nav";
+import { SubpageFooter, SubpageNav } from "@/components/subpage-nav";
+import { CourseLinks } from "@/components/coursework/course-credits";
 import {
   SyllabusHeaderButton,
   type CourseAccent,
 } from "@/components/coursework/artifact-cards";
-import {
-  motion,
-  useMotionValueEvent,
-  useScroll,
-} from "framer-motion";
+import { motion } from "framer-motion";
 import Link from "next/link";
-import { useState } from "react";
 import { courseColors } from "@/lib/course-colors";
 import { useMounted } from "@/lib/use-mounted";
 
@@ -34,8 +27,6 @@ const courseAccent: CourseAccent = {
 };
 
 const SYLLABUS_PDF = "/documents/fina2201-syllabus.pdf";
-
-const COPYRIGHT_YEAR = 2026;
 
 const heroTags = [
   "Corporate Finance",
@@ -263,7 +254,7 @@ function AccentLinkButton({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex h-12 flex-1 items-center justify-center rounded-full border px-6 text-[15px] font-medium tracking-[-0.01em] text-foreground transition-all duration-300 hover:text-white"
+      className="inline-flex h-12 items-center justify-center rounded-full border px-6 sm:flex-1 text-[15px] font-medium tracking-[-0.01em] text-foreground transition-all duration-300 hover:text-white"
       style={{
         borderColor: `rgba(${ACCENT_RGB}, 0.25)`,
         backgroundColor: `rgba(${ACCENT_RGB}, 0.06)`,
@@ -341,13 +332,7 @@ function DownloadCard({
 }
 
 export default function FINA2201Page() {
-  const [navScrolled, setNavScrolled] = useState(false);
   const motionReady = useMounted();
-  const { scrollY } = useScroll();
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setNavScrolled(latest > 40);
-  });
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background text-foreground">
@@ -363,57 +348,7 @@ export default function FINA2201Page() {
         <div className="ambient-grid absolute inset-0" />
       </div>
 
-      <motion.header
-        initial={{ y: -20, opacity: 0 }}
-        animate={
-          motionReady ? { y: 0, opacity: 1 } : { y: -20, opacity: 0 }
-        }
-        transition={{ duration: 0.7, ease: EASE }}
-        className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
-          navScrolled
-            ? "border-b border-border bg-background/60 backdrop-blur-2xl"
-            : "bg-transparent"
-        }`}
-      >
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-8 lg:py-5">
-          <Link
-            href="/"
-            className="text-sm font-semibold tracking-[-0.02em] text-foreground transition-opacity hover:opacity-70"
-          >
-            Lokesh Addagiri
-          </Link>
-
-          <div className="hidden items-center gap-9 md:flex">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className={`text-[13px] transition-colors duration-200 ${
-                  link.label === "Coursework"
-                    ? "text-foreground"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <CoopNewsButton />
-            <ThemeToggle />
-            <button
-              type="button"
-              aria-label="Open menu"
-              className="glass flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full md:hidden"
-            >
-              <span className="block h-[1.5px] w-4 bg-muted" />
-              <span className="block h-[1.5px] w-4 bg-muted" />
-            </button>
-          </div>
-        </nav>
-      </motion.header>
+      <SubpageNav />
 
       <main className="relative z-10">
         <section className="px-6 pt-28 pb-10 lg:px-8 lg:pt-32 lg:pb-12">
@@ -484,6 +419,10 @@ export default function FINA2201Page() {
                     {tag}
                   </span>
                 ))}
+              </motion.div>
+
+              <motion.div custom={5} variants={fadeUp}>
+                <CourseLinks slug="fina2201" accent={courseAccent} />
               </motion.div>
             </motion.div>
           </div>
@@ -723,25 +662,7 @@ export default function FINA2201Page() {
         </div>
       </main>
 
-      <footer className="relative z-10 border-t border-border px-6 py-12 lg:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 sm:flex-row">
-          <p className="text-[13px] text-muted">
-            © {COPYRIGHT_YEAR} Lokesh Addagiri. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-6">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className="text-[13px] text-muted transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <SubpageFooter />
     </div>
   );
 }

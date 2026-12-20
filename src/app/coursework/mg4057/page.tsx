@@ -1,9 +1,5 @@
 "use client";
 
-import { CoopNewsButton } from "@/components/coop/coop-news-button";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { resumeLinkProps } from "@/lib/profile-links";
-import { subpageNavLinks as navLinks } from "@/lib/site-nav";
 import {
   artifactGridClassName,
   InteractiveArtifactCard,
@@ -11,12 +7,9 @@ import {
   SyllabusHeaderButton,
   type CourseAccent,
 } from "@/components/coursework/artifact-cards";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useScroll,
-} from "framer-motion";
+import { CourseLinks } from "@/components/coursework/course-credits";
+import { SubpageFooter, SubpageNav } from "@/components/subpage-nav";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -501,13 +494,7 @@ function ImageLightbox({
 }
 
 export default function MG4057Page() {
-  const [navScrolled, setNavScrolled] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<GalleryImage | null>(null);
-  const { scrollY } = useScroll();
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setNavScrolled(latest > 40);
-  });
 
   const closeLightbox = useCallback(() => setLightboxImage(null), []);
 
@@ -541,56 +528,7 @@ export default function MG4057Page() {
         />
       </div>
 
-      {/* Navigation */}
-      <motion.header
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7, ease: EASE }}
-        className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
-          navScrolled
-            ? "border-b border-border bg-background/60 backdrop-blur-2xl"
-            : "bg-transparent"
-        }`}
-      >
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-8 lg:py-5">
-          <Link
-            href="/"
-            className="text-sm font-semibold tracking-[-0.02em] text-foreground transition-opacity hover:opacity-70"
-          >
-            Lokesh Addagiri
-          </Link>
-
-          <div className="hidden items-center gap-9 md:flex">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className={`text-[13px] transition-colors duration-200 ${
-                  link.label === "Coursework"
-                    ? "text-foreground"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <CoopNewsButton />
-            <ThemeToggle />
-            <button
-              type="button"
-              aria-label="Open menu"
-              className="glass flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full md:hidden"
-            >
-              <span className="block h-[1.5px] w-4 bg-muted" />
-              <span className="block h-[1.5px] w-4 bg-muted" />
-            </button>
-          </div>
-        </nav>
-      </motion.header>
+      <SubpageNav />
 
       <main className="relative z-10">
         {/* Hero */}
@@ -647,6 +585,10 @@ export default function MG4057Page() {
                 Planning, scheduling, stakeholder coordination, and risk
                 management for large-scale organizational projects.
               </motion.p>
+
+              <motion.div custom={4} variants={fadeUp}>
+                <CourseLinks slug="mg4057" accent={courseAccent} />
+              </motion.div>
             </motion.div>
           </div>
         </section>
@@ -726,7 +668,7 @@ export default function MG4057Page() {
             variants={fadeUp}
             custom={0}
           >
-            <SectionLabel>Capstone Project</SectionLabel>
+            <SectionLabel>Written Project</SectionLabel>
             <SectionHeading>
               How do you successfully implement a hospital-wide smart health
               monitoring system?
@@ -749,7 +691,7 @@ export default function MG4057Page() {
                   color: ACCENT_LIGHT,
                 }}
               >
-                Capstone Project
+                Individual Written Project
               </span>
 
               <h3 className="mt-5 text-2xl font-semibold tracking-[-0.03em] text-foreground">
@@ -757,10 +699,11 @@ export default function MG4057Page() {
               </h3>
 
               <p className="mt-4 max-w-3xl text-[17px] leading-[1.75] text-muted">
-                Developed a comprehensive project plan for implementing a Smart
-                Health Monitoring System across a healthcare network, including
-                stakeholder management, risk assessment, scheduling, governance,
-                and deployment planning.
+                My individual written project planned the rollout of a Smart
+                Health Monitoring System across ten inpatient wards at a
+                fictional hospital, Aegis General Hospital. It covers scope,
+                scheduling, responsibility assignment, stakeholder management,
+                and a 10-item risk register.
               </p>
 
               <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-2">
@@ -1100,26 +1043,7 @@ export default function MG4057Page() {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-border px-6 py-12 lg:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 sm:flex-row">
-          <p className="text-[13px] text-muted">
-            © {new Date().getFullYear()} Lokesh Addagiri. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-6">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className="text-[13px] text-muted transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <SubpageFooter />
     </div>
   );
 }

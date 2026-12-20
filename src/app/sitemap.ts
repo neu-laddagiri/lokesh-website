@@ -17,6 +17,11 @@ const courseworkRoutes = [
   "math1231",
   "mg4057",
   "mgsc2301",
+  "cs1210",
+  "cs3200",
+  "ds3000",
+  "ds3500",
+  "intb1203",
 ] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -40,6 +45,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: "weekly",
       priority: 0.95,
+    },
+    {
+      url: `${BASE_URL}/fbc`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.9,
     },
     {
       url: `${BASE_URL}/coursework`,

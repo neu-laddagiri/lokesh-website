@@ -1,19 +1,16 @@
 "use client";
 
-import { CoopNewsButton } from "@/components/coop/coop-news-button";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { resumeLinkProps } from "@/lib/profile-links";
-import { subpageNavLinks as navLinks } from "@/lib/site-nav";
+import { SubpageFooter, SubpageNav } from "@/components/subpage-nav";
+import {
+  CourseLinks,
+  TeamCredits,
+} from "@/components/coursework/course-credits";
+import { courseTeams } from "@/lib/teams";
 import {
   SyllabusHeaderButton,
   type CourseAccent,
 } from "@/components/coursework/artifact-cards";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useScroll,
-} from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -38,24 +35,20 @@ const FINANCIAL_REPORT = "/documents/acct1201-financial-report.pdf";
 const AI_REFLECTION = "/documents/acct1201-deliverable-2.pdf";
 const ALUMNI_PANEL = "/documents/acct1201-accounting-alumni-panel.pdf";
 
-const heroMetadata = [
-  "Northeastern University",
-  "Fall 2025",
-  "Professor Patrick Hurley",
-] as const;
+const heroMetadata = ["Northeastern University", "Fall 2025"] as const;
 
 const skills = [
   "Financial Statement Analysis",
   "Ratio Analysis",
   "Excel Modeling",
   "SEC EDGAR",
-  "Corporate Valuation",
+  "Debt-to-Equity Analysis",
   "GAAP",
   "Cash Flow Analysis",
   "Balance Sheet Analysis",
   "Income Statement Analysis",
   "Professional Communication",
-  "AI-assisted Financial Analysis",
+  "Prompt Engineering",
 ] as const;
 
 /** Centers incomplete last rows without stretching cards (3 → 2 → 1 columns). */
@@ -85,7 +78,7 @@ const projectHighlights = [
     src: FINANCIAL_REPORT,
     alt: "First page of the Tesla vs Ford financial reporting analysis",
     caption:
-      "Written investment analysis synthesizing SEC research, ratio trends, and valuation conclusions.",
+      "Written investment analysis synthesizing SEC research, ratio trends, and a buy or hold recommendation.",
   },
   {
     kind: "pdf" as const,
@@ -110,7 +103,7 @@ const downloadItems = [
   {
     title: "Tesla vs Ford Final Report",
     description:
-      "Semester capstone report comparing Tesla and Ford through SEC filings, financial modeling, and ratio-based investment analysis.",
+      "Final report comparing Tesla and Ford through SEC filings, financial modeling, and ratio-based investment analysis.",
     href: FINANCIAL_REPORT,
     icon: "report",
     actionLabel: "Open PDF",
@@ -118,16 +111,16 @@ const downloadItems = [
   {
     title: "Financial Reporting Analysis Workbook",
     description:
-      "Excel model with linked financial statements, ratio calculations, competitor benchmarking, and SEC 10-K analysis.",
+      "Excel workbook with linked financial statements and ratio calculations for Tesla, with Ford as the competitor.",
     href: EXCEL_MODEL,
     icon: "spreadsheet",
     actionLabel: "Download Excel",
     download: true,
   },
   {
-    title: "AI Financial Reflection",
+    title: "Deliverable 2: AI Report",
     description:
-      "Reflection on AI-assisted accounting analysis, prompt engineering, accuracy limits, and professional judgement.",
+      "Assigned prompt-engineering exercise: structured prompts on Tesla vs Ford debt-to-equity and short-term lending, with a written reflection.",
     href: AI_REFLECTION,
     icon: "reflection",
     actionLabel: "Open PDF",
@@ -625,7 +618,7 @@ function ProjectButton({
       target="_blank"
       rel="noopener noreferrer"
       download={download ? true : undefined}
-      className="inline-flex h-12 flex-1 items-center justify-center rounded-full border px-6 text-[15px] font-medium tracking-[-0.01em] text-foreground transition-all duration-300 hover:text-white"
+      className="inline-flex h-12 items-center justify-center rounded-full border px-6 sm:flex-1 text-[15px] font-medium tracking-[-0.01em] text-foreground transition-all duration-300 hover:text-white"
       style={{
         borderColor: `rgba(${ACCENT_RGB}, 0.25)`,
         backgroundColor: `rgba(${ACCENT_RGB}, 0.06)`,
@@ -647,13 +640,7 @@ function ProjectButton({
 }
 
 export default function ACCT1201Page() {
-  const [navScrolled, setNavScrolled] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<GalleryImage | null>(null);
-  const { scrollY } = useScroll();
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setNavScrolled(latest > 40);
-  });
 
   const closeLightbox = useCallback(() => setLightboxImage(null), []);
 
@@ -684,55 +671,7 @@ export default function ACCT1201Page() {
         <div className="ambient-grid absolute inset-0" />
       </div>
 
-      <motion.header
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7, ease: EASE }}
-        className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
-          navScrolled
-            ? "border-b border-border bg-background/60 backdrop-blur-2xl"
-            : "bg-transparent"
-        }`}
-      >
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-8 lg:py-5">
-          <Link
-            href="/"
-            className="text-sm font-semibold tracking-[-0.02em] text-foreground transition-opacity hover:opacity-70"
-          >
-            Lokesh Addagiri
-          </Link>
-
-          <div className="hidden items-center gap-9 md:flex">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className={`text-[13px] transition-colors duration-200 ${
-                  link.label === "Coursework"
-                    ? "text-foreground"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <CoopNewsButton />
-            <ThemeToggle />
-            <button
-              type="button"
-              aria-label="Open menu"
-              className="glass flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full md:hidden"
-            >
-              <span className="block h-[1.5px] w-4 bg-muted" />
-              <span className="block h-[1.5px] w-4 bg-muted" />
-            </button>
-          </div>
-        </nav>
-      </motion.header>
+      <SubpageNav />
 
       <main className="relative z-10">
         <section className="px-6 pt-28 pb-10 lg:px-8 lg:pt-32 lg:pb-12">
@@ -789,7 +728,8 @@ export default function ACCT1201Page() {
               >
                 Analyzing public companies using financial statements, SEC
                 filings, Excel financial modeling, ratio analysis, and
-                professional reporting.
+                professional reporting, plus an exercise in structuring
+                prompts.
               </motion.p>
 
               <motion.div
@@ -805,6 +745,10 @@ export default function ACCT1201Page() {
                     {item}
                   </span>
                 ))}
+              </motion.div>
+
+              <motion.div custom={5} variants={fadeUp}>
+                <CourseLinks slug="acct1201" accent={courseAccent} />
               </motion.div>
             </motion.div>
           </div>
@@ -833,13 +777,12 @@ export default function ACCT1201Page() {
               </p>
               <p className="mt-5 text-[17px] leading-[1.8] text-muted">
                 Across lectures, Excel modeling, SEC EDGAR research, ratio
-                analysis, and written deliverables, I developed the ability to
-                extract meaningful insights from public filings, evaluate
-                corporate performance with discipline, and communicate financial
-                conclusions with clarity. Topics spanned financial statement
-                analysis, corporate reporting, accounting ethics, business
-                decision making, and professional communication, including
-                thoughtful use of AI-assisted financial analysis.
+                analysis, and written deliverables, I practiced reading public
+                filings, comparing companies, and writing up the conclusions.
+                Topics spanned financial statement
+                analysis, corporate reporting, business decision making, and
+                professional communication, including an assigned exercise in
+                structuring prompts.
               </p>
             </div>
           </motion.section>
@@ -890,7 +833,7 @@ export default function ACCT1201Page() {
             <motion.div variants={fadeUp} custom={0}>
               <SectionLabel>Projects</SectionLabel>
               <SectionHeading>
-                From SEC filings to professional financial analysis.
+                From SEC filings to a Tesla vs Ford comparison.
               </SectionHeading>
             </motion.div>
 
@@ -917,15 +860,15 @@ export default function ACCT1201Page() {
                     color: ACCENT_LIGHT,
                   }}
                 >
-                  Featured Semester Project
+                  Featured Project
                 </span>
                 <h3 className="mt-6 text-[clamp(1.75rem,4vw,2.5rem)] font-semibold tracking-[-0.04em] text-foreground">
                   Financial Reporting Analysis: Tesla vs Ford
                 </h3>
                 <p className="mt-5 max-w-3xl text-[18px] leading-[1.75] text-muted">
-                  Semester-long financial analysis comparing Tesla and Ford
-                  using SEC 10-K filings, ratio analysis, financial modeling,
-                  and investment evaluation.
+                  Financial analysis comparing Tesla and Ford, built over about a
+                  month in three deliverables, using SEC 10-K filings, ratio
+                  analysis, and financial modeling.
                 </p>
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                   <ProjectButton href={FINANCIAL_REPORT}>
@@ -943,11 +886,27 @@ export default function ACCT1201Page() {
             initial="hidden"
             whileInView="visible"
             viewport={viewport}
+            variants={fadeUp}
+            custom={0}
+          >
+            <SectionLabel>Team</SectionLabel>
+            <SectionHeading>Built with three classmates.</SectionHeading>
+            <TeamCredits
+              members={courseTeams.acct1201!.members}
+              accent={courseAccent}
+              className="mt-8"
+            />
+          </motion.section>
+
+          <motion.section
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewport}
             variants={staggerContainer}
           >
             <motion.div variants={fadeUp} custom={0}>
               <SectionLabel>Project Highlights</SectionLabel>
-              <SectionHeading>Key visuals from the semester project.</SectionHeading>
+              <SectionHeading>Key visuals from the project.</SectionHeading>
             </motion.div>
 
             <div className="mt-6 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2">
@@ -1056,48 +1015,27 @@ export default function ACCT1201Page() {
                 style={{ backgroundColor: `rgba(${ACCENT_RGB}, 0.08)` }}
               />
               <p className="relative text-[15px] leading-[1.7] text-foreground-secondary">
-                ACCT 1201 reshaped how I think about business information. Before
-                this course, financial statements felt like abstract tables; by
-                the end, they read as structured stories about strategy, risk,
-                and performance. The Tesla vs Ford project was especially
-                formative. It pushed me to move from simply collecting numbers
-                to building an argument grounded in SEC filings, ratio trends,
-                Excel models, and disciplined professional writing.
+                ACCT 1201 changed how I read business information. Before this
+                course, financial statements felt like abstract tables; by the
+                end, they read as accounts of strategy, risk, and performance.
+                The Tesla vs Ford project pushed me to move from collecting
+                numbers to building an argument from SEC filings, ratio trends,
+                and an Excel model.
               </p>
               <p className="relative mt-5 text-[15px] leading-[1.7] text-muted">
-                The course strengthened my analytical thinking, spreadsheet
-                fluency, and confidence in financial decision making. It also
-                clarified the limits of automation: AI can accelerate research
-                and drafting, but accounting still demands judgement,
-                verification, and ethical responsibility. That combination of
-                technical skill and professional communication is what I will
-                carry into co-op experiences, analytics work, and future
-                business leadership.
+                Deliverable 2 was an assigned exercise in structuring prompts.
+                We wrote one prompt, read where its answer was too broad, then
+                rewrote it to be more specific, on debt-to-equity and on
+                whether short-term creditors should lend to Tesla. I carry the
+                spreadsheet skills and that habit of specifying what I am
+                asking into co-op and analytics work.
               </p>
             </motion.div>
           </motion.section>
         </div>
       </main>
 
-      <footer className="relative z-10 border-t border-border px-6 py-12 lg:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 sm:flex-row">
-          <p className="text-[13px] text-muted">
-            © {new Date().getFullYear()} Lokesh Addagiri. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-6">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className="text-[13px] text-muted transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <SubpageFooter />
     </div>
   );
 }

@@ -25,13 +25,6 @@ export type Semester = {
   courses: readonly CourseEntry[];
 };
 
-export type InProgressCourse = {
-  code: string;
-  title: string;
-  description: string;
-  focus: readonly string[];
-};
-
 export type NavFilter = {
   id: string;
   label: string;
@@ -43,79 +36,7 @@ export const navFilters: readonly NavFilter[] = [
   { id: "fall-2025", label: "Fall 2025" },
   { id: "spring-2026", label: "Spring 2026" },
   { id: "summer-i-2026", label: "Summer I" },
-  { id: "in-progress", label: "In Progress" },
-];
-
-export const inProgressCourses: readonly InProgressCourse[] = [
-  {
-    code: "DS 3500",
-    title: "Advanced Programming with Data",
-    description:
-      "Builds on intermediate data programming with emphasis on production-quality software, pipeline architecture, and scalable analytics systems.",
-    focus: [
-      "Software Architecture",
-      "Data Pipelines",
-      "APIs",
-      "Testing",
-      "Scalable Systems",
-      "Data Visualization",
-    ],
-  },
-  {
-    code: "DS 3000",
-    title: "Mathematical Foundations of Artificial Intelligence",
-    description:
-      "Develops the mathematical toolkit underlying modern machine learning and artificial intelligence applications.",
-    focus: [
-      "Linear Algebra",
-      "Probability",
-      "Machine Learning",
-      "AI Mathematics",
-      "Numerical Computing",
-      "Tensor Operations",
-    ],
-  },
-  {
-    code: "CS 3200",
-    title: "Introduction to Databases",
-    description:
-      "Covers relational database design, SQL querying, normalization, and performance considerations for real-world data systems.",
-    focus: [
-      "SQL",
-      "Database Design",
-      "ER Modeling",
-      "Normalization",
-      "Query Optimization",
-      "Stored Procedures",
-    ],
-  },
-  {
-    code: "INTB 1203",
-    title: "International Business and Global Social Responsibility",
-    description:
-      "Examines how firms operate across borders while navigating ethics, corporate social responsibility, and global strategy.",
-    focus: [
-      "Global Markets",
-      "International Strategy",
-      "Ethics",
-      "CSR",
-      "Globalization",
-      "Cross-Cultural Management",
-    ],
-  },
-  {
-    code: "CS 1210",
-    title: "Professional Development for Khoury Co-op",
-    description:
-      "Prepares students for the co-op search through resumes, interviewing, professional communication, and career planning.",
-    focus: [
-      "Resume Development",
-      "Interviewing",
-      "Career Preparation",
-      "Co-op Process",
-      "Professional Communication",
-    ],
-  },
+  { id: "fall-2026", label: "Fall 2026" },
 ];
 
 export const academicSemesters: readonly Semester[] = [
@@ -372,6 +293,84 @@ export const academicSemesters: readonly Semester[] = [
         accent: courseColors.mg4057.accent,
         transferNote: "Completed as MG 4057",
         institutionBadge: "American College of Greece",
+      },
+    ],
+  },
+  {
+    id: "fall-2026",
+    label: "Fall 2026",
+    institution: "Northeastern University",
+    period: "September to December 2026",
+    contextualBadges: ["Boston Campus", "Co-op Preparation"],
+    courses: [
+      {
+        code: "CS 1210",
+        title: "Professional Development for Khoury Co-op",
+        href: "/coursework/cs1210",
+        description:
+          "Resumes, networking, interviewing, and workplace conduct, run alongside a co-op search that ended in a Verisk offer.",
+        skills: [
+          "Resume Writing",
+          "Interviewing",
+          "Networking",
+          "Cover Letters",
+          "Career Planning",
+        ],
+        accent: courseColors.cs1210.accent,
+      },
+      {
+        code: "CS 3200",
+        title: "Introduction to Databases",
+        href: "/coursework/cs3200",
+        description:
+          "Relational modeling, SQL, normalization, and stored programs on MySQL 8, ending in a team study of fund holdings around a Fed rate hike.",
+        skills: [
+          "MySQL",
+          "SQL",
+          "ER Modeling",
+          "Normalization",
+          "Stored Procedures",
+        ],
+        accent: courseColors.cs3200.accent,
+      },
+      {
+        code: "DS 3000",
+        title: "Mathematical Foundations of Artificial Intelligence",
+        href: "/coursework/ds3000",
+        description:
+          "NumPy, Pandas, and regression from first principles, applied to whether Premier League referees favor the home team.",
+        skills: [
+          "NumPy",
+          "Pandas",
+          "Linear Regression",
+          "Poisson Regression",
+          "JSON APIs",
+        ],
+        accent: courseColors.ds3000.accent,
+      },
+      {
+        code: "DS 3500",
+        title: "Advanced Programming with Data",
+        href: "/coursework/ds3500",
+        description:
+          "Config-driven pipelines, FastAPI services, SQLite storage, caching, and tests, ending in a team Spotify genre explorer.",
+        skills: ["FastAPI", "SQLite", "Data Pipelines", "Caching", "Testing"],
+        accent: courseColors.ds3500.accent,
+      },
+      {
+        code: "INTB 1203",
+        title: "International Business and Global Social Responsibility",
+        href: "/coursework/intb1203",
+        description:
+          "Trade, foreign investment, culture, and ethics, applied in a seven-person plan for Costco to enter Chile.",
+        skills: [
+          "Market Entry",
+          "Financial Analysis",
+          "FDI",
+          "Business Ethics",
+          "Global Strategy",
+        ],
+        accent: courseColors.intb1203.accent,
       },
     ],
   },

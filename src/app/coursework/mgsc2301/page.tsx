@@ -1,9 +1,5 @@
 "use client";
 
-import { CoopNewsButton } from "@/components/coop/coop-news-button";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { resumeLinkProps } from "@/lib/profile-links";
-import { subpageNavLinks as navLinks } from "@/lib/site-nav";
 import {
   artifactGridClassName,
   InteractiveArtifactCard,
@@ -12,15 +8,16 @@ import {
   type CourseAccent,
 } from "@/components/coursework/artifact-cards";
 import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useScroll,
-} from "framer-motion";
+  CourseLinks,
+  TeamCredits,
+} from "@/components/coursework/course-credits";
+import { SubpageFooter, SubpageNav } from "@/components/subpage-nav";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { courseColors } from "@/lib/course-colors";
+import { courseTeams } from "@/lib/teams";
 
 /** Analytics dashboard accent: page-local only */
 const ACCENT = courseColors.mgsc2301.accent;
@@ -46,9 +43,9 @@ const skills = [
 ] as const;
 
 const projectHighlights = [
-  "Analyzed 70 SEC program-seasons",
-  "Evaluated athletic department spending from 2020–2024",
-  "Built and interpreted a regression model",
+  "Team of four analyzed 70 SEC program-seasons",
+  "Evaluated athletic department spending from 2020 to 2024",
+  "Built and interpreted a simple linear regression model",
   "Conducted hypothesis testing using t and F statistics",
   "Assessed statistical significance and model fit",
   "Generated business and sports management insights",
@@ -56,9 +53,9 @@ const projectHighlights = [
 
 const keyMetrics = [
   { label: "Program Seasons", value: "70", featured: false },
-  { label: "Largest Athletic Budget", value: "$285M", featured: false },
-  { label: "R²", value: "0.087", featured: false },
-  { label: "P-Value", value: "0.013", featured: true },
+  { label: "Largest Athletic Budget", value: "$285.36M", featured: false },
+  { label: "R²", value: "0.0874", featured: false },
+  { label: "P-Value", value: "0.0130", featured: true },
 ] as const;
 
 const dataInsights = [
@@ -493,13 +490,8 @@ function ImageLightbox({
 }
 
 export default function MGSC2301Page() {
-  const [navScrolled, setNavScrolled] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<GalleryImage | null>(null);
-  const { scrollY } = useScroll();
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setNavScrolled(latest > 40);
-  });
+  const team = courseTeams.mgsc2301;
 
   const closeLightbox = useCallback(() => setLightboxImage(null), []);
 
@@ -533,56 +525,7 @@ export default function MGSC2301Page() {
         />
       </div>
 
-      {/* Navigation */}
-      <motion.header
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7, ease: EASE }}
-        className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
-          navScrolled
-            ? "border-b border-border bg-background/60 backdrop-blur-2xl"
-            : "bg-transparent"
-        }`}
-      >
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-8 lg:py-5">
-          <Link
-            href="/"
-            className="text-sm font-semibold tracking-[-0.02em] text-foreground transition-opacity hover:opacity-70"
-          >
-            Lokesh Addagiri
-          </Link>
-
-          <div className="hidden items-center gap-9 md:flex">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className={`text-[13px] transition-colors duration-200 ${
-                  link.label === "Coursework"
-                    ? "text-foreground"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <CoopNewsButton />
-            <ThemeToggle />
-            <button
-              type="button"
-              aria-label="Open menu"
-              className="glass flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full md:hidden"
-            >
-              <span className="block h-[1.5px] w-4 bg-muted" />
-              <span className="block h-[1.5px] w-4 bg-muted" />
-            </button>
-          </div>
-        </nav>
-      </motion.header>
+      <SubpageNav />
 
       <main className="relative z-10">
         {/* Hero */}
@@ -639,6 +582,10 @@ export default function MGSC2301Page() {
                 Understanding data through statistical analysis, hypothesis
                 testing, and predictive modeling.
               </motion.p>
+
+              <motion.div custom={4} variants={fadeUp}>
+                <CourseLinks slug="mgsc2301" accent={courseAccent} />
+              </motion.div>
             </motion.div>
           </div>
         </section>
@@ -665,8 +612,8 @@ export default function MGSC2301Page() {
                 understanding and hands-on application through SPSS.
               </p>
               <p className="mt-5 text-[17px] leading-[1.8] text-muted">
-                Across lectures, labs, and a capstone regression project, I
-                developed the ability to formulate hypotheses, select appropriate
+                Across online lessons, weekly homework, three proctored exams,
+                and a team regression project, I developed the ability to formulate hypotheses, select appropriate
                 tests, interpret results with confidence, and communicate
                 findings clearly to non-technical audiences.
               </p>
@@ -741,7 +688,7 @@ export default function MGSC2301Page() {
                   color: ACCENT_LIGHT,
                 }}
               >
-                Capstone Project
+                Final Project
               </span>
 
               <h3 className="mt-5 text-2xl font-semibold tracking-[-0.03em] text-foreground">
@@ -749,11 +696,11 @@ export default function MGSC2301Page() {
               </h3>
 
               <p className="mt-4 max-w-3xl text-[17px] leading-[1.75] text-muted">
-                This project investigated whether athletic department spending
-                influences competitive success in SEC football programs. Using
-                data from 70 program-seasons between 2020 and 2024, regression
-                analysis was used to evaluate the relationship between spending
-                and final SEC standings.
+                Our team of four investigated whether athletic department
+                spending predicts final SEC football standings. Using all 70
+                SEC football program-seasons from 2020 to 2024, we ran a simple
+                linear regression of final standing on total athletic
+                spending.
               </p>
 
               <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-2">
@@ -817,6 +764,25 @@ export default function MGSC2301Page() {
               </div>
             </motion.article>
           </motion.section>
+
+          {/* Team */}
+          {team && (
+            <motion.section
+              initial="hidden"
+              whileInView="visible"
+              viewport={viewport}
+              variants={fadeUp}
+              custom={0}
+            >
+              <SectionLabel>Team</SectionLabel>
+              <SectionHeading>Built with three classmates.</SectionHeading>
+              <TeamCredits
+                members={team.members}
+                accent={courseAccent}
+                className="mt-8"
+              />
+            </motion.section>
+          )}
 
           {/* What the data revealed */}
           <motion.section
@@ -1040,6 +1006,12 @@ export default function MGSC2301Page() {
                 money matters, but it is only one piece of a much larger
                 competitive equation.
               </p>
+              <p className="relative mt-4 text-[15px] leading-[1.7] text-muted">
+                One limit our report states: final standing is an ordinal
+                variable (a rank from 1 to 14), while linear regression assumes
+                a continuous one. The linear fit is a first pass, not the last
+                word.
+              </p>
             </motion.div>
           </motion.section>
 
@@ -1186,26 +1158,7 @@ export default function MGSC2301Page() {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-border px-6 py-12 lg:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 sm:flex-row">
-          <p className="text-[13px] text-muted">
-            © {new Date().getFullYear()} Lokesh Addagiri. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-6">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className="text-[13px] text-muted transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <SubpageFooter />
     </div>
   );
 }

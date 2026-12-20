@@ -1,8 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { fadeUp, staggerContainer, viewport } from "@/components/home/motion";
-import { SectionHeader } from "@/components/home/section";
+import { ArrowIcon, SectionHeader } from "@/components/home/section";
 import { activities, EDUCATION, experience, skillGroups } from "@/lib/site-facts";
 
 export function ExperienceSection() {
@@ -52,6 +53,15 @@ export function ExperienceSection() {
                     </li>
                   ))}
                 </ul>
+                {job.href && (
+                  <Link
+                    href={job.href}
+                    className="group/link mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#2997ff] transition-colors hover:text-[#0077ed]"
+                  >
+                    {job.linkLabel ?? "Read more"}
+                    <ArrowIcon />
+                  </Link>
+                )}
               </motion.li>
             ))}
           </motion.ol>

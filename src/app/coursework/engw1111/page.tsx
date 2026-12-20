@@ -1,7 +1,5 @@
 "use client";
 
-import { CoopNewsButton } from "@/components/coop/coop-news-button";
-import { ThemeToggle } from "@/components/theme-toggle";
 import {
   SyllabusHeaderButton,
   type CourseAccent,
@@ -10,14 +8,9 @@ import {
   ENGW1111_STORYMAP_EMBED_URL,
   ENGW1111_STORYMAP_PUBLIC_URL,
 } from "@/lib/engw1111-storymap";
-import { resumeLinkProps } from "@/lib/profile-links";
-import { subpageNavLinks as navLinks } from "@/lib/site-nav";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useScroll,
-} from "framer-motion";
+import { CourseLinks } from "@/components/coursework/course-credits";
+import { SubpageFooter, SubpageNav } from "@/components/subpage-nav";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { courseColors } from "@/lib/course-colors";
@@ -40,8 +33,6 @@ const courseAccent: CourseAccent = {
 };
 
 const SYLLABUS_PDF = "/documents/engw1111-syllabus.pdf";
-
-const COPYRIGHT_YEAR = 2026;
 
 const heroTags = [
   "Professional Writing",
@@ -284,7 +275,7 @@ function StoryMapLaunchFallback() {
         </h3>
         <p className="mt-4 text-[15px] leading-[1.75] text-muted">
           This Knight Lab StoryMap maps Boston&apos;s iconic sports venues
-          (Fenway Park, TD Garden, Gillette Stadium, and more), tracing how
+          (Fenway Park, TD Garden, Matthews Arena, and more), tracing how
           place, history, and culture shape the city&apos;s identity. Launch the
           full interactive experience in a new tab for maps, media, and
           narrative slides.
@@ -442,7 +433,7 @@ function AccentLinkButton({
 }) {
   const isSecondary = variant === "secondary";
   const className =
-    "inline-flex h-12 flex-1 items-center justify-center rounded-full border px-6 text-[15px] font-medium tracking-[-0.01em] text-foreground transition-all duration-300 hover:text-white";
+    "inline-flex h-12 items-center justify-center rounded-full border px-6 sm:flex-1 text-[15px] font-medium tracking-[-0.01em] text-foreground transition-all duration-300 hover:text-white";
 
   const style = {
     borderColor: isSecondary
@@ -509,10 +500,8 @@ function AccentLinkButton({
 }
 
 export default function ENGW1111Page() {
-  const [navScrolled, setNavScrolled] = useState(false);
   const motionReady = useMounted();
   const [storymapFullscreen, setStorymapFullscreen] = useState(false);
-  const { scrollY } = useScroll();
 
   const openStorymapFullscreen = useCallback(() => {
     setStorymapFullscreen(true);
@@ -527,10 +516,6 @@ export default function ENGW1111Page() {
       .getElementById("explore-the-story")
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setNavScrolled(latest > 40);
-  });
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background text-foreground">
@@ -551,57 +536,7 @@ export default function ENGW1111Page() {
         <div className="ambient-grid absolute inset-0" />
       </div>
 
-      <motion.header
-        initial={{ y: -20, opacity: 0 }}
-        animate={
-          motionReady ? { y: 0, opacity: 1 } : { y: -20, opacity: 0 }
-        }
-        transition={{ duration: 0.7, ease: EASE }}
-        className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
-          navScrolled
-            ? "border-b border-border bg-background/60 backdrop-blur-2xl"
-            : "bg-transparent"
-        }`}
-      >
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-8 lg:py-5">
-          <Link
-            href="/"
-            className="text-sm font-semibold tracking-[-0.02em] text-foreground transition-opacity hover:opacity-70"
-          >
-            Lokesh Addagiri
-          </Link>
-
-          <div className="hidden items-center gap-9 md:flex">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className={`text-[13px] transition-colors duration-200 ${
-                  link.label === "Coursework"
-                    ? "text-foreground"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <CoopNewsButton />
-            <ThemeToggle />
-            <button
-              type="button"
-              aria-label="Open menu"
-              className="glass flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full md:hidden"
-            >
-              <span className="block h-[1.5px] w-4 bg-muted" />
-              <span className="block h-[1.5px] w-4 bg-muted" />
-            </button>
-          </div>
-        </nav>
-      </motion.header>
+      <SubpageNav />
 
       <main className="relative z-10">
         <section className="px-6 pt-28 pb-10 lg:px-8 lg:pt-32 lg:pb-12">
@@ -685,6 +620,10 @@ export default function ENGW1111Page() {
                   </span>
                 ))}
               </motion.div>
+
+              <motion.div custom={6} variants={fadeUp}>
+                <CourseLinks slug="engw1111" accent={courseAccent} />
+              </motion.div>
             </motion.div>
           </div>
         </section>
@@ -708,8 +647,8 @@ export default function ENGW1111Page() {
                 communication changes depending on purpose and audience.
               </p>
               <p className="mt-5 text-[17px] leading-[1.8] text-muted">
-                The capstone Knight Lab StoryMap project pushed that work further,
-                combining long-form research, historical analysis, and multimedia
+                The mid-course Knight Lab StoryMap project pushed that work
+                further, combining research, historical analysis, and multimedia
                 storytelling into one interactive narrative about how Boston&apos;s
                 sports spaces shape the city&apos;s identity. Building the project
                 taught me that strong writing extends beyond the page into digital
@@ -803,12 +742,14 @@ export default function ENGW1111Page() {
                 More Than a Game: How Sports Spaces Shape Boston&apos;s Identity
               </h3>
               <p className="mt-6 max-w-3xl text-[17px] leading-[1.8] text-muted">
-                This interactive StoryMap explores how Fenway Park, TD Garden,
-                Gillette Stadium, and other iconic sports locations have
-                influenced Boston&apos;s identity, neighborhoods, history, and
-                culture. Built using Knight Lab StoryMap, the project combines
-                research, writing, geography, historical analysis, and multimedia
-                storytelling into one interactive experience.
+                This interactive StoryMap has six sites: Fenway Park, TD Garden,
+                Matthews Arena, the Huntington Avenue Grounds, the Boston
+                Marathon finish line, and Boston Garden. It explores how these
+                places have shaped Boston&apos;s identity, neighborhoods,
+                history, and culture. Built using Knight Lab StoryMap, the
+                project combines research, writing, geography, historical
+                analysis, and multimedia storytelling into one interactive
+                experience.
               </p>
 
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -938,25 +879,7 @@ export default function ENGW1111Page() {
         </div>
       </main>
 
-      <footer className="relative z-10 border-t border-border px-6 py-12 lg:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 sm:flex-row">
-          <p className="text-[13px] text-muted">
-            © {COPYRIGHT_YEAR} Lokesh Addagiri. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-6">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className="text-[13px] text-muted transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <SubpageFooter />
     </div>
   );
 }

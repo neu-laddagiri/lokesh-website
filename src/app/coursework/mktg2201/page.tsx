@@ -1,15 +1,13 @@
 "use client";
 
-import { CoopNewsButton } from "@/components/coop/coop-news-button";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { resumeLinkProps } from "@/lib/profile-links";
-import { subpageNavLinks as navLinks } from "@/lib/site-nav";
+import { SubpageFooter, SubpageNav } from "@/components/subpage-nav";
 import {
-  motion,
-  AnimatePresence,
-  useMotionValueEvent,
-  useScroll,
-} from "framer-motion";
+  CourseLinks,
+  TeamCredits,
+} from "@/components/coursework/course-credits";
+import { courseTeams } from "@/lib/teams";
+import type { CourseAccent } from "@/components/coursework/artifact-cards";
+import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useState } from "react";
 import { courseColors } from "@/lib/course-colors";
@@ -25,13 +23,18 @@ const ACCENT_RGB = courseColors.mktg2201.rgb;
 const SPOTIFY_RGB = "29, 185, 84";
 const SKY_RGB = "90, 200, 250";
 
-const DOCS = "/documents";
+const courseAccent: CourseAccent = {
+  accent: ACCENT,
+  accentLight: ACCENT_LIGHT,
+  accentRgb: ACCENT_RGB,
+  accentGlow: ACCENT_GLOW,
+};
 
-const COPYRIGHT_YEAR = 2026;
+const DOCS = "/documents";
 
 const courseMeta = [
   { label: "Semester", value: "Spring 2026" },
-  { label: "Professor", value: "D'Amore-McKim School of Business" },
+  { label: "School", value: "D'Amore-McKim School of Business" },
   { label: "Credits", value: "4" },
 ] as const;
 
@@ -100,14 +103,14 @@ const featuredAppleProject = {
   title: "Apple Promotion & Place Strategy",
   badge: "Branding",
   description:
-    "Presented an analysis of Apple's promotion strategy, retail experience, omnichannel distribution, and competitive positioning.",
+    "Presented an analysis of Apple's value proposition, promotion strategy, retail stores, omnichannel distribution, and global competition.",
   file: `${DOCS}/mktg2201-apple-promotion-and-place-strategy.pdf`,
   highlights: [
-    "Final live presentation",
+    "Quiz 2 presentation",
     "Promotion strategy",
     "Distribution strategy",
     "Consumer targeting",
-    "Positioning analysis",
+    "Value proposition",
   ],
 } as const;
 
@@ -118,37 +121,37 @@ const spotifyFeatures = [
   {
     title: "Product Idea",
     description:
-      "AI-powered music compatibility matching integrated directly into Spotify Premium.",
+      "A dating feature inside Spotify Premium that scores compatibility from listening history.",
     icon: "product" as const,
   },
   {
     title: "Target Market",
     description:
-      "Social listeners and friend groups seeking shared discovery experiences.",
+      "Single Gen Z and Millennial music lovers.",
     icon: "target" as const,
   },
   {
     title: "Value Proposition",
     description:
-      "Turn taste overlap into meaningful connection through personalized compatibility scores.",
+      "Shared taste in place of curated profiles, shown as a compatibility score.",
     icon: "value" as const,
   },
   {
     title: "Revenue Model",
     description:
-      "Premium feature adoption, retention lift, and partnership-driven monetization.",
+      "Free with Premium to pull free listeners up to a paid plan, plus optional paid add-ons.",
     icon: "revenue" as const,
   },
   {
     title: "Marketing Strategy",
     description:
-      "Launch sequencing, influencer partnerships, and in-app promotion across the funnel.",
+      "Direct distribution inside the Spotify app with no new download, and a beta test before full investment.",
     icon: "strategy" as const,
   },
   {
     title: "Innovation",
     description:
-      "Ethical AI recommendations, privacy safeguards, and experiential differentiation.",
+      "Listening data no dating app has, weighed against privacy and user-safety risks.",
     icon: "innovation" as const,
   },
 ] as const;
@@ -157,7 +160,7 @@ const SPOTIFY_PDF = `${DOCS}/mktg2201-spotify-match-marketing-strategy.pdf`;
 
 const simulationStats = [
   { label: "Duration", value: "Entire Semester" },
-  { label: "Role", value: "Marketing Strategy Team" },
+  { label: "Team", value: "Two people: Lokesh and Chirag Daas" },
   { label: "Focus", value: "Strategic Decision Making" },
   {
     label: "Topics",
@@ -824,13 +827,7 @@ function SimulationCard({
 }
 
 export default function MKTG2201Page() {
-  const [navScrolled, setNavScrolled] = useState(false);
   const motionReady = useMounted();
-  const { scrollY } = useScroll();
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setNavScrolled(latest > 40);
-  });
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background text-foreground">
@@ -850,57 +847,7 @@ export default function MKTG2201Page() {
         <div className="ambient-grid absolute inset-0" />
       </div>
 
-      <motion.header
-        initial={{ y: -20, opacity: 0 }}
-        animate={
-          motionReady ? { y: 0, opacity: 1 } : { y: -20, opacity: 0 }
-        }
-        transition={{ duration: 0.7, ease: EASE }}
-        className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
-          navScrolled
-            ? "border-b border-border bg-background/60 backdrop-blur-2xl"
-            : "bg-transparent"
-        }`}
-      >
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-8 lg:py-5">
-          <Link
-            href="/"
-            className="text-sm font-semibold tracking-[-0.02em] text-foreground transition-opacity hover:opacity-70"
-          >
-            Lokesh Addagiri
-          </Link>
-
-          <div className="hidden items-center gap-9 md:flex">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className={`text-[13px] transition-colors duration-200 ${
-                  link.label === "Coursework"
-                    ? "text-foreground"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <CoopNewsButton />
-            <ThemeToggle />
-            <button
-              type="button"
-              aria-label="Open menu"
-              className="glass flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full md:hidden"
-            >
-              <span className="block h-[1.5px] w-4 bg-muted" />
-              <span className="block h-[1.5px] w-4 bg-muted" />
-            </button>
-          </div>
-        </nav>
-      </motion.header>
+      <SubpageNav />
 
       <main className="relative z-10">
         <section className="px-6 pt-28 pb-4 lg:px-8 lg:pt-32 lg:pb-6">
@@ -981,6 +928,10 @@ export default function MKTG2201Page() {
                     {tag}
                   </span>
                 ))}
+              </motion.div>
+
+              <motion.div custom={6} variants={fadeUp}>
+                <CourseLinks slug="mktg2201" accent={courseAccent} />
               </motion.div>
 
               <CourseStatsStrip />
@@ -1072,8 +1023,8 @@ export default function MKTG2201Page() {
                 Spotify Match
               </h2>
               <p className="mt-4 max-w-2xl text-[16px] leading-[1.75] text-muted">
-                One of my strongest projects from the course, an AI-powered music
-                compatibility platform designed as a premium Spotify feature.
+                My final exam presentation: a new service idea for Spotify, a
+                music-based dating feature built into Premium.
               </p>
 
             <motion.article
@@ -1117,7 +1068,7 @@ export default function MKTG2201Page() {
                       color: SPOTIFY,
                     }}
                   >
-                    Innovation · Presentation
+                    Final Exam Presentation
                   </span>
 
                   <h3 className="mt-5 text-[clamp(1.75rem,4vw,2.5rem)] font-semibold tracking-[-0.04em] text-foreground">
@@ -1125,11 +1076,11 @@ export default function MKTG2201Page() {
                   </h3>
 
                   <p className="mt-5 text-[16px] leading-[1.8] text-muted">
-                    Developed Spotify Match, an AI-powered music compatibility
-                    platform integrated into Spotify Premium. The project
-                    explored product strategy, market sizing, pricing, SWOT
-                    analysis, positioning, promotion strategy, launch planning,
-                    and ethical considerations.
+                    Developed Spotify Match, a dating feature integrated into
+                    Spotify Premium that matches people by listening history.
+                    The talk covered a SWOT analysis, positioning, the product,
+                    pricing, promotion and distribution, market sizing and a
+                    launch plan, and risks, ethics, and safety.
                   </p>
 
                   <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -1195,7 +1146,7 @@ export default function MKTG2201Page() {
               </SectionHeading>
               <p className="mt-4 max-w-3xl text-[16px] leading-[1.75] text-muted">
                 Participated in a semester-long competitive marketing simulation
-                where our team managed a bicycle company by making strategic
+                where our two-person team managed a bicycle company by making strategic
                 decisions involving pricing, segmentation, product development,
                 advertising, budgeting, distribution, expansion, and competitive
                 positioning while responding to evolving market conditions.
@@ -1278,7 +1229,7 @@ export default function MKTG2201Page() {
                       color: ACCENT_LIGHT,
                     }}
                   >
-                    Simulation Capstone
+                    Simulation Final
                   </span>
                   <ProjectBadge>Final Defense</ProjectBadge>
                 </div>
@@ -1286,8 +1237,8 @@ export default function MKTG2201Page() {
                   Marketing Strategy Defense
                 </h3>
                 <p className="mt-4 max-w-3xl text-[16px] leading-[1.8] text-muted">
-                  Concluded the semester by presenting and defending every
-                  strategic decision in a courtroom-style mock trial titled
+                  Closed the simulation by defending the team&apos;s decisions in a
+                  courtroom-style mock trial titled
                   &ldquo;The People v. Scuderia AddaDaas,&rdquo; using
                   marketing theory, pricing strategy, segmentation,
                   positioning, and simulation performance data.
@@ -1328,28 +1279,26 @@ export default function MKTG2201Page() {
               </div>
             </motion.article>
           </motion.section>
+
+          <motion.section
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewport}
+            variants={fadeUp}
+            custom={0}
+          >
+            <SectionLabel>Team</SectionLabel>
+            <SectionHeading>Simulation run with a partner.</SectionHeading>
+            <TeamCredits
+              members={courseTeams.mktg2201!.members}
+              accent={courseAccent}
+              className="mt-8"
+            />
+          </motion.section>
         </div>
       </main>
 
-      <footer className="relative z-10 border-t border-border px-6 py-12 lg:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 sm:flex-row">
-          <p className="text-[13px] text-muted">
-            © {COPYRIGHT_YEAR} Lokesh Addagiri. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-6">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className="text-[13px] text-muted transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <SubpageFooter />
     </div>
   );
 }

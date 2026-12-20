@@ -1,19 +1,12 @@
 "use client";
 
-import { CoopNewsButton } from "@/components/coop/coop-news-button";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { resumeLinkProps } from "@/lib/profile-links";
-import { subpageNavLinks as navLinks } from "@/lib/site-nav";
+import { SubpageFooter, SubpageNav } from "@/components/subpage-nav";
+import { CourseLinks } from "@/components/coursework/course-credits";
 import {
   SyllabusHeaderButton,
   type CourseAccent,
 } from "@/components/coursework/artifact-cards";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useScroll,
-} from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -38,14 +31,12 @@ const ODYSSEY_IMAGE = "/images/coursework/cs1200/cs1200-khoury-odyssey.png";
 const GITHUB_README_IMAGE =
   "/images/coursework/cs1200/cs1200-github-profile.jpeg";
 
-const COPYRIGHT_YEAR = 2026;
-
 const heroTags = [
   "CS 1200",
   "Khoury College",
   "Git",
   "GitHub",
-  "Software Foundations",
+  "Khoury Odyssey",
 ] as const;
 
 const skills = [
@@ -53,34 +44,34 @@ const skills = [
   "GitHub",
   "Version Control",
   "Markdown",
-  "Software Collaboration",
-  "Developer Workflow",
-  "Repository Management",
-  "Open Source",
-  "Technical Documentation",
+  "Degree Planning",
+  "Course Registration",
+  "Co-op Basics",
+  "Campus Resources",
+  "Khoury Odyssey",
 ] as const;
 
 const odysseyTopics = [
-  "Web Development",
-  "Algorithms",
-  "Data Science",
-  "Cybersecurity",
-  "Swift UI",
+  "How to Computer",
   "Internet Basics",
-  "Threat Modeling",
+  "Version Control",
+  "Intro to Algorithms",
+  "Intro to the Data Science Process",
+  "Intro to Threat Modeling and Social Engineering",
+  "Web Development",
 ] as const;
 
 const courseHighlights = [
-  "Computer Science",
-  "Data Science",
-  "Cybersecurity",
-  "Information Science",
-  "GitHub & version control",
-  "Industry tools",
-  "Campus resources",
-  "Portfolio development",
-  "Khoury Odyssey modules",
-  "Academic & career planning",
+  "Northeastern resources",
+  "Involvement Safari",
+  "NUpath and degree audit",
+  "Domains Trial videos",
+  "Co-op in the first year",
+  "Khoury Odyssey droplets",
+  "Git and GitHub",
+  "Spring 2026 registration",
+  "Up2Us Bystander Intervention",
+  "Mentor TA workshop and 1-on-1",
 ] as const;
 
 const ambientParticles = [
@@ -369,14 +360,8 @@ function AmbientParticles() {
 }
 
 export default function CS1200Page() {
-  const [navScrolled, setNavScrolled] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<GalleryImage | null>(null);
   const motionReady = useMounted();
-  const { scrollY } = useScroll();
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setNavScrolled(latest > 40);
-  });
 
   const closeLightbox = useCallback(() => setLightboxImage(null), []);
 
@@ -424,57 +409,7 @@ export default function CS1200Page() {
         <div className="ambient-grid absolute inset-0" />
       </div>
 
-      <motion.header
-        initial={{ y: -20, opacity: 0 }}
-        animate={
-          motionReady ? { y: 0, opacity: 1 } : { y: -20, opacity: 0 }
-        }
-        transition={{ duration: 0.7, ease: EASE }}
-        className={`fixed top-0 right-0 left-0 z-50 transition-all duration-500 ${
-          navScrolled
-            ? "border-b border-border bg-background/60 backdrop-blur-2xl"
-            : "bg-transparent"
-        }`}
-      >
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-8 lg:py-5">
-          <Link
-            href="/"
-            className="text-sm font-semibold tracking-[-0.02em] text-foreground transition-opacity hover:opacity-70"
-          >
-            Lokesh Addagiri
-          </Link>
-
-          <div className="hidden items-center gap-9 md:flex">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className={`text-[13px] transition-colors duration-200 ${
-                  link.label === "Coursework"
-                    ? "text-foreground"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <CoopNewsButton />
-            <ThemeToggle />
-            <button
-              type="button"
-              aria-label="Open menu"
-              className="glass flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full md:hidden"
-            >
-              <span className="block h-[1.5px] w-4 bg-muted" />
-              <span className="block h-[1.5px] w-4 bg-muted" />
-            </button>
-          </div>
-        </nav>
-      </motion.header>
+      <SubpageNav />
 
       <main className="relative z-10">
         <section className="px-6 pt-28 pb-10 lg:px-8 lg:pt-32 lg:pb-12">
@@ -527,9 +462,9 @@ export default function CS1200Page() {
                 variants={fadeUp}
                 className="mt-6 max-w-3xl text-[clamp(1rem,2vw,1.25rem)] leading-[1.75] text-muted"
               >
-                The course that introduced me to software development, Git,
-                GitHub, professional collaboration, and the Khoury computing
-                community.
+                A first-year seminar on Northeastern and Khoury resources,
+                degree and co-op planning, self-paced Odyssey droplets, and a
+                GitHub submission.
               </motion.p>
 
               <motion.div
@@ -545,6 +480,10 @@ export default function CS1200Page() {
                     {tag}
                   </span>
                 ))}
+              </motion.div>
+
+              <motion.div custom={5} variants={fadeUp}>
+                <CourseLinks slug="cs1200" accent={courseAccent} />
               </motion.div>
             </motion.div>
           </div>
@@ -564,21 +503,15 @@ export default function CS1200Page() {
             </SectionHeading>
             <div className="glass-strong mt-8 rounded-2xl p-6 sm:p-10">
               <p className="text-[17px] leading-[1.8] text-foreground-secondary">
-                Although CS 1200 was a first-year seminar, it became the
-                foundation of my technical workflow. The course was designed to
-                support students entering Khoury and Northeastern, exploring
-                the college&apos;s curriculum, connecting with campus resources,
-                and building early portfolio-ready experience through interactive
-                modules and hands-on projects.
+                CS 1200 is the first-year seminar for students entering Khoury
+                and Northeastern. It covered campus resources, degree planning
+                with NUpath and the degree audit, co-op basics, and
+                Spring 2026 registration, alongside self-paced Odyssey
+                droplets.
               </p>
               <p className="mt-5 text-[17px] leading-[1.8] text-muted">
-                Through asynchronous modules, Odyssey droplets, and GitHub
-                assignments, I learned how professional developers organize work:
-                version control with Git, collaboration through GitHub,
-                repository management, Markdown documentation, open source
-                concepts, and the developer tooling that still shapes every
-                project I build today, from my portfolio to analytics apps and
-                product experiments.
+                For the Version Control droplet I made a GitHub profile and a
+                public repository, and opened and merged a pull request in it.
               </p>
             </div>
           </motion.section>
@@ -629,7 +562,7 @@ export default function CS1200Page() {
             <motion.div variants={fadeUp} custom={0}>
               <SectionLabel>Projects</SectionLabel>
               <SectionHeading>
-                Hands-on work that shaped my developer identity.
+                Odyssey droplets and a GitHub submission.
               </SectionHeading>
             </motion.div>
 
@@ -659,9 +592,10 @@ export default function CS1200Page() {
                   Khoury Odyssey Learning Platform
                 </h3>
                 <p className="mt-4 text-[16px] leading-[1.75] text-muted">
-                  Odyssey introduced modern computing topics through interactive
-                  modules and droplets, a hands-on way to explore Khoury
-                  pathways before committing to a major.
+                  Odyssey droplets are short, self-paced online modules. I
+                  completed How to Computer, Internet Basics, Version Control,
+                  and two droplets each from the Level 1 and Level 2
+                  playlists. Topics in the course included:
                 </p>
                 <ul className="mt-5 space-y-2">
                   {odysseyTopics.map((topic) => (
@@ -696,7 +630,7 @@ export default function CS1200Page() {
                         alt: "Khoury Odyssey learning platform interface",
                         title: "Khoury Odyssey Learning Platform",
                         caption:
-                          "Interactive Odyssey modules covering web development, algorithms, data science, cybersecurity, and more.",
+                          "Khoury Odyssey droplets, including Internet Basics, Version Control, algorithms, and the data science process.",
                       })
                     }
                   >
@@ -730,10 +664,11 @@ export default function CS1200Page() {
                   GitHub Profile README
                 </h3>
                 <p className="mt-4 text-[16px] leading-[1.75] text-muted">
-                  CS 1200 required building a personal GitHub presence, a
-                  profile README that introduces who you are, what you build, and
-                  how you collaborate. This assignment made version control feel
-                  real, not theoretical.
+                  For the Version Control droplet I submitted a personal GitHub
+                  profile and a public repository named after my username,
+                  which GitHub shows as the profile README. In that repository
+                  I opened and merged one pull request, which added a resume
+                  file on a separate branch.
                 </p>
                 <div className="mt-6 flex-1">
                   <VSCodeFrame>
@@ -757,7 +692,7 @@ export default function CS1200Page() {
                         alt: "GitHub profile README screenshot",
                         title: "GitHub Profile README",
                         caption:
-                          "Personal README built as part of CS 1200's version control and GitHub onboarding modules.",
+                          "Profile README from the Version Control droplet submission.",
                       })
                     }
                   >
@@ -803,9 +738,7 @@ export default function CS1200Page() {
                   CS 1200 Syllabus
                 </h3>
                 <p className="relative z-10 mt-3 flex-1 text-[15px] leading-[1.7] text-muted">
-                  Fall 2025 Khoury first-year seminar syllabus covering course
-                  structure, Odyssey modules, GitHub assignments, and campus
-                  resources.
+                  Fall 2025 syllabus for the Khoury first-year seminar.
                 </p>
                 <span
                   className="relative z-10 mt-6 inline-flex h-11 w-full items-center justify-center rounded-full border text-[14px] font-medium tracking-[-0.01em] text-foreground transition-all duration-300 group-hover:text-white"
@@ -829,7 +762,7 @@ export default function CS1200Page() {
           >
             <SectionLabel>Reflection</SectionLabel>
             <SectionHeading>
-              The starting point for every project that followed.
+              What stuck from the course.
             </SectionHeading>
 
             <motion.div
@@ -844,28 +777,14 @@ export default function CS1200Page() {
                 style={{ backgroundColor: `rgba(${ACCENT_RGB}, 0.08)` }}
               />
               <p className="relative text-[15px] leading-[1.7] text-foreground-secondary">
-                CS 1200 became the starting point for every software project
-                that followed. Before this course, I had never committed code,
-                opened a pull request, or thought about how developers present
-                their work publicly. Learning Git and GitHub gave me a repeatable
-                workflow I still use daily: branch, commit, push, document,
-                iterate.
+                The Version Control droplet is where I opened my first pull
+                request on GitHub, on the repository I submitted for the
+                course.
               </p>
               <p className="relative mt-5 text-[15px] leading-[1.7] text-muted">
-                That foundation directly enabled projects like my{" "}
-                <span className="font-medium text-foreground">
-                  Personal Portfolio Website
-                </span>
-                ,{" "}
-                <span className="font-medium text-foreground">
-                  Instagram Wrapped
-                </span>
-                , and{" "}
-                <span className="font-medium text-foreground">CardEdge</span>.
-                . The habits CS 1200 introduced (README-driven development,
-                clean repository structure, and professional technical
-                communication) are not academic exercises. They are the same
-                workflows I rely on every time I ship something new.
+                Most of the course was not code. It was learning what
+                Northeastern and Khoury offer, how my degree and co-op fit
+                together, and how to register for the next semester.
               </p>
             </motion.div>
           </motion.section>
@@ -878,23 +797,20 @@ export default function CS1200Page() {
             custom={0}
           >
             <SectionLabel>Course Highlights</SectionLabel>
-            <SectionHeading>What the syllabus introduced.</SectionHeading>
+            <SectionHeading>What the course covered.</SectionHeading>
 
             <div className="glass-strong mt-8 rounded-2xl p-6 sm:p-10">
               <p className="text-[17px] leading-[1.8] text-foreground-secondary">
-                CS 1200 is an asynchronous first-year seminar designed to
-                support students entering Khoury and Northeastern. Per the
-                syllabus, the course explores Khoury&apos;s curriculum through
-                interactive projects, connects students with academic advisors
-                and campus resources, and builds early portfolio experience
-                through module completion and Odyssey droplets.
+                CS 1200 is an online, asynchronous first-year seminar with
+                three required campus resource commitments: a Mentor TA
+                workshop, a one-on-one meeting with the Mentor TA, and the
+                Up2Us Bystander Intervention session.
               </p>
               <p className="mt-5 text-[17px] leading-[1.8] text-muted">
-                Key learning goals include navigating university resources,
-                understanding foundational differences between computing
-                disciplines, and gaining exposure to modern industry tools,
-                including GitHub assignments such as First Flight, Version
-                Control, and a personal profile README submission.
+                The weekly modules covered logistics, involvement and campus
+                resources, academic planning, the Domains Trial, experiential
+                education, and registration, with Odyssey droplets alongside.
+                There was no final exam.
               </p>
               <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {courseHighlights.map((item) => (
@@ -917,25 +833,7 @@ export default function CS1200Page() {
         </div>
       </main>
 
-      <footer className="relative z-10 border-t border-border px-6 py-12 lg:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 sm:flex-row">
-          <p className="text-[13px] text-muted">
-            © {COPYRIGHT_YEAR} Lokesh Addagiri. All rights reserved.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-6">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                {...(link.label === "Resume" ? resumeLinkProps : {})}
-                className="text-[13px] text-muted transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <SubpageFooter />
     </div>
   );
 }

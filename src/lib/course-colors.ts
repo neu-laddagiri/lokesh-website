@@ -6,7 +6,7 @@
  * where you looked. Northeastern red was doing duty for three separate courses
  * and there were five near-identical blues.
  *
- * The 14 hues below are spaced around the wheel at roughly matched chroma and
+ * The first 14 hues below are spaced around the wheel at roughly matched chroma and
  * lightness, so they read as one family, and they are ordered warm to cool so
  * neighbouring subjects sit near each other: maths and economics warm, the
  * accounting pair green and ochre, computing and data through teal to cyan,
@@ -55,6 +55,24 @@ export const courseColors = {
   mktg2201: { accent: "#E0457B", light: "#F0769F", rgb: "224, 69, 123" },
   /** First Year Seminar. Graphite, for the developer-tooling course. */
   cs1200: { accent: "#64748B", light: "#94A3B8", rgb: "100, 116, 139" },
+
+  /*
+   * Fall 2026. These five sit together on the archive, so they are picked to
+   * be distinct from each other first: lime and gold fill the empty
+   * yellow-green stretch of the wheel, purple sits between the violet and
+   * magenta above, vermilion between red and orange, and stone is the warm
+   * twin of the graphite seminar.
+   */
+  /** Mathematical Foundations of Artificial Intelligence. */
+  ds3000: { accent: "#77B125", light: "#99D742", rgb: "119, 177, 37" },
+  /** Introduction to Databases. */
+  cs3200: { accent: "#D4A514", light: "#EBC447", rgb: "212, 165, 20" },
+  /** Advanced Programming with Data. */
+  ds3500: { accent: "#A23FD0", light: "#C27CE8", rgb: "162, 63, 208" },
+  /** International Business and Global Social Responsibility. */
+  intb1203: { accent: "#E0532F", light: "#F27E5F", rgb: "224, 83, 47" },
+  /** Professional Development for Khoury Co-op. Stone, the co-op prep seminar. */
+  cs1210: { accent: "#8C7B6B", light: "#B5A595", rgb: "140, 123, 107" },
 } as const satisfies Record<string, CourseColor>;
 
 export type CourseSlug = keyof typeof courseColors;
