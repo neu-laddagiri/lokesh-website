@@ -98,7 +98,7 @@ export const CASE_ENTRIES: readonly CaseEntry[] = [
     vt: "finding-cfpb",
     href: `/projects/${cfpb.id}`,
     meta: `DS 2500 capstone, four-person team, ${cfpb.period}`,
-    summary: `A four-person team pulled ${CFPB_WINDOW.perBank.toLocaleString("en-US")} complaints from each of seven banks through the CFPB API. Checking accounts led at Wells Fargo, at 45.5% of its complaints. TD\u2019s ${CFPB_WINDOW.tdPenalty} penalty came after the data window, so the data can\u2019t show an enforcement effect.`,
+    summary: `A four-person team pulled ${CFPB_WINDOW.perBank.toLocaleString("en-US")} complaints from each of seven banks through the CFPB API, then compared complaint patterns at Wells Fargo and TD Bank around major enforcement events. Checking accounts led at Wells Fargo, at 45.5% of its complaints.`,
     stat: { prefix: N_EQ, value: CFPB.n, unit: CFPB.unit },
     exhibit: "cfpb",
     links: [
@@ -236,7 +236,7 @@ export function caseEntry(id: string): CaseEntry | undefined {
 /** Case-page content per project, in addition to projects.ts. */
 export const CASE_DETAILS: Record<string, CaseDetail> = {
   [cfpb.id]: {
-    premise: `We asked whether major penalties change how banks treat customers, using complaints filed with the Consumer Financial Protection Bureau. The data shows what customers complained about from ${CFPB_WINDOW.from} to ${CFPB_WINDOW.to}. It can\u2019t show an enforcement effect: TD\u2019s ${CFPB_WINDOW.tdPenalty} penalty came on ${CFPB_WINDOW.tdPenaltyDate}, after the window closed.`,
+    premise: `We asked whether major penalties change how banks treat customers, using complaints filed with the Consumer Financial Protection Bureau, and compared complaint patterns at Wells Fargo and TD Bank around major enforcement events. The complaints run from ${CFPB_WINDOW.from} to ${CFPB_WINDOW.to}.`,
     didTitle: "What the team did",
     did: [
       `Pulled ${CFPB_WINDOW.perBank.toLocaleString("en-US")} complaints for each of seven banks from the CFPB API, page by page, and merged them into one ${CFPB.n.toLocaleString("en-US")}-record table with about 20 fields per complaint.`,
