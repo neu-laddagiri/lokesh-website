@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { academicSemesters } from "@/lib/coursework-archive";
 import { coursesCompleted, documentsPublished, termsCompleted } from "@/lib/site-facts";
 import { FigureFrame, type Vars } from "./figure-frame";
@@ -89,7 +90,7 @@ export function SourceOfTruth() {
       source={
         <>
           Browse{" "}
-          <a href="/coursework">the coursework archive</a>, where the {documentsPublished} published documents live.
+          <Link href="/coursework">the coursework archive</Link>, where the {documentsPublished} published documents live.
         </>
       }
     >
