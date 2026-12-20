@@ -790,7 +790,15 @@ html[data-scrolled] .site-header__bg {
   color: var(--ink);
   font-weight: 700;
 }
+.li-nval {
+  display: inline-block;
+  min-width: 2.4ch;
+  text-align: right;
+}
 .li-tag {
+  display: inline-block;
+  min-width: 7.2em;
+  text-align: center;
   font-weight: 500;
   font-size: 13px;
   color: var(--estimate);
@@ -885,6 +893,7 @@ html[data-scrolled] .site-header__bg {
   background: var(--rule-strong);
 }
 .li-caption {
+  display: grid;
   margin-top: 8px;
   padding-top: 14px;
   border-top: 1px solid var(--rule);
@@ -894,8 +903,14 @@ html[data-scrolled] .site-header__bg {
   line-height: 1.55;
   color: var(--ink);
   max-width: 40em;
-  min-height: 7.8em;
   text-wrap: pretty;
+}
+.li-caption > p {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+.li-caption > .li-off {
+  visibility: hidden;
 }
 .li-caption strong {
   font-family: var(--font-schibsted), sans-serif;
@@ -915,7 +930,6 @@ html[data-scrolled] .site-header__bg {
 @media (max-width: 767px) {
   .li-caption {
     font-size: 17px;
-    min-height: 10.5em;
   }
 }
 

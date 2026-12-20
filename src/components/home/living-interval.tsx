@@ -208,10 +208,10 @@ export function LivingInterval() {
             <text x={xe} y={CI_Y - 26} textAnchor="middle" className="fig-est">
               {signed(REFEREE.estimate)}
             </text>
-            <text x={xl} y={CI_Y + 34} textAnchor="middle" className="fig-num">
+            <text transform={`translate(${xl} ${CI_Y + 34})`} textAnchor="middle" className="fig-num">
               {fmt(lo)}
             </text>
-            <text x={xh} y={CI_Y + 34} textAnchor="middle" className="fig-num">
+            <text transform={`translate(${xh} ${CI_Y + 34})`} textAnchor="middle" className="fig-num">
               {fmt(hi)}
             </text>
             <text x={v.x0} y={AXIS_Y + 56} className="fig-note">
@@ -227,9 +227,11 @@ export function LivingInterval() {
       <div className="li-controls">
         <label htmlFor={`${uid}-n`} className="li-label">
           <span>Sample size</span>
-          <span className="li-n tnum" aria-hidden>
-            n = {n.toLocaleString("en-US")} matches
-            {!isReal ? <span className="li-tag">{phase === "sweep" ? "counting" : "illustration"}</span> : null}
+          <span className="li-n" aria-hidden>
+            <span className="li-tag" style={{ visibility: isReal ? "hidden" : "visible" }}>
+              {phase === "sweep" ? "counting" : "illustration"}
+            </span>
+            n = <span className="li-nval pnum">{n.toLocaleString("en-US")}</span> matches
           </span>
         </label>
         <div className="li-track">
@@ -262,33 +264,28 @@ export function LivingInterval() {
         </div>
       </div>
 
-      <p className="li-caption" aria-live="polite">
-        {isReal ? (
-          <>
-            <strong>The real result.</strong> At equal fouls, possession, and halftime score, home teams got{" "}
-            {Math.abs(REFEREE.estimate).toFixed(2)} fewer yellow cards per match, but the 95% interval runs from{" "}
-            {signed(REFEREE.lo)} to {signed(REFEREE.hi)}. It crosses zero, so one season can{"\u2019"}t show bias.
-            {phase === "rest" ? (
-              <>
-                {" "}
-                <span className="li-hint">Drag the slider to see what more matches would do.</span>
-              </>
-            ) : null}
-          </>
-        ) : (
-          <>
-            <strong>Illustration, not data.</strong> With {n.toLocaleString("en-US")} matches (
-            {seasons.toFixed(1)} seasons) and the same estimate and spread, the interval would run from {fmt(lo)} to{" "}
-            {fmt(hi)}.{" "}
-            {clears
-              ? `Past about ${N_CLEAR} matches, an effect this size would clear zero.`
-              : `An effect this size needs about ${N_CLEAR} matches to clear zero.`}{" "}
-            <button type="button" className="li-reset" onClick={() => onSlide(N_REAL)}>
-              Back to the real study
-            </button>
-          </>
-        )}
-      </p>
+      {/* Both captions share one grid cell, so the height never jumps between states. */}
+      <div className="li-caption" aria-live="polite">
+        <p className={isReal ? undefined : "li-off"} aria-hidden={!isReal}>
+          <strong>The real result.</strong> At equal fouls, possession, and halftime score, home teams got{" "}
+          {Math.abs(REFEREE.estimate).toFixed(2)} fewer yellow cards per match, but the 95% interval runs from{" "}
+          {signed(REFEREE.lo)} to {signed(REFEREE.hi)}. It crosses zero, so one season can{"\u2019"}t show bias.{" "}
+          <span className="li-hint" style={phase === "rest" ? undefined : { visibility: "hidden" }}>
+            Drag the slider to see what more matches would do.
+          </span>
+        </p>
+        <p className={isReal ? "li-off" : undefined} aria-hidden={isReal}>
+          <strong>Illustration, not data.</strong> With {n.toLocaleString("en-US")} matches (
+          {seasons.toFixed(1)} seasons) and the same estimate and spread, the interval would run from{" "}
+          {fmt(lo)} to {fmt(hi)}.{" "}
+          {clears
+            ? `Past about ${N_CLEAR} matches, an effect this size would clear zero.`
+            : `An effect this size needs about ${N_CLEAR} matches to clear zero.`}{" "}
+          <button type="button" className="li-reset" tabIndex={isReal ? -1 : 0} onClick={() => onSlide(N_REAL)}>
+            Back to the real study
+          </button>
+        </p>
+      </div>
     </div>
   );
 }
