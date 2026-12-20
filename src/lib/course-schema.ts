@@ -422,6 +422,8 @@ export type CourseData = {
   credits?: number;
   /** A category line above the title, such as "Writing and Communication". */
   kicker?: string;
+  /** The page's meta description, for search results and link previews. */
+  metaDescription?: string;
 
   /* Summary */
   /** The line under the title. */

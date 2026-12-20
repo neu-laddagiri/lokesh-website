@@ -1,0 +1,546 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ViewTransition } from "react";
+import type { CourseAccent } from "@/components/coursework/artifact-cards";
+import { TeamCredits } from "@/components/coursework/course-credits";
+import { PdfClickPreview } from "@/components/coursework/pdf-click-preview";
+import { CountUp } from "@/components/motion/count-up";
+import { SplitWords } from "@/components/motion/split-words";
+import { courseColors } from "@/lib/course-colors";
+import { courseLinks, type Instructor } from "@/lib/course-links";
+import {
+  DEFAULT_SECTION_COPY,
+  defaultTeamHeading,
+  type CourseData,
+  type Deliverable,
+  type DeliverableKind,
+  type SectionKey,
+  type WorkItem,
+} from "@/lib/course-schema";
+import { academicSemesters } from "@/lib/coursework-archive";
+import { courseTeams } from "@/lib/teams";
+import { ExhibitFigure } from "./exhibits";
+import "./course.css";
+
+/**
+ * The one template every migrated course renders through (see
+ * docs/course-template.md). Server-rendered; motion comes from CSS keyed on
+ * data-in (the global RevealObserver), SplitWords, and CountUp.
+ */
+
+const KIND_LABEL: Record<DeliverableKind, string> = {
+  report: "Report",
+  slides: "Slides",
+  poster: "Poster",
+  model: "Model",
+  syllabus: "Syllabus",
+  prompt: "Prompt",
+  script: "Script",
+  case: "Case",
+};
+
+function copy(course: CourseData, key: SectionKey) {
+  return { ...DEFAULT_SECTION_COPY[key], ...course.headings?.[key] };
+}
+
+/** Ink or white on the course colour, whichever reads better. */
+function onAccent(hex: string): string {
+  const n = parseInt(hex.replace("#", ""), 16);
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  const L = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  const vsWhite = 1.05 / (L + 0.05);
+  const vsInk = (L + 0.05) / (0.0109 + 0.05);
+  return vsWhite >= vsInk ? "#ffffff" : "#16191d";
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.round(bytes / 1024)} KB`;
+}
+
+function instructorLine(list: readonly Instructor[]) {
+  return list.map((person, i) => (
+    <span key={person.name}>
+      <a href={person.href} target="_blank" rel="noopener noreferrer">
+        {person.name}
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+      {person.note ? ` (${person.note})` : ""}
+      {i < list.length - 2 ? ", " : i === list.length - 2 ? " and " : ""}
+    </span>
+  ));
+}
+
+/** Prev and next courses in archive order. */
+function neighbours(slug: string) {
+  const all = academicSemesters.flatMap((t) => t.courses.map((c) => ({ ...c, term: t.label })));
+  const i = all.findIndex((c) => c.href === `/coursework/${slug}`);
+  return { prev: i > 0 ? all[i - 1] : null, next: i >= 0 && i < all.length - 1 ? all[i + 1] : null };
+}
+
+function DocLink({ doc }: { doc: Deliverable }) {
+  return (
+    <a href={doc.href} target="_blank" rel="noopener noreferrer" className="crs-doclink">
+      {doc.title}
+      <span className="sr-only"> (PDF, opens in a new tab)</span>
+    </a>
+  );
+}
+
+function WorkBlock({ item, children, docs }: { item: WorkItem; children?: React.ReactNode; docs: Map<string, Deliverable> }) {
+  const files = (item.deliverables ?? []).map((id) => docs.get(id)).filter(Boolean) as Deliverable[];
+  return (
+    <li className="crs-work-item" data-reveal="">
+      <p className="crs-work-meta">
+        {[item.code, item.badge, item.tag].filter(Boolean).join(", ")}
+      </p>
+      <h3 className="crs-work-title">{item.headline ?? item.title}</h3>
+      <p className="crs-work-desc">{item.description}</p>
+      {item.highlights?.length ? (
+        <ul className="crs-bullets">
+          {item.highlights.map((h) => (
+            <li key={h}>{h}</li>
+          ))}
+        </ul>
+      ) : null}
+      {item.facts?.length ? (
+        <dl className="crs-facts">
+          {item.facts.map((f) => (
+            <div key={f.label}>
+              <dt>{f.label}</dt>
+              <dd>{Array.isArray(f.value) ? f.value.join(", ") : f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {children}
+      {files.length ? (
+        <p className="crs-work-files">
+          {files.map((d) => (
+            <DocLink key={d.id} doc={d} />
+          ))}
+        </p>
+      ) : null}
+    </li>
+  );
+}
+
+export function CoursePage({ course }: { course: CourseData }) {
+  const colors = courseColors[course.slug];
+  const accent: CourseAccent = {
+    accent: colors.accent,
+    accentLight: colors.light,
+    accentRgb: colors.rgb,
+    accentGlow: `rgba(${colors.rgb}, 0.25)`,
+  };
+  const ink = onAccent(colors.accent);
+  const term = academicSemesters.find((t) => t.id === course.term);
+  const links = courseLinks[course.refs.instructors];
+  const instructors: readonly Instructor[] = links.instructors;
+  const catalog = "catalog" in links ? links.catalog : undefined;
+  const team = course.refs.team ? courseTeams[course.refs.team] : undefined;
+  const docs = new Map(course.deliverables.map((d) => [d.id, d]));
+  const mine = course.deliverables.filter((d) => d.authorship === "mine");
+  const f = course.featured;
+  const { prev, next } = neighbours(course.slug);
+  const topWork = (course.work ?? []).filter((w) => !w.parent);
+  const children = (parent: string) => (course.work ?? []).filter((w) => w.parent === parent);
+  const stats = course.stats ?? [];
+
+  return (
+    <main className="crs" style={{ "--c": colors.accent, "--c-ink": ink, "--c-rgb": colors.rgb } as React.CSSProperties}>
+      {/* Hero */}
+      <header className="crs-hero wrap">
+        <div className="crs-badge" aria-hidden>
+          <ViewTransition name={`course-${course.slug}`} share="morph">
+            <span className="crs-badge-code">{course.code}</span>
+          </ViewTransition>
+          <span className="crs-badge-term">{term?.label}</span>
+        </div>
+        <div className="crs-hero-copy">
+          <p className="crs-kicker">
+            <Link href="/coursework" transitionTypes={["nav-back"]}>
+              Coursework
+            </Link>
+            <span aria-hidden> / </span>
+            <span>{course.code}</span>
+            {course.transferNote ? <span>, {course.transferNote}</span> : null}
+          </p>
+          <h1 className="crs-title">{course.title}</h1>
+          <p className="crs-summary">{course.summary}</p>
+          <p className="crs-meta">
+            {term ? <span>{term.label}</span> : null}
+            <span>{course.institution ?? term?.institution}</span>
+            {instructors.length ? (
+              <span>
+                Taught by{" "}
+                {instructorLine(instructors)}
+              </span>
+            ) : null}
+            {catalog ? (
+              <a href={catalog.href} target="_blank" rel="noopener noreferrer">
+                {catalog.label}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : null}
+          </p>
+          {course.tags?.length ? (
+            <ul className="crs-tags" aria-label="Tools and topics">
+              {course.tags.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </header>
+
+      {stats.length ? (
+        <section className="wrap" aria-label="Course figures">
+          <dl className="crs-stats">
+            {stats.map((s) => {
+              const n = Number(s.value.replace(/[^0-9.]/g, ""));
+              const plain = /^\d[\d,]*$/.test(s.value);
+              return (
+                <div key={s.label}>
+                  <dt>{s.label}</dt>
+                  <dd>{plain && Number.isFinite(n) ? <CountUp value={n} /> : s.value}</dd>
+                </div>
+              );
+            })}
+          </dl>
+        </section>
+      ) : null}
+
+      {/* Featured project */}
+      {f ? (
+        <section className="section-pad wrap" aria-labelledby="crs-featured">
+          <header className="section-head">
+            <div>
+              <p className="crs-label">
+                {copy(course, "featured").label}: {f.badge}, {f.title}
+              </p>
+              <SplitWords as="h2" id="crs-featured" className="section-title" text={f.actionTitle ?? f.headline ?? f.title} />
+            </div>
+            {f.question ? <p className="section-intro">{f.question}</p> : null}
+          </header>
+
+          <div className="crs-featured">
+            <div className="crs-prose">
+              {f.situation.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+              {f.role.length ? (
+                <>
+                  <h3 className="crs-h3">My part</h3>
+                  <ul className="crs-bullets">
+                    {f.role.map((r) => (
+                      <li key={r}>{r}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+            </div>
+            {f.keyNumbers?.length ? (
+              <dl className="crs-keynums">
+                {f.keyNumbers.map((k) => {
+                  const n = Number(k.value.replace(/,/g, ""));
+                  return (
+                    <div key={k.label}>
+                      <dt>{k.label}</dt>
+                      <dd>{/^\d[\d,]*$/.test(k.value) && Number.isFinite(n) ? <CountUp value={n} /> : k.value}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            ) : null}
+          </div>
+
+          {f.exhibits?.length ? (
+            <div className="crs-exhibits">
+              {f.exhibits.map((e) => (
+                <ExhibitFigure key={e.id} exhibit={e} />
+              ))}
+            </div>
+          ) : null}
+
+          {f.facets?.length ? (
+            <ul className="crs-facets">
+              {f.facets.map((fa) => (
+                <li key={fa.title} data-reveal="">
+                  <h3 className="crs-h3">{fa.title}</h3>
+                  <p>{fa.body}</p>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          {f.findings?.length ? (
+            <ol className="crs-findings">
+              {f.findings.map((fi) => (
+                <li key={fi.body}>
+                  {fi.title ? <h3 className="crs-h3">{fi.title}</h3> : null}
+                  <p>{fi.body}</p>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+
+          {f.result ? (
+            <div className="crs-result" data-reveal="">
+              <p className="crs-label">What it adds up to</p>
+              <p>{f.result}</p>
+            </div>
+          ) : null}
+
+          {f.links?.length ? (
+            <p className="crs-actions">
+              {f.links.map((l) => {
+                const href = l.deliverable ? docs.get(l.deliverable)?.href : l.href;
+                if (!href) return null;
+                return (
+                  <a key={l.label} href={href} target="_blank" rel="noopener noreferrer" className="btn-primary press crs-btn">
+                    {l.label}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                );
+              })}
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
+      {/* Team */}
+      {team ? (
+        <section className="section-pad wrap" aria-labelledby="crs-team">
+          <header className="section-head">
+            <h2 id="crs-team" className="section-title">
+              {copy(course, "team").heading ?? defaultTeamHeading(team.members.length)}
+            </h2>
+            <p className="section-intro">{team.project}</p>
+          </header>
+          <TeamCredits members={team.members} accent={accent} className="crs-team" />
+        </section>
+      ) : null}
+
+      {/* About */}
+      {course.about ? (
+        <section className="section-pad wrap" aria-labelledby="crs-about">
+          <header className="section-head">
+            <h2 id="crs-about" className="section-title">
+              {course.about.heading ?? copy(course, "about").heading ?? "About the course"}
+            </h2>
+          </header>
+          <div className="crs-prose crs-prose-wide">
+            {course.about.paragraphs.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* Topics */}
+      {course.topics?.length ? (
+        <section className="section-pad wrap" aria-labelledby="crs-topics">
+          <header className="section-head">
+            <h2 id="crs-topics" className="section-title">
+              {copy(course, "topics").heading ?? "What the course covered"}
+            </h2>
+          </header>
+          <ul className="crs-topics">
+            {course.topics.map((t, i) => (
+              <li key={t.title} data-reveal="" style={{ transitionDelay: `${Math.min(i, 5) * 50}ms` }}>
+                <h3 className="crs-h3">{t.title}</h3>
+                <p>{t.body}</p>
+              </li>
+            ))}
+          </ul>
+          {course.skills.length ? (
+            <ul className="crs-tags crs-skills" aria-label="Skills">
+              {course.skills.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      ) : null}
+
+      {/* Work */}
+      {topWork.length ? (
+        <section className="section-pad wrap" aria-labelledby="crs-work">
+          <header className="section-head">
+            <h2 id="crs-work" className="section-title">
+              {copy(course, "work").heading ?? "The work"}
+            </h2>
+            {copy(course, "work").intro ? <p className="section-intro">{copy(course, "work").intro}</p> : null}
+          </header>
+          <ul className="crs-work">
+            {topWork.map((item) => {
+              const kids = children(item.id);
+              return (
+                <WorkBlock key={item.id} item={item} docs={docs}>
+                  {kids.length ? (
+                    <ol className="crs-timeline">
+                      {kids.map((k) => (
+                        <li key={k.id}>
+                          <p className="crs-work-meta">{k.phase ?? k.badge}</p>
+                          <p className="crs-timeline-title">{k.title}</p>
+                          <p className="crs-work-desc">{k.description}</p>
+                          {(k.deliverables ?? []).length ? (
+                            <p className="crs-work-files">
+                              {(k.deliverables ?? []).map((id) => {
+                                const d = docs.get(id);
+                                return d ? <DocLink key={id} doc={d} /> : null;
+                              })}
+                            </p>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ol>
+                  ) : null}
+                </WorkBlock>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      {/* Gallery */}
+      {course.gallery?.length ? (
+        <section className="section-pad wrap" aria-labelledby="crs-gallery">
+          <header className="section-head">
+            <h2 id="crs-gallery" className="section-title">
+              {copy(course, "gallery").heading ?? "Preview"}
+            </h2>
+          </header>
+          <ul className="crs-gallery">
+            {course.gallery.map((g) => (
+              <li key={g.src} data-reveal="" data-orientation={g.orientation ?? "landscape"}>
+                <a href={g.src} target="_blank" rel="noopener noreferrer" className="crs-gallery-link">
+                  <Image src={g.src} alt={g.alt} width={1200} height={800} sizes="(max-width: 767px) 100vw, 50vw" />
+                  <span className="sr-only"> (opens the full image)</span>
+                </a>
+                {g.title || g.caption ? (
+                  <p className="crs-gallery-cap">
+                    {g.title ? <strong>{g.title}. </strong> : null}
+                    {g.caption}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {/* Documents */}
+      {course.deliverables.length ? (
+        <section className="section-pad wrap" aria-labelledby="crs-docs">
+          <header className="section-head">
+            <h2 id="crs-docs" className="section-title">
+              {copy(course, "documents").heading ?? "Documents"}
+            </h2>
+            <p className="section-intro">
+              {mine.length} {mine.length === 1 ? "file" : "files"} I submitted
+              {course.deliverables.length > mine.length ? ", plus the course material they answer" : ""}. Each opens
+              in a new tab.
+            </p>
+          </header>
+          <div className="crs-table-wrap">
+            <table className="crs-table">
+              <thead>
+                <tr>
+                  <th scope="col">Document</th>
+                  <th scope="col">Type</th>
+                  <th scope="col" className="crs-num">
+                    Pages
+                  </th>
+                  <th scope="col" className="crs-num">
+                    Size
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {course.deliverables.map((d) => (
+                  <tr key={d.id}>
+                    <td>
+                      <DocLink doc={d} />
+                      {d.description ? <span className="crs-doc-desc">{d.description}</span> : null}
+                      {d.authorship === "instructor" ? <span className="crs-doc-desc">Course material</span> : null}
+                    </td>
+                    <td>{KIND_LABEL[d.kind]}</td>
+                    <td className="crs-num pnum">{d.pages ?? ""}</td>
+                    <td className="crs-num pnum">{d.sizeBytes ? formatBytes(d.sizeBytes) : ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {course.embeds?.some((e) => e.kind === "pdf") ? (
+            <ul className="crs-previews">
+              {course.embeds.map((e) => {
+                if (e.kind !== "pdf") return null;
+                const d = docs.get(e.deliverable);
+                if (!d) return null;
+                return (
+                  <li key={e.deliverable} className="crs-preview">
+                    <PdfClickPreview src={d.href} title={e.title ?? `Preview of ${d.title}`} label={d.title} />
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+        </section>
+      ) : null}
+
+      {/* Reflection */}
+      {course.reflection ? (
+        <section className="section-pad wrap" aria-labelledby="crs-reflection">
+          <header className="section-head">
+            <h2 id="crs-reflection" className="section-title">
+              {course.reflection.heading ?? copy(course, "reflection").heading ?? "Looking back"}
+            </h2>
+          </header>
+          <div className="crs-prose crs-prose-wide">
+            {course.reflection.paragraphs.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+          {course.reflection.points?.length ? (
+            <ul className="crs-topics">
+              {course.reflection.points.map((p) => (
+                <li key={p.title}>
+                  <h3 className="crs-h3">{p.title}</h3>
+                  <p>{p.body}</p>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      ) : null}
+
+      {/* Prev / next */}
+      <nav className="crs-pager wrap" aria-label="More courses">
+        {prev ? (
+          <Link href={prev.href} transitionTypes={["nav-back"]} className="crs-pager-link">
+            <span className="crs-pager-dir">Previous course</span>
+            <span className="crs-pager-name">
+              {prev.code}: {prev.title}
+            </span>
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <Link href={next.href} transitionTypes={["nav-forward"]} className="crs-pager-link crs-pager-next">
+            <span className="crs-pager-dir">Next course</span>
+            <span className="crs-pager-name">
+              {next.code}: {next.title}
+            </span>
+          </Link>
+        ) : null}
+      </nav>
+    </main>
+  );
+}

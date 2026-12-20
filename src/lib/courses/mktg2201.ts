@@ -21,6 +21,8 @@ export const mktg2201 = {
   school: "D'Amore-McKim School of Business",
   credits: 4,
 
+  metaDescription:
+    "Marketing coursework covering strategy, consumer behavior, branding, digital marketing, the Spotify Match innovation project, and a semester-long competitive marketing simulation.",
   summary:
     "This course explored marketing strategy, consumer behavior, branding, positioning, pricing, promotion, digital marketing, product strategy, and marketing simulations through presentations, case studies, and applied projects.",
 

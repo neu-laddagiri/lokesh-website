@@ -18,6 +18,8 @@ export const cs3200 = {
   title: "Introduction to Databases",
   term: "fall-2026",
 
+  metaDescription:
+    "Database design and SQL on MySQL 8, a gene-disease research poster, and Rate Shifts, a six-person study of how ten funds moved around the September 2026 Fed rate hike.",
   summary:
     "Database design and SQL on MySQL 8: querying, ER modeling, normalization, stored programs, and a team database project.",
   tags: ["MySQL 8", "SQL", "ER Modeling", "Stored Programs", "Team Project"],
