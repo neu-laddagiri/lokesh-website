@@ -2,6 +2,7 @@ import type { CourseSlug } from "@/lib/course-colors";
 import type { CourseData } from "@/lib/course-schema";
 import { acct1201 } from "./acct1201";
 import { cs1200 } from "./cs1200";
+import { cs1800 } from "./cs1800";
 import { cs3200 } from "./cs3200";
 import { ds3000 } from "./ds3000";
 import { math1231 } from "./math1231";
@@ -17,6 +18,7 @@ import { mktg2201 } from "./mktg2201";
 export const courses = {
   acct1201,
   cs1200,
+  cs1800,
   cs3200,
   ds3000,
   math1231,
