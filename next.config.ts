@@ -1,8 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   reactCompiler: true,
+  experimental: {
+    // React's <ViewTransition> for route changes and shared-element morphs.
+    viewTransition: true,
+  },
 };
 
 export default nextConfig;

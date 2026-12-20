@@ -1,0 +1,119 @@
+import { academicSemesters } from "@/lib/coursework-archive";
+import { COURSE_ROWS } from "@/lib/lab/course-rows";
+import { PROFILE_LINKS } from "@/lib/profile-links";
+import { projects } from "@/lib/projects";
+import { EMAIL } from "@/lib/site-facts";
+
+export type SearchGroup = "Pages" | "Projects" | "Courses" | "Documents" | "Elsewhere" | "Actions";
+
+export type SearchItem = {
+  id: string;
+  title: string;
+  group: SearchGroup;
+  /** Shown under the title, and searched. */
+  hint?: string;
+  href?: string;
+  external?: boolean;
+  action?: "copy-email" | "toggle-theme";
+  keywords?: string;
+};
+
+const pages: SearchItem[] = [
+  { id: "p-home", title: "Home", group: "Pages", href: "/", hint: "Findings, work, courses, contact" },
+  { id: "p-projects", title: "Projects", group: "Pages", href: "/projects", hint: "Every project, with reports" },
+  { id: "p-coursework", title: "Coursework", group: "Pages", href: "/coursework", hint: "19 courses and their documents" },
+  { id: "p-fbc", title: "Consulting: the FBC case study", group: "Pages", href: "/fbc", hint: "Rifflect expansion strategy", keywords: "financial business club rifflect technology consultant project manager" },
+  { id: "p-greece", title: "Greece 2026", group: "Pages", href: "/greece-2026", hint: "Study abroad in Athens, with the flight map", keywords: "athens acg study abroad flights travel" },
+  { id: "p-work", title: "Work and experience", group: "Pages", href: "/#work", keywords: "verisk co-op experience jobs referee" },
+  { id: "p-contact", title: "Contact", group: "Pages", href: "/#contact", keywords: "email reach hire" },
+];
+
+const projectItems: SearchItem[] = projects.map((p) => ({
+  id: `pr-${p.id}`,
+  title: p.name,
+  group: "Projects",
+  hint: p.premise,
+  href: `/projects#${p.id}`,
+  keywords: `${p.role} ${p.period} ${p.stack.join(" ")}`,
+}));
+
+const courseItems: SearchItem[] = academicSemesters.flatMap((term) =>
+  term.courses.map((c) => ({
+    id: `c-${c.code}`,
+    title: `${c.code}: ${c.title}`,
+    group: "Courses" as const,
+    hint: `${term.label}${COURSE_ROWS[c.code]?.made ? `. ${COURSE_ROWS[c.code].made}` : ""}`,
+    href: c.href,
+    keywords: c.skills.join(" "),
+  })),
+);
+
+const seen = new Set<string>();
+const documentItems: SearchItem[] = [];
+for (const [code, row] of Object.entries(COURSE_ROWS)) {
+  for (const doc of row.docs) {
+    if (seen.has(doc.href)) continue;
+    seen.add(doc.href);
+    documentItems.push({
+      id: `d-${doc.href}`,
+      title: `${code} ${doc.label.toLowerCase()} (PDF)`,
+      group: "Documents",
+      hint: row.made,
+      href: doc.href,
+      external: true,
+    });
+  }
+}
+for (const p of projects) {
+  for (const link of p.links) {
+    if (!link.href.endsWith(".pdf") || seen.has(link.href)) continue;
+    seen.add(link.href);
+    documentItems.push({
+      id: `d-${link.href}`,
+      title: `${p.name}: ${link.label.toLowerCase()} (PDF)`,
+      group: "Documents",
+      href: link.href,
+      external: true,
+    });
+  }
+}
+
+const elsewhere: SearchItem[] = [
+  { id: "e-resume", title: "Resume (PDF)", group: "Elsewhere", href: PROFILE_LINKS.resume, external: true, keywords: "cv" },
+  { id: "e-linkedin", title: "LinkedIn", group: "Elsewhere", href: PROFILE_LINKS.linkedin, external: true },
+  { id: "e-github", title: "GitHub", group: "Elsewhere", href: PROFILE_LINKS.github, external: true, keywords: "code repositories" },
+  { id: "e-email", title: "Email me", group: "Elsewhere", href: `mailto:${EMAIL}`, hint: EMAIL, external: true },
+];
+
+const actions: SearchItem[] = [
+  { id: "a-copy", title: "Copy my email address", group: "Actions", action: "copy-email", hint: EMAIL },
+  { id: "a-theme", title: "Switch light or dark theme", group: "Actions", action: "toggle-theme", keywords: "dark mode light mode" },
+];
+
+export const SEARCH_ITEMS: readonly SearchItem[] = [
+  ...pages,
+  ...projectItems,
+  ...courseItems,
+  ...documentItems,
+  ...elsewhere,
+  ...actions,
+];
+
+/** Every query word must appear; titles that start with the query rank first. */
+export function searchItems(query: string, items: readonly SearchItem[] = SEARCH_ITEMS): SearchItem[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return items.filter((i) => i.group !== "Documents" && i.group !== "Courses").slice(0, 14);
+  const words = q.split(/\s+/);
+  const scored: { item: SearchItem; score: number }[] = [];
+  for (const item of items) {
+    const title = item.title.toLowerCase();
+    const hay = `${title} ${item.hint ?? ""} ${item.keywords ?? ""} ${item.group}`.toLowerCase();
+    if (!words.every((w) => hay.includes(w))) continue;
+    let score = 0;
+    if (title.startsWith(q)) score += 6;
+    if (title.includes(q)) score += 3;
+    for (const w of words) if (title.includes(w)) score += 1;
+    scored.push({ item, score });
+  }
+  return scored.sort((a, b) => b.score - a.score).slice(0, 30).map((s) => s.item);
+}
