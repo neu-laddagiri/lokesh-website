@@ -43,17 +43,35 @@ function copy(course: CourseData, key: SectionKey) {
   return { ...DEFAULT_SECTION_COPY[key], ...course.headings?.[key] };
 }
 
-/** Ink or white on the course colour, whichever reads better. */
-function onAccent(hex: string): string {
-  const n = parseInt(hex.replace("#", ""), 16);
-  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+function luminance(rgb: readonly number[]): number {
+  const ch = rgb.map((v) => {
     const c = v / 255;
     return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
   });
-  const L = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+}
+
+const INK_L = luminance([0x16, 0x19, 0x1d]);
+
+/**
+ * The badge's fill and text. Ink or white on the course colour, whichever
+ * reads better; if neither reaches 4.5:1 (a few mid-tone hues), the fill
+ * darkens just enough for white text to pass. The course colour itself is
+ * unchanged everywhere else.
+ */
+function badgeColors(hex: string): { fill: string; text: string } {
+  const n = parseInt(hex.replace("#", ""), 16);
+  let rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const L = luminance(rgb);
   const vsWhite = 1.05 / (L + 0.05);
-  const vsInk = (L + 0.05) / (0.0109 + 0.05);
-  return vsWhite >= vsInk ? "#ffffff" : "#16191d";
+  const vsInk = (L + 0.05) / (INK_L + 0.05);
+  if (vsInk >= 4.5 && vsInk >= vsWhite) return { fill: hex, text: "#16191d" };
+  if (vsWhite >= 4.5) return { fill: hex, text: "#ffffff" };
+  for (let k = 0.96; k > 0.4; k -= 0.04) {
+    rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v * k));
+    if (1.05 / (luminance(rgb) + 0.05) >= 4.6) break;
+  }
+  return { fill: `rgb(${rgb.join(", ")})`, text: "#ffffff" };
 }
 
 function formatBytes(bytes: number): string {
@@ -136,7 +154,7 @@ export function CoursePage({ course }: { course: CourseData }) {
     accentRgb: colors.rgb,
     accentGlow: `rgba(${colors.rgb}, 0.25)`,
   };
-  const ink = onAccent(colors.accent);
+  const badge = badgeColors(colors.accent);
   const term = academicSemesters.find((t) => t.id === course.term);
   const links = courseLinks[course.refs.instructors];
   const instructors: readonly Instructor[] = links.instructors;
@@ -151,7 +169,14 @@ export function CoursePage({ course }: { course: CourseData }) {
   const stats = course.stats ?? [];
 
   return (
-    <main className="crs" style={{ "--c": colors.accent, "--c-ink": ink, "--c-rgb": colors.rgb } as React.CSSProperties}>
+    <main className="crs" style={
+        {
+          "--c": colors.accent,
+          "--c-rgb": colors.rgb,
+          "--c-badge": badge.fill,
+          "--c-ink": badge.text,
+        } as React.CSSProperties
+      }>
       {/* Hero */}
       <header className="crs-hero wrap">
         <div className="crs-badge" aria-hidden>

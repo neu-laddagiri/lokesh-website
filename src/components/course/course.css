@@ -6,6 +6,9 @@
 .crs a {
   color: inherit;
 }
+.crs a.btn-primary {
+  color: var(--on-estimate);
+}
 
 /* Hero */
 .crs-hero {
@@ -23,7 +26,7 @@
   aspect-ratio: 1;
   padding: 20px;
   border-radius: 12px;
-  background: var(--c);
+  background: var(--c-badge, var(--c));
   color: var(--c-ink);
   overflow: hidden;
   animation: crs-badge-in 700ms var(--ease-out) both;
@@ -47,7 +50,6 @@
 .crs-badge-term {
   font-size: 14px;
   font-weight: 500;
-  opacity: 0.9;
 }
 @keyframes crs-badge-in {
   from {
@@ -518,12 +520,13 @@
   list-style: none;
 }
 .crs-preview {
+  /* A dark viewer tray in both themes: the PDF preview card is drawn for it. */
   height: 300px;
   overflow: hidden;
   border-radius: 12px;
-  border: 1px solid var(--rule);
-  background: var(--paper-2);
-  color: var(--graphite);
+  border: 1px solid #2d3236;
+  background: #16191d;
+  color: #a5acb3;
 }
 
 /* Pager */

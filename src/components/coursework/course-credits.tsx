@@ -137,7 +137,8 @@ function TeammateCard({
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold tracking-[0.02em]"
         style={{
           backgroundColor: `rgba(${accent.accentRgb}, 0.14)`,
-          color: accent.accentLight,
+          // Ink on the tint reads in both themes; the light accent did not.
+          color: "var(--ink)",
           boxShadow: `inset 0 0 0 1px rgba(${accent.accentRgb}, 0.3)`,
         }}
         aria-hidden
