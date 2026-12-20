@@ -115,7 +115,7 @@ function Hero() {
         <figure className="figure">
           <h2>Home team yellow cards per match, compared with away</h2>
           <p className="fig-sub">
-            At equal {REFEREE.heldConstant}. {REFEREE.season}, n = {REFEREE.n} {REFEREE.unit}.
+            At equal {REFEREE.heldConstant}. {REFEREE.season},{" "}<span className="whitespace-nowrap">n = {REFEREE.n}</span> {REFEREE.unit}.
           </p>
           <IntervalChart
             estimate={REFEREE.estimate}
