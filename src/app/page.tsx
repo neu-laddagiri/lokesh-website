@@ -51,11 +51,11 @@ const startYear = COOP.period.split(" ").pop();
 const FINDINGS: readonly FindingRow[] = [
   {
     id: "cfpb",
-    title: "Complaints at Wells Fargo and TD Bank moved around their enforcement actions",
+    title: "Over 82% of 35,000 bank complaints fell in just three products",
     summary:
-      "My first complete data pipeline: roughly 35,000 consumer complaints pulled through the CFPB API, restructured, and charted around major enforcement events.",
+      "My first complete pipeline: 5,000 complaints from each of seven banks, pulled through the CFPB API. Checking accounts led at Wells Fargo, at 45.5% of its complaints. TD’s penalty came after the data window, so the report stays descriptive.",
     href: "/projects/banking-fraud",
-    nPrefix: `n${NBSP}\u2248${NBSP}`,
+    nPrefix: `n${NBSP}=${NBSP}`,
     nValue: CFPB.n,
     nUnit: CFPB.unit,
     links: [
@@ -76,8 +76,8 @@ const FINDINGS: readonly FindingRow[] = [
   },
   {
     id: "rifflect",
-    title: `Rifflect should launch at ${RIFFLECT.launch} of ${RIFFLECT.schools} New England campuses`,
-    summary: `I led the expansion strategy for a college startup on a nine-person team: ${RIFFLECT.schools} schools to ${RIFFLECT.shortlist}, then ${RIFFLECT.launch}, with a weighted score and ${RIFFLECT.tests} sensitivity tests.`,
+    title: `We narrowed ${RIFFLECT.schools} New England schools to ${RIFFLECT.launch} launch campuses for Rifflect`,
+    summary: `I led the expansion strategy on a nine-person team: an eight-factor score out of 100 and ${RIFFLECT.tests} sensitivity tests. The same six won in six of the nine tests, and five held in all nine.`,
     href: RIFFLECT.caseStudy,
     nPrefix: `n${NBSP}=${NBSP}`,
     nValue: RIFFLECT.schools,
@@ -86,9 +86,9 @@ const FINDINGS: readonly FindingRow[] = [
   },
   {
     id: "rate-shifts",
-    title: `Only ${RATE_SHIFTS.deRisked} of ${RATE_SHIFTS.funds} funds de-risked before the September 2026 hike`,
+    title: `Only ${RATE_SHIFTS.deRisked} of ${RATE_SHIFTS.funds} funds trimmed tech, real estate, and utilities before the 2026 hike`,
     summary:
-      "A six-person study of ten funds around the Fed hike, built on an 11-table MySQL database of their holdings.",
+      "A six-person study of ten funds’ 13F filings around the September 2026 Fed hike. I built the 11-table MySQL schema and loaded the rate data; the 2-year Treasury yield moved about a quarter before the Fed did.",
     href: RATE_SHIFTS.course,
     nPrefix: `n${NBSP}=${NBSP}`,
     nValue: RATE_SHIFTS.holdings,
@@ -97,8 +97,8 @@ const FINDINGS: readonly FindingRow[] = [
   },
   {
     id: "sec",
-    title: "SEC football spending is significant but explains under 9% of standings",
-    summary: `Spending was statistically significant (p = ${SEC.p}) but explained only ${(SEC.r2 * 100).toFixed(1)}% of the variance in standings, so I call the evidence weak.`,
+    title: "Athletic spending is significant but explains under 9% of SEC standings",
+    summary: `Total athletic department spending against final standings for 14 programs over five seasons: p = ${SEC.p}, but spending explained only ${(SEC.r2 * 100).toFixed(1)}% of the variance, so I call the evidence weak.`,
     href: "/projects/sec-football",
     nPrefix: `n${NBSP}=${NBSP}`,
     nValue: SEC.n,
@@ -111,7 +111,7 @@ const FINDINGS: readonly FindingRow[] = [
 const APPS = projects.filter((p) => p.id === "cardedge" || p.id === "ig-wrapped");
 
 const TICKER: readonly { n: string; what: string }[] = [
-  { n: `\u2248${CFPB.n.toLocaleString("en-US")}`, what: "CFPB complaints" },
+  { n: CFPB.n.toLocaleString("en-US"), what: "CFPB complaints" },
   { n: String(REFEREE.n), what: "Premier League matches" },
   { n: String(RIFFLECT.schools), what: "New England schools" },
   { n: RATE_SHIFTS.holdings.toLocaleString("en-US"), what: "fund holdings" },
@@ -222,8 +222,8 @@ export default function Home() {
             title={`From ${RIFFLECT.schools} schools to ${RIFFLECT.launch} launch campuses`}
             intro={
               <p>
-                The consulting half of my work. For Rifflect, a college startup, our team scored every school in
-                New England and stress-tested the ranking nine ways. School names stay with the client.
+                The consulting half of my work. For Rifflect, a college startup, our team scored 195 New England
+                schools and stress-tested the ranking nine ways. School names stay with the client.
               </p>
             }
           />
