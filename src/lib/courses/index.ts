@@ -5,6 +5,7 @@ import { cs1200 } from "./cs1200";
 import { cs1800 } from "./cs1800";
 import { cs3200 } from "./cs3200";
 import { ds3000 } from "./ds3000";
+import { econ1115 } from "./econ1115";
 import { math1231 } from "./math1231";
 import { mktg2201 } from "./mktg2201";
 
@@ -21,6 +22,7 @@ export const courses = {
   cs1800,
   cs3200,
   ds3000,
+  econ1115,
   math1231,
   mktg2201,
 } as const satisfies { [K in CourseSlug]?: CourseData & { slug: K } };
