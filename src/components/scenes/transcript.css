@@ -443,6 +443,17 @@
 .tx-grid[data-phase="running"] .tx-col-n {
   transition: opacity 300ms var(--ease-out) calc(var(--t) * 150ms + 80ms);
 }
+/* Once a chip lands, its document marks fill in like a tally. */
+.tx-grid[data-phase="running"] .tx-mark {
+  transform-origin: 50% 100%;
+  animation: tx-tally 220ms var(--ease-out) both;
+  animation-delay: calc(var(--t) * 150ms + var(--r) * 40ms + 160ms + var(--m) * 20ms);
+}
+@keyframes tx-tally {
+  from {
+    transform: scaleY(0);
+  }
+}
 
 /* ---------- Narrow screens: terms become swipeable columns ---------- */
 

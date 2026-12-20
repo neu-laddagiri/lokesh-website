@@ -29,10 +29,14 @@ const GLIDE: Transition = { duration: 0.5, ease: EASE };
 const SPRING: Transition = { type: "spring", stiffness: 380, damping: 34 };
 const INSTANT: Transition = { duration: 0 };
 
-/** The term-by-term build: one column every TERM_MS, rows ROW_MS apart. */
+/**
+ * The term-by-term build: one column every TERM_MS, rows ROW_MS apart, then
+ * each chip's document marks tally in (timings mirror transcript.css).
+ */
 const TERM_MS = 150;
 const ROW_MS = 40;
 const LAND_MS = 420;
+const TALLY_MS = 160 + Math.max(...COURSES.map((c) => c.docs.length)) * 20 + 220;
 
 const COLUMNS: readonly { key: SortKey; label: string; first: SortDir }[] = [
   { key: "code", label: "Code", first: "asc" },
@@ -122,7 +126,7 @@ export function Transcript({ variant = "home" }: { variant?: "home" | "full" }) 
         io.disconnect();
         setPhase("running");
         TERMS.forEach((_, i) => timers.push(window.setTimeout(() => setStep(i + 1), i * TERM_MS + 120)));
-        const total = (TERMS.length - 1) * TERM_MS + (MAX_PER_TERM - 1) * ROW_MS + LAND_MS + 80;
+        const total = (TERMS.length - 1) * TERM_MS + (MAX_PER_TERM - 1) * ROW_MS + Math.max(LAND_MS, TALLY_MS) + 80;
         timers.push(window.setTimeout(finish, total));
       },
       { rootMargin: "0px 0px -10% 0px" },
@@ -401,8 +405,8 @@ function Chip({
           {n > 0 ? (
             <span className="tx-docs">
               <span className="tx-marks" aria-hidden>
-                {course.docs.map((d) => (
-                  <span key={d.href} className="tx-mark" />
+                {course.docs.map((d, i) => (
+                  <span key={d.href} className="tx-mark" style={{ "--m": i } as React.CSSProperties} />
                 ))}
               </span>
               <span className="pnum">{n}</span> {plural(n, "document", "documents")}
