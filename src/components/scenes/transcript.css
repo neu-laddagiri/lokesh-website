@@ -660,6 +660,36 @@
 .tx-t-docs li + li {
   margin-top: 2px;
 }
+/* Narrow screens: the table scrolls sideways, with the course code pinned. */
+@media (max-width: 1023px) {
+  .tx-table {
+    min-width: 820px;
+    font-size: 15px;
+  }
+  .tx-th--code {
+    width: 120px;
+  }
+  .tx-th--code,
+  .tx-td--code {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--paper);
+    box-shadow: 1px 0 0 var(--rule);
+  }
+  .tx-th--term {
+    width: 124px;
+  }
+  .tx-td {
+    padding-right: 14px;
+  }
+  .tx-td--code {
+    padding-right: 10px;
+  }
+  .tx-th--code .tx-sort {
+    padding-right: 10px;
+  }
+}
 
 /* ---------- After the scene ---------- */
 
@@ -691,5 +721,15 @@
   .tx-grid[data-phase] .tx-col-n {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Touch: list links get a 44 px tap area. Inline padding leaves the layout unchanged. */
+@media (pointer: coarse) {
+  .tx-t-docs a {
+    padding-block: 11px;
+  }
+  .tx-code-link {
+    min-height: 44px;
   }
 }

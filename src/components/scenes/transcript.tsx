@@ -86,15 +86,18 @@ export function Transcript({ variant = "home" }: { variant?: "home" | "full" }) 
   const [sort, setSort] = useState<Sort>({ key: "term", dir: "asc" });
   const [phase, setPhase] = useState<Phase>("idle");
   const [step, setStep] = useState(TERMS.length);
+  const rootRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const stopCascade = useRef<() => void>(() => {});
 
   // The term-by-term build runs once, when the grid first scrolls into view.
-  // Anything already on screen at load stays still, as does reduced motion.
+  // If any part of the scene (controls and counts included) is on screen at
+  // load, it stays still, as it does for reduced motion.
   useEffect(() => {
     const el = gridRef.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    const root = rootRef.current;
+    if (!el || !root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (root.getBoundingClientRect().top < window.innerHeight) return;
 
     const timers: number[] = [];
     let done = false;
@@ -122,7 +125,7 @@ export function Transcript({ variant = "home" }: { variant?: "home" | "full" }) 
         const total = (TERMS.length - 1) * TERM_MS + (MAX_PER_TERM - 1) * ROW_MS + LAND_MS + 80;
         timers.push(window.setTimeout(finish, total));
       },
-      { rootMargin: "0px 0px -18% 0px" },
+      { rootMargin: "0px 0px -10% 0px" },
     );
     io.observe(el);
     return finish;
@@ -156,7 +159,7 @@ export function Transcript({ variant = "home" }: { variant?: "home" | "full" }) 
   ];
 
   return (
-    <div className={`tx tx--${variant}`} data-view={view}>
+    <div ref={rootRef} className={`tx tx--${variant}`} data-view={view}>
       <LayoutGroup id={`tx-${variant}`}>
         <div className="wrap tx-controls">
           <motion.div className="tx-filters" role="group" aria-label="Filter courses by subject" layoutScroll>
@@ -282,9 +285,10 @@ function Grid({
           const filtered = courses.length !== term.courses.length;
           const headingId = `${uid}-${term.id}`;
           return (
-            <section
+            <div
               key={term.id}
               className="tx-col"
+              role="group"
               aria-labelledby={headingId}
               style={{ "--t": term.index } as React.CSSProperties}
             >
@@ -325,7 +329,7 @@ function Grid({
                   ) : null}
                 </AnimatePresence>
               </ul>
-            </section>
+            </div>
           );
         })}
       </div>
