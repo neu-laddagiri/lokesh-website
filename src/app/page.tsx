@@ -53,7 +53,7 @@ const FINDINGS: readonly FindingRow[] = [
     id: "cfpb",
     title: "Over 82% of 35,000 bank complaints fell in just three products",
     summary:
-      "My first complete pipeline: 5,000 complaints from each of seven banks, pulled through the CFPB API. Checking accounts led at Wells Fargo, at 45.5% of its complaints. TD’s penalty came after the data window, so the report stays descriptive.",
+      "My first complete pipeline: 5,000 complaints from each of seven banks, pulled through the CFPB API. Checking accounts led at Wells Fargo, at 45.5% of its complaints. TD’s $3.09 billion penalty came after the data window, so the data can’t show an enforcement effect.",
     href: "/projects/banking-fraud",
     nPrefix: `n${NBSP}=${NBSP}`,
     nValue: CFPB.n,
