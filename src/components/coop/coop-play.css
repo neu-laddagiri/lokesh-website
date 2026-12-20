@@ -1,0 +1,100 @@
+/* The hero's "How I landed the Verisk co-op" control. Tokens live in globals.css. */
+
+.coop-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  max-width: 100%;
+  margin: 0 0 28px;
+  padding: 4px 16px 4px 4px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    border-color var(--dur-hover) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out);
+}
+.coop-play:hover {
+  border-color: var(--rule-strong);
+  background: var(--paper-2);
+}
+
+/* The play glyph: an ink disc that turns estimate red on hover, like a point being picked. */
+.coop-play__glyph {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  transition:
+    background-color var(--dur-hover) var(--ease-out),
+    color var(--dur-hover) var(--ease-out);
+}
+.coop-play__glyph svg {
+  margin-left: 2px;
+}
+.coop-play:hover .coop-play__glyph {
+  background: var(--estimate);
+  color: var(--on-estimate);
+}
+
+.coop-play__label {
+  min-width: 0;
+}
+
+/* Running time, after a hairline. Phones get the shorter cut, so they show its time. */
+.coop-play__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--graphite);
+}
+.coop-play__time::before {
+  content: "";
+  width: 1px;
+  height: 16px;
+  background: var(--rule-strong);
+}
+.coop-play__time--narrow {
+  display: none;
+}
+@media (max-width: 639.98px) {
+  .coop-play {
+    margin-bottom: 20px;
+  }
+  .coop-play__time--wide {
+    display: none;
+  }
+  .coop-play__time--narrow {
+    display: inline-flex;
+  }
+}
+
+/* Reduced motion shows the card instead of the animation, so no running time. */
+@media (prefers-reduced-motion: reduce) {
+  .coop-play__time--wide,
+  .coop-play__time--narrow {
+    display: none;
+  }
+}
+
+/* It needs scripts to do anything, so it only shows when they run. */
+html:not(.js) .coop-play {
+  display: none;
+}
+@media print {
+  .coop-play {
+    display: none;
+  }
+}

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCoop } from "@/components/coop/coop-provider";
 import { searchItems, type SearchItem } from "@/lib/search-index";
 import { EMAIL } from "@/lib/site-facts";
 import { toggleSkim } from "./skim";
@@ -26,6 +27,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const listRef = useRef<HTMLUListElement>(null);
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
+  const { playIntro } = useCoop();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const listId = useId();
@@ -69,6 +71,12 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
     if (item.action === "toggle-skim") {
       if (window.location.pathname === "/") toggleSkim();
       else router.push("/?skim=1");
+      return;
+    }
+    if (item.action === "play-coop-intro") {
+      // Elsewhere, the home page's play button reads ?intro=1 on arrival and starts it.
+      if (window.location.pathname === "/") playIntro();
+      else router.push("/?intro=1");
       return;
     }
     if (!item.href) return;
