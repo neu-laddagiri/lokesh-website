@@ -3,7 +3,9 @@ import type { CourseData } from "@/lib/course-schema";
 /**
  * MGMT 3530, taken as MG 4057 at the American College of Greece, moved out of
  * src/app/coursework/mg4057/page.tsx. Every sentence below is the page's own,
- * with three edits:
+ * with these edits:
+ *   - House style: headings drop their closing periods, and document titles,
+ *     image titles and h3 titles are sentence case.
  *   - "MG4057" becomes "MG 4057" in the first About paragraph.
  *   - The key metric "195 Days" says "working days": the schedule's 195 is a
  *     Microsoft Project duration (Mon Jun 1, 2026 to Sun Feb 28, 2027, which
@@ -49,7 +51,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
     "Planning, scheduling, stakeholder coordination, and risk management for large-scale organizational projects.",
 
   about: {
-    heading: "Delivering projects through structured planning and execution.",
+    heading: "Delivering projects through structured planning and execution",
     paragraphs: [
       "MG 4057 introduced project management methodologies used to plan, execute, monitor, and close complex projects. The course emphasized scope definition, stakeholder engagement, scheduling, risk management, governance, and project delivery frameworks.",
       "Through the Smart Health Monitoring System (SHMS) implementation project, I developed practical experience creating work breakdown structures, project schedules, stakeholder analyses, risk assessments, and implementation plans.",
@@ -93,15 +95,15 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
     ],
     findings: [
       {
-        title: "Stakeholder Alignment",
+        title: "Stakeholder alignment",
         body: "Successful projects require managing people and expectations as carefully as schedules and budgets.",
       },
       {
-        title: "Risk Awareness",
+        title: "Risk awareness",
         body: "Early identification of high-impact risks improves project resilience and decision-making.",
       },
       {
-        title: "Structured Planning",
+        title: "Structured planning",
         body: "Breaking complex initiatives into manageable tasks creates clarity and improves execution.",
       },
     ],
@@ -110,7 +112,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
   deliverables: [
     {
       id: "final-report",
-      title: "Final Report",
+      title: "Final report",
       description:
         "This report contains the complete project plan, stakeholder analysis, risk assessment, work breakdown structure, implementation schedule, governance framework, and deployment strategy developed for the Smart Health Monitoring System case study.",
       href: "/documents/mg4057-shms-final-report.pdf",
@@ -133,7 +135,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
   gallery: [
     {
       src: "/images/coursework/mg4057/mg4057-wbs.png",
-      title: "Project Structure",
+      title: "Project structure",
       alt: "Work Breakdown Structure for SHMS implementation",
       caption:
         "Work Breakdown Structure defining all phases, deliverables, and implementation activities.",
@@ -141,7 +143,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
     },
     {
       src: "/images/coursework/mg4057/mg4057-gantt.png",
-      title: "Schedule and Timeline",
+      title: "Schedule and timeline",
       alt: "Microsoft Project Gantt schedule for SHMS",
       caption:
         "Microsoft Project schedule showing dependencies, milestones, critical activities, and project timeline.",
@@ -149,7 +151,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
     },
     {
       src: "/images/coursework/mg4057/mg4057-stakeholder-matrix.png",
-      title: "Stakeholder Management",
+      title: "Stakeholder management",
       alt: "Stakeholder power-interest matrix for SHMS",
       caption:
         "Power-interest framework used to prioritize stakeholder engagement and communication strategies throughout the project lifecycle.",
@@ -157,7 +159,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
     },
     {
       src: "/images/coursework/mg4057/mg4057-risk-matrix.png",
-      title: "Governance Framework",
+      title: "Governance framework",
       alt: "Governance and risk framework for SHMS",
       caption:
         "Governance and oversight framework used to coordinate stakeholders, reporting structures, and project execution.",
@@ -169,7 +171,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
     {
       kind: "pdf",
       deliverable: "final-report",
-      title: "SHMS Implementation Final Report",
+      title: "SHMS implementation final report",
       size: "full",
     },
   ],
@@ -177,7 +179,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
   refs: { instructors: "mg4057" },
 
   reflection: {
-    heading: "What I carried forward from this course.",
+    heading: "What I carried forward from this course",
     paragraphs: [],
     points: [
       {
@@ -196,14 +198,14 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
   },
 
   headings: {
-    gallery: { heading: "Building the project foundation." },
-    documents: { heading: "Complete project documentation." },
+    gallery: { heading: "Building the project foundation" },
+    documents: { heading: "Complete project documentation" },
   },
 
   extras: [
     {
       kind: "note",
-      title: "Governance and risk, planned up front.",
+      title: "Governance and risk, planned up front",
       body: "Stakeholder prioritization, governance structures, and oversight frameworks used to support communication, risk management, and decision-making throughout the SHMS implementation.",
     },
   ],

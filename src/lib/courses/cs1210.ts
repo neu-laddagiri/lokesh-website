@@ -4,7 +4,7 @@ import coopData from "../coop-data.json" with { type: "json" };
 
 /**
  * CS 1210, moved out of src/app/coursework/cs1210/page.tsx. Every sentence
- * below is the page's own.
+ * below is the page's own; in house style, headings drop their closing periods.
  *
  * The co-op application count is read from coop-data.json, as the old page
  * read it through DOTS in coop.ts. This file cannot import coop.ts: the check
@@ -35,7 +35,7 @@ export const cs1210 = {
   tags: ["CS 1210", "Khoury College", "Co-op Prep", "Resume", "Interviewing"],
 
   about: {
-    heading: "The course that gates a first co-op.",
+    heading: "The course that gates a first co-op",
     paragraphs: [
       "CS 1210 is a one-credit course that meets weekly and is required before a first co-op at Khoury. It walks students through the co-op process, resumes, the job search, networking, interviewing, and workplace conduct, and clearing it is part of becoming eligible to search.",
       "I took it in fall 2026 while searching for my first co-op. Each assignment had a real counterpart: the resume went to employers, and the search it prepared me for ended in an offer from Verisk's Technology Services Group, a January to June 2027 co-op.",
@@ -136,7 +136,7 @@ export const cs1210 = {
   refs: { instructors: "cs1210" },
 
   reflection: {
-    heading: "What the mock case interview taught me.",
+    heading: "What the mock case interview taught me",
     paragraphs: [
       "Three things came out of the case practice. Take 60 to 90 seconds to structure the answer before speaking. Lead with the recommendation first. And practice more repetitions.",
       `The same search is on the home page: ${coopData.search.coopApplications} co-op applications, ending in the Verisk Technology Services Group co-op.`,
@@ -144,9 +144,9 @@ export const cs1210 = {
   },
 
   headings: {
-    skills: { heading: "What I practiced." },
-    topics: { label: "Course Highlights", heading: "What the course covered." },
-    work: { heading: "What I built and did for the course." },
-    documents: { heading: "My current resume." },
+    skills: { heading: "What I practiced" },
+    topics: { label: "Course highlights", heading: "What the course covered" },
+    work: { heading: "What I built and did for the course" },
+    documents: { heading: "My current resume" },
   },
 } satisfies CourseData;

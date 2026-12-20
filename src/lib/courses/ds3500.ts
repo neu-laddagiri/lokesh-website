@@ -4,7 +4,8 @@ import type { CourseData } from "@/lib/course-schema";
  * DS 3500, moved out of src/app/coursework/ds3500/page.tsx. Every sentence
  * below is the page's own. The project paragraph that names Lokesh's part is
  * split: its first sentence stays with the situation, its two "I" sentences
- * are the role bullets (the second loses its "also").
+ * are the role bullets (the second loses its "also"). In house style,
+ * headings drop their closing periods.
  *
  * Vibe Check is a tool, not a study, so the page states no conclusion and
  * there is no `actionTitle` or `result`. No exhibit either: the only series
@@ -30,7 +31,7 @@ export const ds3500 = {
   tags: ["Python", "FastAPI", "SQLite", "Caching", "Testing"],
 
   about: {
-    heading: "One cleaning module, three services.",
+    heading: "One cleaning module, three services",
     paragraphs: [
       "DS 3500 treats data work as software. The course covered Git and GitHub, command-line programs with argparse and logging, CSV, JSON, YAML, and .env files, pandas cleaning, pytest, REST APIs with FastAPI, SQL and SQLite, caching with fakeredis, and a Streamlit client.",
       "I built three mini-prototypes in sequence: a command-line data pipeline, a REST API around it, and a SQLite and cache version. Each one reused the same cleaning code. That code then went into the team project, a Spotify genre explorer called Vibe Check.",
@@ -54,7 +55,7 @@ export const ds3500 = {
     id: "vibe-check",
     title: "Vibe Check",
     badge: "Team Final Project",
-    headline: "Vibe Check, a Spotify genre explorer.",
+    headline: "Vibe Check, a Spotify genre explorer",
     question: "What does a genre sound like, and what makes a song popular?",
     situation: [
       "Vibe Check is for music listeners and playlist makers. It answers three questions: what is the mood of a genre, how do genres compare in sound, and which audio traits go with more popular songs. The data is a Kaggle Spotify Tracks dataset.",
@@ -116,6 +117,6 @@ export const ds3500 = {
   refs: { instructors: "ds3500", team: "ds3500" },
 
   headings: {
-    work: { label: "Prototypes", heading: "Three builds on one cleaning module." },
+    work: { label: "Prototypes", heading: "Three builds on one cleaning module" },
   },
 } satisfies CourseData;
