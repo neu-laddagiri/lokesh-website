@@ -2,7 +2,8 @@ import type { CourseData } from "@/lib/course-schema";
 
 /**
  * MATH 1231, moved out of src/app/coursework/math1231/page.tsx. Every sentence
- * below is the page's own; only the key-figure labels moved to sentence case.
+ * below is the page's own; labels, link text and document titles moved to
+ * sentence case.
  *
  * The page states its conclusion in a bullet, "Recommended a final selling
  * price of $20", so that bullet is the action title. The prices come from the
@@ -63,7 +64,7 @@ export const math1231 = {
   featured: {
     id: "tshirt-campaign",
     title: "Northeastern Hockey T-Shirt Sales Campaign",
-    badge: "Applied Project",
+    badge: "Applied project",
     headline: "Pricing a t-shirt with calculus.",
     actionTitle: "Recommended a final selling price of $20",
     situation: [
@@ -86,13 +87,13 @@ export const math1231 = {
     ],
     result:
       "Using demand, revenue, cost, and profit functions derived from survey data, the profit-maximizing price was calculated at $20.39, while the revenue-maximizing price was $17.65. After balancing profitability and practical consumer pricing considerations, a final recommended selling price of $20 was selected.",
-    links: [{ label: "Open Presentation", deliverable: "tshirt-campaign" }],
+    links: [{ label: "View the presentation", deliverable: "tshirt-campaign" }],
   },
 
   deliverables: [
     {
       id: "tshirt-campaign",
-      title: "Northeastern Hockey T-Shirt Sales Campaign",
+      title: "Northeastern Hockey T-shirt sales campaign",
       description:
         "Scroll through the campaign presentation, from market research and demand modeling to optimization results and the final pricing recommendation.",
       href: "/documents/math1231-tshirt-sales-campaign.pdf",
@@ -102,7 +103,7 @@ export const math1231 = {
     },
     {
       id: "syllabus",
-      title: "MATH 1231 Syllabus",
+      title: "MATH 1231 syllabus",
       href: "/documents/math1231-syllabus.pdf",
       kind: "syllabus",
       authorship: "instructor",
@@ -139,7 +140,7 @@ export const math1231 = {
     {
       kind: "pdf",
       deliverable: "tshirt-campaign",
-      title: "Northeastern Hockey T-Shirt Sales Campaign Presentation",
+      title: "Northeastern Hockey T-shirt sales campaign presentation",
       size: "full",
     },
   ],
@@ -167,7 +168,7 @@ export const math1231 = {
 
   headings: {
     gallery: {
-      label: "Project Design and Analysis",
+      label: "Project design and analysis",
       heading: "Turning survey data into a product and a pricing recommendation.",
     },
     documents: { heading: "Course deliverables and outputs." },

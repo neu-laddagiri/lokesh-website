@@ -70,7 +70,7 @@ export const cs1800 = {
   deliverables: [
     {
       id: "syllabus",
-      title: "CS 1800 Syllabus",
+      title: "CS 1800 syllabus",
       description: "Fall 2025 syllabus for Khoury's Discrete Structures course.",
       href: "/documents/cs1800-syllabus.pdf",
       kind: "syllabus",
@@ -112,7 +112,7 @@ export const cs1800 = {
     },
     {
       kind: "note",
-      title: "How the semester progressed.",
+      title: "How the semester progressed",
       body: "Following the syllabus topic order, CS 1800 moved from formal logic through number bases and circuits, sets, counting, and probability, into induction and summations, and closed with graph theory and asymptotic complexity.",
     },
   ],

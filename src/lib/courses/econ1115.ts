@@ -66,15 +66,15 @@ export const econ1115 = {
     ],
     role: [],
     links: [
-      { label: "View Poster", deliverable: "poster" },
-      { label: "Project Instructions", deliverable: "instructions" },
+      { label: "View the poster", deliverable: "poster" },
+      { label: "View the project instructions", deliverable: "instructions" },
     ],
   },
 
   deliverables: [
     {
       id: "poster",
-      title: "Malaysia Analysis Poster",
+      title: "Malaysia analysis poster",
       description:
         "Research poster on Malaysia's savings, investment, and net capital flows using IMF WEO data, made with a partner.",
       href: "/documents/econ1115-malaysia-analysis-poster.pdf",
@@ -85,7 +85,7 @@ export const econ1115 = {
     },
     {
       id: "instructions",
-      title: "Project Instructions",
+      title: "Project instructions",
       description:
         "Project brief, data sources, and analytical requirements for the partnered project.",
       href: "/documents/econ1115-project-instructions.pdf",
@@ -96,7 +96,7 @@ export const econ1115 = {
     },
     {
       id: "syllabus",
-      title: "Course Syllabus",
+      title: "Course syllabus",
       description:
         "ECON 1115 syllabus covering macroeconomic theory, policy, and assessment structure.",
       href: "/documents/econ1115-syllabus.pdf",

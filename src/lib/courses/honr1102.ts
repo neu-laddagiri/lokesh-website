@@ -70,7 +70,7 @@ export const honr1102 = {
   featured: {
     id: "honors-storymap",
     title: "Interactive Honors StoryMap",
-    badge: "Honors StoryMap Capstone",
+    badge: "Honors StoryMap capstone",
     headline: "Youth mental health, mapped place by place.",
     situation: [
       "My Honors StoryMap unfolds in three movements. It opens with my Honors student biography: the personal background that led me to youth mental health and digital access as an impact area. The narrative then explores that issue in depth, examining who is affected and why geography matters when access is uneven. The final section maps organizations creating change, from Boston Children's Hospital and the Digital Wellness Lab to JED, Crisis Text Line, and community programs across Massachusetts, showing how interdisciplinary teams address a challenge no single institution can solve alone.",
@@ -92,15 +92,15 @@ export const honr1102 = {
       },
     ],
     links: [
-      { label: "Open StoryMap", href: HONR1102_STORYMAP_PUBLIC_URL },
-      { label: "Reflection Essay", deliverable: "reflection-essay" },
+      { label: "Open the StoryMap", href: HONR1102_STORYMAP_PUBLIC_URL },
+      { label: "View the reflection essay", deliverable: "reflection-essay" },
     ],
   },
 
   deliverables: [
     {
       id: "reflection-essay",
-      title: "Reflection Essay",
+      title: "Reflection essay",
       description:
         "Final reflection on how the StoryMap reshaped my understanding of youth mental health, digital access, and community-based solutions.",
       href: "/documents/honr1102-reflection-essay.pdf",
@@ -111,7 +111,7 @@ export const honr1102 = {
     },
     {
       id: "syllabus",
-      title: "HONR 1102 Syllabus",
+      title: "HONR 1102 syllabus",
       href: "/documents/honr1102-syllabus.pdf",
       kind: "syllabus",
       authorship: "instructor",
@@ -147,6 +147,6 @@ export const honr1102 = {
 
   headings: {
     gallery: { label: "Interactive StoryMap", heading: "Explore the capstone project in full." },
-    documents: { label: "Reflection Essay", heading: "Connecting research to personal growth." },
+    documents: { label: "Reflection essay", heading: "Connecting research to personal growth." },
   },
 } satisfies CourseData;

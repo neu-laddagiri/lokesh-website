@@ -94,7 +94,7 @@ export const cs1200 = {
   deliverables: [
     {
       id: "syllabus",
-      title: "CS 1200 Syllabus",
+      title: "CS 1200 syllabus",
       description: "Fall 2025 syllabus for the Khoury first-year seminar.",
       href: "/documents/cs1200-syllabus.pdf",
       kind: "syllabus",

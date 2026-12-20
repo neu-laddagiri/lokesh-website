@@ -12,8 +12,8 @@ import type { CourseData } from "@/lib/course-schema";
  * empty. The workbook has formula errors and is never charted; its two
  * screenshots stay as gallery images, as they were.
  *
- * The page's card badge is "Featured Project", so the section label is the
- * page's "Projects" to avoid saying "Featured Project" twice. The report's
+ * The project card's badge is the page's "Featured Project", and its section
+ * label the page's "Projects". The report's
  * preview caption is its description, because it carries the one fact the
  * Documents card lacked (the buy or hold recommendation); everything on that
  * card is said elsewhere. "Professional Engagement" is a work item, as the
@@ -60,15 +60,15 @@ export const acct1201 = {
   featured: {
     id: "tesla-vs-ford",
     title: "Financial Reporting Analysis: Tesla vs Ford",
-    badge: "Featured Project",
+    badge: "Featured project",
     headline: "From SEC filings to a Tesla vs Ford comparison.",
     situation: [
       "Financial analysis comparing Tesla and Ford, built over about a month in three deliverables, using SEC 10-K filings, ratio analysis, and financial modeling.",
     ],
     role: [],
     links: [
-      { label: "View Report", deliverable: "financial-report" },
-      { label: "Open Workbook", deliverable: "financial-model" },
+      { label: "View the report", deliverable: "financial-report" },
+      { label: "Open the workbook", deliverable: "financial-model" },
     ],
   },
 
@@ -77,7 +77,7 @@ export const acct1201 = {
       id: "alumni-panel",
       kind: "assignment",
       title: "Accounting Alumni Panel",
-      badge: "Industry Event",
+      badge: "Industry event",
       description:
         "Attended Northeastern University's Accounting Alumni Panel featuring professionals from Deloitte, PwC, EY, and KPMG discussing public accounting careers, internships, recruiting, and industry expectations.",
       deliverables: ["alumni-panel"],
@@ -87,7 +87,7 @@ export const acct1201 = {
   deliverables: [
     {
       id: "financial-report",
-      title: "Tesla vs Ford Final Report",
+      title: "Tesla vs Ford final report",
       description:
         "Written investment analysis synthesizing SEC research, ratio trends, and a buy or hold recommendation.",
       href: "/documents/acct1201-financial-report.pdf",
@@ -97,7 +97,7 @@ export const acct1201 = {
     },
     {
       id: "financial-model",
-      title: "Financial Reporting Analysis Workbook",
+      title: "Financial reporting analysis workbook",
       description:
         "Excel workbook with linked financial statements and ratio calculations for Tesla, with Ford as the competitor.",
       href: "/documents/acct1201-financial-model.xlsx",
@@ -107,7 +107,7 @@ export const acct1201 = {
     },
     {
       id: "deliverable-2",
-      title: "Deliverable 2: AI Report",
+      title: "Deliverable 2: AI report",
       description:
         "Assigned prompt-engineering exercise: structured prompts on Tesla vs Ford debt-to-equity and short-term lending, with a written reflection.",
       href: "/documents/acct1201-deliverable-2.pdf",
@@ -118,7 +118,7 @@ export const acct1201 = {
     },
     {
       id: "alumni-panel",
-      title: "Accounting Alumni Panel Flyer",
+      title: "Accounting Alumni Panel flyer",
       description:
         "Event flyer from Northeastern's Accounting Alumni Panel on public accounting careers and recruiting.",
       href: "/documents/acct1201-accounting-alumni-panel.pdf",
@@ -129,7 +129,7 @@ export const acct1201 = {
     },
     {
       id: "syllabus",
-      title: "ACCT 1201 Syllabus",
+      title: "ACCT 1201 syllabus",
       href: "/documents/acct1201-syllabus.pdf",
       kind: "syllabus",
       authorship: "instructor",
