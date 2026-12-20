@@ -145,20 +145,6 @@ export const easeOutCubic = (x: number) => 1 - (1 - x) ** 3;
 export const easeInCubic = (x: number) => x ** 3;
 export const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 export const easeInOutSine = (x: number) => -(Math.cos(Math.PI * x) - 1) / 2;
-export const easeOutBack = (x: number) => {
-  const c1 = 1.4;
-  const c3 = c1 + 1;
-  return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2;
-};
-/** A bounce at the end, for the flagpole landing. */
-export const easeOutBounce = (x: number) => {
-  const n = 7.5625;
-  const d = 2.75;
-  if (x < 1 / d) return n * x * x;
-  if (x < 2 / d) return n * (x - 1.5 / d) ** 2 + 0.75;
-  if (x < 2.5 / d) return n * (x - 2.25 / d) ** 2 + 0.9375;
-  return n * (x - 2.625 / d) ** 2 + 0.984375;
-};
 
 /** Fade in over `inSpan`, hold, fade out over `outSpan`. */
 export const window01 = (t: number, inSpan: Span, outSpan: Span) =>

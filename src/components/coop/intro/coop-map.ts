@@ -1,13 +1,16 @@
-import type { Map as MaplibreMap, PaddingOptions } from "maplibre-gl";
+import type { LayerSpecification, Map as MaplibreMap, PaddingOptions } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { COOP_MAP } from "@/lib/coop";
 import { greatCirclePoint } from "@/lib/geo";
-import {
-  NIGHT_LIGHTS_ATTRIBUTION,
-  NIGHT_LIGHTS_TILES,
-  OPENFREEMAP_DARK_STYLE,
-} from "@/lib/map-tiles";
+import { OPENFREEMAP_DARK_STYLE } from "@/lib/map-tiles";
+import { mix, type CoopPalette } from "../palette";
 import { easeInOutCubic, easeInOutSine, lerp, progress, type Timing, type Variant } from "./timing";
+
+/**
+ * The base style. Every one of its layers is recolored from the site's tokens
+ * (see applyCoopStyle), so the same tiles serve the light and the dark theme.
+ */
+export const COOP_MAP_STYLE = OPENFREEMAP_DARK_STYLE;
 
 export type Camera = {
   center: [number, number];
@@ -95,72 +98,129 @@ export function routeLngLat(s: number): [number, number] {
 }
 
 /**
- * Water that reads as water, 3D buildings, labels only near street level, and
- * (for the intro's globe) NASA night lights. Shared by the intro and the card's
- * map panel so the handoff between them is seamless.
+ * The map in the site's colors: paper land, quiet gray water, hairline roads,
+ * and buildings in steps of the paper tones. In the light theme the roads are
+ * lighter than the land; in the dark theme, land and water sit just above the
+ * page so the globe reads as an object. No blue, nothing that glows.
  */
-export function applyCoopStyle(map: MaplibreMap, { night }: { night: boolean }) {
-  if (night) map.setProjection({ type: "globe" });
+export function mapColors(p: CoopPalette) {
+  if (p.dark) {
+    return {
+      land: p.paper3,
+      water: p.paper2,
+      park: mix(p.paper3, p.rule, 0.25),
+      road: mix(p.paper3, p.rule, 0.55),
+      major: p.rule,
+      casing: mix(p.rule, p.ruleStrong, 0.35),
+      motorway: mix(p.rule, p.ruleStrong, 0.65),
+      subtle: mix(p.paper3, p.rule, 0.3),
+      boundary: p.ruleStrong,
+      building: mix(p.paper3, p.rule, 0.4),
+      buildingEdge: p.rule,
+      extrude: [mix(p.paper3, p.rule, 0.45), mix(p.rule, p.ruleStrong, 0.35), mix(p.rule, p.ruleStrong, 0.9)],
+      label: p.graphite,
+      halo: p.paper,
+    };
+  }
+  return {
+    land: p.paper2,
+    water: mix(p.rule, p.ruleStrong, 0.25),
+    park: mix(p.paper2, p.paper3, 0.6),
+    road: mix(p.paper, "#ffffff", 0.5),
+    major: "#ffffff",
+    casing: p.rule,
+    motorway: "#ffffff",
+    subtle: mix(p.paper2, p.ruleStrong, 0.18),
+    boundary: p.ruleStrong,
+    building: p.paper3,
+    buildingEdge: p.rule,
+    extrude: [p.paper3, mix(p.paper3, p.ruleStrong, 0.35), mix(p.paper3, p.ruleStrong, 0.75)],
+    label: p.graphite,
+    halo: p.paper,
+  };
+}
+
+/**
+ * Recolors every layer of the base style, adds 3D buildings, and keeps labels
+ * to street level. Shared by the intro and the card's map panel so the handoff
+ * between them is seamless; safe to call again when the theme changes.
+ */
+export function applyCoopStyle(map: MaplibreMap, { globe, palette }: { globe: boolean; palette: CoopPalette }) {
+  if (globe) map.setProjection({ type: "globe" });
+  const c = mapColors(palette);
   const layers = map.getStyle().layers ?? [];
   const firstSymbol = layers.find((layer) => layer.type === "symbol")?.id;
-  const firstLine = layers.find((layer) => layer.type === "line")?.id;
+  const paint = (id: string, property: string, value: unknown) => map.setPaintProperty(id, property, value);
 
-  if (map.getLayer("background")) map.setPaintProperty("background", "background-color", "#04070d");
-  if (map.getLayer("water")) map.setPaintProperty("water", "fill-color", "#0b1a2e");
-  if (map.getLayer("waterway")) map.setPaintProperty("waterway", "line-color", "#0b1a2e");
-
-  if (night) {
-    map.addSource("coop-night", {
-      type: "raster",
-      tiles: [NIGHT_LIGHTS_TILES],
-      tileSize: 256,
-      maxzoom: 8,
-      attribution: NIGHT_LIGHTS_ATTRIBUTION,
-    });
-    map.addLayer(
-      {
-        id: "coop-night",
-        type: "raster",
-        source: "coop-night",
-        paint: { "raster-opacity": ["interpolate", ["linear"], ["zoom"], 2, 0.85, 5, 0.45, 7, 0] },
-      },
-      firstLine,
-    );
+  for (const layer of layers) {
+    const { id } = layer;
+    if (id === "coop-buildings") continue;
+    if (layer.type === "background") paint(id, "background-color", c.land);
+    else if (layer.type === "fill") {
+      if (/water/.test(id)) paint(id, "fill-color", c.water);
+      else if (/building/.test(id)) {
+        paint(id, "fill-color", c.building);
+        paint(id, "fill-outline-color", c.buildingEdge);
+      } else if (/park|wood|grass/.test(id)) {
+        // The wood fill is a pattern in the base style; a flat tone reads better here.
+        if (map.getPaintProperty(id, "fill-pattern")) paint(id, "fill-pattern", undefined);
+        paint(id, "fill-color", c.park);
+      } else if (/aeroway|pier/.test(id)) paint(id, "fill-color", c.road);
+      else paint(id, "fill-color", c.land);
+    } else if (layer.type === "line") {
+      if (/water/.test(id)) paint(id, "line-color", c.water);
+      else if (/boundary/.test(id)) paint(id, "line-color", c.boundary);
+      else if (/dashline/.test(id)) paint(id, "line-color", c.land);
+      else if (/subtle/.test(id)) paint(id, "line-color", c.subtle);
+      else if (/casing/.test(id)) paint(id, "line-color", c.casing);
+      else if (/motorway/.test(id)) paint(id, "line-color", c.motorway);
+      else if (/major|runway|taxiway/.test(id)) paint(id, "line-color", c.major);
+      else if (/rail/.test(id)) paint(id, "line-color", c.casing);
+      else paint(id, "line-color", c.road);
+    } else if (layer.type === "symbol") {
+      if (map.getLayoutProperty(id, "text-field") !== undefined) {
+        paint(id, "text-color", c.label);
+        paint(id, "text-halo-color", c.halo);
+        paint(id, "text-halo-width", 1.2);
+        paint(id, "text-halo-blur", 0);
+      }
+    }
   }
 
-  map.addLayer(
-    {
-      id: "coop-buildings",
-      type: "fill-extrusion",
-      source: "openmaptiles",
-      "source-layer": "building",
-      minzoom: 13.5,
-      paint: {
-        "fill-extrusion-color": [
-          "interpolate",
-          ["linear"],
-          ["coalesce", ["get", "render_height"], 0],
-          0,
-          "#1b2435",
-          50,
-          "#26344d",
-          150,
-          "#3a527c",
-        ],
-        "fill-extrusion-height": ["coalesce", ["get", "render_height"], 6],
-        "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
-        "fill-extrusion-opacity": 0.95,
-      },
+  const buildings: LayerSpecification = {
+    id: "coop-buildings",
+    type: "fill-extrusion",
+    source: "openmaptiles",
+    "source-layer": "building",
+    minzoom: 13.5,
+    paint: {
+      "fill-extrusion-color": [
+        "interpolate",
+        ["linear"],
+        ["coalesce", ["get", "render_height"], 0],
+        0,
+        c.extrude[0],
+        50,
+        c.extrude[1],
+        150,
+        c.extrude[2],
+      ],
+      "fill-extrusion-height": ["coalesce", ["get", "render_height"], 6],
+      "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+      "fill-extrusion-opacity": 0.95,
     },
-    firstSymbol,
-  );
+  };
+  if (!map.getLayer(buildings.id)) map.addLayer(buildings, firstSymbol);
+  else if (buildings.type === "fill-extrusion") {
+    paint(buildings.id, "fill-extrusion-color", buildings.paint?.["fill-extrusion-color"]);
+  }
 
   // Labels stay off the globe shots and fade in near street level, where street names help.
   const nearStreetLevel = ["interpolate", ["linear"], ["zoom"], 10, 0, 12, 0.9] as const;
   for (const layer of layers) {
     if (layer.type !== "symbol") continue;
-    map.setPaintProperty(layer.id, "text-opacity", nearStreetLevel);
-    map.setPaintProperty(layer.id, "icon-opacity", nearStreetLevel);
+    paint(layer.id, "text-opacity", nearStreetLevel);
+    paint(layer.id, "icon-opacity", nearStreetLevel);
   }
 }
 
@@ -173,6 +233,8 @@ export type IntroMap = {
 type Options = {
   onReady: (map: IntroMap) => void;
   onFail: () => void;
+  /** The theme's colors when the intro started. */
+  palette: CoopPalette;
   /** QA only: render the map even on software WebGL, for screenshots in headless browsers. */
   allowSoftware?: boolean;
 };
@@ -182,7 +244,7 @@ type Options = {
  * loaded first because it is the hardest view to fill in late; the warm-up
  * then backs out along the route until the intro takes the camera.
  */
-export function loadIntroMap(container: HTMLElement, variant: Variant, { onReady, onFail, allowSoftware }: Options) {
+export function loadIntroMap(container: HTMLElement, variant: Variant, { onReady, onFail, palette, allowSoftware }: Options) {
   let map: MaplibreMap | null = null;
   let settled = false;
   let cancelled = false;
@@ -213,7 +275,7 @@ export function loadIntroMap(container: HTMLElement, variant: Variant, { onReady
       if (cancelled || settled) return;
       const instance = new maplibregl.Map({
         container,
-        style: OPENFREEMAP_DARK_STYLE,
+        style: COOP_MAP_STYLE,
         center: [OFFICE[0], OFFICE[1]],
         zoom: city,
         pitch: 52,
@@ -226,7 +288,7 @@ export function loadIntroMap(container: HTMLElement, variant: Variant, { onReady
       map = instance;
       instance.addControl(new maplibregl.AttributionControl({ compact: false }), "bottom-left");
       instance.getCanvas().setAttribute("aria-hidden", "true");
-      instance.on("style.load", () => applyCoopStyle(instance, { night: true }));
+      instance.on("style.load", () => applyCoopStyle(instance, { globe: true, palette }));
 
       const handle: IntroMap = {
         setCamera(camera) {

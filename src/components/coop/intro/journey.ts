@@ -3,7 +3,6 @@ import { LOGO, LOGO_PLATE, PLATE } from "../verisk-logo";
 import {
   clamp01,
   easeInOutCubic,
-  easeOutBounce,
   easeOutCubic,
   lerp,
   progress,
@@ -63,13 +62,14 @@ const PHASE = Array.from({ length: STRIPES }, (_, i) => ({
 }));
 
 // Color ramps: dark to the flag color at 0.5 to a highlight at 1, cached as strings.
+// The flag keeps its own blue; its white stripes shade to a neutral gray, not a blue one.
 const BLUE_RAMP = [
   [8, 63, 126],
   [13, 94, 175],
-  [106, 174, 247],
+  [92, 150, 214],
 ] as const;
 const WHITE_RAMP = [
-  [168, 184, 205],
+  [176, 182, 188],
   [255, 255, 255],
   [255, 255, 255],
 ] as const;
@@ -108,6 +108,18 @@ export type JourneyInput = {
   images: LogoImages | null;
   /** The card's logo slot, once the card exists. */
   slot: Rect | null;
+  colors: JourneyColors;
+};
+
+export type JourneyColors = {
+  /** The flagpole. */
+  ink: string;
+  /** The ripple where the pole lands. */
+  estimate: string;
+  /** A hairline around white stripes in flight, for maps where white would vanish; null when it would not. */
+  ribbonEdge: string | null;
+  /** The hairline around the logo's white plate, matching the card's. */
+  plateEdge: string;
 };
 
 export type JourneyOutput = {
@@ -118,7 +130,7 @@ export type JourneyOutput = {
   logoLanded: boolean;
 };
 
-type Ribbon = { pts: Point[]; widths: number[]; lights: number[]; blue: boolean; glow: number };
+type Ribbon = { pts: Point[]; widths: number[]; lights: number[]; blue: boolean; flying: number };
 
 /** One canvas, one offscreen mask for drawing the radical. */
 export class Journey {
@@ -153,7 +165,7 @@ export class Journey {
   }
 
   draw(ctx: CanvasRenderingContext2D, input: JourneyInput, dpr: number): JourneyOutput {
-    const { t, T, variant, athens, office, route, images, slot } = input;
+    const { t, T, variant, athens, office, route, images, slot, colors } = input;
     const size = SIZE[variant];
     const out: JourneyOutput = { dot: null, dotAlpha: 1, logoLanded: false };
     if (t < T.plant[0] || !athens) return out;
@@ -161,7 +173,7 @@ export class Journey {
     const haveRoute = Boolean(route) && this.grid.length > 1;
 
     // ---- The planted flag ----
-    const drop = 1 - easeOutBounce(progress(t, [T.plant[0], T.plant[1] - 0.12]));
+    const drop = 1 - easeOutCubic(progress(t, [T.plant[0], T.plant[1] - 0.12]));
     const ground = { x: athens.x, y: athens.y - drop * size.drop };
     const poleTop = { x: ground.x, y: ground.y - size.poleH };
     const flagTop = poleTop.y + 2;
@@ -186,7 +198,7 @@ export class Journey {
     if (hit > 0 && hit < 1) {
       ctx.save();
       ctx.globalAlpha = 0.7 * (1 - hit) * behind;
-      ctx.strokeStyle = "#9ccbff";
+      ctx.strokeStyle = colors.estimate;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.ellipse(athens.x, athens.y, 6 + 46 * hit, (6 + 46 * hit) * 0.38, 0, 0, Math.PI * 2);
@@ -197,15 +209,15 @@ export class Journey {
     if (behind > 0) {
       ctx.save();
       ctx.globalAlpha = behind;
-      // Pole and finial.
-      ctx.strokeStyle = "rgba(235, 240, 248, 0.92)";
+      // Pole and finial, in the page's ink.
+      ctx.strokeStyle = colors.ink;
       ctx.lineWidth = 2.4;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(ground.x, ground.y);
       ctx.lineTo(poleTop.x, poleTop.y);
       ctx.stroke();
-      ctx.fillStyle = "#f2f5fa";
+      ctx.fillStyle = colors.ink;
       ctx.beginPath();
       ctx.arc(poleTop.x, poleTop.y - 2, 3.2, 0, Math.PI * 2);
       ctx.fill();
@@ -314,9 +326,9 @@ export class Journey {
         if (d > size.rope) pts[j] = { x: b.x + (dx / d) * size.rope, y: b.y + (dy / d) * size.rope };
       }
       // Stripes 0 to 4 start at the canton's edge; until they detach they are part of the flag.
-      ribbons.push({ pts, widths, lights, blue, glow: beta * (1 - gamma) });
+      ribbons.push({ pts, widths, lights, blue, flying: beta * (1 - gamma) });
     }
-    for (const ribbon of ribbons) this.drawRibbon(ctx, ribbon);
+    for (const ribbon of ribbons) this.drawRibbon(ctx, ribbon, colors.ribbonEdge);
 
     // ---- The "yes" dot ----
     if (t < T.detach[0] || !haveRoute) out.dot = { x: athens.x, y: athens.y };
@@ -348,6 +360,7 @@ export class Journey {
         word,
         images,
         flyTo: slot && q > 0 ? { rect: slot, q } : null,
+        edge: colors.plateEdge,
       });
       if (radicalProgress > 0) out.dot = tip;
       out.dotAlpha = 1 - smoothstep(T.morph.radical[1] - 0.05, T.morph.radical[1] + 0.25, t);
@@ -400,8 +413,8 @@ export class Journey {
     return { x: (c.x + n.x) / 2, y: (c.y + n.y) / 2 };
   }
 
-  private drawRibbon(ctx: CanvasRenderingContext2D, ribbon: Ribbon) {
-    const { pts, widths, lights, blue, glow } = ribbon;
+  private drawRibbon(ctx: CanvasRenderingContext2D, ribbon: Ribbon, edge: string | null) {
+    const { pts, widths, lights, blue, flying } = ribbon;
     const n = pts.length;
     if (n < 2) return;
     const left: Point[] = [];
@@ -418,16 +431,18 @@ export class Journey {
       left.push({ x: pts[j].x - dy * hw, y: pts[j].y + dx * hw });
       right.push({ x: pts[j].x + dy * hw, y: pts[j].y - dx * hw });
     }
-    if (glow > 0.01) {
+    // A white stripe on its own over a light map gets a hairline, so it does not vanish into the land.
+    if (edge && !blue && flying > 0.01) {
       ctx.save();
-      ctx.globalAlpha = glow * (blue ? 0.32 : 0.16);
-      ctx.strokeStyle = blue ? "#2997ff" : "#ffffff";
-      ctx.lineCap = "round";
+      ctx.globalAlpha = flying;
+      ctx.strokeStyle = edge;
+      ctx.lineWidth = 1.6;
       ctx.lineJoin = "round";
-      ctx.lineWidth = 3 + 2.4 * Math.max(...widths);
       ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let j = 1; j < n; j++) ctx.lineTo(pts[j].x, pts[j].y);
+      ctx.moveTo(left[0].x, left[0].y);
+      for (let j = 1; j < n; j++) ctx.lineTo(left[j].x, left[j].y);
+      for (let j = n - 1; j >= 0; j--) ctx.lineTo(right[j].x, right[j].y);
+      ctx.closePath();
       ctx.stroke();
       ctx.restore();
     }
@@ -465,6 +480,7 @@ export class Journey {
       word: number;
       images: LogoImages | null;
       flyTo: { rect: Rect; q: number } | null;
+      edge: string;
     },
   ): Point {
     let { origin, k } = o;
@@ -517,6 +533,10 @@ export class Journey {
       ctx.beginPath();
       ctx.roundRect(rect.x, rect.y, rect.w, rect.h, rect.h * LOGO_PLATE.radius * grow);
       ctx.fill();
+      // The same hairline the card's plate has, one screen pixel wide at any scale.
+      ctx.strokeStyle = o.edge;
+      ctx.lineWidth = 1 / k;
+      ctx.stroke();
       ctx.globalAlpha = 1;
     }
 
