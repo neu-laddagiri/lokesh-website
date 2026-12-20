@@ -1,0 +1,285 @@
+/* /coursework, the archive index. Tokens live in globals.css; the transcript has its own file. */
+
+.cw {
+  overflow-x: clip;
+  padding-bottom: 96px;
+}
+
+/* ---------- Hero ---------- */
+
+.cw-hero {
+  padding-top: 56px;
+}
+.cw-title {
+  max-width: 13em;
+  margin: 0;
+  font-size: clamp(2.5rem, 1rem + 5vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.cw-lede {
+  max-width: 34em;
+  margin: 28px 0 0;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.cw-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 44px 0 0;
+  border-top: 1px solid var(--ink);
+}
+.cw-stat {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 16px 20px 0 0;
+}
+.cw-stat + .cw-stat {
+  padding-left: 20px;
+  border-left: 1px solid var(--rule);
+}
+.cw-stat dd {
+  margin: 0;
+  font-size: clamp(2.25rem, 1.4rem + 2.2vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  color: var(--ink);
+}
+.cw-stat dt {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--graphite);
+}
+@media (max-width: 767px) {
+  .cw-hero {
+    padding-top: 28px;
+  }
+  .cw-lede {
+    margin-top: 20px;
+    font-size: 19px;
+  }
+  .cw-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 32px;
+  }
+  .cw-stat:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .cw-stat:nth-child(n + 3) {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+  }
+}
+
+/* ---------- Term by term ---------- */
+
+.cw-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cw-jump a,
+.cw-facts a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--dur-hover) var(--ease-out);
+}
+.cw-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.cw-jump a:hover,
+.cw-facts a:hover {
+  text-decoration-color: var(--estimate);
+}
+
+.cw-term {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 24px 56px;
+  padding: 32px 0 48px;
+  border-top: 1px solid var(--rule);
+}
+.cw-term-meta {
+  position: sticky;
+  top: 96px;
+  align-self: start;
+}
+.cw-term-title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+.cw-term-meta p {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--graphite);
+}
+.cw-term-meta .cw-term-period {
+  margin-top: 4px;
+  color: var(--ink);
+}
+.cw-term-meta .cw-term-desc {
+  margin-top: 12px;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.cw-courses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px 48px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cw-course {
+  position: relative;
+  min-width: 0;
+  padding-left: 22px;
+}
+/* The course colour as a solid field down the entry's left edge. */
+.cw-course::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: 6px;
+  border-radius: 2px;
+  background: var(--c);
+}
+.dark .cw-course::before {
+  background: var(--c-light);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark) .cw-course::before {
+    background: var(--c-light);
+  }
+}
+.cw-course-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.cw-course-title a {
+  color: var(--ink);
+  text-decoration: none;
+  background-image: linear-gradient(var(--estimate), var(--estimate));
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 2px;
+  transition: background-size 420ms var(--ease-out);
+}
+.cw-course-title a:hover,
+.cw-course-title a:focus-visible {
+  background-size: 100% 2px;
+}
+.cw-code {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--graphite);
+}
+.cw-note {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--graphite);
+}
+.cw-desc {
+  margin: 10px 0 0;
+  max-width: 40em;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.cw-facts {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.cw-facts > div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 12px;
+}
+.cw-facts dt {
+  color: var(--graphite);
+}
+.cw-facts dd {
+  margin: 0;
+  min-width: 0;
+}
+.cw-docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 1023px) {
+  .cw-term {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .cw-term-meta {
+    position: static;
+  }
+}
+@media (max-width: 767px) {
+  .cw-courses {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .cw-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .cw {
+    padding-bottom: 72px;
+  }
+}
+
+/* Touch: list links get a 44 px tap area. Inline padding leaves the layout unchanged. */
+@media (pointer: coarse) {
+  .cw-course-title a,
+  .cw-docs a {
+    padding-block: 10px;
+  }
+  .cw-course-title a {
+    background-origin: content-box;
+  }
+}

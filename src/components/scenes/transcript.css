@@ -1,0 +1,748 @@
+/* The coursework transcript (src/components/scenes/transcript.tsx). Tokens live in globals.css. */
+
+.tx {
+  --tx-gap: 8px;
+  --tx-chip-h: 108px;
+  --tx-chip-bg: color-mix(in oklab, var(--paper) 45%, #fff);
+}
+.dark .tx {
+  --tx-chip-bg: var(--paper-2);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark) .tx {
+    --tx-chip-bg: var(--paper-2);
+  }
+}
+
+/* ---------- Controls ---------- */
+
+.tx-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 32px;
+}
+.tx-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* Phones: one swipeable row of filters, edge to edge, fading at the right. */
+@media (max-width: 639px) {
+  .tx-controls {
+    gap: 12px;
+  }
+  .tx-filters {
+    flex-wrap: nowrap;
+    width: calc(100% + 40px);
+    margin: -6px -20px;
+    /* Room above and below for the focus ring, which the scroller would otherwise clip. */
+    padding: 6px 36px 6px 20px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  }
+  .tx-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .tx-pill {
+    flex-shrink: 0;
+  }
+}
+.tx-pill,
+.tx-seg {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--graphite);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--dur-hover) var(--ease-out),
+    border-color var(--dur-hover) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+}
+.tx-pill {
+  border: 1px solid var(--rule);
+}
+.tx-pill-n {
+  font-size: 14px;
+  color: var(--graphite);
+}
+.tx-pill[aria-pressed="true"],
+.tx-pill[aria-pressed="true"] .tx-pill-n,
+.tx-seg[aria-pressed="true"] {
+  color: var(--ink);
+}
+.tx-pill[aria-pressed="true"] {
+  border-color: transparent;
+}
+@media (hover: hover) {
+  .tx-pill:hover,
+  .tx-seg:hover {
+    color: var(--ink);
+  }
+  .tx-pill:hover {
+    border-color: var(--rule-strong);
+  }
+}
+/* The highlight that glides to the chosen filter (shared layoutId). */
+.tx-pill-bg {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 8px;
+  background: var(--paper-3);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.tx-toggle {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 11px;
+  background: var(--paper-2);
+}
+.tx-seg {
+  border: 0;
+}
+.tx-seg-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--rule-strong),
+    0 1px 2px rgb(22 25 29 / 0.08);
+}
+.dark .tx-seg-bg {
+  background: var(--paper-3);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark) .tx-seg-bg {
+    background: var(--paper-3);
+  }
+}
+
+/* ---------- Live summary ---------- */
+
+.tx-summary {
+  margin: 20px 0 0;
+  font-size: 16px;
+  color: var(--graphite);
+}
+.tx-summary .tx-roll {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* A number that rolls to its new value. */
+.tx-roll {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.tx-roll-n {
+  display: inline-block;
+}
+
+/* ---------- Grid ---------- */
+
+.tx-scroll {
+  width: 100%;
+  max-width: 1200px;
+  margin: 16px auto 0;
+  padding-inline: 20px;
+}
+@media (min-width: 640px) {
+  .tx-scroll {
+    padding-inline: 32px;
+  }
+}
+@media (min-width: 1024px) {
+  .tx-scroll {
+    padding-inline: 48px;
+  }
+}
+
+.tx-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 1px solid var(--ink);
+}
+.tx-col {
+  min-width: 0;
+  padding: 14px 10px 0;
+  border-left: 1px solid var(--rule);
+}
+.tx-col:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.tx-col:last-child {
+  padding-right: 0;
+}
+
+.tx-col-head {
+  padding-bottom: 14px;
+}
+.tx-term {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.tx-col-n {
+  display: flex;
+  flex-direction: column;
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--graphite);
+}
+/* Each line keeps its height when empty, so filtering never shifts the chips. */
+.tx-col-line {
+  min-height: 1.45em;
+}
+
+.tx-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tx-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-height: calc(var(--rows) * var(--tx-chip-h) + (var(--rows) - 1) * var(--tx-gap));
+}
+.tx-slot {
+  position: relative;
+}
+.tx-slot:hover,
+.tx-slot:focus-within {
+  z-index: 3;
+}
+
+/* A chip: the course colour as a solid field on the left, then code, title, documents. */
+.tx-chip {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
+  height: var(--tx-chip-h);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--tx-chip-bg);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    translate var(--dur-hover) var(--ease-out),
+    box-shadow var(--dur-hover) var(--ease-out),
+    border-color var(--dur-hover) var(--ease-out),
+    border-radius var(--dur-hover) var(--ease-out);
+}
+.tx-field {
+  grid-row: 1 / -1;
+  border-radius: 7px 0 0 7px;
+  background: var(--c);
+  transition: border-radius var(--dur-hover) var(--ease-out);
+}
+.tx-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px 12px 10px 11px;
+}
+.tx-code {
+  display: block;
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.tx-title {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--ink-2);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.tx-docs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--graphite);
+}
+/* One mark per published document. */
+.tx-marks {
+  display: inline-flex;
+  gap: 2px;
+}
+.tx-marks:not(:empty) {
+  margin-right: 4px;
+}
+.tx-marks:empty {
+  display: none;
+}
+.tx-mark {
+  width: 4px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--c);
+}
+
+/* Hover or focus: the chip lifts and unfolds what I made, over the chips below. */
+.tx-reveal {
+  position: absolute;
+  top: 100%;
+  left: -1px;
+  right: -1px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 12px 12px 20px;
+  border: 1px solid var(--rule-strong);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  background: var(--tx-chip-bg);
+  box-shadow: var(--shadow-pop);
+  clip-path: inset(0 -48px 100% -48px);
+  transition: clip-path 280ms var(--ease-out);
+  pointer-events: none;
+}
+.tx-reveal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 8px;
+  border-radius: 0 0 0 7px;
+  background: var(--c);
+}
+.tx-reveal-label {
+  padding-top: 9px;
+  border-top: 1px dashed var(--rule-strong);
+  font-size: 13px;
+  color: var(--graphite);
+}
+.tx-made {
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+/* Keyboard focus rings the whole card, chip and unfolded panel together. */
+.tx-chip:focus-visible,
+.tx-chip:focus-visible .tx-reveal {
+  outline: none;
+  border-color: var(--estimate);
+  box-shadow:
+    0 0 0 1px var(--estimate),
+    var(--shadow-pop);
+}
+.tx-chip:focus-visible {
+  translate: 0 -3px;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.tx-chip:focus-visible .tx-field {
+  border-bottom-left-radius: 0;
+}
+.tx-chip:focus-visible .tx-reveal {
+  clip-path: inset(0 -48px -48px -48px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tx-chip:hover {
+    translate: 0 -3px;
+    box-shadow: var(--shadow-pop);
+    border-color: var(--rule-strong);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .tx-chip:hover .tx-field {
+    border-bottom-left-radius: 0;
+  }
+  .tx-chip:hover .tx-reveal {
+    clip-path: inset(0 -48px -48px -48px);
+  }
+}
+
+.tx-none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--tx-chip-h);
+  border: 1px dashed var(--rule-strong);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--graphite);
+}
+
+/* Dark theme: the lighter tint of each hue, so navy and indigo fields still read. */
+.dark .tx-field,
+.dark .tx-mark,
+.dark .tx-reveal::before,
+.dark .tx-swatch {
+  background: var(--c-light);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark) .tx-field,
+  :root:not(.light):not(.dark) .tx-mark,
+  :root:not(.light):not(.dark) .tx-reveal::before,
+  :root:not(.light):not(.dark) .tx-swatch {
+    background: var(--c-light);
+  }
+}
+
+/* ---------- The term-by-term build (first view only) ---------- */
+
+.tx-grid[data-phase="pending"] .tx-chip,
+.tx-grid[data-phase="pending"] .tx-col-n {
+  opacity: 0;
+}
+.tx-grid[data-phase="pending"] .tx-chip {
+  transform: translateY(14px);
+}
+.tx-grid[data-phase="running"] .tx-chip {
+  --tx-delay: calc(var(--t) * 150ms + var(--r) * 40ms);
+  transition:
+    opacity 420ms var(--ease-out) var(--tx-delay),
+    transform 420ms var(--ease-out) var(--tx-delay),
+    translate var(--dur-hover) var(--ease-out),
+    box-shadow var(--dur-hover) var(--ease-out),
+    border-color var(--dur-hover) var(--ease-out);
+}
+.tx-grid[data-phase="running"] .tx-col-n {
+  transition: opacity 300ms var(--ease-out) calc(var(--t) * 150ms + 80ms);
+}
+/* Once a chip lands, its document marks fill in like a tally. */
+.tx-grid[data-phase="running"] .tx-mark {
+  transform-origin: 50% 100%;
+  animation: tx-tally 220ms var(--ease-out) both;
+  animation-delay: calc(var(--t) * 150ms + var(--r) * 40ms + 160ms + var(--m) * 20ms);
+}
+@keyframes tx-tally {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* ---------- Narrow screens: terms become swipeable columns ---------- */
+
+@media (max-width: 1023px) {
+  .tx-scroll {
+    max-width: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-strong) transparent;
+    padding-bottom: 12px;
+  }
+  .tx-grid {
+    /* About one and a half terms per phone screen, so the next one invites a swipe. */
+    grid-template-columns: repeat(5, min(64vw, 280px));
+    width: max-content;
+  }
+  .tx-col {
+    scroll-snap-align: start;
+    padding-inline: 12px;
+  }
+  .tx-col:first-child {
+    padding-left: 0;
+  }
+  .tx-col:last-child {
+    padding-right: 20px;
+  }
+  /* No hover on touch: what I made stays in the table view and on each course page. */
+  .tx-reveal {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+    white-space: nowrap;
+  }
+  .tx-chip:hover,
+  .tx-chip:focus-visible {
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+  .tx-chip:hover .tx-field,
+  .tx-chip:focus-visible .tx-field {
+    border-bottom-left-radius: 7px;
+  }
+  .tx-chip:hover .tx-reveal,
+  .tx-chip:focus-visible .tx-reveal {
+    clip-path: inset(50%);
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .tx-scroll {
+    scroll-padding-inline: 32px;
+  }
+  .tx-col:last-child {
+    padding-right: 32px;
+  }
+}
+
+/* ---------- Table ---------- */
+
+.tx-table-scroll {
+  margin-top: 16px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+}
+.tx-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  /* Fixed widths, so filtering and sorting never shift the columns. */
+  table-layout: fixed;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.tx-caption {
+  caption-side: top;
+  padding: 0 0 8px;
+  text-align: left;
+  font-size: 14px;
+  color: var(--graphite);
+}
+.tx-th {
+  padding: 0;
+  border-bottom: 1px solid var(--ink);
+  text-align: left;
+  font-weight: 500;
+  color: var(--graphite);
+  white-space: nowrap;
+}
+.tx-th--code {
+  width: 136px;
+}
+.tx-th--title {
+  width: 23%;
+}
+.tx-th--term {
+  width: 140px;
+}
+.tx-th--docs {
+  width: 22%;
+}
+.tx-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease-out);
+}
+.tx-sort:hover,
+.tx-th[aria-sort] .tx-sort {
+  color: var(--ink);
+}
+.tx-th[aria-sort] .tx-sort {
+  font-weight: 700;
+}
+.tx-glyph {
+  flex-shrink: 0;
+}
+.tx-glyph--idle {
+  color: var(--rule-strong);
+}
+.tx-td {
+  padding: 13px 16px 13px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+  text-align: left;
+  font-weight: 500;
+  transition: background-color var(--dur-hover) var(--ease-out);
+}
+.tx-td--title {
+  color: var(--ink);
+}
+.tx-td--term {
+  color: var(--graphite);
+  white-space: nowrap;
+}
+.tx-td--made {
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+/* Opaque only while rows glide, so crossing rows slide over one another cleanly. */
+.tx-table[data-moving] .tx-td {
+  background: var(--paper);
+}
+@media (hover: hover) {
+  .tx-row:hover > .tx-td {
+    background: color-mix(in oklab, var(--paper-2) 75%, var(--paper));
+  }
+}
+.tx-code-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--dur-hover) var(--ease-out);
+}
+.tx-code-link:hover {
+  text-decoration-color: var(--estimate);
+}
+.tx-code-link .tx-code {
+  display: inline;
+  font-size: 15px;
+}
+.tx-swatch {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--c);
+}
+.tx-t-n {
+  display: inline-block;
+  min-width: 1.4em;
+  font-weight: 700;
+  color: var(--ink);
+}
+.tx-t-none {
+  color: var(--graphite);
+}
+.tx-t-docs {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.tx-t-docs a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--dur-hover) var(--ease-out);
+}
+.tx-t-docs a:hover {
+  text-decoration-color: var(--estimate);
+}
+.tx-t-docs li + li {
+  margin-top: 2px;
+}
+/* Narrow screens: the table scrolls sideways, with the course code pinned. */
+@media (max-width: 1023px) {
+  .tx-table {
+    min-width: 820px;
+    font-size: 15px;
+  }
+  .tx-th--code {
+    width: 120px;
+  }
+  .tx-th--code,
+  .tx-td--code {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--paper);
+    box-shadow: 1px 0 0 var(--rule);
+  }
+  .tx-th--term {
+    width: 124px;
+  }
+  .tx-td {
+    padding-right: 14px;
+  }
+  .tx-td--code {
+    padding-right: 10px;
+  }
+  .tx-th--code .tx-sort {
+    padding-right: 10px;
+  }
+}
+
+/* ---------- After the scene ---------- */
+
+.tx-more {
+  margin-top: 28px;
+}
+
+/* ---------- Reduced motion: no lifts, no build; everything still works ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-chip:hover,
+  .tx-chip:focus-visible {
+    translate: none;
+  }
+  .tx-grid[data-phase] .tx-chip,
+  .tx-grid[data-phase] .tx-col-n {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  .tx-controls,
+  .tx-more,
+  .tx-reveal {
+    display: none;
+  }
+  .tx-grid[data-phase] .tx-chip,
+  .tx-grid[data-phase] .tx-col-n {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Touch: list links get a 44 px tap area. Inline padding leaves the layout unchanged. */
+@media (pointer: coarse) {
+  .tx-t-docs a {
+    padding-block: 11px;
+  }
+  .tx-code-link {
+    min-height: 44px;
+  }
+}

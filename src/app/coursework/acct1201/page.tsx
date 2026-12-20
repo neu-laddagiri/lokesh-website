@@ -13,7 +13,7 @@ import {
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, ViewTransition } from "react";
 import { courseColors } from "@/lib/course-colors";
 import { PdfClickPreview } from "@/components/coursework/pdf-click-preview";
 
@@ -671,7 +671,7 @@ export default function ACCT1201Page() {
       <SubpageNav />
 
       <main className="relative z-10">
-        <section className="px-6 pt-28 pb-10 lg:px-8 lg:pt-32 lg:pb-12">
+        <section className="px-6 pt-8 pb-10 lg:px-8 lg:pt-12 lg:pb-12">
           <div className="mx-auto max-w-6xl">
             <motion.div
               initial="hidden"
@@ -693,12 +693,14 @@ export default function ACCT1201Page() {
                 variants={fadeUp}
                 className="flex flex-wrap items-center gap-x-3 gap-y-2"
               >
-                <span
-                  className="text-[13px] font-medium tracking-[0.22em] uppercase"
-                  style={{ color: ACCENT }}
-                >
-                  ACCT 1201
-                </span>
+                <ViewTransition name="course-acct1201" share="morph" default="none">
+                  <span
+                    className="text-[13px] font-medium tracking-[0.22em] uppercase"
+                    style={{ color: ACCENT }}
+                  >
+                    ACCT 1201
+                  </span>
+                </ViewTransition>
                 <span className="hidden text-muted/50 sm:inline" aria-hidden>
                   •
                 </span>

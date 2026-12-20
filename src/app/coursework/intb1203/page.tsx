@@ -11,6 +11,7 @@ import Link from "next/link";
 import { courseColors } from "@/lib/course-colors";
 import { courseTeams } from "@/lib/teams";
 import { useMounted } from "@/lib/use-mounted";
+import { ViewTransition } from "react";
 
 /** Burnt orange: page-local accent only */
 const ACCENT = courseColors.intb1203.accent;
@@ -309,7 +310,7 @@ export default function INTB1203Page() {
       <SubpageNav />
 
       <main className="relative z-10">
-        <section className="px-6 pt-28 pb-10 lg:px-8 lg:pt-32 lg:pb-12">
+        <section className="px-6 pt-8 pb-10 lg:px-8 lg:pt-12 lg:pb-12">
           <div className="mx-auto max-w-6xl">
             <motion.div
               initial="hidden"
@@ -331,12 +332,14 @@ export default function INTB1203Page() {
                 variants={fadeUp}
                 className="flex flex-wrap items-center gap-x-3 gap-y-2"
               >
-                <span
-                  className="text-[13px] font-medium tracking-[0.22em] uppercase"
-                  style={{ color: ACCENT_LIGHT }}
-                >
-                  INTB 1203
-                </span>
+                <ViewTransition name="course-intb1203" share="morph" default="none">
+                  <span
+                    className="text-[13px] font-medium tracking-[0.22em] uppercase"
+                    style={{ color: ACCENT_LIGHT }}
+                  >
+                    INTB 1203
+                  </span>
+                </ViewTransition>
               </motion.div>
 
               <motion.h1
