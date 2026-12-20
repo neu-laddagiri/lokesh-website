@@ -29,6 +29,15 @@ import "./course.css";
  * data-in (the global RevealObserver), SplitWords, and CountUp.
  */
 
+/**
+ * Home-page findings that open on a course page. Their titles morph into the
+ * featured project's heading (ViewTransition names in findings-list.tsx).
+ */
+const FINDING_FOR_COURSE: Partial<Record<CourseData["slug"], string>> = {
+  ds3000: "finding-referee",
+  cs3200: "finding-rate-shifts",
+};
+
 const KIND_LABEL: Record<DeliverableKind, string> = {
   report: "Report",
   slides: "Slides",
@@ -248,7 +257,21 @@ export function CoursePage({ course }: { course: CourseData }) {
               <p className="crs-label">
                 {copy(course, "featured").label}: {f.badge}, {f.title}
               </p>
-              <SplitWords as="h2" id="crs-featured" className="section-title" text={f.actionTitle ?? f.headline ?? f.title} />
+              {FINDING_FOR_COURSE[course.slug] ? (
+                // A morph target must be visible the moment the page lands, so no word reveal here.
+                <h2 id="crs-featured" className="section-title">
+                  <ViewTransition name={FINDING_FOR_COURSE[course.slug]} share="morph">
+                    <span>{f.actionTitle ?? f.headline ?? f.title}</span>
+                  </ViewTransition>
+                </h2>
+              ) : (
+                <SplitWords
+                  as="h2"
+                  id="crs-featured"
+                  className="section-title"
+                  text={f.actionTitle ?? f.headline ?? f.title}
+                />
+              )}
             </div>
             {f.question ? <p className="section-intro">{f.question}</p> : null}
           </header>
