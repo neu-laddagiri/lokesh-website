@@ -42,6 +42,18 @@ const COLUMNS: readonly { key: SortKey; label: string; first: SortDir }[] = [
   { key: "docs", label: "Documents", first: "desc" },
 ];
 
+/** On phones the pills sit in a swipeable strip: scroll it (only it) so the chosen pill shows whole. */
+function revealInStrip(pill: HTMLElement, reduce: boolean) {
+  const strip = pill.parentElement;
+  if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+  const p = pill.getBoundingClientRect();
+  const s = strip.getBoundingClientRect();
+  const edge = 24;
+  const behavior = reduce ? "auto" : "smooth";
+  if (p.left < s.left + edge) strip.scrollBy({ left: p.left - s.left - edge, behavior });
+  else if (p.right > s.right - edge) strip.scrollBy({ left: p.right - s.right + edge, behavior });
+}
+
 function sortCaption({ key, dir }: Sort): string {
   const asc = dir === "asc";
   switch (key) {
@@ -147,7 +159,7 @@ export function Transcript({ variant = "home" }: { variant?: "home" | "full" }) 
     <div className={`tx tx--${variant}`} data-view={view}>
       <LayoutGroup id={`tx-${variant}`}>
         <div className="wrap tx-controls">
-          <div className="tx-filters" role="group" aria-label="Filter courses by subject">
+          <motion.div className="tx-filters" role="group" aria-label="Filter courses by subject" layoutScroll>
             {pills.map((p) => {
               const on = filter === p.id;
               return (
@@ -156,7 +168,10 @@ export function Transcript({ variant = "home" }: { variant?: "home" | "full" }) 
                   type="button"
                   className="tx-pill press"
                   aria-pressed={on}
-                  onClick={() => choose(p.id)}
+                  onClick={(event) => {
+                    revealInStrip(event.currentTarget, reduce);
+                    choose(p.id);
+                  }}
                 >
                   {on ? (
                     <motion.span layoutId="tx-pill" className="tx-pill-bg" transition={reduce ? INSTANT : SPRING} />
@@ -166,7 +181,7 @@ export function Transcript({ variant = "home" }: { variant?: "home" | "full" }) 
                 </button>
               );
             })}
-          </div>
+          </motion.div>
           <div className="tx-toggle" role="group" aria-label="Show courses as">
             {(["grid", "table"] as const).map((v) => {
               const on = view === v;
@@ -254,7 +269,7 @@ function Grid({
   uid: string;
 }) {
   return (
-    <motion.div className="tx-scroll" layoutScroll data-phone="scroll">
+    <motion.div className="tx-scroll" layoutScroll>
       <div
         ref={gridRef}
         className="tx-grid"
@@ -284,7 +299,11 @@ function Grid({
                     {plural(filtered ? term.courses.length : courses.length, "course", "courses")}
                   </span>
                   <span className="tx-col-line">
-                    <Roll value={docs} reduce={reduce} /> {plural(docs, "document", "documents")}
+                    {docs > 0 ? (
+                      <>
+                        <Roll value={docs} reduce={reduce} /> {plural(docs, "document", "documents")}
+                      </>
+                    ) : null}
                   </span>
                 </p>
               </header>
@@ -314,10 +333,25 @@ function Grid({
   );
 }
 
-function Chip({ course, row, reduce }: { course: TranscriptCourse; row: number; reduce: boolean }) {
+/**
+ * One course. AnimatePresence's popLayout lifts a leaving chip out of the flow
+ * through this ref, so the rest can glide while it shrinks in place.
+ */
+function Chip({
+  course,
+  row,
+  reduce,
+  ref,
+}: {
+  course: TranscriptCourse;
+  row: number;
+  reduce: boolean;
+  ref?: React.Ref<HTMLLIElement>;
+}) {
   const n = course.docs.length;
   return (
     <motion.li
+      ref={ref}
       layout={reduce ? false : "position"}
       className="tx-slot"
       initial={reduce ? false : { opacity: 0, scale: 0.9 }}
@@ -360,14 +394,16 @@ function Chip({ course, row, reduce }: { course: TranscriptCourse; row: number; 
               </>
             )}
           </span>
-          <span className="tx-docs">
-            <span className="tx-marks" aria-hidden>
-              {course.docs.map((d) => (
-                <span key={d.href} className="tx-mark" />
-              ))}
+          {n > 0 ? (
+            <span className="tx-docs">
+              <span className="tx-marks" aria-hidden>
+                {course.docs.map((d) => (
+                  <span key={d.href} className="tx-mark" />
+                ))}
+              </span>
+              <span className="pnum">{n}</span> {plural(n, "document", "documents")}
             </span>
-            <span className="pnum">{n}</span> {plural(n, "document", "documents")}
-          </span>
+          ) : null}
         </span>
         <span className="tx-reveal">
           <span className="tx-reveal-label">What I made</span>
@@ -458,14 +494,7 @@ function Table({
 
 function DocLinks({ course }: { course: TranscriptCourse }) {
   const docs = course.docs;
-  if (docs.length === 0) {
-    return (
-      <>
-        <span className="tx-t-n tnum">0</span>
-        <span className="tx-t-none">None published</span>
-      </>
-    );
-  }
+  if (docs.length === 0) return <span className="tx-t-none">No published documents</span>;
   const listed = docs.length <= 3 ? docs : docs.slice(0, 2);
   const rest = docs.length - listed.length;
   return (
@@ -528,7 +557,7 @@ function Roll({ value, reduce }: { value: number; reduce: boolean }) {
           initial="enter"
           animate="center"
           exit="exit"
-          transition={reduce ? INSTANT : { duration: 0.34, ease: EASE }}
+          transition={reduce ? INSTANT : { duration: 0.26, ease: EASE }}
         >
           {value}
         </motion.span>

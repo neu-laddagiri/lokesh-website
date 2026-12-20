@@ -8,32 +8,11 @@
 /* ---------- Hero ---------- */
 
 .cw-hero {
-  padding-top: 32px;
-}
-.cw-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-size: 15px;
-  color: var(--graphite);
-  text-decoration: none;
-  transition: color var(--dur-hover) var(--ease-out);
-}
-.cw-back svg {
-  transition: translate var(--dur-hover) var(--ease-out);
-}
-.cw-back:hover {
-  color: var(--ink);
-}
-@media (hover: hover) {
-  .cw-back:hover svg {
-    translate: -2px 0;
-  }
+  padding-top: 56px;
 }
 .cw-title {
   max-width: 13em;
-  margin: 16px 0 0;
+  margin: 0;
   font-size: clamp(2.5rem, 1rem + 5vw, 5.5rem);
   line-height: 1;
   letter-spacing: -0.035em;
@@ -82,7 +61,7 @@
 }
 @media (max-width: 767px) {
   .cw-hero {
-    padding-top: 12px;
+    padding-top: 28px;
   }
   .cw-lede {
     margin-top: 20px;
@@ -270,9 +249,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.cw-none {
-  color: var(--graphite);
 }
 
 @media (max-width: 1023px) {

@@ -28,6 +28,30 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+/* Phones: one swipeable row of filters, edge to edge, fading at the right. */
+@media (max-width: 639px) {
+  .tx-controls {
+    gap: 12px;
+  }
+  .tx-filters {
+    flex-wrap: nowrap;
+    width: calc(100% + 40px);
+    margin: -6px -20px;
+    /* Room above and below for the focus ring, which the scroller would otherwise clip. */
+    padding: 6px 36px 6px 20px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  }
+  .tx-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .tx-pill {
+    flex-shrink: 0;
+  }
+}
 .tx-pill,
 .tx-seg {
   position: relative;
@@ -193,6 +217,10 @@
   line-height: 1.45;
   color: var(--graphite);
 }
+/* Each line keeps its height when empty, so filtering never shifts the chips. */
+.tx-col-line {
+  min-height: 1.45em;
+}
 
 .tx-list {
   position: relative;
@@ -331,13 +359,17 @@
   text-wrap: pretty;
 }
 
+/* Keyboard focus rings the whole card, chip and unfolded panel together. */
 .tx-chip:focus-visible,
 .tx-chip:focus-visible .tx-reveal {
-  border-color: var(--rule-strong);
+  outline: none;
+  border-color: var(--estimate);
+  box-shadow:
+    0 0 0 1px var(--estimate),
+    var(--shadow-pop);
 }
 .tx-chip:focus-visible {
   translate: 0 -3px;
-  box-shadow: var(--shadow-pop);
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
 }
@@ -426,7 +458,8 @@
     padding-bottom: 12px;
   }
   .tx-grid {
-    grid-template-columns: repeat(5, min(76vw, 288px));
+    /* About one and a half terms per phone screen, so the next one invites a swipe. */
+    grid-template-columns: repeat(5, min(64vw, 280px));
     width: max-content;
   }
   .tx-col {
@@ -474,66 +507,6 @@
   }
 }
 
-/* Phones, stacked: one term after another, what I made shown in each row. */
-@media (max-width: 767px) {
-  .tx-scroll[data-phone="stack"] {
-    overflow: visible;
-    scroll-snap-type: none;
-    padding-bottom: 0;
-  }
-  .tx-scroll[data-phone="stack"] .tx-grid {
-    grid-template-columns: minmax(0, 1fr);
-    width: auto;
-  }
-  .tx-scroll[data-phone="stack"] .tx-col {
-    padding: 16px 0 8px;
-    border-left: 0;
-    border-top: 1px solid var(--rule);
-  }
-  .tx-scroll[data-phone="stack"] .tx-col:first-child {
-    border-top: 0;
-  }
-  .tx-scroll[data-phone="stack"] .tx-col-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .tx-scroll[data-phone="stack"] .tx-col-n {
-    flex-direction: row;
-    gap: 0 10px;
-  }
-  .tx-scroll[data-phone="stack"] .tx-list {
-    min-height: 0;
-  }
-  .tx-scroll[data-phone="stack"] .tx-chip {
-    height: auto;
-  }
-  .tx-scroll[data-phone="stack"] .tx-field {
-    grid-row: 1 / span 2;
-  }
-  .tx-scroll[data-phone="stack"] .tx-reveal {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0;
-    padding: 0 12px 12px 11px;
-    overflow: visible;
-    clip-path: none;
-    border: 0;
-    box-shadow: none;
-    background: none;
-    white-space: normal;
-    grid-column: 2;
-  }
-  .tx-scroll[data-phone="stack"] .tx-reveal::before {
-    display: none;
-  }
-  .tx-scroll[data-phone="stack"] .tx-reveal-label {
-    display: none;
-  }
-}
-
 /* ---------- Table ---------- */
 
 .tx-table-scroll {
@@ -546,6 +519,8 @@
   width: 100%;
   min-width: 900px;
   border-collapse: collapse;
+  /* Fixed widths, so filtering and sorting never shift the columns. */
+  table-layout: fixed;
   font-size: 15px;
   line-height: 1.45;
 }
@@ -565,13 +540,13 @@
   white-space: nowrap;
 }
 .tx-th--code {
-  width: 132px;
+  width: 136px;
 }
 .tx-th--title {
   width: 23%;
 }
 .tx-th--term {
-  width: 138px;
+  width: 140px;
 }
 .tx-th--docs {
   width: 22%;
@@ -602,12 +577,15 @@
 .tx-glyph--idle {
   color: var(--rule-strong);
 }
+/* Opaque cells: rows that cross while re-sorting slide over each other cleanly. */
 .tx-td {
   padding: 13px 16px 13px 0;
   border-bottom: 1px solid var(--rule);
+  background: var(--paper);
   vertical-align: top;
   text-align: left;
   font-weight: 500;
+  transition: background-color var(--dur-hover) var(--ease-out);
 }
 .tx-td--title {
   color: var(--ink);
@@ -623,12 +601,9 @@
   color: var(--ink);
   text-wrap: pretty;
 }
-.tx-row {
-  transition: background-color var(--dur-hover) var(--ease-out);
-}
 @media (hover: hover) {
-  .tx-row:hover {
-    background: color-mix(in oklab, var(--paper-2) 75%, transparent);
+  .tx-row:hover > .tx-td {
+    background: color-mix(in oklab, var(--paper-2) 75%, var(--paper));
   }
 }
 .tx-code-link {
