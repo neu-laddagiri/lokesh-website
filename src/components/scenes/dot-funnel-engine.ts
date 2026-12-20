@@ -473,7 +473,10 @@ export function startFunnel(root: HTMLElement, opts: FunnelOptions): () => void 
     if (headA > 0) {
       ctx.globalAlpha = headA;
       ctx.textBaseline = "alphabetic";
-      ctx.textAlign = "left";
+      // "Test" heads the number row, ending just before the first column.
+      ctx.textAlign = "right";
+      ctx.fillStyle = graphite;
+      ctx.fillText("Test", colX[0] - (colX[1] - colX[0]) * 0.5, headY);
       ctx.textAlign = "center";
       for (let j = 0; j < TESTS; j++) {
         const current = scene === 3 && j === testNow - 1;
