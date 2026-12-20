@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { useCallback, useMemo, useState } from "react";
 import {
   CATEGORY_COLORS,
@@ -12,29 +11,24 @@ import {
   greeceFlights,
   type FlightFilterId,
 } from "@/lib/greece-flights";
-import { greeceHero } from "@/lib/greece-2026";
+import { greeceHero, greeceStats } from "@/lib/greece-2026";
 import { FlightDetailPanel } from "./flight-detail-panel";
 import { FlightItinerary } from "./flight-itinerary";
 import { FlightMap } from "./flight-map";
 import { GreekFlag } from "./greek-flag";
-import { GREECE_EASE } from "./motion-presets";
+import { sentenceCase } from "./text";
 
-function ScrollCue() {
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 1.4, duration: 0.8 }}
-      className="pointer-events-none absolute bottom-[calc(var(--rail-h)+14px)] left-1/2 z-20 hidden -translate-x-1/2 lg:block"
-    >
-      <motion.div
-        animate={{ y: [0, 7, 0] }}
-        transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-        className="h-8 w-px bg-gradient-to-b from-white/45 to-transparent"
-      />
-    </motion.div>
-  );
-}
+/** The site header is sticky and 64 px tall, so the hero fills what is left of the screen. */
+const HEADER_H = 64;
+/** The filter row plus the itinerary rail, measured from the hero bottom. */
+const RAIL_H = 392;
+/** The flag, title, subtitle, and facts row, measured from the hero top. */
+const TITLE_H = 268;
+
+const stat = (label: string) => greeceStats.find((s) => s.label === label)?.value;
+const WEEKS = stat("Weeks abroad");
+const COURSES = stat("Courses");
+const GPA = stat("GPA abroad");
 
 export function GreeceRouteHero() {
   const [filter, setFilter] = useState<FlightFilterId>("all");
@@ -65,7 +59,7 @@ export function GreeceRouteHero() {
    * The title sits over the top of the map and the rail over the bottom, so the
    * route is fitted into the band between them rather than the whole viewport.
    */
-  const insets = useMemo(() => ({ top: 176, bottom: 268, left: 40, right: 356 }), []);
+  const insets = useMemo(() => ({ top: TITLE_H, bottom: RAIL_H, left: 40, right: 356 }), []);
 
   const handleFilter = (next: FlightFilterId) => {
     const nextFlights = filterFlights(greeceFlights, next);
@@ -92,8 +86,9 @@ export function GreeceRouteHero() {
   return (
     <section
       id="route"
-      className="relative h-[100svh] min-h-[620px] w-full overflow-hidden bg-[#02040a]"
-      style={{ ["--rail-h" as string]: "244px" }}
+      aria-labelledby="greece-title"
+      className="gr-hero relative w-full overflow-hidden bg-[#02040a]"
+      style={{ "--gr-header-h": `${HEADER_H}px` } as React.CSSProperties}
     >
       <div className="absolute inset-0">
         <FlightMap
@@ -111,7 +106,7 @@ export function GreeceRouteHero() {
 
       {/* Legibility scrims only: no panels floating over the middle. */}
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[46%] bg-gradient-to-b from-[#02040a] via-[#02040a]/70 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[44%] bg-gradient-to-b from-[#02040a] via-[#02040a]/70 to-transparent"
         aria-hidden
       />
       <div
@@ -119,42 +114,44 @@ export function GreeceRouteHero() {
         aria-hidden
       />
 
-      <motion.header
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: GREECE_EASE }}
-        className="pointer-events-none absolute inset-x-0 top-0 z-20 px-6 pt-24 lg:px-10 lg:pt-28"
-      >
-        <div className="mx-auto max-w-6xl">
-          <div className="flex items-center gap-3">
-            <GreekFlag className="h-[20px] w-[30px] shrink-0 rounded-[3px] ring-1 ring-white/20" />
-            <p className="text-[11px] font-semibold tracking-[0.24em] text-white/60 uppercase">
-              {greeceHero.eyebrow}
-            </p>
-          </div>
-
-          <h1 className="mt-3 text-[clamp(2.5rem,7vw,4.5rem)] leading-[0.98] font-semibold tracking-[-0.045em] text-white">
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 pt-8 lg:pt-11">
+        <div className="wrap">
+          <GreekFlag className="h-[20px] w-[30px] rounded-[2px] ring-1 ring-white/20" />
+          <h1
+            id="greece-title"
+            className="mt-4 text-[clamp(2.5rem,1rem+5vw,4.75rem)] leading-[0.98] font-bold tracking-[-0.035em] text-white"
+          >
             {greeceHero.title}
           </h1>
-          <p className="mt-2.5 max-w-xl text-[clamp(1rem,2.2vw,1.25rem)] leading-[1.35] font-medium tracking-[-0.02em] text-white/70">
+          <p className="mt-3 max-w-xl font-serif text-[clamp(1.1rem,1rem+0.6vw,1.375rem)] leading-[1.4] text-white/80">
             {greeceHero.subtitle}
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] text-white/50">
-            <span>5 weeks</span>
-            <span className="h-1 w-1 rounded-full bg-white/25" aria-hidden />
-            <span>3 courses, 4.0</span>
-            <span className="h-1 w-1 rounded-full bg-white/25" aria-hidden />
-            <span>{TOTAL_FLIGHTS} flights</span>
-            <span className="h-1 w-1 rounded-full bg-white/25" aria-hidden />
-            <span>{totalJourneyTime} in the air</span>
-          </div>
+          <ul className="mt-5 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-[14px] text-white/70">
+            <li className="font-bold text-white">{sentenceCase(greeceHero.eyebrow)}</li>
+            <li>
+              <span className="pnum font-bold text-white">{WEEKS}</span> weeks
+            </li>
+            <li>
+              <span className="pnum font-bold text-white">{COURSES}</span> courses,{" "}
+              <span className="pnum font-bold text-white">{GPA}</span>
+            </li>
+            <li>
+              <span className="pnum font-bold text-white">{TOTAL_FLIGHTS}</span> flights
+            </li>
+            <li>
+              <span className="pnum font-bold text-white">{totalJourneyTime}</span> in the air
+            </li>
+          </ul>
         </div>
-      </motion.header>
+      </header>
 
-      {/* Desktop detail panel, sitting in the dead space right of the route. */}
-      <div className="pointer-events-none absolute top-1/2 right-6 z-20 hidden w-[300px] -translate-y-1/2 lg:block xl:right-10">
-        <div className="pointer-events-auto max-h-[52svh]">
+      {/* Desktop detail panel, in the dead space right of the route and above the rail. */}
+      <div
+        className="pointer-events-none absolute top-8 right-6 z-20 hidden w-[300px] flex-col justify-center lg:flex xl:right-10"
+        style={{ bottom: RAIL_H + 8 }}
+      >
+        <div className="pointer-events-auto flex max-h-full min-h-0 flex-col">
           <FlightDetailPanel
             flight={selectedFlight}
             flights={filteredFlights}
@@ -163,10 +160,8 @@ export function GreeceRouteHero() {
         </div>
       </div>
 
-      <ScrollCue />
-
       <div className="absolute inset-x-0 bottom-0 z-20 pb-5">
-        <div className="mx-auto max-w-6xl px-6 lg:px-10">
+        <div className="wrap">
           <div
             className="hide-scrollbar mb-3 flex gap-2 overflow-x-auto pb-0.5"
             role="group"
@@ -185,10 +180,10 @@ export function GreeceRouteHero() {
                   type="button"
                   onClick={() => handleFilter(item.id)}
                   aria-pressed={active}
-                  className={`flex min-h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-[12.5px] font-medium backdrop-blur-xl transition-colors duration-300 ${
+                  className={`press flex min-h-11 shrink-0 items-center gap-2 rounded-lg border px-3.5 text-[14px] font-medium transition-colors duration-150 focus-visible:outline-white ${
                     active
-                      ? "border-white/30 bg-white/[0.14] text-white"
-                      : "border-white/[0.12] bg-black/30 text-white/55 hover:text-white/85"
+                      ? "border-white bg-white text-[#02040a]"
+                      : "border-white/[0.16] bg-[#02040a]/70 text-white/75 hover:border-white/35 hover:text-white"
                   }`}
                 >
                   {color && (
@@ -198,7 +193,7 @@ export function GreeceRouteHero() {
                       aria-hidden
                     />
                   )}
-                  {item.id === "all" ? item.label : categoryLabel(item.id)}
+                  {sentenceCase(item.id === "all" ? item.label : categoryLabel(item.id))}
                 </button>
               );
             })}

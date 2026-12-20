@@ -32,8 +32,9 @@ type ProjectedAirport = {
 type ProjectionMode = "globe" | "mercator";
 type MapStatus = "loading" | "ready" | "error";
 
-const GLASS =
-  "rounded-2xl border border-white/[0.12] bg-[rgba(8,12,20,0.72)] shadow-[0_12px_48px_rgba(0,0,0,0.5)] backdrop-blur-2xl";
+/** A solid surface over the map: no glass, no glow. */
+const PANEL =
+  "rounded-xl border border-white/[0.14] bg-[#0a0d13] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.6)]";
 
 /** Hubs get their label first; anything that would overlap keeps only its dot. */
 const LABEL_PRIORITY: readonly AirportCode[] = ["BOS", "ATH", "FCO", "DUB", "CHQ", "JTR"];
@@ -157,8 +158,9 @@ function fitMapToFilter(
   const horizontal = Math.max(26, Math.min(56, rect.width * 0.1));
   const vertical = Math.max(30, Math.min(64, rect.height * 0.12));
   const padding = {
-    top: Math.min(insets.top ?? vertical, rect.height * 0.42),
-    bottom: Math.min(insets.bottom ?? vertical, rect.height * 0.42),
+    // The title and the rail can take most of a phone screen; leave the route the band between them.
+    top: Math.min(insets.top ?? vertical, rect.height * 0.38),
+    bottom: Math.min(insets.bottom ?? vertical, rect.height * 0.5),
     left: Math.min(insets.left ?? horizontal, rect.width * 0.4),
     right: Math.min(insets.right ?? horizontal, rect.width * 0.4),
   };
@@ -352,13 +354,6 @@ export function FlightMap({
       role="region"
       aria-label={`Interactive map of ${flights.length} ${flights.length === 1 ? "flight" : "flights"}${filter === "all" ? " across Boston, Dublin, Greece, and Rome" : ` for ${categoryLabel(filter)}`}`}
     >
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 48% 46%, rgba(31,74,137,0.2), transparent 42%), radial-gradient(circle at 70% 70%, rgba(29,78,216,0.12), transparent 36%), #02040a",
-        }}
-      />
       <div className="absolute inset-0">
         <div ref={mapContainerRef} className="h-full w-full" />
       </div>
@@ -411,18 +406,8 @@ export function FlightMap({
               <path
                 d={path}
                 fill="none"
-                stroke={flight.arcGlow}
-                strokeWidth={active ? 9 : 6}
-                strokeLinecap="round"
-                opacity={dimmed ? 0.1 : active ? 0.5 : 0.22}
-                pointerEvents="none"
-                aria-hidden
-              />
-              <path
-                d={path}
-                fill="none"
                 stroke={flight.arcColor}
-                strokeWidth={active ? 2.8 : 1.6}
+                strokeWidth={active ? 3 : 1.8}
                 strokeLinecap="round"
                 opacity={dimmed ? 0.26 : active ? 1 : 0.78}
                 pointerEvents="none"
@@ -464,19 +449,19 @@ export function FlightMap({
                     x={label.dx}
                     y={label.dy}
                     textAnchor={label.anchor}
-                    className="text-[11px] font-semibold"
+                    className="text-[12px] font-bold"
                     fill="#ffffff"
                     stroke="rgba(2,6,14,0.9)"
                     strokeWidth={3.5}
                     strokeLinejoin="round"
-                    style={{ letterSpacing: "0.06em", paintOrder: "stroke" }}
+                    style={{ letterSpacing: "0.02em", paintOrder: "stroke" }}
                   >
                     {code}
                     {label.showCity ? (
                       <tspan
                         dx={6}
-                        className="text-[10px] font-normal"
-                        fill="rgba(255,255,255,0.6)"
+                        className="text-[12px] font-medium"
+                        fill="rgba(255,255,255,0.72)"
                       >
                         {airport.city}
                       </tspan>
@@ -496,22 +481,23 @@ export function FlightMap({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reduceMotion ? 0 : 0.18 }}
-            className={`pointer-events-none absolute z-30 w-[min(260px,calc(100%-24px))] -translate-x-1/2 -translate-y-[calc(100%+16px)] ${GLASS} px-4 py-3`}
+            className={`pointer-events-none absolute z-30 w-[min(260px,calc(100%-24px))] -translate-x-1/2 -translate-y-[calc(100%+16px)] ${PANEL} px-4 py-3`}
             style={{ left: tooltipPosition.x, top: tooltipPosition.y }}
           >
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[12px] font-bold" style={{ color: previewFlight.arcColor }}>
+              <p className="flex items-center gap-2 text-[14px] font-bold text-white">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: previewFlight.arcColor }} aria-hidden />
                 {flightRouteLabel(previewFlight)}
               </p>
-              <span className="text-[10px] text-white/42">{previewFlight.duration}</span>
+              <span className="pnum text-[12px] text-white/70">{previewFlight.duration}</span>
             </div>
-            <p className="mt-1 text-[11px] text-white/55">{previewFlight.dateDisplay}</p>
-            <p className="mt-1 text-[11px] text-white/78">
-              {previewFlight.airline} · {previewFlight.flightNumber}
+            <p className="pnum mt-1 text-[13px] text-white/75">{previewFlight.dateDisplay}</p>
+            <p className="mt-0.5 text-[13px] text-white/85">
+              {previewFlight.airline}, {previewFlight.flightNumber}
             </p>
-            <p className="mt-0.5 text-[11px] text-white/55">
-              {formatTime12h(previewFlight.departure)} → {formatTime12h(previewFlight.arrival)}
-              {previewFlight.arrivalDayOffset ? " · +1 day" : ""}
+            <p className="pnum mt-0.5 text-[13px] text-white/75">
+              {formatTime12h(previewFlight.departure)} to {formatTime12h(previewFlight.arrival)}
+              {previewFlight.arrivalDayOffset ? ", next day" : ""}
             </p>
           </motion.div>
         )}
@@ -519,23 +505,21 @@ export function FlightMap({
 
       {mapStatus !== "ready" && (
         <div
-          className={`pointer-events-none absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-full px-3 py-1.5 ${GLASS}`}
+          className={`pointer-events-none absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-full px-3 py-1.5 ${PANEL}`}
           role="status"
           aria-live="polite"
         >
           {mapStatus === "loading" ? (
             <>
               <span
-                className={`block h-3 w-3 shrink-0 rounded-full border-2 border-white/20 border-t-white/70 ${
-                  reduceMotion ? "" : "animate-spin"
-                }`}
+                className="block h-3 w-3 shrink-0 rounded-full border-2 border-white/20 border-t-white/70 motion-safe:animate-spin"
               />
-              <span className="text-[11px] font-medium text-white/60">
+              <span className="text-[12px] font-medium text-white/75">
                 Loading the basemap
               </span>
             </>
           ) : (
-            <span className="text-[11px] font-medium text-white/55">
+            <span className="text-[12px] font-medium text-white/75">
               Basemap unavailable. The route is listed below.
             </span>
           )}
