@@ -759,6 +759,11 @@ html[data-scrolled] .site-header__bg {
   stroke-width: 4.5;
   stroke-linecap: round;
 }
+.fig-probe line {
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: 0.55;
+}
 .fig-pt {
   fill: var(--estimate);
   stroke: var(--paper);
@@ -1086,4 +1091,39 @@ html[data-scrolled] .site-header__bg {
   margin: 16px 0 0;
   padding: 0;
   list-style: none;
+}
+
+/* ---------- Print: a clean record for anyone who prints a page ---------- */
+@media print {
+  .site-header,
+  .site-footer,
+  .marquee,
+  .skip-link,
+  .li-controls,
+  .finding-float,
+  .finding-inline-fig {
+    display: none !important;
+  }
+  body::before {
+    display: none;
+  }
+  :root,
+  .dark {
+    --paper: #ffffff;
+    --ink: #000000;
+    --graphite: #333333;
+    --rule: #cccccc;
+  }
+  a[href^="http"]::after,
+  a[href^="/documents"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: #333;
+    word-break: break-all;
+  }
+  .js [data-reveal]:not([data-in]),
+  .js [data-split]:not([data-in]) .split-word > span {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

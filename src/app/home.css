@@ -485,3 +485,26 @@
     padding-bottom: 88px;
   }
 }
+
+/* The hero recedes as it scrolls away (CSS scroll timeline, no script). */
+@supports (animation-timeline: view()) {
+  .hero-copy {
+    animation: hero-recede linear both;
+    animation-timeline: view();
+    animation-range: exit 10% exit 100%;
+  }
+}
+@keyframes hero-recede {
+  to {
+    opacity: 0.2;
+    transform: translateY(-48px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy {
+    animation: none;
+  }
+}
+.fig-wide {
+  cursor: crosshair;
+}

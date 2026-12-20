@@ -14,8 +14,11 @@ import {
   type ReactNode,
 } from "react";
 import { INTRO_SEEN_KEY } from "@/lib/coop";
-import { CoopCard, type CardEntrance } from "./coop-card";
+import type { CardEntrance } from "./coop-card";
 import type { Camera } from "./intro/coop-map";
+
+/** Code-split: the card loads the first time something opens it. */
+const CoopCard = dynamic(() => import("./coop-card").then((m) => m.CoopCard), { ssr: false });
 
 /** Code-split: visitors who never see the intro never download it or MapLibre. */
 const CoopIntro = dynamic(() => import("./intro/coop-intro").then((m) => m.CoopIntro), {
@@ -83,6 +86,10 @@ export function CoopProvider({ children }: { children: ReactNode }) {
   const autoCard = auto === "card" && !autoDone && onHome;
   const introVisible = autoIntro || replayKey !== null;
   const cardVisible = cardOpen || autoCard;
+
+  // Mount the card once it is first needed, then keep it for its exit animation.
+  const [cardMounted, setCardMounted] = useState(false);
+  if ((cardVisible || introVisible) && !cardMounted) setCardMounted(true);
 
   // Once the intro or the reduced-motion card has shown, this session has seen it.
   useEffect(() => {
@@ -166,6 +173,7 @@ export function CoopProvider({ children }: { children: ReactNode }) {
       <div className="contents" inert={introVisible || cardVisible || undefined}>
         {children}
       </div>
+      {cardMounted ? (
       <CoopCard
         open={cardVisible}
         entrance={entrance}
@@ -176,6 +184,7 @@ export function CoopProvider({ children }: { children: ReactNode }) {
         onClose={closeCard}
         onReplay={replayIntro}
       />
+      ) : null}
       {introVisible && (
         <CoopIntro
           key={replayKey ?? "auto"}

@@ -82,6 +82,8 @@ function ticks(step: number) {
 export function LivingInterval() {
   const [n, setN] = useState<number>(N_REAL);
   const [phase, setPhase] = useState<"rest" | "sweep">("rest");
+  /** Value under the pointer, for the read-out crosshair (pointer devices only). */
+  const [probe, setProbe] = useState<{ key: string; value: number } | null>(null);
   const figRef = useRef<HTMLDivElement>(null);
   const raf = useRef(0);
   const uid = useId();
@@ -148,6 +150,15 @@ export function LivingInterval() {
             role="img"
             aria-labelledby={`${id}-t ${id}-d`}
             focusable="false"
+            onPointerMove={(event) => {
+              if (event.pointerType !== "mouse") return;
+              const box = event.currentTarget.getBoundingClientRect();
+              const vx = ((event.clientX - box.left) / box.width) * v.width;
+              const t = (vx - v.x0) / (v.x1 - v.x0);
+              if (t < 0 || t > 1) return setProbe(null);
+              setProbe({ key: v.key, value: DOMAIN.min + t * (DOMAIN.max - DOMAIN.min) });
+            }}
+            onPointerLeave={() => setProbe(null)}
           >
             <title id={`${id}-t`}>Home team yellow cards per match compared with away</title>
             <desc id={`${id}-d`}>
@@ -181,6 +192,19 @@ export function LivingInterval() {
               <line x1={xh} x2={xh} y1={CI_Y - 12} y2={CI_Y + 12} />
             </g>
             <circle cx={xe} cy={CI_Y} r={9} className="fig-pt" />
+            {probe && probe.key === v.key ? (
+              <g className="fig-probe" aria-hidden>
+                <line x1={x(probe.value)} x2={x(probe.value)} y1={44} y2={AXIS_Y} />
+                <text
+                  x={x(probe.value)}
+                  y={AXIS_Y - 10}
+                  textAnchor={probe.value > 0.15 ? "end" : probe.value < -0.45 ? "start" : "middle"}
+                  className="fig-note"
+                >
+                  {`${fmt(probe.value)}: ${probe.value >= lo && probe.value <= hi ? "inside" : "outside"} the interval`}
+                </text>
+              </g>
+            ) : null}
             <text x={xe} y={CI_Y - 26} textAnchor="middle" className="fig-est">
               {signed(REFEREE.estimate)}
             </text>
