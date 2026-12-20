@@ -25,11 +25,6 @@ export function SkimToggle() {
   return (
     <>
       <button type="button" className="skim-btn press" aria-pressed={on} onClick={() => toggleSkim()}>
-        <span aria-hidden className="skim-icon">
-          <span />
-          <span />
-          <span />
-        </span>
         {on ? "Show everything" : "Skim it in 30 seconds"}
       </button>
       {on ? (

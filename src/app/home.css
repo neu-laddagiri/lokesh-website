@@ -164,6 +164,7 @@
 }
 .finding-title {
   margin: 0;
+  max-width: 21em;
   font-size: clamp(1.3rem, 1rem + 0.9vw, 1.75rem);
   line-height: 1.2;
   letter-spacing: -0.015em;
@@ -226,11 +227,31 @@
   color: var(--graphite);
   font-size: 15px;
 }
-.finding-weak {
-  display: inline-block;
+.finding-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 10px 0 0;
-  font-size: 13px;
-  color: var(--estimate);
+  font-size: 14px;
+  color: var(--graphite);
+  text-wrap: balance;
+}
+/* An interval crossing a zero line: the logo mark at note size. */
+.finding-note-glyph {
+  position: relative;
+  flex-shrink: 0;
+  width: 18px;
+  height: 12px;
+  background: linear-gradient(var(--graphite), var(--graphite)) center / 100% 1.5px no-repeat;
+  border-inline: 1.5px solid var(--graphite);
+}
+.finding-note-glyph::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: -2px;
+  bottom: -2px;
+  border-left: 1px dashed var(--ink);
 }
 .finding-inline-fig {
   margin-top: 12px;

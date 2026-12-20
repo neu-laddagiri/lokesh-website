@@ -15,7 +15,8 @@ export type FindingRow = {
   nPrefix: string;
   nValue: number;
   nUnit: string;
-  weak?: boolean;
+  /** A plain note on how strong the evidence is ("Interval includes zero"). */
+  note?: string;
   links: readonly { label: string; href: string }[];
 };
 
@@ -78,7 +79,12 @@ export function FindingsList({ rows }: { rows: readonly FindingRow[] }) {
                 <CountUp value={row.nValue} />
               </p>
               <p className="finding-n-unit">{row.nUnit}</p>
-              {row.weak ? <p className="finding-weak">Weak or null result, reported as such</p> : null}
+              {row.note ? (
+                <p className="finding-note">
+                  <span aria-hidden className="finding-note-glyph" />
+                  {row.note}
+                </p>
+              ) : null}
               <div className="finding-inline-fig" aria-hidden>
                 <ExhibitPreview id={row.id} />
               </div>

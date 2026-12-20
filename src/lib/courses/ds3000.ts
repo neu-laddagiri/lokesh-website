@@ -96,7 +96,7 @@ export const ds3000 = {
     findings: [
       {
         title: "Model 1: linear regression, coded by hand",
-        body: "At equal fouls, possession, and halftime score, home teams got about 0.14 fewer yellow cards per match. The 95% interval runs from -0.30 to +0.04, so it crosses zero.",
+        body: "At equal fouls, possession, and halftime score, home teams got about 0.14 fewer yellow cards per match. The 95% interval runs from −0.30 to +0.04, so it crosses zero.",
       },
       {
         title: "Model 2: Poisson regression, scikit-learn",
@@ -108,7 +108,7 @@ export const ds3000 = {
       },
       {
         title: "How well the models predict",
-        body: "On 76 held-out matches, test MSE was 1.734 (Model 1) and 1.763 (Model 2), against 1.919 for always guessing the average. R2 was 0.085 and 0.069, so most of what drives bookings is not in the data.",
+        body: "On 76 held-out matches, test MSE was 1.734 (Model 1) and 1.763 (Model 2), against 1.919 for always guessing the average. R² was 0.085 and 0.069, so most of what drives bookings is not in the data.",
       },
     ],
     keyNumbers: [
@@ -168,13 +168,13 @@ export const ds3000 = {
         ],
       },
     ],
-    links: [{ label: "View Final Report", deliverable: "final-report" }],
+    links: [{ label: "View the final report", deliverable: "final-report" }],
   },
 
   deliverables: [
     {
       id: "final-report",
-      title: "Final Report",
+      title: "Final report",
       description:
         "Eight-page team report: question, data, both models, results, limitations, and ethics of naming real referees.",
       href: "/documents/ds3000-referee-final-report.pdf",

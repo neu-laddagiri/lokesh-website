@@ -94,7 +94,7 @@ export const mktg2201 = {
         icon: "innovation",
       },
     ],
-    links: [{ label: "View Presentation", deliverable: "spotify-match" }],
+    links: [{ label: "View the presentation", deliverable: "spotify-match" }],
   },
 
   work: [

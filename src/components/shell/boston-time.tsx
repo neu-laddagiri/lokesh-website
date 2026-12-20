@@ -20,7 +20,7 @@ export function BostonTime() {
   return (
     <span className="pnum inline-flex items-center gap-2">
       <span aria-hidden className="relative inline-flex h-2 w-2">
-        <span className="absolute inset-0 rounded-full bg-estimate" />
+        <span className="absolute inset-0 rounded-full bg-graphite" />
       </span>
       {now ? `${now} in Boston` : "Boston, Eastern Time"}
     </span>

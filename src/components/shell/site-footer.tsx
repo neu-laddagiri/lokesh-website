@@ -14,7 +14,7 @@ export function SiteFooter() {
         <div>
           <p className="text-[18px] font-bold tracking-[-0.01em] text-ink">Lokesh Addagiri</p>
           <p className="mt-2 max-w-[34ch] font-serif text-[17px] leading-relaxed text-graphite">
-            Data science and business at Northeastern. Every number on this site links to its source.
+            Data science and business at Northeastern. Every project number links to its report.
           </p>
         </div>
         <nav aria-label="Elsewhere">
@@ -43,9 +43,10 @@ export function SiteFooter() {
         </nav>
         <div className="flex flex-col gap-3 text-[15px] text-graphite">
           <BostonTime />
-          <p>
-            Press <kbd className="rounded-md border border-rule px-1.5 py-px font-sans text-[13px] text-ink">/</kbd> to
-            search everything.
+          <p className="keyboard-only">
+            Press <kbd className="rounded-md border border-rule px-1.5 py-px font-sans text-[13px] text-ink">Ctrl K</kbd>{" "}
+            or <kbd className="rounded-md border border-rule px-1.5 py-px font-sans text-[13px] text-ink">/</kbd> to search
+            everything.
           </p>
           <p>
             <Link className={linkCls} href="/coursework">

@@ -50,7 +50,13 @@ const KIND_LABEL: Record<DeliverableKind, string> = {
 };
 
 function copy(course: CourseData, key: SectionKey) {
-  return { ...DEFAULT_SECTION_COPY[key], ...course.headings?.[key] };
+  const c = { ...DEFAULT_SECTION_COPY[key], ...course.headings?.[key] };
+  return { ...c, heading: c.heading ? noDot(c.heading) : c.heading };
+}
+
+/** Headings carry no closing period (the course data's prose headings do). */
+function noDot(text: string): string {
+  return text.replace(/\.$/, "");
 }
 
 function luminance(rgb: readonly number[]): number {
@@ -254,9 +260,6 @@ export function CoursePage({ course }: { course: CourseData }) {
         <section className="section-pad wrap" aria-labelledby="crs-featured">
           <header className="section-head">
             <div>
-              <p className="crs-label">
-                {copy(course, "featured").label}: {f.badge}, {f.title}
-              </p>
               {FINDING_FOR_COURSE[course.slug] ? (
                 // A morph target must be visible the moment the page lands, so no word reveal here.
                 <h2 id="crs-featured" className="section-title">
@@ -275,6 +278,9 @@ export function CoursePage({ course }: { course: CourseData }) {
             </div>
             {f.question ? <p className="section-intro">{f.question}</p> : null}
           </header>
+          <p className="crs-project">
+            {f.title}, {f.badge.toLowerCase()}
+          </p>
 
           <div className="crs-featured">
             <div className="crs-prose">
@@ -339,7 +345,7 @@ export function CoursePage({ course }: { course: CourseData }) {
 
           {f.result ? (
             <div className="crs-result" data-reveal="">
-              <p className="crs-label">What it adds up to</p>
+              <h3 className="crs-h3">What it adds up to</h3>
               <p>{f.result}</p>
             </div>
           ) : null}
@@ -366,7 +372,7 @@ export function CoursePage({ course }: { course: CourseData }) {
         <section className="section-pad wrap" aria-labelledby="crs-team">
           <header className="section-head">
             <h2 id="crs-team" className="section-title">
-              {copy(course, "team").heading ?? defaultTeamHeading(team.members.length)}
+              {copy(course, "team").heading ?? noDot(defaultTeamHeading(team.members.length))}
             </h2>
             <p className="section-intro">{team.project}</p>
           </header>
@@ -379,7 +385,7 @@ export function CoursePage({ course }: { course: CourseData }) {
         <section className="section-pad wrap" aria-labelledby="crs-about">
           <header className="section-head">
             <h2 id="crs-about" className="section-title">
-              {course.about.heading ?? copy(course, "about").heading ?? "About the course"}
+              {noDot(course.about.heading ?? copy(course, "about").heading ?? "About the course")}
             </h2>
           </header>
           <div className="crs-prose crs-prose-wide">
@@ -515,8 +521,8 @@ export function CoursePage({ course }: { course: CourseData }) {
             </h2>
             <p className="section-intro">
               {mine.length} {mine.length === 1 ? "file" : "files"} I submitted
-              {course.deliverables.length > mine.length ? ", plus the course material they answer" : ""}. Each opens
-              in a new tab.
+              {course.deliverables.length > mine.length ? ", plus the course material they answer" : ""}.{" "}
+              {course.deliverables.length === 1 ? "It opens" : "Each opens"} in a new tab.
             </p>
           </header>
           <div className="crs-table-wrap">
@@ -571,7 +577,7 @@ export function CoursePage({ course }: { course: CourseData }) {
         <section className="section-pad wrap" aria-labelledby="crs-reflection">
           <header className="section-head">
             <h2 id="crs-reflection" className="section-title">
-              {course.reflection.heading ?? copy(course, "reflection").heading ?? "Looking back"}
+              {noDot(course.reflection.heading ?? copy(course, "reflection").heading ?? "Looking back")}
             </h2>
           </header>
           <div className="crs-prose crs-prose-wide">

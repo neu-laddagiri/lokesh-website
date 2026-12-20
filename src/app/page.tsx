@@ -73,8 +73,11 @@ const FINDINGS: readonly FindingRow[] = [
     nPrefix: `n${NBSP}=${NBSP}`,
     nValue: REFEREE.n,
     nUnit: REFEREE.unit,
-    weak: true,
-    links: [{ label: "Report", href: REFEREE.report }],
+    note: "Interval includes zero",
+    links: [
+      { label: "Report", href: REFEREE.report },
+      { label: "Course page", href: REFEREE.course },
+    ],
   },
   {
     id: "rifflect",
@@ -84,7 +87,7 @@ const FINDINGS: readonly FindingRow[] = [
     nPrefix: `n${NBSP}=${NBSP}`,
     nValue: RIFFLECT.schools,
     nUnit: RIFFLECT.unit,
-    links: [],
+    links: [{ label: "Case study", href: RIFFLECT.caseStudy }],
   },
   {
     id: "rate-shifts",
@@ -95,7 +98,7 @@ const FINDINGS: readonly FindingRow[] = [
     nPrefix: `n${NBSP}=${NBSP}`,
     nValue: RATE_SHIFTS.holdings,
     nUnit: RATE_SHIFTS.unit,
-    links: [],
+    links: [{ label: "Course page", href: RATE_SHIFTS.course }],
   },
   {
     id: "sec",
@@ -105,7 +108,7 @@ const FINDINGS: readonly FindingRow[] = [
     nPrefix: `n${NBSP}=${NBSP}`,
     nValue: SEC.n,
     nUnit: SEC.unit,
-    weak: true,
+    note: `Significant, but explains ${(SEC.r2 * 100).toFixed(1)}%`,
     links: [{ label: "Report", href: SEC.report }],
   },
 ];
@@ -169,7 +172,8 @@ export default function Home() {
         </div>
         <figure className="hero-figure" aria-labelledby="hero-fig-title">
           <h2 id="hero-fig-title" className="hero-fig-title">
-            Home team yellow cards per match, compared with away
+            Home teams got {Math.abs(REFEREE.estimate).toFixed(2)} fewer yellow cards per match, and the interval
+            crosses zero
           </h2>
           <p className="hero-fig-sub">
             {REFEREE.season}, at equal {REFEREE.heldConstant}.
@@ -250,7 +254,7 @@ export default function Home() {
         <SectionHead
           id="work-title"
           title="Where I work, and what I own there"
-          intro={<p>Newest first. The line fills as you read.</p>}
+          intro={<p>Newest first, with what each role involves.</p>}
         />
         <WorkTimeline
           entries={experience}
@@ -267,7 +271,7 @@ export default function Home() {
         <div className="wrap">
           <SectionHead
             id="courses-title"
-            title={`${coursesCompleted} courses, ${documentsPublished} documents you can read`}
+            title={`${coursesCompleted}\u00A0courses, ${documentsPublished}\u00A0documents you can read`}
             intro={
               <p>
                 Filter by subject or sort the table. Every course has a page with what I made, who I made it with,
@@ -297,7 +301,7 @@ export default function Home() {
 
       {/* Contact */}
       <section className="contact wrap" data-section="Contact" id="contact" aria-labelledby="contact-title">
-        <SplitWords as="h2" id="contact-title" className="contact-title" text="Have data that needs an honest answer?" />
+        <SplitWords as="h2" id="contact-title" className="contact-title" text={`Hiring a data or operations intern for ${SEASON.toLowerCase()}?`} />
         <div className="contact-body">
           <p>
             I{"\u2019"}m at {COOP.company} from {COOP.period}, then looking for {AVAILABILITY.search}. Email is

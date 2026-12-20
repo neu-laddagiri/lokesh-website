@@ -126,7 +126,7 @@ function Intervals({ exhibit }: { exhibit: IntervalExhibit }) {
               </text>
               {crosses ? (
                 <text x={W - 20} y={y - 18} textAnchor="end" className="exb-flag">
-                  includes {num(ref!, d)}
+                  includes {Number.isInteger(ref) ? String(ref) : num(ref!, d)}
                 </text>
               ) : null}
             </g>

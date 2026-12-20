@@ -104,7 +104,6 @@ export default function FbcPage() {
       {/* Hero: the conclusion first. The home page's findings row morphs into this headline. */}
       <section className="wrap fbc-hero" aria-labelledby="fbc-title">
         <Link href="/#work" transitionTypes={["nav-back"]} className="fbc-back">
-          <span aria-hidden="true" className="fbc-back-arrow" />
           Back to the work timeline
         </Link>
         <h1 id="fbc-title" className="fbc-title">
@@ -254,7 +253,7 @@ export default function FbcPage() {
 
       {/* The club website */}
       <section className="section-pad wrap fbc-last" data-section="Website" aria-labelledby="fbc-site">
-        <SectionHead id="fbc-site" title={`Six fixes for the club${"\u2019"}s website, ranked by impact and urgency`} />
+        <SectionHead id="fbc-site" title={`I own the club${"\u2019"}s website, and audited it with the president`} />
         <div className="fbc-site">
           <div>
             <p className="fbc-body">
@@ -263,7 +262,7 @@ export default function FbcPage() {
             </p>
             <p className="fbc-body">
               I own the site. With the club president, Ivan Sapozhnikov, I audited the live site and ranked six
-              fixes by impact and urgency.
+              fixes by impact and urgency. The fixes themselves stay with the club.
             </p>
             <a href="https://fbcneu.com/" target="_blank" rel="noopener noreferrer" className="btn-quiet">
               Visit fbcneu.com
