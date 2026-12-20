@@ -137,7 +137,15 @@ export function DotFunnel({ variant = "home" }: { variant?: "home" | "full" }) {
                     <h3 className="df-step-title">{step.title}</h3>
                     <div className="df-step-body">
                       <div className="df-step-inner">
-                        <p>{variant === "full" ? step.full : step.home}</p>
+                        {variant === "full" ? (
+                          <>
+                            <p className="df-body-full">{step.full}</p>
+                            {/* Phones pin a smaller frame, so they get the short reading. */}
+                            <p className="df-body-short">{step.home}</p>
+                          </>
+                        ) : (
+                          <p>{step.home}</p>
+                        )}
                         {i === 3 ? <StabilityMini /> : null}
                       </div>
                     </div>

@@ -335,7 +335,9 @@ export function startFunnel(root: HTMLElement, opts: FunnelOptions): () => void 
         }
       } else if (k < 0) {
         // Screened out: gone until the last step brings them back, faint.
-        const back = scene === 4 ? easeInOut(seg(t, 0.16 + 0.22 * d.diag, 0.36 + 0.22 * d.diag)) : 0;
+        // The field returns from the far corner, so it closes in as the candidates glide home.
+        const far = 1 - d.diag;
+        const back = scene === 4 ? easeInOut(seg(t, 0.2 + 0.32 * far, 0.4 + 0.32 * far)) : 0;
         X[i] = gx[i];
         Y[i] = gy[i] + (1 - back) * DROP * c;
         R[i] = r0;
@@ -568,7 +570,7 @@ export function startFunnel(root: HTMLElement, opts: FunnelOptions): () => void 
         `Test ${testNow} of ${TESTS}`,
         done
           ? `Same six on top in ${word(SAME_SIX_TESTS)}; ${word(HELD_ALL)} held in all ${word(TESTS)}`
-          : "A hollow dot: another candidate took that seat",
+          : "Hollow: another candidate took the seat",
       );
     } else {
       writeText(String(LAUNCH), t < 0.5 ? "launch campuses" : `launch campuses, from ${TOTAL} schools`);
@@ -604,7 +606,7 @@ export function startFunnel(root: HTMLElement, opts: FunnelOptions): () => void 
     const k = 1 - Math.exp(-dt / TAU);
     enterCur += (enterTarget - enterCur) * k;
     pinCur += (pinTarget - pinCur) * k;
-    const settled = Math.abs(enterTarget - enterCur) < 1e-4 && Math.abs(pinTarget - pinCur) < 1e-4;
+    const settled = Math.abs(enterTarget - enterCur) < 2e-4 && Math.abs(pinTarget - pinCur) < 2e-4;
     if (settled) {
       enterCur = enterTarget;
       pinCur = pinTarget;

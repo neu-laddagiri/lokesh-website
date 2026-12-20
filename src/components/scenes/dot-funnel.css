@@ -100,6 +100,10 @@
   text-wrap: pretty;
 }
 
+.df-body-short {
+  display: none;
+}
+
 /* The sensitivity result as a small grid (static reading only). */
 .df-mini {
   margin: 14px 0 0;
@@ -229,7 +233,9 @@
 
 /* ---------- Live: pinned and scroll-driven ---------- */
 
-@media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+/* Live on wide screens at least 560 px tall, and on phones at least 700 px tall
+   (a shorter phone gets the static figure, which reads better than a crushed one). */
+@media (prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 560px), (prefers-reduced-motion: no-preference) and (max-width: 899px) and (min-height: 700px) {
   .js .df {
     --df-live: 1;
   }
@@ -364,7 +370,7 @@
 }
 
 /* Phones: one step at a time above the stage, with a progress hairline. */
-@media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (max-width: 899px) {
+@media (prefers-reduced-motion: no-preference) and (max-width: 899px) and (min-height: 700px) {
   .js .df-inner {
     grid-template-rows: auto minmax(0, 1fr);
     align-items: stretch;
@@ -407,25 +413,49 @@
     opacity: 1;
   }
   .js .df-step-title {
-    font-size: 19px;
+    font-size: 18px;
   }
   .js .df-step-inner > p {
     font-size: 16px;
+    line-height: 1.5;
     margin-top: 4px;
+  }
+  .js .df-step .df-body-full {
+    display: none;
+  }
+  .js .df-step .df-body-short {
+    display: block;
   }
   .js .df-fig {
     max-height: none;
   }
+  /* One row: the number, then its label (three lines reserved, so a longer
+     label never resizes the stage mid-scroll). */
   .js .df-readout--live {
-    gap: 2px;
-    padding-bottom: 8px;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 6px;
   }
-  /* Two lines reserved, so a longer label never resizes the stage mid-scroll. */
+  .js .df-big {
+    font-size: 2rem;
+  }
   .js .df-small {
-    min-height: 3em;
+    min-height: 4.5em;
+    display: flex;
+    align-items: center;
     font-size: 14px;
+    line-height: 1.5;
+  }
+  .js .df-foot {
+    margin-top: 8px;
+  }
+  .js .df-legend {
+    font-size: 14px;
+    gap: 2px 16px;
   }
   .js .df-caption {
+    margin-top: 6px;
     font-size: 13px;
   }
 }
