@@ -43,7 +43,8 @@ export const PLATE = {
 } as const;
 
 /**
- * The logo on its white plate, sized by plate height. data-coop-slot="logo"
+ * The logo on its white plate, sized by plate height, with a hairline in the
+ * page's rule color (the intro's canvas draws the same one). data-coop-slot="logo"
  * marks the card's copy, which the intro's flying logo lands on exactly.
  */
 export function VeriskLogoPlate({
@@ -61,7 +62,7 @@ export function VeriskLogoPlate({
   return (
     <div
       data-coop-slot={slot ? "logo" : undefined}
-      className={`relative shrink-0 bg-white shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)] ring-1 ring-black/5 ${className}`}
+      className={`relative shrink-0 bg-white ring-1 ring-rule ${className}`}
       style={{
         width: PLATE.width * scale,
         height,
