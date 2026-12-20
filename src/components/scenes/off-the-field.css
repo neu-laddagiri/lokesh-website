@@ -1,0 +1,846 @@
+/*
+ * Off the field (home page). Class prefix: oft-. Tokens live in globals.css.
+ * Final states are the defaults; motion only runs from states that scripts or
+ * scroll timelines set up (see off-the-field-motion.tsx).
+ */
+
+/* Minutes in the air, animated as a number so the clock can count. */
+@property --oft-air {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.oft {
+  --oft-text-on-yellow: #16191d;
+}
+
+/* ---------------------------------------------------------- top row */
+
+.oft-top {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px 64px;
+  align-items: center;
+}
+@media (max-width: 899px) {
+  .oft-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+
+.oft-ref {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 8px 0;
+}
+.oft-ref__hint {
+  margin: 0;
+  font-size: 15px;
+  color: var(--graphite);
+}
+
+/* ---------------------------------------------------------- the card */
+
+.oft-card {
+  position: relative;
+  width: min(300px, 100%);
+  aspect-ratio: 3 / 4;
+  /* The back is laid out in card widths (cqw), so it fits at any size. */
+  container-type: inline-size;
+}
+@media (max-width: 599px) {
+  .oft-card {
+    width: min(280px, 100%);
+  }
+}
+.oft-card__hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* The ring is drawn on the card itself, so it turns with it. */
+.oft-card__hit:focus-visible {
+  outline: none;
+}
+.oft-card:has(.oft-card__hit:focus-visible) .oft-face {
+  outline: 2px solid var(--estimate);
+  outline-offset: 4px;
+}
+
+.oft-card__lift,
+.oft-card__tilt,
+.oft-card__flip {
+  position: absolute;
+  inset: 0;
+}
+.oft-card__tilt {
+  perspective: 1400px;
+  transform: rotate(-4deg);
+  transition: transform 420ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .oft-card:hover .oft-card__tilt {
+    transform: rotate(-2deg) translateY(-6px);
+  }
+}
+.oft-card:has(.oft-card__hit:focus-visible) .oft-card__tilt {
+  transform: rotate(-2deg) translateY(-6px);
+}
+.oft-card__flip {
+  transform-style: preserve-3d;
+  transition: transform 760ms var(--ease-in-out);
+}
+.oft-card[data-flipped] .oft-card__flip {
+  transform: rotateY(-180deg);
+}
+/* Without scripts the button does nothing, so hover and focus turn the card. */
+html:not(.js) .oft-card:hover .oft-card__flip,
+html:not(.js) .oft-card:focus-within .oft-card__flip {
+  transform: rotateY(-180deg);
+}
+
+.oft-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  color: var(--oft-text-on-yellow);
+  background-color: var(--card-yellow);
+  /* Plastic, not paint: a soft highlight from the top left and a little falloff. */
+  background-image:
+    linear-gradient(
+      128deg,
+      rgb(255 255 255 / 0.34) 0%,
+      rgb(255 255 255 / 0.08) 34%,
+      rgb(255 255 255 / 0) 52%,
+      rgb(0 0 0 / 0.05) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.07),
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    var(--shadow-pop);
+}
+.oft-face--back {
+  transform: rotateY(180deg);
+}
+
+/* The record, printed on the back. */
+.oft-back {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 7.3cqw 7.3cqw 6.7cqw;
+}
+.oft-back__title {
+  margin: 0;
+  font-size: max(14px, 5.67cqw);
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.oft-back__org {
+  margin: 3px 0 0;
+  font-size: max(12px, 4.33cqw);
+  line-height: 1.35;
+  color: rgb(22 25 29 / 0.8);
+}
+.oft-back__stats {
+  padding: 4.67cqw 0;
+  border-block: 1px solid rgb(22 25 29 / 0.24);
+}
+.oft-back__big {
+  margin: 0;
+  font-size: 10.67cqw;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.oft-back__mid {
+  margin: 5.33cqw 0 0;
+  font-size: 6.67cqw;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.oft-back__sub {
+  margin: 4px 0 0;
+  font-size: max(12px, 4.67cqw);
+  line-height: 1.4;
+  color: rgb(22 25 29 / 0.8);
+}
+.oft-back__note {
+  margin: 0;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: max(13px, 5cqw);
+  line-height: 1.45;
+}
+
+/* "Shown to the player": one lift the first time the card scrolls into view. */
+.oft-card[data-oft-in] .oft-card__lift {
+  animation: oft-show 1150ms var(--ease-out) both;
+}
+@keyframes oft-show {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  38%,
+  62% {
+    transform: translateY(-22px) rotate(3deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+/* ---------------------------------------------------------- lede and entries */
+
+.oft-side {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.oft-lede {
+  margin: 0;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.3rem, 1.1rem + 0.6vw, 1.6rem);
+  line-height: 1.42;
+  max-width: 26em;
+  text-wrap: pretty;
+}
+.oft-lede a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--estimate);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.oft-lede a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.oft-entries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 40px;
+}
+@media (max-width: 599px) {
+  .oft-entries {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.oft-entry {
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.oft-entry__title {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.oft-entry__text {
+  margin: 4px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--graphite);
+  max-width: 30em;
+}
+
+/* Tennis: a ball that clears the net once and lands deep. */
+.oft-court {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  margin-top: 18px;
+  overflow: visible;
+}
+.oft-court__trail {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.5 5;
+}
+.oft-court__lines {
+  fill: color-mix(in oklab, var(--ink) 4%, transparent);
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.oft-court__mesh {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 0.6;
+}
+.oft-court__net-band {
+  stroke: none;
+}
+.oft-court__net {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.oft-court__mark {
+  fill: var(--graphite);
+  opacity: 0.35;
+}
+.oft-ball__body {
+  fill: var(--ink);
+}
+.oft-ball__seam {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 1.3;
+}
+@supports (offset-path: path("M0 0")) {
+  /* The ball shrinks as it travels away, so the court reads as deep. */
+  .oft-ball {
+    transform: scale(0.62);
+    offset-path: var(--oft-ball-path);
+    offset-distance: 100%;
+    offset-rotate: auto;
+  }
+  .oft-tennis[data-oft-armed]:not([data-oft-in]) .oft-ball {
+    transform: scale(1);
+    offset-distance: 0%;
+  }
+  .oft-tennis[data-oft-in] .oft-ball {
+    animation: oft-rally 1100ms cubic-bezier(0.3, 0.55, 0.55, 1) 150ms both;
+  }
+  .oft-tennis[data-oft-armed]:not([data-oft-in]) .oft-court__mark {
+    opacity: 0;
+  }
+  .oft-tennis[data-oft-in] .oft-court__mark {
+    animation: oft-mark 260ms var(--ease-out) 1200ms both;
+  }
+}
+@keyframes oft-rally {
+  from {
+    transform: scale(1);
+    offset-distance: 0%;
+  }
+  to {
+    transform: scale(0.62);
+    offset-distance: 100%;
+  }
+}
+@keyframes oft-mark {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Coaching: the season, one month at a time. */
+.oft-season {
+  margin-top: 18px;
+  max-width: 260px;
+}
+.oft-season__bar {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  background: var(--paper-3);
+}
+.oft-season__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform-origin: 0 50%;
+}
+/* Month dividers, cut out of the bar in the page color. */
+.oft-season__tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--paper);
+}
+.oft-season__months {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--graphite);
+  white-space: nowrap;
+}
+.oft-coach[data-oft-armed]:not([data-oft-in]) .oft-season__fill {
+  transform: scaleX(0);
+}
+.oft-coach[data-oft-in] .oft-season__fill {
+  animation: oft-season 1000ms var(--ease-in-out) 150ms both;
+}
+@keyframes oft-season {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------------------------------------------------------- Greece */
+
+.oft-greece {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  margin-top: 112px;
+  padding-top: 28px;
+  border-top: 1px solid var(--rule);
+}
+.oft-greece__head {
+  grid-column: 1 / span 7;
+  grid-row: 1;
+  align-self: end;
+}
+.oft-stack {
+  grid-column: 9 / -1;
+  grid-row: 1;
+  justify-self: center;
+  align-self: end;
+}
+.oft-route {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin: 36px 0 0;
+}
+@media (max-width: 767px) {
+  .oft-greece {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 88px;
+  }
+  .oft-greece__head,
+  .oft-route,
+  .oft-stack {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .oft-stack {
+    margin-top: 32px;
+  }
+}
+
+.oft-greece__title {
+  margin: 0;
+  font-size: clamp(1.6rem, 1.25rem + 1.1vw, 2.25rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.oft-greece__lede {
+  margin: 12px 0 0;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 1.55;
+  max-width: 34em;
+  text-wrap: pretty;
+}
+.oft-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 28px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  color: var(--graphite);
+}
+.oft-stats__n {
+  margin-right: 2px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.oft-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--estimate);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.oft-cta:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* The photos: a loose stack that fans out when you reach for it. */
+.oft-stack {
+  position: relative;
+  display: block;
+  width: min(330px, 100%);
+  height: 300px;
+  --oft-photo-w: 150px;
+}
+.oft-photo {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  width: var(--oft-photo-w);
+  margin-left: calc(var(--oft-photo-w) / -2);
+  padding: 5px;
+  background: #fff;
+  border-radius: 3px;
+  box-shadow: var(--shadow-pop);
+  transform-origin: 50% 88%;
+  transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--r, 0deg));
+  transition: transform 520ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 40ms);
+}
+.oft-photo:nth-child(1) {
+  --x: -24px;
+  --r: -8deg;
+}
+.oft-photo:nth-child(2) {
+  --x: 22px;
+  --r: 7deg;
+}
+.oft-photo:nth-child(3) {
+  --r: -1.5deg;
+}
+.oft-photo__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .oft-stack:hover .oft-photo:nth-child(1),
+  .oft-greece:has(.oft-cta:hover) .oft-photo:nth-child(1) {
+    --x: -88px;
+    --y: 6px;
+    --r: -13deg;
+  }
+  .oft-stack:hover .oft-photo:nth-child(2),
+  .oft-greece:has(.oft-cta:hover) .oft-photo:nth-child(2) {
+    --x: 88px;
+    --y: 6px;
+    --r: 12deg;
+  }
+  .oft-stack:hover .oft-photo:nth-child(3),
+  .oft-greece:has(.oft-cta:hover) .oft-photo:nth-child(3) {
+    --y: -14px;
+    --r: 0deg;
+  }
+}
+.oft-greece:has(.oft-cta:focus-visible) .oft-photo:nth-child(1) {
+  --x: -88px;
+  --y: 6px;
+  --r: -13deg;
+}
+.oft-greece:has(.oft-cta:focus-visible) .oft-photo:nth-child(2) {
+  --x: 88px;
+  --y: 6px;
+  --r: 12deg;
+}
+.oft-greece:has(.oft-cta:focus-visible) .oft-photo:nth-child(3) {
+  --y: -14px;
+  --r: 0deg;
+}
+@media (max-width: 767px) {
+  .oft-stack {
+    justify-self: center;
+    height: 250px;
+    --oft-photo-w: 120px;
+  }
+}
+
+/* ---------------------------------------------------------- the route map */
+
+.oft-route__title {
+  margin: 0 0 12px;
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.oft-map {
+  position: relative;
+  container-type: inline-size;
+  --oft-air: var(--oft-air-total);
+}
+.oft-map__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.oft-map__land {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 4.2;
+  stroke-linecap: round;
+}
+.oft-map__ahead {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+.oft-map__flown {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.oft-map__stop {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2.2;
+}
+.oft-map__stop:last-of-type {
+  fill: var(--estimate);
+  stroke: var(--paper);
+}
+.oft-plane__glyph {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 1.6;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  transform: scale(var(--oft-plane-s, 1.05)) rotate(90deg) translate(-11.5px, -12px);
+}
+@supports (offset-path: path("M0 0")) {
+  .oft-plane {
+    transform: none;
+    offset-path: var(--oft-route-path);
+    offset-distance: 100%;
+    offset-rotate: auto;
+  }
+}
+
+/* Place labels: HTML, so they keep their size as the map scales. */
+.oft-stop {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--paper) 86%, transparent);
+  font-size: 15px;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.oft-stop__city {
+  font-weight: 700;
+  color: var(--ink);
+}
+.oft-stop__meta {
+  font-size: 13px;
+  color: var(--graphite);
+}
+.oft-stop[data-place="start"] {
+  transform: translate(8px, 10px);
+}
+.oft-stop[data-place="above"] {
+  transform: translate(6px, calc(-100% - 10px));
+}
+.oft-stop[data-place="end"] {
+  align-items: flex-end;
+  text-align: right;
+  transform: translate(calc(-100% - 26px), -50%);
+}
+
+.oft-clock {
+  position: absolute;
+  left: 8%;
+  bottom: 9%;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--graphite);
+}
+.oft-clock__value {
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.oft-route__caption {
+  margin: 14px 0 0;
+  max-width: 46em;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--graphite);
+  text-wrap: pretty;
+}
+
+/* Narrow maps: thicker marks, shorter labels, the clock under the map. */
+@container (max-width: 560px) {
+  .oft-map__land {
+    stroke-width: 5.6;
+  }
+  .oft-map__flown {
+    stroke-width: 4.4;
+  }
+  .oft-map__ahead {
+    stroke-width: 2.6;
+    stroke-dasharray: 4 10;
+  }
+  .oft-map__stop {
+    r: 8px;
+    stroke-width: 3.6;
+  }
+  .oft-plane__glyph {
+    --oft-plane-s: 2;
+    stroke-width: 1.2;
+  }
+  .oft-stop {
+    font-size: 13px;
+    padding: 1px 4px;
+  }
+  .oft-stop__meta {
+    display: none;
+  }
+  .oft-clock {
+    left: 36%;
+    bottom: 4%;
+    font-size: 12px;
+  }
+  .oft-clock__value {
+    font-size: 19px;
+  }
+}
+
+/* ---------------------------------------------------------- scroll timeline */
+
+/*
+ * The trip replays as the map crosses the screen: from when most of it has
+ * come into view until it sits in the middle. The line, the plane, and the
+ * clock share one timeline and one easing, so they cannot drift apart.
+ */
+@supports (animation-timeline: view()) {
+  .oft-route {
+    view-timeline: --oft-route block;
+  }
+  .oft-map__flown {
+    animation: oft-draw linear both;
+    animation-timeline: --oft-route;
+    animation-range: entry 60% contain 50%;
+    animation-timing-function: var(--oft-route-ease);
+  }
+  .oft-plane {
+    animation: oft-fly linear both;
+    animation-timeline: --oft-route;
+    animation-range: entry 60% contain 50%;
+    animation-timing-function: var(--oft-route-ease);
+  }
+}
+@supports (animation-timeline: view()) and (width: round(down, 7px, 2px)) and (width: mod(7px, 2px)) {
+  .oft-map {
+    animation: oft-air linear both;
+    animation-timeline: --oft-route;
+    animation-range: entry 60% contain 50%;
+    animation-timing-function: var(--oft-air-ease);
+  }
+  .oft-clock__static {
+    display: none;
+  }
+  .oft-clock__value::after {
+    counter-reset: oft-h round(down, var(--oft-air) / 60, 1) oft-m mod(var(--oft-air), 60);
+    content: counter(oft-h) "h " counter(oft-m) "m";
+  }
+}
+
+/* Browsers without scroll timelines draw the trip once, on a clock. */
+@supports not (animation-timeline: view()) {
+  .oft-route[data-oft-armed]:not([data-oft-in]) .oft-map__flown {
+    stroke-dashoffset: 1;
+  }
+  .oft-route[data-oft-armed]:not([data-oft-in]) .oft-plane {
+    offset-distance: 0%;
+  }
+  .oft-route[data-oft-in] .oft-map__flown {
+    animation: oft-draw 2800ms both;
+    animation-timing-function: var(--oft-route-ease);
+  }
+  .oft-route[data-oft-in] .oft-plane {
+    animation: oft-fly 2800ms both;
+    animation-timing-function: var(--oft-route-ease);
+  }
+}
+
+@keyframes oft-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes oft-fly {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes oft-air {
+  from {
+    --oft-air: 0;
+  }
+  to {
+    --oft-air: var(--oft-air-total);
+  }
+}
+
+/* ---------------------------------------------------------- reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .oft-map,
+  .oft-map__flown,
+  .oft-plane,
+  .oft-card__lift,
+  .oft-ball,
+  .oft-court__mark,
+  .oft-season__fill {
+    animation: none !important;
+  }
+  .oft-card__tilt,
+  .oft-card__flip,
+  .oft-photo {
+    transition: none;
+  }
+}
