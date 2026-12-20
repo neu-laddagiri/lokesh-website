@@ -148,12 +148,17 @@ export function SourceOfTruth() {
               </svg>
             </div>
             {cumulative.map((c, i) => (
-              <span
-                key={i}
-                className="pj-sot-cum pnum xm-fade"
-                style={{ left: `${(i + 0.5) * colW}%`, bottom: `${(c / top) * 100}%`, "--d": `${900 + i * 200}ms` } as Vars}
-              >
-                {c}
+              <span key={i} aria-hidden>
+                <span
+                  className="pj-sot-pt xm-pop"
+                  style={{ left: `${(i + 0.5) * colW}%`, bottom: `${(c / top) * 100}%`, "--d": `${800 + i * 230}ms`, "--t": "360ms" } as Vars}
+                />
+                <span
+                  className="pj-sot-cum pnum xm-fade"
+                  style={{ left: `${(i + 0.5) * colW}%`, bottom: `${(c / top) * 100}%`, "--d": `${900 + i * 230}ms` } as Vars}
+                >
+                  {c}
+                </span>
               </span>
             ))}
           </div>

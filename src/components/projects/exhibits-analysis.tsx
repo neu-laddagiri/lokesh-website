@@ -66,7 +66,7 @@ function HBars({
               {group && i === group.after - 1 ? (
                 <div className="pj-hb-group xm-fade" style={{ "--d": `${group.after * 70 + 700}ms` } as Vars}>
                   <span className="pj-hb-brace" aria-hidden />
-                  {group.note}
+                  <span className="pj-hb-note">{group.note}</span>
                 </div>
               ) : null}
             </Fragment>
@@ -121,7 +121,7 @@ export function CfpbProducts() {
         tick={(t) => count(t)}
         label={`Complaints by product, of 35,000: ${CFPB_PRODUCTS.map((p) => `${p.label} ${count(p.count)}, ${p.pct}%`).join("; ")}. The top three hold over 82%.`}
         group={{ after: 3, note: "These three: over 82% of all 35,000 complaints" }}
-        axisTitle="Complaints, counted"
+        axisTitle="Number of complaints"
       />
     </FigureFrame>
   );
@@ -214,6 +214,13 @@ export function SecVariance() {
           <span className="pj-var-total xm-x" style={{ "--t": "800ms" } as Vars} />
           <span className="pj-var-fill xm-x" style={{ width: `${explained * 100}%`, "--d": "700ms", "--t": "900ms" } as Vars} />
         </div>
+        <div className="pj-var-axis" aria-hidden>
+          {[0, 25, 50, 75, 100].map((t) => (
+            <span key={t} style={{ left: `${t}%` }}>
+              {t}%
+            </span>
+          ))}
+        </div>
         <div className="pj-var-labels" aria-hidden>
           <span className="is-in xm-fade" style={{ "--d": "1300ms" } as Vars}>
             Explained by spending, <b className="pnum">{pct2(explained)}</b>
@@ -221,13 +228,6 @@ export function SecVariance() {
           <span className="xm-fade" style={{ "--d": "900ms" } as Vars}>
             Not explained, <b className="pnum">{pct2(1 - explained)}</b>
           </span>
-        </div>
-        <div className="pj-var-axis" aria-hidden>
-          {[0, 25, 50, 75, 100].map((t) => (
-            <span key={t} style={{ left: `${t}%` }}>
-              {t}%
-            </span>
-          ))}
         </div>
       </div>
     </FigureFrame>
@@ -308,10 +308,10 @@ export function SecFit() {
           <span className="pj-fit-pt xm-pop" style={{ left: `${fx(a)}%`, top: `${fy(ya)}%`, "--t": "400ms" } as Vars} />
           <span className="pj-fit-pt xm-pop" style={{ left: `${fx(b)}%`, top: `${fy(yb)}%`, "--d": "1000ms", "--t": "400ms" } as Vars} />
           <span className="pj-fit-note is-a xm-fade" style={{ left: `${fx(a)}%`, top: `${fy(ya)}%`, "--d": "300ms" } as Vars}>
-            ${a}M: {ya.toFixed(1)}
+            Predicted {ya.toFixed(1)} at ${a}M
           </span>
           <span className="pj-fit-note is-b xm-fade" style={{ left: `${fx(b)}%`, top: `${fy(yb)}%`, "--d": "1200ms" } as Vars}>
-            ${b}M: {yb.toFixed(1)}
+            Predicted {yb.toFixed(1)} at ${b}M
           </span>
           <span className="pj-fit-bandnote xm-fade" style={{ left: `${fx(150)}%`, top: `${fy(clampRank(predict(150) + SEC_FIT.se))}%`, "--d": "1400ms" } as Vars}>
             Band: plus or minus {SEC_FIT.se.toFixed(2)} places
@@ -319,7 +319,7 @@ export function SecFit() {
         </div>
         <div className="pj-fit-xaxis" aria-hidden>
           {xTicks.map((t) => (
-            <span key={t} style={{ left: `${fx(t)}%` }}>
+            <span key={t} style={{ left: `${fx(t)}%` }} className={t % 100 === 0 ? undefined : "is-minor"}>
               ${t}M
             </span>
           ))}

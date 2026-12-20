@@ -184,7 +184,7 @@ function TermsMini() {
         </div>
       </div>
       <figcaption className="xp-cap">
-        Courses per term, {coursesCompleted} in all, counted from the archive&rsquo;s data file at build time.
+        {`Courses per term, ${coursesCompleted} in all, counted from the archive’s data file at build time.`}
       </figcaption>
     </figure>
   );

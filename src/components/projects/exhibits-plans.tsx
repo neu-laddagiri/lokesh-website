@@ -56,7 +56,9 @@ export function ShmsGantt() {
           {MONTHS.map(([iso, label]) => (
             <span key={iso} style={{ left: `${shmsX(iso)}%` }}>
               {label}
-              {label === "Jun" ? " 2026" : label === "Jan" ? " 2027" : ""}
+              {label === "Jun" || label === "Jan" ? (
+                <span className="pj-gantt-yr">{label === "Jun" ? " 2026" : " 2027"}</span>
+              ) : null}
             </span>
           ))}
         </div>

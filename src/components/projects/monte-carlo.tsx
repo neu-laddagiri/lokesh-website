@@ -155,6 +155,7 @@ export function MonteCarlo({ variant = "full" }: { variant?: "full" | "mini" }) 
   const [run, setRun] = useState(() => ({ id: 0, cum: first.cum }));
   const [settled, setSettled] = useState<Settled>(first.end);
   const [paused, setPaused] = useState(false);
+  const [dealing, setDealing] = useState(false);
 
   const rootRef = useRef<HTMLElement>(null);
   const lineRef = useRef<SVGPathElement>(null);
@@ -174,14 +175,19 @@ export function MonteCarlo({ variant = "full" }: { variant?: "full" | "mini" }) 
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     const s = loop.current;
-    if (redraw || n < s.drawn) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      s.drawn = 0;
-    }
     const cell = canvas.width / COLS;
     const size = Math.max(1, Math.round(cell * 0.84));
     const hit = cssVar(canvas, "--estimate");
     const miss = cssVar(canvas, "--rule-strong");
+    if (redraw || n < s.drawn) {
+      // Every slot first, faint, so the field reads as deals still to come.
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = cssVar(canvas, "--paper-3");
+      for (let i = 0; i < deals; i += 1) {
+        ctx.fillRect(Math.round((i % COLS) * cell), Math.round(Math.floor(i / COLS) * cell), size, size);
+      }
+      s.drawn = 0;
+    }
     for (let i = s.drawn; i < n; i += 1) {
       ctx.fillStyle = run.cum[i + 1] - run.cum[i] === 1 ? hit : miss;
       ctx.fillRect(Math.round((i % COLS) * cell), Math.round(Math.floor(i / COLS) * cell), size, size);
@@ -211,7 +217,10 @@ export function MonteCarlo({ variant = "full" }: { variant?: "full" | "mini" }) 
     if (moveRef.current) moveRef.current.textContent = MOVE[s.verdict];
     drawField(n, false);
     loop.current.n = n;
-    if (n === deals) setSettled(s);
+    if (n === deals) {
+      setSettled(s);
+      setDealing(false);
+    }
   });
 
   const sizeField = useEffectEvent(() => {
@@ -260,6 +269,7 @@ export function MonteCarlo({ variant = "full" }: { variant?: "full" | "mini" }) 
     }
     s.elapsed = 0;
     s.done = false;
+    setDealing(true);
     show(N0);
     root.dataset.xp = "play";
     go();
@@ -444,7 +454,11 @@ export function MonteCarlo({ variant = "full" }: { variant?: "full" | "mini" }) 
       ) : null}
 
       <figcaption className={full ? "pj-fig-cap" : "xp-cap"}>
-        {full ? caption(settled) : "A live demo of the method: computed in your browser; each run differs."}
+        {!full
+          ? "A live demo of the method: computed in your browser; each run differs."
+          : dealing
+            ? "Dealing now: the estimate wanders at first and settles as deals pile up, while its 95% interval narrows. The move flips to call only when the whole interval clears break-even."
+            : caption(settled)}
       </figcaption>
     </figure>
   );
