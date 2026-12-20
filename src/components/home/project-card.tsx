@@ -16,12 +16,15 @@ type ProjectCardProps = {
   index: number;
   /** "tile" drops the bullet list so the homepage grid stays scannable. */
   variant?: "tile" | "full";
+  /** Heading level for the project name: h2 on a page where cards sit under the h1, h3 under a section title. */
+  headingLevel?: "h2" | "h3";
 };
 
 export function ProjectCard({
   project,
   index,
   variant = "tile",
+  headingLevel: Heading = "h3",
 }: ProjectCardProps) {
   const rgb = hexToRgb(project.accent);
   const isFull = variant === "full";
@@ -52,9 +55,9 @@ export function ProjectCard({
         {/* On a tile the date rides with the role: a long name plus a chip
             wraps to three lines and drags the whole equal-height row with it. */}
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h3 className="text-[19px] leading-tight font-semibold tracking-[-0.03em] text-foreground sm:text-[21px]">
+          <Heading className="text-[19px] leading-tight font-semibold tracking-[-0.03em] text-foreground sm:text-[21px]">
             {project.name}
-          </h3>
+          </Heading>
           {isFull && (
             <span
               className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.06em] uppercase"

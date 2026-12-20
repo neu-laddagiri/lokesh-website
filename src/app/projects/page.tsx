@@ -68,6 +68,7 @@ export default function ProjectsPage() {
                 project={project}
                 index={i}
                 variant="full"
+                headingLevel="h2"
               />
             ))}
           </motion.div>

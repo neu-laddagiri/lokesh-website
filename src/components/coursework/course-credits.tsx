@@ -174,7 +174,6 @@ function TeammateCard({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`${person.name}, ${caption} (opens in a new tab)`}
         className={`${className} hover:-translate-y-0.5 hover:bg-card-hover`}
         onMouseEnter={(e) => {
           e.currentTarget.style.borderColor = `rgba(${accent.accentRgb}, 0.35)`;
@@ -184,6 +183,7 @@ function TeammateCard({
         }}
       >
         {body}
+        <span className="sr-only"> (opens in a new tab)</span>
       </a>
     </li>
   );
