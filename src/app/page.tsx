@@ -169,14 +169,14 @@ export default function Home() {
       <Marquee label="Sample sizes behind this site" className="ticker" seconds={56}>
         {TICKER.map((t) => (
           <span key={t.what} className="ticker-item">
-            <span className="ticker-n tnum">{t.n}</span> {t.what}
+            <span className="ticker-n pnum">{t.n}</span> {t.what}
             <span className="ticker-glyph" aria-hidden />
           </span>
         ))}
       </Marquee>
 
       {/* Findings */}
-      <section className="block wrap" data-section="Findings" aria-labelledby="findings-title">
+      <section className="section-pad wrap" data-section="Findings" aria-labelledby="findings-title">
         <SectionHead
           id="findings-title"
           title="Findings, with their sample sizes"
@@ -215,7 +215,7 @@ export default function Home() {
       </section>
 
       {/* Exhibit: the Rifflect funnel */}
-      <section className="block exhibit" data-section="Rifflect" aria-labelledby="rifflect-title">
+      <section className="section-pad exhibit" data-section="Rifflect" aria-labelledby="rifflect-title">
         <div className="wrap">
           <SectionHead
             id="rifflect-title"
@@ -232,7 +232,7 @@ export default function Home() {
       </section>
 
       {/* Work */}
-      <section className="block wrap" data-section="Work" id="work" aria-labelledby="work-title">
+      <section className="section-pad wrap" data-section="Work" id="work" aria-labelledby="work-title">
         <SectionHead
           id="work-title"
           title="Where I work, and what I own there"
@@ -242,7 +242,7 @@ export default function Home() {
       </section>
 
       {/* Courses */}
-      <section className="block" data-section="Courses" id="courses" aria-labelledby="courses-title">
+      <section className="section-pad" data-section="Courses" id="courses" aria-labelledby="courses-title">
         <div className="wrap">
           <SectionHead
             id="courses-title"
@@ -259,7 +259,7 @@ export default function Home() {
       </section>
 
       {/* Off the field */}
-      <section className="block" data-section="Off the field" id="off-the-field" aria-labelledby="off-title">
+      <section className="section-pad" data-section="Off the field" id="off-the-field" aria-labelledby="off-title">
         <div className="wrap">
           <SectionHead id="off-title" title="Off the field, I was usually the referee" />
         </div>

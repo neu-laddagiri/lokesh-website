@@ -189,6 +189,10 @@ html {
 .tnum {
   font-variant-numeric: tabular-nums lining-nums;
 }
+/* Standalone numbers: tabular figures in this face read as monospace. */
+.pnum {
+  font-variant-numeric: lining-nums proportional-nums;
+}
 
 /* ---------- Legacy shims (pages that predate the remodel) ---------- */
 
@@ -929,11 +933,11 @@ html[data-scrolled] .site-header__bg {
   }
 }
 
-.block {
+.section-pad {
   padding-top: 96px;
 }
 @media (max-width: 767px) {
-  .block {
+  .section-pad {
     padding-top: 72px;
   }
 }

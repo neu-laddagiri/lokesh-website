@@ -7,7 +7,7 @@
 /* Hero */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
   gap: 56px;
   align-items: start;
   padding-top: 56px;
@@ -22,7 +22,7 @@
 }
 .hero-title {
   margin: 0;
-  font-size: clamp(2.6rem, 1.1rem + 4.6vw, 5.25rem);
+  font-size: clamp(2.6rem, 1.1rem + 4.4vw, 5rem);
   line-height: 0.98;
   letter-spacing: -0.035em;
   font-weight: 700;

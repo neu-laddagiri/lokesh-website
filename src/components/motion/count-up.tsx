@@ -69,7 +69,7 @@ export function CountUp({
   return (
     <span className={className}>
       <span className="sr-only">{final}</span>
-      <span ref={ref} aria-hidden className="tnum">
+      <span ref={ref} aria-hidden className="pnum">
         {final}
       </span>
     </span>
