@@ -1,5 +1,6 @@
 import type { CourseSlug } from "@/lib/course-colors";
 import type { CourseData } from "@/lib/course-schema";
+import { af3116 } from "./af3116";
 import { cs3200 } from "./cs3200";
 import { ds3000 } from "./ds3000";
 import { mktg2201 } from "./mktg2201";
@@ -12,6 +13,7 @@ import { mktg2201 } from "./mktg2201";
  * the wrong key fails `tsc`. The other 16 courses join as they are migrated.
  */
 export const courses = {
+  af3116,
   cs3200,
   ds3000,
   mktg2201,
