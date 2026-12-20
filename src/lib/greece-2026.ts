@@ -112,7 +112,7 @@ export const greeceAcademicsMeta = {
   campus: "Deree, the American College of Greece",
   neighborhood: "Agia Paraskevi, northern Athens",
   term: "Summer I 2026, May 16 to June 19",
-  note: "Both Deree courses transferred back to Northeastern for credit. Each card links to the syllabus and the graded work in the archive.",
+  note: "Both Deree courses transferred back to Northeastern for credit. Each course links to its syllabus and the graded work in the archive.",
 } as const;
 
 /* ---------------------------------------------------------------- timeline */
