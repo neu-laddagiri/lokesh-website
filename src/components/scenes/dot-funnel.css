@@ -135,8 +135,29 @@
 .df-fig {
   min-width: 0;
 }
-.df-readout {
+.df-readout--live {
   display: none;
+}
+.df-readout--static {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 16px;
+}
+.df-big {
+  margin: 0;
+  font-size: clamp(2.1rem, 1.3rem + 2.2vw, 3.25rem);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.df-small {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--graphite);
 }
 .df-stage {
   position: relative;
@@ -239,27 +260,17 @@
     height: 100%;
     max-height: 760px;
   }
-  .js .df-readout {
+  .js .df-readout--static {
+    display: none;
+  }
+  .js .df-readout--live {
     display: flex;
     flex-direction: column;
     gap: 4px;
     padding-bottom: 14px;
   }
-  .df-big {
-    margin: 0;
-    font-size: clamp(2.1rem, 1.3rem + 2.2vw, 3.25rem);
-    line-height: 1;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    color: var(--ink);
-    white-space: nowrap;
-  }
-  .df-small {
-    margin: 0;
+  .js .df-small {
     min-height: 1.5em;
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--graphite);
   }
   .js .df-stage {
     min-height: 0;
@@ -405,7 +416,7 @@
   .js .df-fig {
     max-height: none;
   }
-  .js .df-readout {
+  .js .df-readout--live {
     gap: 2px;
     padding-bottom: 8px;
   }

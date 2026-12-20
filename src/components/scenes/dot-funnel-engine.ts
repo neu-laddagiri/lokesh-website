@@ -272,7 +272,9 @@ export function startFunnel(root: HTMLElement, opts: FunnelOptions): () => void 
     if (scene === 1) {
       const scanP = easeInOut(seg(t, 0, 0.6));
       scanY = fieldY0 - c * 1.2 + scanP * ((fieldRows - 1) * c + c * 3.4);
-      scanA = seg(t, 0, 0.04) * (1 - seg(t, 0.58, 0.66));
+      // The line keeps going past the last row so every drop finishes, fading as it leaves the field.
+      const lastRowY = fieldY0 + (fieldRows - 1) * c;
+      scanA = seg(t, 0, 0.04) * (1 - clamp01((scanY - lastRowY - c * 0.5) / (c * 1.2)));
     } else if (scene === 2) {
       trackA = seg(t, 0.28, 0.5);
       axisLabelA = seg(t, 0.42, 0.62);
@@ -558,6 +560,8 @@ export function startFunnel(root: HTMLElement, opts: FunnelOptions): () => void 
       writeText(String(stillIn), stillIn > SHORTLIST ? "schools still in" : "candidates after the screen");
     } else if (scene === 2) {
       writeText(String(SHORTLIST), "candidates, each scored out of 100");
+    } else if (scene === 3 && t < PASS_START) {
+      writeText(String(SHORTLIST), `candidates, about to be tested ${word(TESTS)} ways`);
     } else if (scene === 3) {
       const done = t >= PASS_START + PASS_SPAN;
       writeText(

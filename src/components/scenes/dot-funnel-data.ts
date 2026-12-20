@@ -160,7 +160,6 @@ export const STEPS: readonly FunnelStep[] = [
   },
 ];
 
-export const CAPTION =
-  "Dots, positions, and the order of the tests are illustrative. School names and scores stay with the client.";
+export const CAPTION = `${Word(LAUNCH)} of ${TOTAL} came out as launch campuses. Dots, positions, and the order of the tests are illustrative; school names and scores stay with the client.`;
 
 export const ARIA_LABEL = `Illustration of the Rifflect campus funnel: ${TOTAL} New England schools, screened down to ${SHORTLIST} candidates, each scored out of 100. In ${word(TESTS)} sensitivity tests, the same ${word(LAUNCH)} came out on top in ${word(SAME_SIX_TESTS)}, and ${word(HELD_ALL)} of them held in all ${word(TESTS)}. ${Word(LAUNCH)} came out as launch campuses.`;

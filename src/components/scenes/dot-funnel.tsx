@@ -147,13 +147,18 @@ export function DotFunnel({ variant = "home" }: { variant?: "home" | "full" }) {
             </div>
 
             <div className="df-fig">
-              <div className="df-readout" aria-hidden="true">
+              {/* The figure's title: live, it follows the steps; static, it states the result. */}
+              <div className="df-readout df-readout--live" aria-hidden="true">
                 <p className="df-big pnum" data-df-num="">
                   {TOTAL}
                 </p>
                 <p className="df-small" data-df-label="">
                   New England schools
                 </p>
+              </div>
+              <div className="df-readout df-readout--static">
+                <p className="df-big pnum">{LAUNCH}</p>
+                <p className="df-small">launch campuses, from {TOTAL} New England schools</p>
               </div>
               <div className="df-stage" data-df-stage="" role="img" aria-label={ARIA_LABEL}>
                 <FinalField />
