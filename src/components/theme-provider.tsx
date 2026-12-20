@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "framer-motion";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -10,7 +11,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       enableSystem={false}
       storageKey="lokeshwebsite-theme"
     >
-      {children}
+      {/* framer-motion follows the OS reduced-motion setting everywhere. */}
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </NextThemesProvider>
   );
 }

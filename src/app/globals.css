@@ -9,6 +9,7 @@
   --card: rgba(255, 255, 255, 0.03);
   --card-hover: rgba(255, 255, 255, 0.06);
   --accent: #2997ff;
+  --focus-ring: #2997ff;
   --glass-bg: rgba(255, 255, 255, 0.04);
   --glass-border: rgba(255, 255, 255, 0.1);
   --glass-strong-bg: rgba(255, 255, 255, 0.06);
@@ -26,11 +27,14 @@
   --background: #f5f5f7;
   --foreground: #1d1d1f;
   --foreground-secondary: #424245;
-  --muted: #6e6e73;
+  /* 4.56:1 on the darkest light surface measured (#dfdfe1), 5.57:1 on the page. */
+  --muted: #626267;
   --border: rgba(0, 0, 0, 0.08);
   --card: rgba(0, 0, 0, 0.03);
   --card-hover: rgba(0, 0, 0, 0.06);
   --accent: #0071e3;
+  /* #2997ff is only 2.4:1 on the light surface, so the ring uses the light accent (4:1). */
+  --focus-ring: #0071e3;
   --glass-bg: rgba(0, 0, 0, 0.04);
   --glass-border: rgba(0, 0, 0, 0.1);
   --glass-strong-bg: rgba(0, 0, 0, 0.06);
@@ -75,6 +79,13 @@ body {
 ::selection {
   background: rgba(41, 151, 255, 0.3);
   color: var(--foreground);
+}
+
+/* Keyboard focus only: :focus-visible does not fire on mouse clicks. Site blue
+   (#2997ff) on dark, its darker light-theme sibling on the light surfaces. */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .glass {
@@ -197,6 +208,16 @@ body {
   .animate-gradient-shift-alt,
   .construction-tape-texture {
     animation: none;
+  }
+
+  /* Global reset: shorten motion and stop anything that loops. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
