@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { projects } from "@/lib/projects";
 
 const BASE_URL = "https://www.lokeshaddagiri.com";
 
@@ -58,6 +59,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    ...projects.map((project) => ({
+      url: `${BASE_URL}/projects/${project.id}`,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.85,
+    })),
     ...courseworkRoutes.map((slug) => ({
       url: `${BASE_URL}/coursework/${slug}`,
       lastModified,

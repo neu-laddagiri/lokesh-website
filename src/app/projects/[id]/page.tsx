@@ -1,0 +1,219 @@
+import type { Metadata, ResolvingMetadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
+import { CaseExhibits } from "@/components/projects/case-exhibits";
+import { EntryLink } from "@/components/projects/project-index";
+import { CASE_DETAILS, CASE_ORDER, caseEntry } from "@/lib/project-cases";
+import { projects } from "@/lib/projects";
+import { linkedinUrl } from "@/lib/teams";
+
+type Props = { params: Promise<{ id: string }> };
+
+/** One page per project in src/lib/projects.ts; any other id is a 404. */
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return projects.map((p) => ({ id: p.id }));
+}
+
+function load(id: string) {
+  const project = projects.find((p) => p.id === id);
+  const entry = caseEntry(id);
+  const detail = CASE_DETAILS[id];
+  if (!project || !entry || !detail) return null;
+  return { project, entry, detail };
+}
+
+export async function generateMetadata({ params }: Props, parent: ResolvingMetadata): Promise<Metadata> {
+  const { id } = await params;
+  const found = load(id);
+  if (!found) return {};
+  const { project, entry } = found;
+  const description = `${entry.title}. ${entry.summary}`.slice(0, 300);
+  const url = `/projects/${id}`;
+  // Setting openGraph replaces the parent's wholesale, so carry its image over.
+  const images = (await parent).openGraph?.images ?? [];
+  return {
+    title: project.name,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: `${project.name} | Lokesh Addagiri`,
+      description,
+      url,
+      images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${project.name} | Lokesh Addagiri`,
+      description,
+    },
+  };
+}
+
+export default async function CasePage({ params }: Props) {
+  const { id } = await params;
+  const found = load(id);
+  if (!found) notFound();
+  const { project, entry, detail } = found;
+
+  const at = CASE_ORDER.indexOf(id);
+  const prevId = at > 0 ? CASE_ORDER[at - 1] : undefined;
+  const nextId = at >= 0 && at < CASE_ORDER.length - 1 ? CASE_ORDER[at + 1] : undefined;
+  const nameOf = (pid: string) => projects.find((p) => p.id === pid)?.name ?? pid;
+  const primary = detail.primary ?? project.links.find((l) => l.primary) ?? project.links[0];
+
+  return (
+    <main className="pj-case">
+      <div className="wrap">
+        <header className="pj-case-head">
+          <p className="pj-crumb">
+            <Link href="/projects" transitionTypes={["nav-back"]}>
+              All projects
+            </Link>
+          </p>
+          <ViewTransition name={entry.vt} share="morph" default="none">
+            <h1 className="pj-case-title">{entry.title}</h1>
+          </ViewTransition>
+          <p className="pj-case-premise">{detail.premise}</p>
+          <dl className="pj-case-meta">
+            <div>
+              <dt>Project</dt>
+              <dd>{project.name}</dd>
+            </div>
+            <div>
+              <dt>Role</dt>
+              <dd>{project.role}</dd>
+            </div>
+            <div>
+              <dt>When</dt>
+              <dd>{project.period}</dd>
+            </div>
+          </dl>
+          {primary ? (
+            <div className="pj-case-actions">
+              <PrimaryLink label={primary.label} href={primary.href} />
+              {detail.note ? <p className="pj-note">{detail.note}</p> : null}
+            </div>
+          ) : null}
+        </header>
+
+        {detail.keyNumbers.length > 0 ? (
+          <ul className="pj-keys" aria-label="Key numbers">
+            {detail.keyNumbers.map((k) => (
+              <li key={k.label}>
+                <b className="pnum">{k.value}</b>
+                <span>{k.label}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        <div className="pj-case-figs">
+          <CaseExhibits id={id} />
+        </div>
+
+        <div className="pj-case-body">
+          <section aria-labelledby="pj-did">
+            <h2 id="pj-did" className="pj-h2">
+              {detail.didTitle}
+            </h2>
+            <ol className="pj-did">
+              {detail.did.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ol>
+          </section>
+          <div className="pj-side">
+            <section aria-labelledby="pj-docs">
+              <h2 id="pj-docs" className="pj-h2">
+                Documents and links
+              </h2>
+              <ul className="pj-plain">
+                {detail.documents.map((link) => (
+                  <li key={link.href}>
+                    <EntryLink link={link} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section aria-labelledby="pj-stack">
+              <h2 id="pj-stack" className="pj-h2">
+                Stack and methods
+              </h2>
+              <ul className="pj-stack">
+                {project.stack.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+            </section>
+            {detail.team ? (
+              <section aria-labelledby="pj-team">
+                <h2 id="pj-team" className="pj-h2">
+                  Team
+                </h2>
+                <ul className="pj-plain">
+                  {detail.team.members.map((m) => (
+                    <li key={m.name}>
+                      {m.linkedin ? (
+                        <a href={linkedinUrl(m.linkedin)} target="_blank" rel="noopener noreferrer">
+                          {m.name}
+                          <span className="sr-only"> on LinkedIn (opens in a new tab)</span>
+                        </a>
+                      ) : m.link ? (
+                        <a href={m.link.href} target="_blank" rel="noopener noreferrer">
+                          {m.name}
+                          <span className="sr-only">, {m.link.label} (opens in a new tab)</span>
+                        </a>
+                      ) : (
+                        <span className="pj-plain-name">{m.name}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </div>
+        </div>
+
+        <nav className="pj-pager" aria-label="More projects">
+          {prevId ? (
+            <Link href={`/projects/${prevId}`} transitionTypes={["nav-back"]} className="is-prev">
+              <small>Previous project</small>
+              <b>{nameOf(prevId)}</b>
+            </Link>
+          ) : null}
+          {nextId ? (
+            <Link href={`/projects/${nextId}`} transitionTypes={["nav-forward"]} className="is-next">
+              <small>Next project</small>
+              <b>{nameOf(nextId)}</b>
+            </Link>
+          ) : (
+            <Link href="/projects" transitionTypes={["nav-back"]} className="is-next">
+              <small>That was the last one</small>
+              <b>All projects</b>
+            </Link>
+          )}
+        </nav>
+      </div>
+    </main>
+  );
+}
+
+function PrimaryLink({ label, href }: { label: string; href: string }) {
+  if (href.startsWith("/") && !href.endsWith(".pdf")) {
+    return (
+      <Link href={href} transitionTypes={["nav-forward"]} className="btn-primary press">
+        {label}
+      </Link>
+    );
+  }
+  const pdf = href.endsWith(".pdf");
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="btn-primary press">
+      {label}
+      <span className="sr-only">{pdf ? " (PDF, opens in a new tab)" : " (opens in a new tab)"}</span>
+    </a>
+  );
+}

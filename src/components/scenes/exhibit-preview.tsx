@@ -7,6 +7,7 @@ import { cs3200 } from "@/lib/courses/cs3200";
 import { REFEREE, REFEREE_AXIS, RIFFLECT, SEC, signed } from "@/lib/lab/findings";
 import { CFPB_PRODUCTS } from "@/lib/project-figures";
 import { useExhibitMotion } from "./exhibit-motion";
+import { dotKind } from "./rifflect-dots";
 
 /**
  * A small live figure per home finding, about 268 px wide: in the floating
@@ -142,28 +143,6 @@ const COLS = 15;
 const ROWS = 13;
 const STEP = 8;
 
-/** A fixed shuffle, so the server and the browser pick the same dots. */
-function seededOrder(count: number, seed: number): number[] {
-  let s = seed >>> 0;
-  const rand = () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  const order = Array.from({ length: count }, (_, i) => i);
-  for (let i = count - 1; i > 0; i -= 1) {
-    const j = Math.floor(rand() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-  return order;
-}
-
-const ORDER = seededOrder(RIFFLECT.schools, 2026);
-const CANDIDATES = new Set(ORDER.slice(0, RIFFLECT.shortlist));
-const LAUNCH = new Set(ORDER.slice(0, RIFFLECT.launch));
-
 function RifflectPreview() {
   const ref = useExhibitMotion<HTMLElement>();
   return (
@@ -177,7 +156,7 @@ function RifflectPreview() {
           {Array.from({ length: RIFFLECT.schools }, (_, i) => {
             const col = i % COLS;
             const row = Math.floor(i / COLS);
-            const kind = LAUNCH.has(i) ? " is-launch" : CANDIDATES.has(i) ? " is-cand" : "";
+            const kind = dotKind(i);
             return (
               <circle
                 key={i}
