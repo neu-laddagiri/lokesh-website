@@ -131,7 +131,11 @@ function caption(s: Settled) {
       : s.verdict === "fold"
         ? `The whole interval sits below the ${be} break-even, so the method says fold.`
         : `The interval still includes the ${be} break-even, so the method says keep dealing.`;
-  return `After ${s.n.toLocaleString("en-US")} simulated deals this run's estimate is ${pctText(s.p)}, with a 95% interval from ${pctText(s.lo)} to ${pctText(s.hi)}. ${move} The exact answer is ${pctText(MC_EXACT)}.`;
+  const exact =
+    s.lo <= MC_EXACT && MC_EXACT <= s.hi
+      ? `The exact answer, ${pctText(MC_EXACT)}, is inside the interval.`
+      : `This run's interval missed the exact answer, ${pctText(MC_EXACT)}, which a 95% interval does about one run in 20.`;
+  return `After ${s.n.toLocaleString("en-US")} simulated deals this run's estimate is ${pctText(s.p)}, with a 95% interval from ${pctText(s.lo)} to ${pctText(s.hi)}. ${move} ${exact}`;
 }
 
 const cssVar = (el: Element, name: string) => getComputedStyle(el).getPropertyValue(name).trim();
@@ -261,6 +265,7 @@ export function MonteCarlo({ variant = "full" }: { variant?: "full" | "mini" }) 
     const s = loop.current;
     if (!root) return;
     cancelAnimationFrame(s.frame);
+    drawField(0, true);
     if (reducedMotion()) {
       s.done = true;
       root.dataset.xp = "rest";
@@ -414,19 +419,19 @@ export function MonteCarlo({ variant = "full" }: { variant?: "full" | "mini" }) 
       <dl className="pj-mc-readout">
         <div>
           <dt>Deals</dt>
-          <dd className="tnum">
+          <dd>
             <span ref={nRef} className="xm-fade">{deals.toLocaleString("en-US")}</span>
           </dd>
         </div>
         <div>
           <dt>Estimate</dt>
-          <dd className="tnum">
+          <dd>
             <span ref={pRef} className="xm-fade">{pctText(end.p)}</span>
           </dd>
         </div>
         <div>
           <dt>95% interval</dt>
-          <dd className="tnum">
+          <dd>
             <span ref={ciRef} className="xm-fade">
               {pctText(end.lo)} to {pctText(end.hi)}
             </span>
@@ -444,7 +449,13 @@ export function MonteCarlo({ variant = "full" }: { variant?: "full" | "mini" }) 
 
       {full ? (
         <div className="pj-mc-controls">
-          <button type="button" className="pj-btn press" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
+          <button
+            type="button"
+            className="pj-btn press"
+            onClick={() => setPaused((p) => !p)}
+            aria-pressed={paused}
+            disabled={!dealing}
+          >
             {paused ? "Resume" : "Pause"}
           </button>
           <button type="button" className="pj-btn press" onClick={again}>

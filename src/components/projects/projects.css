@@ -35,7 +35,11 @@
   }
 }
 
+/* One stacking context for the row, so the gliding highlight passes under
+   every label, not just its own. */
 .pj-pills {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -43,7 +47,6 @@
 }
 .pj-pill {
   position: relative;
-  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -70,8 +73,12 @@
 .pj-pill-on {
   position: absolute;
   inset: -1px;
-  z-index: -1;
+  z-index: 0;
   background: var(--ink);
+}
+.pj-pill > span:not(.pj-pill-on) {
+  position: relative;
+  z-index: 1;
 }
 .pj-pill-n {
   font-size: 14px;
@@ -532,8 +539,13 @@
     background-color var(--dur-hover) var(--ease-out),
     transform var(--dur-press) var(--ease-out);
 }
-.pj-btn:hover {
+.pj-btn:hover:not(:disabled) {
   background: var(--paper-2);
+}
+.pj-btn:disabled {
+  border-color: var(--rule-strong);
+  color: var(--graphite);
+  cursor: default;
 }
 
 /* Horizontal bars */
@@ -1751,9 +1763,11 @@
   font-size: 13px;
   color: var(--graphite);
 }
+/* Proportional figures in fixed columns: the digits change every frame, the
+   columns never move. */
 .pj-mc-readout {
   display: grid;
-  grid-template-columns: repeat(3, auto) minmax(0, 1fr);
+  grid-template-columns: 84px 92px 196px minmax(0, 1fr);
   gap: 10px 32px;
   margin: 24px 0 0;
   padding-top: 14px;
@@ -1769,6 +1783,7 @@
   line-height: 1.2;
   font-weight: 700;
   white-space: nowrap;
+  font-variant-numeric: lining-nums proportional-nums;
 }
 .pj-mc-move dd {
   font-size: 17px;
@@ -1782,8 +1797,8 @@
 }
 @media (max-width: 640px) {
   .pj-mc-readout {
-    grid-template-columns: repeat(3, auto);
-    gap: 10px 20px;
+    grid-template-columns: 64px 74px minmax(0, 1fr);
+    gap: 10px 16px;
   }
   .pj-mc-readout dd {
     font-size: 18px;
@@ -1823,8 +1838,8 @@
   font-size: 12px;
 }
 .pj-mc-mini .pj-mc-readout {
-  grid-template-columns: repeat(3, auto);
-  gap: 4px 16px;
+  grid-template-columns: 52px 62px minmax(0, 1fr);
+  gap: 4px 12px;
   margin-top: 12px;
   padding-top: 8px;
 }
