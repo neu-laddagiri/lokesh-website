@@ -142,7 +142,13 @@ export default function Home() {
       <section className="hero wrap" aria-labelledby="hero-title">
         <div className="hero-copy">
           <h1 id="hero-title" className="hero-title">
-            I report results with the <span className="marker">error bars.</span>
+            I report results with the{" "}
+            <span className="ebar">
+              error bars.
+              <span className="ebar-mark" aria-hidden>
+                <span className="ebar-dot" />
+              </span>
+            </span>
           </h1>
           <p className="hero-lede">
             I{"\u2019"}m Lokesh Addagiri, a data science and business student at {EDUCATION.school} in Boston. In{" "}

@@ -700,3 +700,68 @@ html.skim-vt :is(.hero-copy, .hero-figure, .ticker, .section-head, .finding-row,
   gap: 4px 24px;
   margin: 12px 0 0;
 }
+
+/* "error bars." gets a real one: an interval drawn under the words, with end
+   caps and a point estimate, the logo mark at headline scale. Pure CSS; the
+   headline itself never waits on it. */
+.ebar {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.ebar-mark {
+  position: absolute;
+  left: 0.02em;
+  right: 0.3em;
+  bottom: -0.04em;
+  height: 0.2em;
+  pointer-events: none;
+}
+.ebar-mark::before {
+  /* the interval: a line with a cap at each end */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-inline: 0.055em solid var(--estimate);
+  background: linear-gradient(var(--estimate), var(--estimate)) center / 100% 0.055em no-repeat;
+  transform-origin: 46% 50%;
+  animation: ebar-draw 900ms var(--ease-out) 350ms both;
+}
+.ebar-dot {
+  position: absolute;
+  left: 46%;
+  top: 50%;
+  width: 0.2em;
+  height: 0.2em;
+  margin: -0.1em 0 0 -0.1em;
+  border-radius: 50%;
+  background: var(--estimate);
+  box-shadow: 0 0 0 0.04em var(--paper);
+  animation: ebar-dot 420ms var(--ease-out) 1050ms both;
+}
+@keyframes ebar-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes ebar-dot {
+  from {
+    transform: scale(0);
+  }
+}
+@media (hover: hover) {
+  /* Hover re-estimates: the interval tightens, like more data arriving. */
+  .hero-title:hover .ebar-mark::before {
+    transform: scaleX(0.72);
+    transition: transform 700ms var(--ease-out);
+  }
+  .ebar-mark::before {
+    transition: transform 700ms var(--ease-out);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ebar-mark::before,
+  .ebar-dot {
+    animation: none;
+  }
+}
