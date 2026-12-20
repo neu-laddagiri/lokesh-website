@@ -42,7 +42,7 @@ export const math1231 = {
     "Applying derivatives, optimization, and mathematical modeling to real business decisions.",
 
   about: {
-    heading: "Mathematics that powers business decisions.",
+    heading: "Mathematics that powers business decisions",
     paragraphs: [
       "MATH 1231 applied calculus to business and economic problems, bridging abstract mathematics with the quantitative tools used in finance, marketing, and operations. The course built a foundation in how rates of change and accumulation inform real-world decision making.",
       "Core topics included derivatives, marginal revenue, marginal cost, marginal profit, optimization, antiderivatives, definite integrals, and business/economic applications. Through applied projects, I learned to model demand, analyze revenue and cost functions, and use calculus to find optimal pricing and production strategies.",
@@ -65,7 +65,7 @@ export const math1231 = {
     id: "tshirt-campaign",
     title: "Northeastern Hockey T-Shirt Sales Campaign",
     badge: "Applied project",
-    headline: "Pricing a t-shirt with calculus.",
+    headline: "Pricing a t-shirt with calculus",
     actionTitle: "Recommended a final selling price of $20",
     situation: [
       "Designed and evaluated a Northeastern Hockey T-shirt sales campaign using market research, demand modeling, revenue analysis, cost analysis, and calculus-based optimization.",
@@ -148,7 +148,7 @@ export const math1231 = {
   refs: { instructors: "math1231", team: "math1231" },
 
   reflection: {
-    heading: "What I carried forward from this course.",
+    heading: "What I carried forward from this course",
     paragraphs: [],
     points: [
       {
@@ -169,8 +169,8 @@ export const math1231 = {
   headings: {
     gallery: {
       label: "Project design and analysis",
-      heading: "Turning survey data into a product and a pricing recommendation.",
+      heading: "Turning survey data into a product and a pricing recommendation",
     },
-    documents: { heading: "Course deliverables and outputs." },
+    documents: { heading: "Course deliverables and outputs" },
   },
 } satisfies CourseData;

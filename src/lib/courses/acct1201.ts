@@ -36,7 +36,7 @@ export const acct1201 = {
     "Analyzing public companies using financial statements, SEC filings, Excel financial modeling, ratio analysis, and professional reporting, plus an exercise in structuring prompts.",
 
   about: {
-    heading: "Accounting as the language of business.",
+    heading: "Accounting as the language of business",
     paragraphs: [
       "ACCT 1201 introduced the foundations of financial accounting and reporting: how organizations measure performance, communicate results, and support decisions through standardized financial information. The course built fluency in reading balance sheets, income statements, and cash flow statements under GAAP, while connecting accounting outputs to real business interpretation.",
       "Across lectures, Excel modeling, SEC EDGAR research, ratio analysis, and written deliverables, I practiced reading public filings, comparing companies, and writing up the conclusions. Topics spanned financial statement analysis, corporate reporting, business decision making, and professional communication, including an assigned exercise in structuring prompts.",
@@ -61,7 +61,7 @@ export const acct1201 = {
     id: "tesla-vs-ford",
     title: "Financial Reporting Analysis: Tesla vs Ford",
     badge: "Featured project",
-    headline: "From SEC filings to a Tesla vs Ford comparison.",
+    headline: "From SEC filings to a Tesla vs Ford comparison",
     situation: [
       "Financial analysis comparing Tesla and Ford, built over about a month in three deliverables, using SEC 10-K filings, ratio analysis, and financial modeling.",
     ],
@@ -175,7 +175,7 @@ export const acct1201 = {
   refs: { instructors: "acct1201", team: "acct1201" },
 
   reflection: {
-    heading: "Carrying accounting forward into my work.",
+    heading: "Carrying accounting forward into my work",
     paragraphs: [
       "ACCT 1201 changed how I read business information. Before this course, financial statements felt like abstract tables; by the end, they read as accounts of strategy, risk, and performance. The Tesla vs Ford project pushed me to move from collecting numbers to building an argument from SEC filings, ratio trends, and an Excel model.",
       "Deliverable 2 was an assigned exercise in structuring prompts. We wrote one prompt, read where its answer was too broad, then rewrote it to be more specific, on debt-to-equity and on whether short-term creditors should lend to Tesla. I carry the spreadsheet skills and that habit of specifying what I am asking into co-op and analytics work.",
@@ -184,8 +184,8 @@ export const acct1201 = {
 
   headings: {
     featured: { label: "Projects" },
-    work: { label: "Professional engagement", heading: "Beyond the classroom." },
-    gallery: { label: "Project highlights", heading: "Key visuals from the project." },
-    documents: { heading: "Course files and deliverables." },
+    work: { label: "Professional engagement", heading: "Beyond the classroom" },
+    gallery: { label: "Project highlights", heading: "Key visuals from the project" },
+    documents: { heading: "Course files and deliverables" },
   },
 } satisfies CourseData;

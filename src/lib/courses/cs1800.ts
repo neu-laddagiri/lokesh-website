@@ -29,7 +29,7 @@ export const cs1800 = {
   tags: ["Khoury College", "Mathematics", "Computer Science", "Proofs", "Graph Theory"],
 
   about: {
-    heading: "The mathematical backbone of computer science.",
+    heading: "The mathematical backbone of computer science",
     paragraphs: [
       "CS 1800 introduces the abstract discrete structures that underpin computing. In Fall 2025 it ran as handwritten problem sets and paper quizzes: seven homeworks and four in-lecture quizzes, covering logic, number bases and circuits, sets, counting, probability, induction, sequences and summations, graph theory, and asymptotic complexity.",
       "Topics including logic, predicate logic, sets, proof techniques, induction, counting, probability, graph theory, and asymptotic analysis appear far beyond the classroom. They shape how software engineers reason about correctness, how data scientists model uncertainty, and how algorithms are judged by how they scale. This course established the vocabulary I still use when approaching technical problems.",
@@ -82,7 +82,7 @@ export const cs1800 = {
   refs: { instructors: "cs1800" },
 
   reflection: {
-    heading: "Proofs before code.",
+    heading: "Proofs before code",
     paragraphs: [
       "CS 1800 changed how I approach technical problems. Before this course, I could follow instructions and write code, but I had not yet learned to think rigorously about whether a solution was actually correct. Discrete Structures pushed me to slow down, define terms precisely, and prove claims instead of relying on intuition alone.",
       "That shift matters for everything that comes next: CS 2500, Algorithms, Data Structures, Machine Learning, Software Engineering, and Data Science. Understanding why an algorithm works, not just how to implement it, is the difference between writing code and reasoning like a computer scientist. That foundation started here.",
@@ -90,8 +90,8 @@ export const cs1800 = {
   },
 
   headings: {
-    topics: { label: "Course topics", heading: "Three pillars of discrete structures." },
-    documents: { heading: "Course files." },
+    topics: { label: "Course topics", heading: "Three pillars of discrete structures" },
+    documents: { heading: "Course files" },
   },
 
   extras: [

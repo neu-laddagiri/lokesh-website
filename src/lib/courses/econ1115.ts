@@ -38,7 +38,7 @@ export const econ1115 = {
   ],
 
   about: {
-    heading: "Macroeconomics at the national and global scale.",
+    heading: "Macroeconomics at the national and global scale",
     paragraphs: [
       "ECON 1115 explored how entire economies function, from GDP and inflation to unemployment, fiscal policy, monetary policy, and long-run economic growth. The course extended into open-economy macroeconomics, covering international trade, saving and investment, and capital flows across borders.",
       "The final project was a partnered macroeconomic analysis. Each pair chose one of four topics, and my partner and I took the Savings, Investment, and Net Capital Flows option for Malaysia, using IMF World Economic Outlook data from 2000 to 2026. We looked at how domestic saving finances investment, how policy responded to the 2009 and 2020 downturns, and how net capital flows relate to long-run growth.",
@@ -64,7 +64,7 @@ export const econ1115 = {
     id: "malaysia-poster",
     title: "Malaysia: Savings, Investment and Net Capital Flows (2000 to 2026)",
     badge: "Partnered project",
-    headline: "Malaysia: savings, investment and capital flows.",
+    headline: "Malaysia: savings, investment and capital flows",
     situation: [
       "Done with a partner, Nevin Kannalath. We analyzed Malaysia's long-run economic performance using IMF World Economic Outlook data (April 2025) by examining GDP per capita, national savings, investment, current account balances, and government fiscal policy. The poster asks how domestic saving finances investment, how policy responded to global crises, and whether Malaysia invests enough.",
     ],
@@ -135,7 +135,7 @@ export const econ1115 = {
   refs: { instructors: "econ1115", team: "econ1115" },
 
   reflection: {
-    heading: "Macro theory, checked against IMF numbers.",
+    heading: "Macro theory, checked against IMF numbers",
     paragraphs: [
       "ECON 1115 strengthened my understanding of national economic growth, international capital flows, and the institutions that shape global performance. Working with IMF datasets, evaluating fiscal and monetary policy responses, and studying open-economy macroeconomics gave me a framework for reading economic news with far more precision than before.",
       "The Malaysia project gave me practical experience using real-world international economic data to evaluate investment, savings, and policy decisions, not only macroeconomic theory in the abstract.",
@@ -143,6 +143,6 @@ export const econ1115 = {
   },
 
   headings: {
-    documents: { heading: "Course files and deliverables." },
+    documents: { heading: "Course files and deliverables" },
   },
 } satisfies CourseData;

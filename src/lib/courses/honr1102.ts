@@ -49,7 +49,7 @@ export const honr1102 = {
   ],
 
   about: {
-    heading: "Developing a global perspective.",
+    heading: "Developing a global perspective",
     paragraphs: [
       "Honors Discovery is designed to help first-year Honors students understand how to make a socially conscious impact in the communities they inhabit. Rather than jumping straight into advocacy, the course began with self-exploration, examining personal goals, values, and lived experiences to understand what kinds of change feel authentic. From there, I selected an impact area aligned with those values and used interdisciplinary thinking to study its complexity from multiple angles.",
       "The capstone Honors StoryMap assignment asked us to translate that learning into digital storytelling: introducing ourselves as Honors students, defining our impact area, and mapping organizations creating change in real places. Along the way, coursework in Asset-Based Community Development, source evaluation, GlobeSmart cultural dimensions, and reflective journaling pushed me to engage communities with care, not as subjects to study, but as partners whose strengths should shape how research is communicated.",
@@ -75,7 +75,7 @@ export const honr1102 = {
     id: "honors-storymap",
     title: "Interactive Honors StoryMap",
     badge: "Capstone project",
-    headline: "Youth mental health, mapped place by place.",
+    headline: "Youth mental health, mapped place by place",
     situation: [
       "My Honors StoryMap unfolds in three movements. It opens with my Honors student biography: the personal background that led me to youth mental health and digital access as an impact area. The narrative then explores that issue in depth, examining who is affected and why geography matters when access is uneven. The final section maps organizations creating change, from Boston Children's Hospital and the Digital Wellness Lab to JED, Crisis Text Line, and community programs across Massachusetts, showing how interdisciplinary teams address a challenge no single institution can solve alone.",
       "The Honors StoryMap capstone unfolded across three major components, each building on the last to move from personal narrative toward community-centered research.",
@@ -142,7 +142,7 @@ export const honr1102 = {
   refs: { instructors: "honr1102" },
 
   reflection: {
-    heading: "Seeing global issues through multiple perspectives.",
+    heading: "Seeing global issues through multiple perspectives",
     paragraphs: [
       "Creating the StoryMap changed how I understand youth mental health and digital access. What began as a broad interest became concrete once I chose meaningful locations (Weymouth, Milford, Boston, and Northeastern) and mapped the organizations operating in each place. Connecting personal memories from my hometowns with community-level barriers made the issue feel less abstract and far more urgent.",
       "The project also clarified where I hope to contribute next, whether through research at the Digital Wellness Lab, data roles at organizations like JED or Crisis Text Line, or co-ops in ed-tech. It left real questions I still carry: how schools evaluate digital mental-health tools, how youth data privacy is protected, and how to ensure access reaches students who need it most. Those questions, and the interdisciplinary habits Honors Discovery built, are shaping my long-term path in data science and business administration.",
@@ -150,7 +150,7 @@ export const honr1102 = {
   },
 
   headings: {
-    gallery: { label: "Interactive StoryMap", heading: "Explore the capstone project in full." },
-    documents: { label: "Reflection essay", heading: "Connecting research to personal growth." },
+    gallery: { label: "Interactive StoryMap", heading: "Explore the capstone project in full" },
+    documents: { label: "Reflection essay", heading: "Connecting research to personal growth" },
   },
 } satisfies CourseData;

@@ -29,7 +29,7 @@ export const cs1200 = {
   tags: ["Khoury College", "Git", "GitHub", "Khoury Odyssey"],
 
   about: {
-    heading: "Where the Git habit started.",
+    heading: "Where the Git habit started",
     paragraphs: [
       "CS 1200 is the first-year seminar for students entering Khoury and Northeastern. It covered campus resources, degree planning with NUpath and the degree audit, co-op basics, and Spring 2026 registration, alongside self-paced Odyssey droplets.",
       "For the Version Control droplet I made a GitHub profile and a public repository, and opened and merged a pull request in it.",
@@ -125,7 +125,7 @@ export const cs1200 = {
   refs: { instructors: "cs1200" },
 
   reflection: {
-    heading: "What stuck from the course.",
+    heading: "What stuck from the course",
     paragraphs: [
       "The Version Control droplet is where I opened my first pull request on GitHub, on the repository I submitted for the course.",
       "Most of the course was not code. It was learning what Northeastern and Khoury offer, how my degree and co-op fit together, and how to register for the next semester.",
@@ -133,8 +133,8 @@ export const cs1200 = {
   },
 
   headings: {
-    topics: { label: "Course highlights", heading: "What the course covered." },
-    work: { label: "Projects", heading: "Odyssey droplets and a GitHub submission." },
-    documents: { heading: "Course files and deliverables." },
+    topics: { label: "Course highlights", heading: "What the course covered" },
+    work: { label: "Projects", heading: "Odyssey droplets and a GitHub submission" },
+    documents: { heading: "Course files and deliverables" },
   },
 } satisfies CourseData;
