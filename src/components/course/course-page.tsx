@@ -20,6 +20,7 @@ import {
 import { academicSemesters } from "@/lib/coursework-archive";
 import { courseTeams } from "@/lib/teams";
 import { ExhibitFigure } from "./exhibits";
+import { FrameEmbed } from "./frame-embed";
 import "./course.css";
 
 /**
@@ -456,6 +457,29 @@ export function CoursePage({ course }: { course: CourseData }) {
               </li>
             ))}
           </ul>
+        </section>
+      ) : null}
+
+      {/* Interactive embeds (StoryMaps and other frames) */}
+      {course.embeds?.some((e) => e.kind !== "pdf") ? (
+        <section className="section-pad wrap" aria-labelledby="crs-embeds">
+          <header className="section-head">
+            <h2 id="crs-embeds" className="section-title">
+              {copy(course, "gallery").heading ?? "Explore it"}
+            </h2>
+          </header>
+          <div className="crs-frames">
+            {course.embeds.map((e) =>
+              e.kind === "pdf" ? null : (
+                <FrameEmbed
+                  key={e.src}
+                  title={e.title}
+                  src={e.src}
+                  publicUrl={e.kind === "storymap" ? e.publicUrl : undefined}
+                />
+              ),
+            )}
+          </div>
         </section>
       ) : null}
 
