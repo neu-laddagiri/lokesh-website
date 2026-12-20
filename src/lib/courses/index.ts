@@ -3,6 +3,7 @@ import type { CourseData } from "@/lib/course-schema";
 import { af3116 } from "./af3116";
 import { cs3200 } from "./cs3200";
 import { ds3000 } from "./ds3000";
+import { mg4057 } from "./mg4057";
 import { mktg2201 } from "./mktg2201";
 
 /**
@@ -16,6 +17,7 @@ export const courses = {
   af3116,
   cs3200,
   ds3000,
+  mg4057,
   mktg2201,
 } as const satisfies { [K in CourseSlug]?: CourseData & { slug: K } };
 
