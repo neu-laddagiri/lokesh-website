@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { courseColors } from "@/lib/course-colors";
 import { useMounted } from "@/lib/use-mounted";
+import { PdfClickPreview } from "@/components/coursework/pdf-click-preview";
 
 /** Marketing blue: page-local accent */
 const ACCENT = courseColors.mktg2201.accent;
@@ -438,7 +439,11 @@ function PdfEmbedPreview({
     <div
       className={`relative w-full overflow-hidden rounded-2xl bg-[#0a0a0a] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] ${heightClass}`}
     >
-      <iframe src={src} title={title} className="h-full w-full" />
+      <PdfClickPreview
+        src={src}
+        title={title}
+        label={title.replace(/^Preview of /, "")}
+      />
     </div>
   );
 }

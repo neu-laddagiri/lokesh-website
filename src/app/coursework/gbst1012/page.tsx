@@ -14,6 +14,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { courseColors } from "@/lib/course-colors";
 import { useMounted } from "@/lib/use-mounted";
+import { PdfClickPreview } from "@/components/coursework/pdf-click-preview";
 
 /** Navy & gold: page-local accent only */
 const ACCENT = courseColors.gbst1012.accent;
@@ -151,7 +152,7 @@ function PdfEmbedPreview({
     <div
       className={`relative w-full overflow-hidden bg-[#0a0a0a] ${heightClass}`}
     >
-      <iframe src={src} title={title} className="h-full w-full" />
+      <PdfClickPreview src={src} title={title} />
     </div>
   );
 }

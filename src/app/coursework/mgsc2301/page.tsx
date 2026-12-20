@@ -18,6 +18,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { courseColors } from "@/lib/course-colors";
 import { courseTeams } from "@/lib/teams";
+import { PdfClickPreview } from "@/components/coursework/pdf-click-preview";
 
 /** Analytics dashboard accent: page-local only */
 const ACCENT = courseColors.mgsc2301.accent;
@@ -1055,11 +1056,9 @@ export default function MGSC2301Page() {
                   Open in new tab
                 </a>
               </div>
-              <iframe
-                src={PDF_SRC}
-                title="SEC Football Spending vs. Performance Analysis Report"
-                className="h-[min(60vh,520px)] w-full bg-[#0a0a0a]"
-              />
+              <div className="h-[min(60vh,520px)] w-full bg-[#0a0a0a]">
+                <PdfClickPreview src={PDF_SRC} title="SEC Football Spending vs. Performance Analysis Report" />
+              </div>
             </motion.div>
           </motion.section>
 

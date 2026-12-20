@@ -14,6 +14,7 @@ import Link from "next/link";
 import { courseColors } from "@/lib/course-colors";
 import { courseTeams } from "@/lib/teams";
 import { useMounted } from "@/lib/use-mounted";
+import { PdfClickPreview } from "@/components/coursework/pdf-click-preview";
 
 /** Malaysia flag red & gold: page-local accent only */
 const ACCENT = courseColors.econ1115.accent;
@@ -202,7 +203,7 @@ function PdfEmbedPreview({
     <div
       className={`relative w-full overflow-hidden bg-[#0a0a0a] ${heightClass}`}
     >
-      <iframe src={src} title={title} className="h-full w-full" />
+      <PdfClickPreview src={src} title={title} />
     </div>
   );
 }

@@ -18,6 +18,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { courseColors } from "@/lib/course-colors";
+import { PdfClickPreview } from "@/components/coursework/pdf-click-preview";
 
 /** Northeastern-inspired accent: page-local only */
 const ACCENT = courseColors.math1231.accent;
@@ -835,11 +836,9 @@ export default function MATH1231Page() {
                   Open in new tab
                 </a>
               </div>
-              <iframe
-                src={PDF_SRC}
-                title="Northeastern Hockey T-Shirt Sales Campaign Presentation"
-                className="h-[min(60vh,520px)] w-full bg-[#0a0a0a]"
-              />
+              <div className="h-[min(60vh,520px)] w-full bg-[#0a0a0a]">
+                <PdfClickPreview src={PDF_SRC} title="Northeastern Hockey T-Shirt Sales Campaign Presentation" />
+              </div>
             </motion.div>
           </motion.section>
 

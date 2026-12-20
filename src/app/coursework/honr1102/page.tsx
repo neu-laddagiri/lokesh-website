@@ -18,6 +18,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { courseColors } from "@/lib/course-colors";
 import { useMounted } from "@/lib/use-mounted";
+import { PdfClickPreview } from "@/components/coursework/pdf-click-preview";
 
 /** Deep indigo, violet & Northeastern red: page-local accent only */
 const ACCENT = courseColors.honr1102.accent;
@@ -288,7 +289,7 @@ function PdfEmbedPreview({
     <div
       className={`relative w-full overflow-hidden bg-[#0a0a0a] ${heightClass}`}
     >
-      <iframe src={src} title={title} className="h-full w-full" />
+      <PdfClickPreview src={src} title={title} />
     </div>
   );
 }
