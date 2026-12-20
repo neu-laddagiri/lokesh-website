@@ -9,6 +9,7 @@ import { RESUME_PDF } from "@/lib/profile-links";
 import { useMounted } from "@/lib/use-mounted";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { ViewTransition } from "react";
 
 const ACCENT = courseColors.cs1210.accent;
 const ACCENT_LIGHT = courseColors.cs1210.light;
@@ -238,7 +239,7 @@ export default function CS1210Page() {
       <SubpageNav />
 
       <main className="relative z-10">
-        <section className="px-6 pt-28 pb-10 lg:px-8 lg:pt-32 lg:pb-12">
+        <section className="px-6 pt-8 pb-10 lg:px-8 lg:pt-12 lg:pb-12">
           <div className="mx-auto max-w-6xl">
             <motion.div
               initial="hidden"
@@ -260,12 +261,14 @@ export default function CS1210Page() {
                 variants={fadeUp}
                 className="flex flex-wrap items-center gap-x-3 gap-y-2"
               >
-                <span
-                  className="text-[13px] font-medium tracking-[0.22em] uppercase"
-                  style={{ color: ACCENT_LIGHT }}
-                >
-                  CS 1210
-                </span>
+                <ViewTransition name="course-cs1210" share="morph" default="none">
+                  <span
+                    className="text-[13px] font-medium tracking-[0.22em] uppercase"
+                    style={{ color: ACCENT_LIGHT }}
+                  >
+                    CS 1210
+                  </span>
+                </ViewTransition>
               </motion.div>
 
               <motion.h1
