@@ -222,7 +222,7 @@ export function SiteHeader() {
               onPointerEnter={() => setPaletteLoaded(true)}
               onFocus={() => setPaletteLoaded(true)}
               className="press inline-flex h-10 items-center gap-2 rounded-lg px-2.5 text-[15px] text-graphite transition-colors duration-150 hover:bg-paper-2 hover:text-ink"
-              aria-label="Search the site"
+              aria-label={`Search the site (${isMac ? "\u2318K" : "Ctrl K"})`}
               aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>

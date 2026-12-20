@@ -234,9 +234,9 @@ export default function Home() {
             title={`From ${RIFFLECT.schools} schools to ${RIFFLECT.launch} launch campuses`}
             intro={
               <p>
-                The consulting half of my work. For Rifflect, a college startup, our team scored 195 New England
-                schools and stress-tested the ranking nine ways. School names stay with the client.
-              </p>
+                The consulting half of my work. For Rifflect, a college startup, our team screened 195 New England
+                schools to 11, scored those out of 100, and stress-tested the ranking nine ways. School names stay
+                with the client.</p>
             }
           />
         </div>
