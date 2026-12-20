@@ -5,6 +5,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { searchItems, type SearchItem } from "@/lib/search-index";
 import { EMAIL } from "@/lib/site-facts";
+import { toggleSkim } from "./skim";
 import { copyEmail } from "./toast";
 
 type CommandPaletteProps = {
@@ -63,6 +64,11 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
     }
     if (item.action === "toggle-theme") {
       setTheme(resolvedTheme === "dark" ? "light" : "dark");
+      return;
+    }
+    if (item.action === "toggle-skim") {
+      if (window.location.pathname === "/") toggleSkim();
+      else router.push("/?skim=1");
       return;
     }
     if (!item.href) return;

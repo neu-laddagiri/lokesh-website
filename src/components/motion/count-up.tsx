@@ -18,9 +18,11 @@ const format = (n: number, decimals: number) =>
 
 /**
  * A number that climbs to its value when it first scrolls into view.
- * The server HTML already holds the final number, so crawlers, screen readers,
- * and visitors without scripts get the real value. Only numbers that start
- * below the fold animate; anything already on screen stays still.
+ *
+ * The server HTML holds the final number, and the number only drops to zero
+ * while it is still offscreen, about one screen before the reader reaches it.
+ * Anything already on screen (including after a layout change) stays still,
+ * and printing always shows the real value.
  */
 export function CountUp({
   value,
@@ -38,31 +40,57 @@ export function CountUp({
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight && rect.bottom > 0) return;
-
-    el.textContent = `${prefix}${format(0, decimals)}${suffix}`;
     let frame = 0;
-    const io = new IntersectionObserver(
+    let armed = false;
+    const show = (n: number) => {
+      el.textContent = `${prefix}${format(n, decimals)}${suffix}`;
+    };
+    const onScreen = () => {
+      const r = el.getBoundingClientRect();
+      return r.top < window.innerHeight && r.bottom > 0;
+    };
+
+    // Phase 2: count once it is properly in view.
+    const run = new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        io.disconnect();
+        if (!entry?.isIntersecting || !armed) return;
+        run.disconnect();
         const start = performance.now();
         const tick = (now: number) => {
           const t = Math.min(1, (now - start) / duration);
-          const eased = 1 - Math.pow(1 - t, 4);
-          el.textContent = `${prefix}${format(value * eased, decimals)}${suffix}`;
+          show(value * (1 - Math.pow(1 - t, 4)));
           if (t < 1) frame = requestAnimationFrame(tick);
         };
         frame = requestAnimationFrame(tick);
       },
       { threshold: 0.6 },
     );
-    io.observe(el);
-    return () => {
-      io.disconnect();
+
+    // Phase 1: one screen before it arrives, and only if it is still offscreen, drop to zero.
+    const arm = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        arm.disconnect();
+        if (onScreen()) return;
+        armed = true;
+        show(0);
+        run.observe(el);
+      },
+      { rootMargin: "0px 0px 100% 0px" },
+    );
+
+    if (!onScreen()) arm.observe(el);
+
+    const restore = () => {
       cancelAnimationFrame(frame);
       el.textContent = final;
+    };
+    window.addEventListener("beforeprint", restore);
+    return () => {
+      arm.disconnect();
+      run.disconnect();
+      window.removeEventListener("beforeprint", restore);
+      restore();
     };
   }, [value, decimals, duration, prefix, suffix, final]);
 

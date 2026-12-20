@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import "./home.css";
 import Link from "next/link";
+import { ComposeEmail } from "@/components/home/compose-email";
 import { FindingsList, type FindingRow } from "@/components/home/findings-list";
 import { LivingInterval } from "@/components/home/living-interval";
+import { SkimToggle } from "@/components/home/skim-toggle";
 import { WorkTimeline } from "@/components/home/work-timeline";
 import { Magnetic } from "@/components/motion/magnetic";
 import { Marquee } from "@/components/motion/marquee";
@@ -108,6 +110,9 @@ const FINDINGS: readonly FindingRow[] = [
   },
 ];
 
+/** "Summer 2027", from the search headline in site-facts. */
+const SEASON = `Summer ${AVAILABILITY.searchHeadline.match(/\d{4}/)?.[0] ?? ""}`.trim();
+
 const APPS = projects.filter((p) => p.id === "cardedge" || p.id === "ig-wrapped");
 
 const TICKER: readonly { n: string; what: string }[] = [
@@ -153,6 +158,7 @@ export default function Home() {
             <a className="btn-quiet" href={PROFILE_LINKS.resume} target="_blank" rel="noopener noreferrer">
               Resume (PDF)<span className="sr-only">, opens in a new tab</span>
             </a>
+            <SkimToggle />
           </div>
         </div>
         <figure className="hero-figure" aria-labelledby="hero-fig-title">
@@ -192,7 +198,7 @@ export default function Home() {
         />
         <FindingsList rows={FINDINGS} />
 
-        <div className="apps">
+        <div className="apps" data-skim="hide">
           <h3 className="apps-title">Live apps you can open now</h3>
           <ul className="apps-list">
             {APPS.map((app) => {
@@ -228,7 +234,9 @@ export default function Home() {
             }
           />
         </div>
-        <DotFunnel variant="home" />
+        <div data-skim="hide">
+          <DotFunnel variant="home" />
+        </div>
       </section>
 
       {/* Work */}
@@ -238,7 +246,14 @@ export default function Home() {
           title="Where I work, and what I own there"
           intro={<p>Newest first. The line fills as you read.</p>}
         />
-        <WorkTimeline entries={experience} extra={<CoopSearch />} />
+        <WorkTimeline
+          entries={experience}
+          extra={
+            <div data-skim="hide">
+              <CoopSearch />
+            </div>
+          }
+        />
       </section>
 
       {/* Courses */}
@@ -255,11 +270,19 @@ export default function Home() {
             }
           />
         </div>
-        <Transcript variant="home" />
+        <div data-skim="hide">
+          <Transcript variant="home" />
+        </div>
       </section>
 
       {/* Off the field */}
-      <section className="section-pad" data-section="Off the field" id="off-the-field" aria-labelledby="off-title">
+      <section
+        className="section-pad"
+        data-section="Off the field"
+        data-skim="hide"
+        id="off-the-field"
+        aria-labelledby="off-title"
+      >
         <div className="wrap">
           <SectionHead id="off-title" title="Off the field, I was usually the referee" />
         </div>
@@ -274,19 +297,15 @@ export default function Home() {
             I{"\u2019"}m at {COOP.company} from {COOP.period}, then looking for {AVAILABILITY.search}. Email is
             the fastest way to reach me.
           </p>
-          <div className="hero-actions">
-            <Magnetic>
-              <a className="btn-primary press" href={`mailto:${EMAIL}`}>
-                {EMAIL}
-              </a>
-            </Magnetic>
+          <ComposeEmail email={EMAIL} roles={AVAILABILITY.roles} season={SEASON} />
+          <p className="contact-alt">
             <CopyEmailButton email={EMAIL} className="btn-quiet cursor-pointer">
-              Copy address
+              Copy {EMAIL}
             </CopyEmailButton>
             <a className="btn-quiet" href={PROFILE_LINKS.linkedin} target="_blank" rel="noopener noreferrer">
               LinkedIn<span className="sr-only"> (opens in a new tab)</span>
             </a>
-          </div>
+          </p>
         </div>
       </section>
     </main>

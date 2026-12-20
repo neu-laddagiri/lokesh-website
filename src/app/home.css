@@ -508,3 +508,195 @@
 .fig-wide {
   cursor: crosshair;
 }
+
+/* ---------- Skim mode: headlines and numbers only ---------- */
+.skim-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 16px;
+  transition:
+    border-color var(--dur-hover) var(--ease-out),
+    background-color var(--dur-hover) var(--ease-out);
+}
+.skim-btn:hover {
+  border-color: var(--rule-strong);
+  background: var(--paper-2);
+}
+.skim-icon {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.skim-icon > span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: width 300ms var(--ease-out);
+}
+.skim-icon > span:nth-child(1) {
+  width: 16px;
+}
+.skim-icon > span:nth-child(2) {
+  width: 11px;
+}
+.skim-icon > span:nth-child(3) {
+  width: 14px;
+}
+.skim-btn[aria-pressed="true"] .skim-icon > span {
+  width: 16px;
+}
+
+.skim-pill {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 8px 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  box-shadow: var(--shadow-pop);
+  font-size: 15px;
+  color: var(--graphite);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: pill-in 320ms var(--ease-out);
+  view-transition-name: skim-pill;
+}
+.skim-pill-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+}
+@keyframes pill-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+@media (max-width: 520px) {
+  .skim-pill > span {
+    display: none;
+  }
+  .skim-pill {
+    padding: 6px;
+  }
+}
+
+html[data-skim] :is(
+    [data-skim="hide"],
+    .hero-also,
+    .li-controls,
+    .li-hint,
+    .section-intro,
+    .finding-summary,
+    .finding-links,
+    .finding-inline-fig,
+    .wt-points,
+    .contact-body > p:first-child
+  ) {
+  display: none !important;
+}
+html[data-skim] .section-pad {
+  padding-top: 40px;
+}
+html[data-skim] .section-head {
+  margin-bottom: 16px;
+}
+html[data-skim] .finding-row {
+  padding: 16px 0;
+}
+html[data-skim] .wt-item {
+  padding-bottom: 18px;
+}
+html[data-skim] .li-caption {
+  min-height: 0;
+}
+
+/* During the toggle, every block gets its own snapshot and glides into place. */
+html.skim-vt :is(.hero-copy, .hero-figure, .ticker, .section-head, .finding-row, .wt-item, .contact, .apps) {
+  view-transition-name: match-element;
+  view-transition-class: skim;
+}
+::view-transition-group(.skim) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Compose an email ---------- */
+.compose {
+  margin-top: 28px;
+}
+.compose-set {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.compose-legend {
+  padding: 0;
+  margin-bottom: 12px;
+  font-weight: 700;
+  font-size: 17px;
+}
+.compose-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.compose-option {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-size: 16px;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out);
+}
+.compose-option:hover {
+  border-color: var(--rule-strong);
+}
+.compose-option[data-checked] {
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.compose-option:has(input:focus-visible) {
+  outline: 2px solid var(--estimate);
+  outline-offset: 3px;
+}
+.compose-pill {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--ink);
+}
+.compose-subject {
+  margin: 16px 0 0;
+  font-size: 16px;
+  color: var(--ink);
+}
+.contact-alt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 12px 0 0;
+}

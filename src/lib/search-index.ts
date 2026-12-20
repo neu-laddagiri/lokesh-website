@@ -14,7 +14,7 @@ export type SearchItem = {
   hint?: string;
   href?: string;
   external?: boolean;
-  action?: "copy-email" | "toggle-theme";
+  action?: "copy-email" | "toggle-theme" | "toggle-skim";
   keywords?: string;
 };
 
@@ -88,6 +88,7 @@ const elsewhere: SearchItem[] = [
 const actions: SearchItem[] = [
   { id: "a-copy", title: "Copy my email address", group: "Actions", action: "copy-email", hint: EMAIL },
   { id: "a-theme", title: "Switch light or dark theme", group: "Actions", action: "toggle-theme", keywords: "dark mode light mode" },
+  { id: "a-skim", title: "Skim the home page in 30 seconds", group: "Actions", action: "toggle-skim", hint: "Headlines and numbers only", keywords: "tldr summary quick recruiter" },
 ];
 
 export const SEARCH_ITEMS: readonly SearchItem[] = [
