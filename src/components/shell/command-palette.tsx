@@ -123,7 +123,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
             aria-autocomplete="list"
             aria-activedescendant={grouped[active] ? `${listId}-${active}` : undefined}
             placeholder="Search projects, courses, documents"
-            className="h-14 w-full bg-transparent text-[17px] text-ink outline-none placeholder:text-graphite"
+            className="h-14 w-full bg-transparent text-[17px] text-ink outline-none placeholder:text-graphite focus-visible:outline-none"
           />
           <kbd className="hidden rounded border border-rule px-1.5 py-0.5 text-[12px] text-graphite sm:block">Esc</kbd>
         </div>
