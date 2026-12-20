@@ -105,7 +105,7 @@ export default function FbcPage() {
       <section className="wrap fbc-hero" aria-labelledby="fbc-title">
         <Link href="/#work" transitionTypes={["nav-back"]} className="fbc-back">
           <span aria-hidden="true" className="fbc-back-arrow" />
-          Back to experience
+          Back to the work timeline
         </Link>
         <h1 id="fbc-title" className="fbc-title">
           <ViewTransition name="finding-rifflect" share="morph">
@@ -207,17 +207,14 @@ export default function FbcPage() {
           title="From 195 schools to a launch plan in two waves"
           intro={<p>My part of the expansion workstream, from the data to the plan in front of the client.</p>}
         />
-        <ol className="fbc-work">
-          {rifflectWork.map((item, i) => (
+        <ul className="fbc-work">
+          {rifflectWork.map((item) => (
             <li key={item.title} className="fbc-work-item">
-              <span className="fbc-work-n pnum" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </span>
               <h3 className="fbc-work-title">{item.title}</h3>
               <p className="fbc-body">{item.body}</p>
             </li>
           ))}
-        </ol>
+        </ul>
 
         <div className="fbc-client">
           <h3 className="fbc-client-title">In front of the client</h3>
