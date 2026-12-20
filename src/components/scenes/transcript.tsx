@@ -438,10 +438,26 @@ function Table({
   reduce: boolean;
 }) {
   const rows = sortCourses(courses, sort.key, sort.dir);
+
+  // While rows glide to a new order their cells turn opaque, so rows that
+  // cross slide over one another cleanly; at rest they show the paper.
+  const order = `${sort.key}:${sort.dir}:${rows.map((r) => r.code).join(",")}`;
+  const [lastOrder, setLastOrder] = useState(order);
+  const [moving, setMoving] = useState(false);
+  if (order !== lastOrder) {
+    setLastOrder(order);
+    setMoving(true);
+  }
+  useEffect(() => {
+    if (!moving) return;
+    const timer = window.setTimeout(() => setMoving(false), 700);
+    return () => clearTimeout(timer);
+  }, [moving, order]);
+
   return (
     <div className="wrap">
       <motion.div className="tx-table-scroll" layoutScroll role="region" aria-label="Courses table" tabIndex={0}>
-        <table className="tx-table">
+        <table className="tx-table" data-moving={moving && !reduce ? "" : undefined}>
           <caption className="tx-caption">{sortCaption(sort)}. Select a column heading to sort.</caption>
           <thead>
             <tr>

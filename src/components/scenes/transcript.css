@@ -588,11 +588,9 @@
 .tx-glyph--idle {
   color: var(--rule-strong);
 }
-/* Opaque cells: rows that cross while re-sorting slide over each other cleanly. */
 .tx-td {
   padding: 13px 16px 13px 0;
   border-bottom: 1px solid var(--rule);
-  background: var(--paper);
   vertical-align: top;
   text-align: left;
   font-weight: 500;
@@ -611,6 +609,10 @@
   font-size: 16px;
   color: var(--ink);
   text-wrap: pretty;
+}
+/* Opaque only while rows glide, so crossing rows slide over one another cleanly. */
+.tx-table[data-moving] .tx-td {
+  background: var(--paper);
 }
 @media (hover: hover) {
   .tx-row:hover > .tx-td {
