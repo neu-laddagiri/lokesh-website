@@ -5,7 +5,8 @@ import type { CourseData } from "@/lib/course-schema";
  * Every sentence below is the page's own. The wording about enforcement
  * actions (the About paragraph, the project question, the project paragraph,
  * the Wells Fargo caption and the report description) is kept exactly as the
- * page had it, at Lokesh's request.
+ * page had it, at Lokesh's request; only the question moved from title case
+ * to sentence case. Link text, document and image titles are in sentence case.
  *
  * The page states no conclusion about what the complaints showed, only that
  * the conclusions stayed descriptive, so there is no action title. It does not
@@ -56,21 +57,21 @@ export const ds2500 = {
     title: "Banking Fraud and Corporate Misconduct",
     badge: "Capstone Research Project",
     headline: "Banking fraud and corporate misconduct.",
-    question: "How Do Complaint Patterns Look Around Enforcement Actions?",
+    question: "How do complaint patterns look around enforcement actions?",
     situation: [
       "Using 35,000 CFPB consumer complaints collected through the CFPB API, our team compared complaint patterns across seven large banks and read them alongside public enforcement actions. The window is short, so the report makes no causal claims. The project combined API-based data collection, exploratory analysis, visualization, and summary statistics across the banks.",
     ],
     role: [],
     links: [
-      { label: "View Final Report", deliverable: "final-report" },
-      { label: "View Presentation", deliverable: "presentation" },
+      { label: "View the final report", deliverable: "final-report" },
+      { label: "View the presentation", deliverable: "presentation" },
     ],
   },
 
   deliverables: [
     {
       id: "final-report",
-      title: "Final Report",
+      title: "Final report",
       description:
         "Written report on consumer complaint patterns across seven major banks, with enforcement context.",
       href: "/documents/ds2500-banking-fraud-final-report.pdf",
@@ -81,7 +82,7 @@ export const ds2500 = {
     },
     {
       id: "presentation",
-      title: "Presentation Slides",
+      title: "Presentation slides",
       description:
         "Team presentation summarizing methodology, findings, and conclusions for the capstone project.",
       href: "/documents/ds2500-banking-fraud-presentation.pdf",
@@ -92,7 +93,7 @@ export const ds2500 = {
     },
     {
       id: "project-spec",
-      title: "Project Specification",
+      title: "Project specification",
       description:
         "Original project requirements, deliverable expectations, and grading criteria for the semester capstone.",
       href: "/documents/ds2500-project-spec.pdf",
@@ -103,7 +104,7 @@ export const ds2500 = {
     },
     {
       id: "syllabus",
-      title: "Course Syllabus",
+      title: "Course syllabus",
       description:
         "DS 2500 syllabus covering Python programming, data analysis, machine learning, and project milestones.",
       href: "/documents/ds2500-syllabus.pdf",
@@ -116,28 +117,28 @@ export const ds2500 = {
   gallery: [
     {
       src: "/images/coursework/ds2500/ds2500-project-cover.png",
-      title: "Project Cover",
+      title: "Project cover",
       alt: "Banking fraud and corporate misconduct research project cover",
       caption:
         "Capstone deliverable overview: CFPB consumer complaint analysis across major financial institutions.",
     },
     {
       src: "/images/coursework/ds2500/ds2500-top-complaints.png",
-      title: "Top Complaint Categories",
+      title: "Top complaint categories",
       alt: "Chart of top consumer banking complaint categories",
       caption:
         "Exploratory breakdown of the most frequent complaint types in the collected CFPB dataset.",
     },
     {
       src: "/images/coursework/ds2500/ds2500-wells-fargo-analysis.png",
-      title: "Wells Fargo Analysis",
+      title: "Wells Fargo analysis",
       alt: "Wells Fargo complaint analysis visualization",
       caption:
         "Institution-level view of Wells Fargo complaint patterns, set against the bank's enforcement history.",
     },
     {
       src: "/images/coursework/ds2500/ds2500-td-bank-trends.png",
-      title: "TD Bank Trends",
+      title: "TD Bank trends",
       alt: "TD Bank complaint volume trends over time",
       caption:
         "Time-series visualization of TD Bank complaint volume across the collection window.",

@@ -6,7 +6,8 @@ import {
 
 /**
  * ENGW 1111, moved out of src/app/coursework/engw1111/page.tsx and its layout.
- * Every sentence below is the page's own.
+ * Every sentence below is the page's own. Labels, link text and titles are in
+ * sentence case.
  *
  * The StoryMap is a `storymap` embed, which the template loads only when asked.
  * That retires the old page's HEAD request to Knight Lab (blocked by CORS on
@@ -50,11 +51,11 @@ export const engw1111 = {
 
   topics: [
     {
-      title: "Clear Communication",
+      title: "Clear communication",
       body: "Write clearly and efficiently without unnecessary complexity.",
     },
     {
-      title: "Audience Awareness",
+      title: "Audience awareness",
       body: "Adapt writing style for different readers and purposes.",
     },
     {
@@ -74,7 +75,7 @@ export const engw1111 = {
       body: "Improve organization and clarity through iterative editing.",
     },
     {
-      title: "Critical Reading",
+      title: "Critical reading",
       body: "Analyze author intent and rhetorical choices.",
     },
     {
@@ -82,7 +83,7 @@ export const engw1111 = {
       body: "Structure ideas logically from introduction to conclusion.",
     },
     {
-      title: "Professional Tone",
+      title: "Professional tone",
       body: "Communicate appropriately in academic and workplace settings.",
     },
     {
@@ -123,13 +124,13 @@ export const engw1111 = {
       "This interactive StoryMap has six sites: Fenway Park, TD Garden, Matthews Arena, the Huntington Avenue Grounds, the Boston Marathon finish line, and Boston Garden. It explores how these places have shaped Boston's identity, neighborhoods, history, and culture. Built using Knight Lab StoryMap, the project combines research, writing, geography, historical analysis, and multimedia storytelling into one interactive experience.",
     ],
     role: [],
-    links: [{ label: "Launch StoryMap", href: ENGW1111_STORYMAP_PUBLIC_URL }],
+    links: [{ label: "Launch the StoryMap", href: ENGW1111_STORYMAP_PUBLIC_URL }],
   },
 
   deliverables: [
     {
       id: "syllabus",
-      title: "Course Syllabus",
+      title: "Course syllabus",
       href: "/documents/engw1111-syllabus.pdf",
       kind: "syllabus",
       authorship: "instructor",
@@ -158,7 +159,7 @@ export const engw1111 = {
 
   headings: {
     topics: {
-      label: "Writing Principles",
+      label: "Writing principles",
       heading: "What this course taught me to do.",
     },
     gallery: { label: "Interactive StoryMap", heading: "Explore the Story." },

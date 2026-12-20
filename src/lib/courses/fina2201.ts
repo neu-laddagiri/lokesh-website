@@ -2,7 +2,8 @@ import type { CourseData } from "@/lib/course-schema";
 
 /**
  * FINA 2201, moved out of src/app/coursework/fina2201/page.tsx and its layout.
- * Every sentence below is the page's own.
+ * Every sentence below is the page's own. Labels, link text and titles are in
+ * sentence case.
  *
  * The page has no project. Its "Featured Coursework" card, the Corporate
  * Finance Toolkit, is the featured entry under that label, and its one button
@@ -66,13 +67,13 @@ export const fina2201 = {
       "A collection of finance concepts, valuation methods, spreadsheet modeling techniques, and quantitative decision-making tools developed throughout the semester.",
     ],
     role: [],
-    links: [{ label: "View Syllabus", deliverable: "syllabus" }],
+    links: [{ label: "View the syllabus", deliverable: "syllabus" }],
   },
 
   deliverables: [
     {
       id: "syllabus",
-      title: "Course Syllabus",
+      title: "Course syllabus",
       description:
         "Official Northeastern University syllabus outlining learning objectives, course topics, grading, and semester schedule.",
       href: "/documents/fina2201-syllabus.pdf",
@@ -94,7 +95,7 @@ export const fina2201 = {
   },
 
   headings: {
-    featured: { label: "Featured Coursework" },
+    featured: { label: "Featured coursework" },
     documents: { heading: "Course files." },
   },
 
@@ -104,15 +105,15 @@ export const fina2201 = {
       title: "Major finance concepts from the semester.",
       body: "FINA 2201 connected foundational theory with practical decision-making, from valuing cash flows across time to evaluating how firms finance operations, manage risk, and allocate capital across competing investment opportunities.",
     },
-    { kind: "callout", tone: "neutral", title: "Time Value of Money" },
-    { kind: "callout", tone: "neutral", title: "Discounted Cash Flow" },
-    { kind: "callout", tone: "neutral", title: "Bond Valuation" },
-    { kind: "callout", tone: "neutral", title: "Stock Valuation" },
-    { kind: "callout", tone: "neutral", title: "Capital Budgeting" },
+    { kind: "callout", tone: "neutral", title: "Time value of money" },
+    { kind: "callout", tone: "neutral", title: "Discounted cash flow" },
+    { kind: "callout", tone: "neutral", title: "Bond valuation" },
+    { kind: "callout", tone: "neutral", title: "Stock valuation" },
+    { kind: "callout", tone: "neutral", title: "Capital budgeting" },
     { kind: "callout", tone: "neutral", title: "CAPM" },
-    { kind: "callout", tone: "neutral", title: "Cost of Capital" },
-    { kind: "callout", tone: "neutral", title: "Financial Markets" },
-    { kind: "callout", tone: "neutral", title: "Risk & Return" },
-    { kind: "callout", tone: "neutral", title: "Corporate Financing" },
+    { kind: "callout", tone: "neutral", title: "Cost of capital" },
+    { kind: "callout", tone: "neutral", title: "Financial markets" },
+    { kind: "callout", tone: "neutral", title: "Risk & return" },
+    { kind: "callout", tone: "neutral", title: "Corporate financing" },
   ],
 } satisfies CourseData;

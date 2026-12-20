@@ -5,7 +5,8 @@ import type { CourseData } from "@/lib/course-schema";
  * Every sentence below is the page's own, with one cut: the project paragraph
  * opened "Our group investigated a central research question:" before the
  * question, which is now the project's `question`, so the paragraph starts
- * at "Drawing on". The team section says it was a group.
+ * at "Drawing on". The team section says it was a group. Labels, link text and
+ * document titles are in sentence case.
  *
  * The page's "Project Preview" showed the paper and the deck as PDF previews
  * with captions, so they are deliverables (the captions are their
@@ -73,7 +74,7 @@ export const gbst1012 = {
     ],
     role: [],
     links: [
-      { label: "Research Paper", deliverable: "research-paper" },
+      { label: "Research paper", deliverable: "research-paper" },
       { label: "Presentation", deliverable: "presentation" },
     ],
   },
@@ -81,7 +82,7 @@ export const gbst1012 = {
   deliverables: [
     {
       id: "research-paper",
-      title: "Research Paper",
+      title: "Research paper",
       description:
         "Final interdisciplinary paper comparing how social norms shape local perceptions of tourists in Seoul and New York City.",
       href: "/documents/GBST%20Tourism%20Group.pdf",
@@ -103,7 +104,7 @@ export const gbst1012 = {
     },
     {
       id: "syllabus",
-      title: "Course Syllabus",
+      title: "Course syllabus",
       href: "/documents/gbst1012-syllabus.pdf",
       kind: "syllabus",
       authorship: "instructor",
@@ -139,7 +140,7 @@ export const gbst1012 = {
 
   headings: {
     documents: {
-      label: "Project Preview",
+      label: "Project preview",
       heading: "Research deliverables at a glance.",
     },
   },
