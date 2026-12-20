@@ -1,15 +1,23 @@
-export function GreeceSectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="text-[12px] font-medium tracking-[0.24em] text-muted uppercase">
-      {children}
-    </p>
-  );
-}
+import { SplitWords } from "@/components/motion/split-words";
 
-export function GreeceSectionTitle({ children }: { children: React.ReactNode }) {
+/**
+ * A Greece section head in the site's pattern (globals.css .section-head):
+ * an ink rule, the title on the section scale, and an optional intro beside
+ * it. The title's words rise once, like the home page's.
+ */
+export function GreeceSectionHead({
+  id,
+  title,
+  intro,
+}: {
+  id: string;
+  title: string;
+  intro?: React.ReactNode;
+}) {
   return (
-    <h2 className="mt-4 text-[clamp(2rem,5vw,3.25rem)] leading-[1.08] font-semibold tracking-[-0.04em] text-foreground">
-      {children}
-    </h2>
+    <header className="section-head">
+      <SplitWords as="h2" id={id} text={title} className="section-title" />
+      {intro ? <div className="section-intro">{intro}</div> : null}
+    </header>
   );
 }

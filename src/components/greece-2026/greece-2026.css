@@ -1,0 +1,303 @@
+/*
+ * Greece 2026 page. Class prefix: gr-. Tokens live in globals.css.
+ * Grouping comes from space and hairlines, not boxes (DESIGN.md).
+ */
+
+.gr-page {
+  overflow-x: clip;
+  padding-bottom: 112px;
+}
+@media (max-width: 767px) {
+  .gr-page {
+    padding-bottom: 80px;
+  }
+}
+
+/*
+ * The map hero fills the screen under the sticky header. Below these heights
+ * the title and the itinerary would cover the whole map, so it grows past the
+ * fold instead and the rail is a short scroll away.
+ */
+.gr-hero {
+  height: calc(100svh - var(--gr-header-h, 64px));
+  min-height: 720px;
+}
+@media (min-width: 1024px) {
+  .gr-hero {
+    min-height: 800px;
+  }
+}
+
+.gr-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--estimate);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.gr-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Academics ---------- */
+
+.gr-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 32px;
+  margin: 0;
+}
+@media (max-width: 767px) {
+  .gr-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.gr-fact {
+  padding: 14px 0 18px;
+  border-top: 1px solid var(--rule);
+}
+.gr-fact__label {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--graphite);
+}
+.gr-fact__value {
+  margin: 4px 0 0;
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.gr-courses {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 899px) {
+  .gr-courses {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    margin-top: 36px;
+  }
+}
+.gr-course {
+  display: flex;
+  flex-direction: column;
+  padding-top: 18px;
+  border-top: 3px solid var(--gr-course, var(--ink));
+}
+.gr-course__codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--graphite);
+}
+.gr-course__code {
+  font-weight: 700;
+  color: var(--ink);
+}
+.gr-course__title {
+  margin: 8px 0 0;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.gr-course__meta {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--graphite);
+}
+.gr-course__summary {
+  margin: 14px 0 0;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.gr-course__topics {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--graphite);
+}
+.gr-course .gr-link {
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+/* ---------- Timeline ---------- */
+
+.gr-timeline {
+  position: relative;
+  max-width: 860px;
+  margin: 0;
+  padding: 0 0 0 36px;
+  list-style: none;
+  view-timeline: --gr-timeline block;
+}
+.gr-timeline::before,
+.gr-timeline::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--rule);
+}
+/* The red fill only exists where a scroll timeline can drive it. */
+.gr-timeline::after {
+  background: var(--estimate);
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+}
+.gr-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 4px 32px;
+  padding-bottom: 32px;
+}
+.gr-stop:last-child {
+  padding-bottom: 0;
+}
+.gr-stop__dot {
+  position: absolute;
+  z-index: 1;
+  left: -36px;
+  top: 5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--rule-strong);
+}
+.gr-stop__date {
+  margin: 0;
+  padding-top: 2px;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+.gr-stop__label {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.gr-stop__text {
+  margin: 4px 0 0;
+  max-width: 60ch;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+@media (max-width: 767px) {
+  .gr-stop {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 28px;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  /* The rail fills to the middle of the screen as you read. */
+  .gr-timeline::after {
+    animation: gr-rail linear both;
+    animation-timeline: --gr-timeline;
+    animation-range: cover 50vh cover calc(100% - 50vh);
+  }
+  /* Each stop lights as it crosses the middle of the screen. */
+  .gr-stop__dot {
+    animation: gr-stop linear both;
+    animation-timeline: view();
+    animation-range: cover calc(50vh - 8px) cover calc(50vh + 8px);
+  }
+}
+@keyframes gr-rail {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes gr-stop {
+  from {
+    background: var(--paper);
+    border-color: var(--rule-strong);
+  }
+  to {
+    background: var(--estimate);
+    border-color: var(--estimate);
+  }
+}
+
+/* ---------- Places ---------- */
+
+.gr-places {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 899px) {
+  .gr-places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 599px) {
+  .gr-places {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.gr-place {
+  padding: 16px 0 24px;
+  border-top: 1px solid var(--rule);
+}
+.gr-place__name {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.gr-place__region {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--graphite);
+}
+.gr-place__note {
+  margin: 8px 0 0;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-timeline::after,
+  .gr-stop__dot {
+    animation: none !important;
+  }
+}

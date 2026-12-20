@@ -86,7 +86,7 @@ export function GreeceLightbox({ photos, index, onClose, onStep }: Props) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/92 p-4 backdrop-blur-sm sm:p-8"
+          className="fixed inset-0 z-[160] flex flex-col items-center justify-center bg-black/94 p-4 sm:p-8"
           role="dialog"
           aria-modal="true"
           aria-label={current.caption}
@@ -96,7 +96,7 @@ export function GreeceLightbox({ photos, index, onClose, onStep }: Props) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20"
+            className="absolute top-4 right-4 flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-white"
           >
             <CloseIcon />
           </button>
@@ -110,7 +110,7 @@ export function GreeceLightbox({ photos, index, onClose, onStep }: Props) {
                   onStep(-1);
                 }}
                 aria-label="Previous photo"
-                className="absolute left-2 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 sm:left-6"
+                className="absolute left-2 flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-white sm:left-6"
               >
                 <ChevronIcon dir="left" />
               </button>
@@ -121,7 +121,7 @@ export function GreeceLightbox({ photos, index, onClose, onStep }: Props) {
                   onStep(1);
                 }}
                 aria-label="Next photo"
-                className="absolute right-2 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 sm:right-6"
+                className="absolute right-2 flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-white sm:right-6"
               >
                 <ChevronIcon dir="right" />
               </button>
@@ -148,10 +148,10 @@ export function GreeceLightbox({ photos, index, onClose, onStep }: Props) {
           </motion.div>
 
           <div className="mt-4 max-w-xl text-center">
-            <p className="text-[14px] font-medium text-white">
+            <p className="text-[15px] font-medium text-white">
               {current.caption}
             </p>
-            <p className="mt-1 text-[12px] text-white/50">
+            <p className="pnum mt-1 text-[13px] text-white/70">
               {(index ?? 0) + 1} of {photos.length}
             </p>
           </div>
