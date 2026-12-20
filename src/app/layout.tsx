@@ -109,6 +109,9 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${sans.variable} ${serif.variable} h-full antialiased`}
+      // Next turns smooth scrolling off during route changes, so a new page
+      // is captured at its top and shared elements can morph into it.
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>
