@@ -60,6 +60,8 @@ export const COOP = {
   /** ISO dates ("2027-01-06"), for the card's live countdown. */
   startDate: coop.start,
   endDate: coop.end,
+  /** "January 2027", for the home page's description. */
+  starts: `${MONTHS[start.month - 1]} ${start.year}`,
   /** For the hero pill and Experience: "Incoming Technology Services Group Co-op at Verisk". */
   incoming: `Incoming ${coop.title} at ${coop.company}`,
   /** Experience-list period, in the site's "Jan to Jun 2027" style. */
@@ -134,20 +136,6 @@ export const CARD_STATS: readonly CoopStat[] = present([
 export const COOP_CAPTIONS = {
   origin: "From a summer studying abroad in Athens",
   destination: `to ${coop.company}'s office in downtown ${city}`,
-} as const;
-
-/** "a, b, and c" */
-function listSentence(items: readonly string[]): string {
-  if (items.length <= 2) return items.join(" and ");
-  return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
-}
-
-/** The homepage's link preview, as LinkedIn and messaging apps show it. */
-export const COOP_SHARE = {
-  title: `${COOP.heading} | Lokesh Addagiri`,
-  description: `${coop.title} at ${coop.company} in ${city} from ${coopDates}. The search behind it: ${listSentence(
-    CARD_STATS.filter((stat) => stat.label !== "yes").map((stat) => `${stat.value} ${stat.label}`),
-  )}.`,
 } as const;
 
 /** One dot per application, and how many of them dim and glow. */

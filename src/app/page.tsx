@@ -7,15 +7,22 @@ import { ChapterIndex } from "@/components/v4/chapters/index-box/chapter-index";
 import { ChapterField } from "@/components/v4/chapters/field/chapter-field";
 import { ChapterBadge } from "@/components/v4/chapters/badge/chapter-badge";
 import { ChapterMove } from "@/components/v4/chapters/move/chapter-move";
-import { COOP_SHARE } from "@/lib/coop";
+import { HOME_SHARE } from "@/lib/home-share";
 import "./v4/v4.css";
 
-/** The link in the co-op announcement post points here, so the preview is the announcement. */
+/**
+ * The page is built once per deploy, so this is when the live version went out. LinkedIn reads it as
+ * the publish date of a shared link (it shows "No publication date found" without one).
+ */
+const PUBLISHED = new Date().toISOString();
+
+/** What a search result or a shared link says: the work first, then the co-op and the search. */
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
+  other: { publish_date: PUBLISHED },
   openGraph: {
-    title: COOP_SHARE.title,
-    description: COOP_SHARE.description,
+    title: HOME_SHARE.title,
+    description: HOME_SHARE.description,
     url: "/",
     siteName: "Lokesh Addagiri",
     locale: "en_US",
@@ -23,8 +30,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: COOP_SHARE.title,
-    description: COOP_SHARE.description,
+    title: HOME_SHARE.title,
+    description: HOME_SHARE.description,
   },
 };
 

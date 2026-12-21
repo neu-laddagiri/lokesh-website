@@ -9,15 +9,16 @@ import { SmoothScroll } from "@/components/v4/shell/smooth-scroll";
 import { display, mono } from "@/components/v4/fonts";
 import { Delights } from "@/components/shell/delights";
 import { ThemeProvider } from "@/components/theme-provider";
-import { COOP } from "@/lib/coop";
+import { HOME_SHARE } from "@/lib/home-share";
 import "./globals.css";
 import "./v4-tokens.css";
 import "./v4-kit.css";
 import "./v4-pages.css";
 
 
-const SITE_TITLE = "Lokesh Addagiri | Data Science and Business Administration";
-const SITE_DESCRIPTION = `${COOP.incoming}. Northeastern University Data Science and Business Administration student. Projects, coursework archive, and reports.`;
+// The home page's words double as the defaults for any page that sets none of its own.
+const SITE_TITLE = HOME_SHARE.title;
+const SITE_DESCRIPTION = HOME_SHARE.description;
 
 export const metadata: Metadata = {
   // The bare domain redirects here, so absolute URLs (like the preview image) skip the redirect.
@@ -53,7 +54,8 @@ export const metadata: Metadata = {
   authors: [{ name: "Lokesh Addagiri" }],
   creator: "Lokesh Addagiri",
 
-  // Favicon is served automatically from src/app/favicon.ico (App Router file convention).
+  // Icons come from the App Router file conventions: favicon.ico, icon.svg and apple-icon.png in
+  // src/app, all drawn by tools/v4/favicon/favicon.mjs (the header's yellow LA card).
 
   // The preview image is src/app/opengraph-image.png (with its alt text beside it).
   openGraph: {

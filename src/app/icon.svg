@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <style>
-    .bg { fill: #f6f7f5; }
-    .bar { stroke: #c8102e; }
-    .dot { fill: #c8102e; stroke: #f6f7f5; }
-    @media (prefers-color-scheme: dark) {
-      .bg { fill: #121417; }
-      .bar { stroke: #ff5c70; }
-      .dot { fill: #ff5c70; stroke: #121417; }
-    }
-  </style>
-  <rect class="bg" width="32" height="32" rx="7" />
-  <path class="bar" d="M6.5 16h19M6.5 10.5v11M25.5 10.5v11" fill="none" stroke-width="3" stroke-linecap="round" />
-  <circle class="dot" cx="14" cy="16" r="5" stroke-width="2" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g transform="translate(16 16) rotate(-7)"><rect x="-9.798" y="-12.496" width="21.300" height="28.400" rx="3.550" fill="#000" fill-opacity="0.2"/><rect x="-10.650" y="-14.200" width="21.300" height="28.400" rx="3.550" fill="#ffd21f"/><path transform="translate(-8.132 4.953) scale(0.01440)" fill="#131313" d="M47 0L47 -688L238 -688L238 -162L470 -162L470 0ZM503.47 0L664.47 -688L920.47 -688L1082.47 0L879.47 0L862.47 -100L715.47 -100L699.47 0ZM741.47 -253L838.47 -253L814.47 -397Q813.47 -407 810.97 -422.5Q808.47 -438 805.97 -456.5Q803.47 -475 799.97 -493.5Q796.47 -512 794.47 -527L785.47 -527Q783.47 -508 779.97 -484.5Q776.47 -461 772.97 -438Q769.47 -415 766.47 -397Z"/></g></svg>
