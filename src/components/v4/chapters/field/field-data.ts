@@ -11,7 +11,7 @@
  */
 
 import { experience, type ExperienceEntry } from "@/lib/site-facts";
-import { greeceAcademicsMeta, greeceStats, greeceTimeline } from "@/lib/greece-2026";
+import { greeceAcademicsMeta, greeceStats } from "@/lib/greece-2026";
 import {
   TOTAL_FLIGHTS,
   computeTotalJourneyTime,
@@ -98,17 +98,6 @@ export const termDates = (() => {
   const m = greeceAcademicsMeta.term.match(/(\d{4}), (.+)$/);
   return m ? `${m[2]}, ${m[1]}` : greeceAcademicsMeta.term;
 })();
-
-const timeline = (id: string) =>
-  must(
-    greeceTimeline.find((t) => t.id === id),
-    `the "${id}" milestone`,
-  );
-export const sideTrips = {
-  santorini: timeline("santorini").date,
-  crete: timeline("crete").date,
-  rome: timeline("rome").date,
-};
 
 const hm = (minutes: number) => {
   const h = Math.floor(minutes / 60);
