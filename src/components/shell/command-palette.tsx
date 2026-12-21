@@ -118,8 +118,8 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
       }}
     >
       <div className="palette__panel">
-        <div className="flex items-center gap-3 border-b border-rule px-4">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0 text-graphite">
+        <div className="palette__search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden className="palette__icon">
             <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.6" />
             <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
           </svg>
@@ -137,14 +137,14 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
             aria-autocomplete="list"
             aria-activedescendant={grouped[active] ? `${listId}-${active}` : undefined}
             placeholder="Search projects, courses, documents"
-            className="h-14 w-full bg-transparent text-[17px] text-ink outline-none placeholder:text-graphite focus-visible:outline-none"
+            className="palette__input"
           />
-          <kbd className="hidden rounded border border-rule px-1.5 py-0.5 text-[12px] text-graphite sm:block">Esc</kbd>
+          <kbd className="palette__esc">Esc</kbd>
         </div>
 
         <ul ref={listRef} id={listId} role="listbox" aria-label="Results" className="palette__list">
           {grouped.length === 0 ? (
-            <li className="px-4 py-10 text-center text-graphite" role="presentation">
+            <li className="palette__empty" role="presentation">
               Nothing matches {"\u201C"}{query}{"\u201D"}. Try a course code like DS 3000.
             </li>
           ) : null}
@@ -155,7 +155,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
             return (
               <li key={item.id} role="presentation">
                 {header ? (
-                  <div className="px-4 pt-3 pb-1 text-[13px] text-graphite" aria-hidden>
+                  <div className="palette__group" aria-hidden>
                     {header}
                   </div>
                 ) : null}
@@ -166,40 +166,30 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
                   data-index={index}
                   onPointerMove={() => setActive(index)}
                   onClick={() => run(item)}
-                  className={`mx-2 flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 ${
-                    selected ? "bg-paper-2" : ""
-                  }`}
+                  className="palette__option"
                 >
-                  <span
-                    aria-hidden
-                    className={`h-5 w-[3px] shrink-0 rounded-full transition-colors duration-150 ${
-                      selected ? "bg-estimate" : "bg-transparent"
-                    }`}
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[16px] text-ink">{item.title}</span>
+                  <span className="palette__text">
+                    <span className="palette__title">{item.title}</span>
                     {item.hint ? (
-                      <span className="block truncate text-[14px] text-graphite">{item.hint}</span>
+                      <span className="palette__hint">{item.hint}</span>
                     ) : null}
                   </span>
                   <span className="sr-only">, {item.group}</span>
-                  {item.external ? (
-                    <span className="shrink-0 text-[13px] text-graphite" aria-hidden>
-                      {item.href?.endsWith(".pdf") ? "PDF" : "Opens"}
-                    </span>
-                  ) : null}
+                  <span className="palette__kind" aria-hidden>
+                    {item.external ? (item.href?.endsWith(".pdf") ? "PDF" : "Opens") : "\u2192"}
+                  </span>
                 </div>
               </li>
             );
           })}
         </ul>
 
-        <div className="flex items-center justify-between gap-3 border-t border-rule px-4 py-2.5 text-[13px] text-graphite">
+        <div className="palette__foot">
           <span>
-            <kbd className="font-sans">{"\u2191"}</kbd> <kbd className="font-sans">{"\u2193"}</kbd> to move,{" "}
-            <kbd className="font-sans">Enter</kbd> to open
+            <kbd>{"\u2191"}</kbd> <kbd>{"\u2193"}</kbd> to move,{" "}
+            <kbd>Enter</kbd> to open
           </span>
-          <span className="tnum">{grouped.length} results</span>
+          <span>{grouped.length} results</span>
         </div>
       </div>
     </dialog>

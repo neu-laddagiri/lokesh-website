@@ -264,7 +264,7 @@
 
 .v4 .cl-step:focus-visible,
 .v4 .cl-links a:focus-visible {
-  outline: 3px solid var(--yellow);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -313,7 +313,7 @@
 
 .v4 .cl-throw:focus-visible,
 .v4 .cl-replay:focus-visible {
-  outline: 3px solid var(--yellow);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 

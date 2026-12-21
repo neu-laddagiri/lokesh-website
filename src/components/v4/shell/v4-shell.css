@@ -321,7 +321,7 @@ html.dark .v4h__tab ~ li a:focus-visible {
 
 .v4h a:focus-visible,
 .v4h button:focus-visible {
-  outline: 3px solid var(--yellow);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 

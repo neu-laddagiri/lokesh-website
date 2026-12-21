@@ -107,7 +107,7 @@
 
 .v4 .fn-link:focus-visible,
 .v4 .fn-step:focus-visible {
-  outline: 3px solid var(--yellow);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 

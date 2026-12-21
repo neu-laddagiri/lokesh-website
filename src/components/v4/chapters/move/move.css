@@ -120,7 +120,7 @@ html.dark .mv-mat {
 }
 
 .mv-chip:has(input:focus-visible) {
-  outline: 3px solid var(--yellow);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -187,7 +187,7 @@ html.dark .mv-mat {
 }
 
 .mv-btn:focus-visible {
-  outline: 3px solid var(--yellow);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 

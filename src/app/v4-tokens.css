@@ -10,6 +10,8 @@
   --red: #e2302a;
   /* One centimetre of desk, in CSS pixels. Objects are drawn at real size. */
   --cm: clamp(8px, calc(100vw / 76), 26px);
+  /* Focus rings on the mat: yellow is about 1.2:1 on the light mat, so ink; yellow in the dark. */
+  --focus: #131313;
   font-family: var(--font-v4-display), system-ui, sans-serif;
   color: var(--ink);
   background: var(--mat);
@@ -21,6 +23,7 @@ html.dark .v4 {
   --line: rgba(255, 255, 255, 0.035);
   --line-strong: rgba(255, 255, 255, 0.07);
   --muted: #a3a19b;
+  --focus: #ffd21f;
 }
 
 /* Phones: 33.5 cm across the screen, on every page that draws the desk. */
