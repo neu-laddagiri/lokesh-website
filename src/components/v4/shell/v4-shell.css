@@ -77,6 +77,9 @@ html[data-v4-scrolled] .v4h__progress {
   width: 24px;
   height: 32px;
   perspective: 300px;
+  /* Keeps the faces in one 3D space: WebKit flattens them under the 2D tilt otherwise, and the
+     back (later in the DOM) covers the face at rest. */
+  transform-style: preserve-3d;
   transform: rotate(-7deg);
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -86,12 +89,19 @@ html[data-v4-scrolled] .v4h__progress {
   position: absolute;
   inset: 0;
   border-radius: 4px;
+  /* Safari still needs the prefix, or the card shows its back at rest. */
+  -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  /* Each side also swaps its opacity as the card turns edge-on, so the flip reads right even
+     where an engine ignores backface-visibility. */
+  transition:
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0s linear 0.12s;
   box-shadow: 1px 2px 0 rgba(0, 0, 0, 0.18);
 }
 
 .v4h__card-face {
+  transform: rotateY(0deg);
   display: grid;
   place-items: center;
   background: var(--yellow);
@@ -105,6 +115,7 @@ html[data-v4-scrolled] .v4h__progress {
   background:
     repeating-linear-gradient(45deg, #131313 0 3px, var(--yellow) 3px 6px);
   transform: rotateY(180deg);
+  opacity: 0;
 }
 
 .v4h__mark:hover .v4h__card {
@@ -113,10 +124,12 @@ html[data-v4-scrolled] .v4h__progress {
 
 .v4h__mark:hover .v4h__card-face {
   transform: rotateY(-180deg);
+  opacity: 0;
 }
 
 .v4h__mark:hover .v4h__card-back {
   transform: rotateY(0deg);
+  opacity: 1;
 }
 
 .v4h__name {
