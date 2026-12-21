@@ -477,25 +477,26 @@ html.lenis.lenis-smooth {
 }
 
 .v4f__name {
+  --wv-rest: 68;
   display: flex;
   justify-content: space-between;
   margin: calc(3 * var(--cm)) 0 calc(1.4 * var(--cm));
-  font-size: 15.6vw;
+  /* Sized to fit: the letters measure about 7.2 em at width 68, plus the gap. */
+  font-size: 11.6vw;
   font-weight: 900;
   line-height: 0.8;
   color: var(--yellow);
   user-select: none;
 }
 
-.v4f__name span[data-l] {
-  --w: 62;
-  display: inline-block;
-  font-variation-settings: "wdth" var(--w);
-  transition: font-variation-settings 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
+/* Letters come from .wv-letter (below). */
 
 .v4f__gap {
-  width: 0.18em;
+  flex: 0 0 0.3em;
+}
+
+.v4f__name .wv-letter {
+  flex: 0 0 auto;
 }
 
 .v4f__base {
@@ -522,9 +523,33 @@ html.dark .v4f {
     text-align: left;
   }
   .v4f__name {
-    font-size: 14.2vw;
+    font-size: 10.3vw;
   }
   .v4f__base {
     flex-direction: column;
   }
+}
+
+/* Width wave (see width-wave.ts): a hidden ghost holds layout at the resting
+   width; the visible glyph is centred over it and may widen, and the letter is
+   nudged aside by --dx, a transform, so layout never shifts. */
+.wv-letter {
+  position: relative;
+  display: inline-block;
+  transform: translateX(var(--dx, 0px));
+}
+
+.wv-ghost {
+  visibility: hidden;
+  font-variation-settings: "wdth" var(--wv-rest, 62);
+}
+
+.wv-glyph {
+  --w: var(--wv-rest, 62);
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  font-variation-settings: "wdth" var(--w);
 }

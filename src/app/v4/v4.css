@@ -115,11 +115,8 @@ html.dark .dk-mat {
   white-space: nowrap;
 }
 
-.dk-letter {
-  --w: 62;
-  display: inline-block;
-  font-variation-settings: "wdth" var(--w);
-  transition: font-variation-settings 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+/* Letters rise out of the line on load (the glyph only, so layout never moves). */
+.dk-letter .wv-glyph {
   animation: dk-letter 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   animation-delay: calc(var(--i) * 28ms + 80ms);
 }
@@ -127,12 +124,11 @@ html.dark .dk-mat {
 @keyframes dk-letter {
   from {
     transform: translateY(104%);
-    font-variation-settings: "wdth" 125;
   }
 }
 
 @media (hover: hover) {
-  html.dark .dk-letter {
+  html.dark .dk-letter .wv-glyph {
     color: transparent;
     background: radial-gradient(
         circle calc(15 * var(--cm)) at var(--vx, -9999px) var(--vy, -9999px),
@@ -382,7 +378,7 @@ html.dark .dk-tip__kicker {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dk-letter,
+  .dk-letter .wv-glyph,
   .dk-tip {
     animation: none;
     transition: none;

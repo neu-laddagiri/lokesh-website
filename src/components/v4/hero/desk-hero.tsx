@@ -6,6 +6,7 @@ import { DESK_BY_ID, type DeskObjectId } from "../desk/objects-data";
 import type { DeskApi, DeskLayout, Slot } from "../desk/desk-scene";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../desk/kit/hooks";
 import { PROFILE_LINKS } from "@/lib/profile-links";
+import { useWidthWave } from "../shell/width-wave";
 
 const DeskScene = dynamic(() => import("../desk/desk-scene"), { ssr: false });
 
@@ -81,14 +82,13 @@ export function DeskHero() {
     return { scale, width: sr.width, height: sr.height, slots };
   }, []);
 
-  // Pointer position for the night lamp and the name's width wave.
+  // The name opens up near the pointer, without moving layout.
+  useWidthWave(nameRef, { enabled: !reduced });
+
+  // Pointer position for the night lamp and the name's lit letters.
   useEffect(() => {
     const st = stage.current;
-    const h1 = nameRef.current;
-    if (!st || !h1) return;
-    const letters = Array.from(h1.querySelectorAll<HTMLElement>(".dk-letter"));
-    // The width wave needs room: wide screens with a real pointer only.
-    const wave = matchMedia("(hover: hover) and (min-width: 900px)").matches;
+    if (!st) return;
     let raf = 0;
     let mx = -9999;
     let my = -9999;
@@ -99,13 +99,6 @@ export function DeskHero() {
       st.style.setProperty("--my", `${my - sr.top}px`);
       st.style.setProperty("--vx", `${mx}px`);
       st.style.setProperty("--vy", `${my}px`);
-      if (reduced || !wave) return;
-      for (const el of letters) {
-        const r = el.getBoundingClientRect();
-        const d = Math.hypot(mx - (r.left + r.width / 2), my - (r.top + r.height / 2));
-        const k = Math.exp(-(d * d) / (2 * 140 * 140));
-        el.style.setProperty("--w", String(62 + 48 * k));
-      }
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
@@ -124,7 +117,7 @@ export function DeskHero() {
       st.removeEventListener("pointerleave", leave);
       cancelAnimationFrame(raf);
     };
-  }, [reduced]);
+  }, []);
 
   const onHover = useCallback((id: DeskObjectId | null, x: number, y: number) => {
     setTip((prev) => {
@@ -151,13 +144,14 @@ export function DeskHero() {
         </p>
         <h1 id="dk-name" ref={nameRef} className="dk-name">
           {NAME.map((word) => (
-            <span key={word} className="dk-line">
+            <span key={word} className="dk-line wv-line">
               <span className="dk-word">
                 {Array.from(word).map((ch) => {
                   const i = letterIndex++;
                   return (
-                    <span key={i} className="dk-letter" style={{ "--i": i } as React.CSSProperties} aria-hidden="true">
-                      {ch}
+                    <span key={i} className="dk-letter wv-letter" style={{ "--i": i } as React.CSSProperties} aria-hidden="true">
+                      <span className="wv-ghost">{ch}</span>
+                      <span className="wv-glyph">{ch}</span>
                     </span>
                   );
                 })}

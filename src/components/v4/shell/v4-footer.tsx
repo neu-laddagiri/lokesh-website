@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { EMAIL } from "@/lib/site-facts";
 import { PROFILE_LINKS } from "@/lib/profile-links";
+import { useWidthWave } from "./width-wave";
 
 const clock = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
 
@@ -20,39 +21,9 @@ export function V4Footer() {
     return () => window.clearInterval(id);
   }, []);
 
-  useEffect(() => {
-    const el = nameRef.current;
-    if (!el || !matchMedia("(hover: hover) and (min-width: 900px)").matches) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const letters = Array.from(el.querySelectorAll<HTMLElement>("span[data-l]"));
-    let raf = 0;
-    let mx = -9999;
-    let my = -9999;
-    const paint = () => {
-      raf = 0;
-      for (const l of letters) {
-        const r = l.getBoundingClientRect();
-        const d = Math.hypot(mx - (r.left + r.width / 2), my - (r.top + r.height / 2));
-        l.style.setProperty("--w", String(62 + 50 * Math.exp(-(d * d) / (2 * 120 * 120))));
-      }
-    };
-    const move = (e: PointerEvent) => {
-      mx = e.clientX;
-      my = e.clientY;
-      if (!raf) raf = requestAnimationFrame(paint);
-    };
-    const leave = () => {
-      mx = my = -9999;
-      if (!raf) raf = requestAnimationFrame(paint);
-    };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerleave", leave);
-    return () => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerleave", leave);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
+  // The name opens up near the pointer without moving layout; far letters narrow to pay for it,
+  // so the full-width line never spills off the edge.
+  useWidthWave(nameRef, { rest: 68, max: 100, radius: 130, conserve: true });
 
   const copy = async () => {
     try {
@@ -107,14 +78,15 @@ export function V4Footer() {
           </button>
         </div>
       </div>
-      <p ref={nameRef} className="v4f__name">
+      <p ref={nameRef} className="v4f__name wv-line">
         <span className="sr-only">Lokesh Addagiri</span>
         {Array.from("LOKESH ADDAGIRI").map((ch, i) =>
           ch === " " ? (
             <span key={i} className="v4f__gap" aria-hidden="true" />
           ) : (
-            <span key={i} data-l aria-hidden="true">
-              {ch}
+            <span key={i} className="wv-letter" aria-hidden="true">
+              <span className="wv-ghost">{ch}</span>
+              <span className="wv-glyph">{ch}</span>
             </span>
           ),
         )}
