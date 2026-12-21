@@ -29,7 +29,8 @@ export function usePointer(stage: RefObject<HTMLElement | null>) {
     const el = stage.current;
     if (!el) return;
     const move = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
+      // Against the canvas when there is one: a scene may be smaller than its section.
+      const r = (el.querySelector("canvas") ?? el).getBoundingClientRect();
       pointer.current.x = ((e.clientX - r.left) / r.width) * 2 - 1;
       pointer.current.y = -((e.clientY - r.top) / r.height) * 2 + 1;
       pointer.current.active = true;

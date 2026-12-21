@@ -2,7 +2,8 @@
 
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useMemo, useRef, type RefObject } from "react";
+import { useGLTF } from "@react-three/drei";
+import { Suspense, useMemo, useRef, type RefObject } from "react";
 import type { DeskFonts } from "../../desk/paint";
 import { rectSlab, roundedRect } from "../../desk/kit/geometry";
 import { DESK_COLORS, metal, printTexture } from "../../desk/kit/materials";
@@ -206,7 +207,7 @@ function rod(a: THREE.Vector3, b: THREE.Vector3, r: number) {
 const NOTCH = { half: 1.55, depth: 0.78 } as const;
 const RIM = 0.15;
 
-function buildBox(fonts: DeskFonts, gl: THREE.WebGLRenderer): Part[] {
+function buildBox(fonts: DeskFonts, gl: THREE.WebGLRenderer, withShell = true): Part[] {
   const peel = printTexture(paintPeel(), gl, false);
   peel.wrapS = peel.wrapT = THREE.RepeatWrapping;
   const coat = new THREE.MeshPhysicalMaterial({ ...COAT, bumpMap: peel, bumpScale: 0.35 });
@@ -216,6 +217,7 @@ function buildBox(fonts: DeskFonts, gl: THREE.WebGLRenderer): Part[] {
   const T = BOX.wall;
   const parts: Part[] = [];
 
+  if (withShell) {
   // Floor.
   parts.push({ geometry: rectSlab(W, L, BOX.floor, 0.22, 0.04), material: [coat, coat] });
 
@@ -284,6 +286,7 @@ function buildBox(fonts: DeskFonts, gl: THREE.WebGLRenderer): Part[] {
   ] as const) {
     parts.push({ geometry: knuckle, material: coat, position: [x, y, z], cast: true });
   }
+  }
 
   // Label holder on the front: a nickel frame, a printed card, two rivets.
   const LW = 5.6;
@@ -325,11 +328,53 @@ function buildBox(fonts: DeskFonts, gl: THREE.WebGLRenderer): Part[] {
 }
 
 /** The card-file box, procedural for now. */
-export function CardFileBox({ fonts }: { fonts: DeskFonts }) {
+/** The shell modelled in Blender (tools/blender/build_cardbox.py), with baked occlusion. */
+function ModelShell() {
+  const { scene } = useGLTF("/v4/models/cardbox.glb", false);
+  const shell = useMemo(() => {
+    const c = scene.clone(true);
+    c.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) {
+        m.castShadow = true;
+        m.receiveShadow = true;
+        // Graphite powder coat: light enough for the fillets, rim, and baked shading to read.
+        const mat = (m.material as THREE.MeshPhysicalMaterial).clone();
+        mat.color.set("#4a4e56");
+        mat.roughness = 0.48;
+        mat.aoMapIntensity = 1;
+        m.material = mat;
+      }
+    });
+    return c;
+  }, [scene]);
+  return <primitive object={shell} />;
+}
+
+/** The procedural shell, shown while the model loads. */
+function ProceduralShell({ fonts }: { fonts: DeskFonts }) {
   const gl = useThree((s) => s.gl);
-  const parts = useMemo(() => buildBox(fonts, gl), [fonts, gl]);
+  const all = useMemo(() => buildBox(fonts, gl), [fonts, gl]);
+  const accessories = useMemo(() => buildBox(fonts, gl, false).length, [fonts, gl]);
+  const shell = all.slice(0, all.length - accessories);
   return (
     <group>
+      {shell.map((p, i) => (
+        <mesh key={i} geometry={p.geometry} material={p.material} position={p.position} rotation={p.rotation} receiveShadow />
+      ))}
+    </group>
+  );
+}
+
+export function CardFileBox({ fonts }: { fonts: DeskFonts }) {
+  const gl = useThree((s) => s.gl);
+  // The label holder, rivets, and follower stay procedural; the shell comes from Blender.
+  const parts = useMemo(() => buildBox(fonts, gl, false), [fonts, gl]);
+  return (
+    <group>
+      <Suspense fallback={<ProceduralShell fonts={fonts} />}>
+        <ModelShell />
+      </Suspense>
       {parts.map((p, i) => (
         <mesh
           key={i}
