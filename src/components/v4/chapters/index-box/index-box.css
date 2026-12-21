@@ -103,7 +103,9 @@ html.dark .v4 .ix-mat {
 
 .v4 .ix-word {
   display: inline-block;
-  overflow: clip;
+  /* Masks the rise only; stretched letters may overhang sideways. */
+  overflow-x: visible;
+  overflow-y: clip;
   padding: 0.05em 0 0.07em;
   margin: -0.05em 0 -0.07em;
   vertical-align: top;
@@ -121,6 +123,7 @@ html.dark .v4 .ix-word--num {
 .v4 .ix-letter {
   display: inline-block;
   font-variation-settings: "wdth" 66;
+  transform-origin: 50% 100%;
 }
 
 /* Letters rise from a mask and settle in width, once, as the stage arrives. */
@@ -133,10 +136,11 @@ html.dark .v4 .ix-word--num {
   animation-delay: calc(var(--i) * 15ms + 60ms);
 }
 
+/* The letters settle from wide to narrow with a horizontal stretch, not a font-width change:
+   changing the width re-wrapped the title as it played and shifted everything under it. */
 @keyframes ix-letter {
   from {
-    transform: translateY(108%);
-    font-variation-settings: "wdth" 125;
+    transform: translateY(108%) scaleX(1.55);
   }
 }
 

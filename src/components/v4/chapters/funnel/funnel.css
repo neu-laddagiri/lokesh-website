@@ -52,7 +52,9 @@
 
 .v4 .fn-word {
   display: inline-block;
-  overflow: clip;
+  /* Masks the rise only; stretched letters may overhang sideways. */
+  overflow-x: visible;
+  overflow-y: clip;
   padding: 0.04em 0 0.07em;
   margin-bottom: -0.07em;
   vertical-align: top;
@@ -61,6 +63,7 @@
 
 .v4 .fn-letter {
   display: inline-block;
+  transform-origin: 50% 100%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -73,10 +76,11 @@
   }
 }
 
+/* The letters settle from wide to narrow with a horizontal stretch, not a font-width change:
+   changing the width re-wrapped the title as it played and shifted everything under it. */
 @keyframes fn-letter {
   from {
-    transform: translateY(108%);
-    font-variation-settings: "wdth" 125;
+    transform: translateY(108%) scaleX(1.55);
   }
 }
 
@@ -133,6 +137,7 @@
 
 .v4 .fn-num__v {
   display: inline-block;
+  transform-origin: 0 100%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -143,8 +148,7 @@
 
 @keyframes fn-rise {
   from {
-    transform: translateY(100%);
-    font-variation-settings: "wdth" 110;
+    transform: translateY(100%) scaleX(1.25);
   }
 }
 
