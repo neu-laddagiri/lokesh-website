@@ -72,6 +72,11 @@ const AIR = 0.74;
 const TURN = -Math.PI * 2;
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+/** A fixed number in -1..1 per card and purpose, so every throw differs a little, the same way each time. */
+const vary = (i: number, k: number) => {
+  const a = Math.sin((i + 1) * (12.9898 + k * 7.13)) * 43758.5453;
+  return (a - Math.floor(a)) * 2 - 1;
+};
 const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
 
 export class DeckMotion {
@@ -310,10 +315,11 @@ export class DeckMotion {
       z0,
       x1: t.x,
       z1: t.z,
-      T: clamp(0.42 + D * 0.0062, 0.46, 0.76),
+      // A dealer's hand is consistent, not identical.
+      T: clamp(0.42 + D * 0.0062, 0.46, 0.76) * (1 + 0.07 * vary(c.i, 1)),
       spin: t.yaw - c.yaw + TURN,
-      bow: D * 0.055,
-      peak: 2.2 + D * 0.11,
+      bow: D * 0.055 * (0.75 + 0.35 * vary(c.i, 3)),
+      peak: (2.2 + D * 0.11) * (1 + 0.14 * vary(c.i, 2)),
       bounce: Math.min(1, D / 25),
     };
     c.mode = "flight";

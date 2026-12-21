@@ -76,9 +76,9 @@ varying vec2 vP;
 void main() {
   vec2 p = vP * vec2(${ASPECT}, 1.0);
   float d = dot(p, uBand.xy) - uBand.z;
-  float band = exp(-d * d * 12.0) * 0.42 + exp(-(d + 0.26) * (d + 0.26) * 140.0) * 0.3;
+  float band = exp(-d * d * 12.0) * 0.32 + exp(-(d + 0.26) * (d + 0.26) * 140.0) * 0.22;
   vec2 h = (vP - uHot.xy) * vec2(${ASPECT}, 1.0);
-  float hot = exp(-dot(h, h) * 3.2) * uHot.z * 0.17;
+  float hot = exp(-dot(h, h) * 3.2) * uHot.z * 0.13;
   float a = (band * uBand.w + hot) * uGain;
   gl_FragColor = vec4(vec3(1.0, 0.975, 0.93) * a, 1.0);
 }`;

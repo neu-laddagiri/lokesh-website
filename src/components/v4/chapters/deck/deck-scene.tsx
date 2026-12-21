@@ -60,8 +60,9 @@ function useWrapPointer(section: RefObject<HTMLElement | null>, wrap: RefObject<
       const w = wrap.current;
       if (!w || e.pointerType !== "mouse") return;
       const r = w.getBoundingClientRect();
-      pointer.current.x = Math.max(-1.6, Math.min(1.6, ((e.clientX - r.left) / r.width) * 2 - 1));
-      pointer.current.y = Math.max(-1.6, Math.min(1.6, -((e.clientY - r.top) / r.height) * 2 + 1));
+      // The lamp follows the pointer but stays over the desk, so the cards never go dark.
+      pointer.current.x = Math.max(-0.8, Math.min(0.8, ((e.clientX - r.left) / r.width) * 2 - 1));
+      pointer.current.y = Math.max(-0.8, Math.min(0.8, -((e.clientY - r.top) / r.height) * 2 + 1));
       pointer.current.active = true;
       invalidate();
     };

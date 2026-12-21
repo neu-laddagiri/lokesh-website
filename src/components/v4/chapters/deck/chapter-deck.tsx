@@ -253,7 +253,9 @@ export function ChapterDeck() {
                   <div key={d.entry.id} className="dck-flat__card">
                     <span className="dck-flat__kicker">{d.print.kicker}</span>
                     <span className="dck-flat__title">{d.print.title}</span>
-                    <span className="dck-flat__value">{d.print.value}</span>
+                    <span className="dck-flat__value" style={{ "--len": d.print.value.length } as CSSProperties}>
+                      {d.print.value}
+                    </span>
                     <span className="dck-flat__unit">{d.print.unit}</span>
                   </div>
                 ))}

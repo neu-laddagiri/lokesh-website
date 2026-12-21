@@ -211,6 +211,12 @@
   height: calc(8.8 * var(--cm));
   border: 1.5px dashed color-mix(in srgb, var(--ink) 30%, transparent);
   border-radius: calc(0.45 * var(--cm));
+  /* Printed like a zone on a playmat, so the empty spot reads as the deck's home. */
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 calc(0.32 * var(--cm)),
+    color-mix(in srgb, var(--ink) 6%, transparent) calc(0.32 * var(--cm)) calc(0.38 * var(--cm))
+  );
 }
 
 /* The deck's label and its one control sit beside it on the mat. */
@@ -328,7 +334,8 @@
 .v4 .dck-flat__value {
   margin-top: auto;
   color: #ffcf00;
-  font-size: calc(1.6 * var(--cm));
+  /* Shrinks with the number's length, as the printed card's fit() does. */
+  font-size: calc(min(1.9, 7.6 / var(--len)) * var(--cm));
   font-weight: 900;
   line-height: 1;
   white-space: nowrap;
