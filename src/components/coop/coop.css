@@ -1,0 +1,35 @@
+/* The co-op intro and card. Loaded with them (they are code-split), never on first paint. */
+
+/* The drawn Boston for browsers without WebGL: the live map's colors, from the tokens. */
+.coop-fallback {
+  --fb-land: var(--paper-2);
+  --fb-water: color-mix(in oklab, var(--rule) 75%, var(--rule-strong));
+  --fb-park: color-mix(in oklab, var(--paper-2) 40%, var(--paper-3));
+  --fb-block: var(--paper-3);
+}
+.dark .coop-fallback {
+  --fb-land: var(--paper-3);
+  --fb-water: var(--paper-2);
+  --fb-park: color-mix(in oklab, var(--paper-3) 75%, var(--rule));
+  --fb-block: color-mix(in oklab, var(--paper-3) 55%, var(--rule));
+}
+
+/* MapLibre's credit line, in the site's type and colors instead of its translucent white bar. */
+.coop-map .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  margin: 0;
+  padding: 2px 8px;
+  background: color-mix(in oklab, var(--paper) 90%, transparent);
+  color: var(--graphite);
+  font: 500 12px/1.5 var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
+}
+.coop-map .maplibregl-ctrl-attrib a {
+  color: var(--ink);
+}
+.coop-map .maplibregl-ctrl-attrib a:hover {
+  color: var(--ink);
+  text-decoration-color: var(--estimate);
+}
+.coop-map .maplibregl-canvas:focus-visible {
+  outline: 2px solid var(--estimate);
+  outline-offset: -2px;
+}

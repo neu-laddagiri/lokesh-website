@@ -1,3 +1,5 @@
+import { courseColors } from "@/lib/course-colors";
+
 /** Photos live in public/images/greece-2026/. */
 export const GREECE_GALLERY_DIR = "/images/greece-2026" as const;
 
@@ -62,7 +64,7 @@ export const greeceCourses: readonly GreeceCourse[] = [
       "Microsoft Project",
     ],
     href: "/coursework/mg4057",
-    accent: "#8045da",
+    accent: courseColors.mg4057.accent,
   },
   {
     id: "acct2301",
@@ -85,7 +87,7 @@ export const greeceCourses: readonly GreeceCourse[] = [
       "Relevant costing",
     ],
     href: "/coursework/af3116",
-    accent: "#0d9488",
+    accent: courseColors.af3116.accent,
   },
   {
     id: "mgsc2301",
@@ -104,7 +106,7 @@ export const greeceCourses: readonly GreeceCourse[] = [
       "SPSS",
     ],
     href: "/coursework/mgsc2301",
-    accent: "#1b698f",
+    accent: courseColors.mgsc2301.accent,
   },
 ] as const;
 
@@ -112,7 +114,7 @@ export const greeceAcademicsMeta = {
   campus: "Deree, the American College of Greece",
   neighborhood: "Agia Paraskevi, northern Athens",
   term: "Summer I 2026, May 16 to June 19",
-  note: "Both Deree courses transferred back to Northeastern for credit. Each card links to the syllabus and the graded work in the archive.",
+  note: "Both Deree courses transferred back to Northeastern for credit. Each course links to its syllabus and the graded work in the archive.",
 } as const;
 
 /* ---------------------------------------------------------------- timeline */

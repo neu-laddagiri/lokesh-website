@@ -5,6 +5,7 @@ import type { Variant } from "./timing";
  * then an illustration of downtown Boston that turns under the pin the way the
  * real camera would orbit. The stripes fly over it on the intro's canvas,
  * along the invisible arc here. The card's map panel reuses the Boston view.
+ * Colors are the page's tokens, so it follows the theme like the live map.
  */
 
 /**
@@ -60,38 +61,60 @@ const BLOCKS = (() => {
   return blocks;
 })();
 
-function Label({ x, y, size = 15, children }: { x: number; y: number; size?: number; children: string }) {
+function Label({
+  x,
+  y,
+  size = 15,
+  anchor = "middle",
+  children,
+}: {
+  x: number;
+  y: number;
+  size?: number;
+  anchor?: "middle" | "end";
+  children: string;
+}) {
   return (
     <text
       x={x}
       y={y}
-      fill="rgba(255,255,255,0.42)"
       fontSize={size}
       fontWeight={500}
-      textAnchor="middle"
-      style={{ fontFamily: "var(--font-geist-sans)", letterSpacing: "-0.01em" }}
+      textAnchor={anchor}
+      style={{ fill: "var(--graphite)", fontFamily: "var(--font-schibsted), sans-serif" }}
     >
       {children}
     </text>
   );
 }
 
-/** Downtown Boston, drawn: water, the Common, blocks, and the office block in blue. */
-export function BostonCity({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
+/**
+ * Downtown Boston, drawn in the map's colors (coop.css): water, the Common, blocks, and the office block outlined
+ * in red. `labelSize` is in drawing units (1000 across): the card's small panel needs larger ones to stay at 12 px or more.
+ */
+export function BostonCity({
+  className = "",
+  style,
+  labelSize = 15,
+}: {
+  className?: string;
+  style?: React.CSSProperties;
+  labelSize?: number;
+}) {
   return (
     <svg
       data-fb="boston"
-      className={`absolute inset-0 h-full w-full ${className}`}
+      className={`coop-fallback absolute inset-0 h-full w-full ${className}`}
       style={style}
       viewBox="0 0 1000 1000"
       preserveAspectRatio="xMidYMid slice"
       aria-hidden
     >
       <g data-fb="city" style={{ transformOrigin: "500px 500px", transformBox: "view-box" }}>
-        <rect x="-400" y="-400" width="1800" height="1800" fill="#0b1019" />
-        <path d="M -400 300 C 80 330 260 160 470 -40 L 470 -400 L -400 -400 Z" fill="#0b1a2e" />
-        <path d="M 830 -400 C 760 160 930 430 880 700 C 850 880 960 1060 1400 1400 L 1400 -400 Z" fill="#0b1a2e" />
-        <rect x="196" y="426" width="168" height="218" rx="18" fill="#0d1612" />
+        <rect x="-400" y="-400" width="1800" height="1800" style={{ fill: "var(--fb-land)" }} />
+        <path d="M -400 300 C 80 330 260 160 470 -40 L 470 -400 L -400 -400 Z" style={{ fill: "var(--fb-water)" }} />
+        <path d="M 830 -400 C 760 160 930 430 880 700 C 850 880 960 1060 1400 1400 L 1400 -400 Z" style={{ fill: "var(--fb-water)" }} />
+        <rect x="196" y="426" width="168" height="218" rx="18" style={{ fill: "var(--fb-park)" }} />
         {BLOCKS.map((block) => (
           <rect
             key={`${block.x}-${block.y}`}
@@ -99,16 +122,18 @@ export function BostonCity({ className = "", style }: { className?: string; styl
             y={block.y - block.h / 2}
             width={block.w}
             height={block.h}
-            rx="7"
-            fill={block.office ? "#1b2a44" : "#121926"}
-            stroke={block.office ? "rgba(41,151,255,0.55)" : "none"}
-            strokeWidth="2"
+            rx="4"
+            style={
+              block.office
+                ? { fill: "var(--fb-block)", stroke: "var(--estimate)", strokeWidth: 2.5 }
+                : { fill: "var(--fb-block)" }
+            }
           />
         ))}
-        <Label x={150} y={140}>Charles River</Label>
-        <Label x={280} y={540}>Boston Common</Label>
-        <Label x={930} y={330}>Boston Harbor</Label>
-        <Label x={500} y={640}>Downtown Crossing</Label>
+        <Label x={150} y={140} size={labelSize}>Charles River</Label>
+        <Label x={280} y={540} size={labelSize}>Boston Common</Label>
+        <Label x={930} y={330} size={labelSize} anchor="end">Boston Harbor</Label>
+        <Label x={500} y={640} size={labelSize}>Downtown Crossing</Label>
       </g>
     </svg>
   );
@@ -117,14 +142,14 @@ export function BostonCity({ className = "", style }: { className?: string; styl
 export function MapFallback({ variant }: { variant: Variant }) {
   const view = ATLANTIC_VIEWS[variant];
   return (
-    <div className="absolute inset-0 bg-[#04070d]" aria-hidden>
+    <div className="absolute inset-0 bg-paper" aria-hidden>
       <svg
         data-fb="atlantic"
         className="absolute inset-0 h-full w-full"
         viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
         preserveAspectRatio="xMidYMid meet"
       >
-        <g stroke="rgba(255,255,255,0.06)" fill="none" strokeWidth="1">
+        <g fill="none" strokeWidth="1" style={{ stroke: "var(--rule)" }}>
           {[120, 220, 320, 420, 520].map((y) => (
             <path key={y} d={`M 40 ${y} Q 500 ${y - 60} 960 ${y}`} />
           ))}
@@ -132,9 +157,9 @@ export function MapFallback({ variant }: { variant: Variant }) {
             <path key={x} d={`M ${x} 40 Q ${x + (x - 500) * 0.12} 300 ${x} 560`} />
           ))}
         </g>
-        <path data-fb="arc" d={ARC} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1.5" strokeDasharray="4 7" />
-        <circle cx={ATLANTIC_ATHENS.x} cy={ATLANTIC_ATHENS.y} r={view.dot} fill="rgba(255,255,255,0.7)" />
-        <circle cx={ATLANTIC_BOSTON.x} cy={ATLANTIC_BOSTON.y} r={view.dot} fill="rgba(255,255,255,0.7)" />
+        <path data-fb="arc" d={ARC} fill="none" strokeWidth="1.5" strokeDasharray="4 7" style={{ stroke: "var(--rule-strong)" }} />
+        <circle cx={ATLANTIC_ATHENS.x} cy={ATLANTIC_ATHENS.y} r={view.dot} style={{ fill: "var(--ink)" }} />
+        <circle cx={ATLANTIC_BOSTON.x} cy={ATLANTIC_BOSTON.y} r={view.dot} style={{ fill: "var(--ink)" }} />
         <Label x={ATLANTIC_ATHENS.x} y={ATLANTIC_ATHENS.y + view.label * 2} size={view.label}>
           Athens
         </Label>

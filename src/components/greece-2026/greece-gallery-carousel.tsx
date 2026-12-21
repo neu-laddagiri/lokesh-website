@@ -22,15 +22,11 @@ import {
   type FocusEvent,
   type KeyboardEvent,
 } from "react";
-import {
-  greeceTheme,
-  type GalleryGroupId,
-  type ResolvedPhoto,
-} from "@/lib/greece-2026";
+import { type GalleryGroupId, type ResolvedPhoto } from "@/lib/greece-2026";
 import { useMounted } from "@/lib/use-mounted";
 import { ChevronIcon, GreeceLightbox } from "./greece-lightbox";
-import { GREECE_EASE, greeceFadeUp, greeceViewport } from "./motion-presets";
-import { GreeceSectionLabel, GreeceSectionTitle } from "./section-label";
+import { GREECE_EASE } from "./motion-presets";
+import { GreeceSectionHead } from "./section-label";
 
 type GroupMeta = { id: GalleryGroupId; label: string; blurb: string };
 
@@ -121,7 +117,7 @@ function PlayIcon() {
 }
 
 const CONTROL_CLASS =
-  "flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground-secondary transition-colors duration-300 hover:bg-card-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2";
+  "press flex h-11 w-11 items-center justify-center rounded-lg border border-rule bg-paper text-ink transition-colors duration-150 hover:bg-paper-2";
 
 type RingCardProps = {
   photo: ResolvedPhoto;
@@ -168,7 +164,7 @@ function RingCard({
         isFront ? `Open full size: ${photo.caption}` : `Show ${photo.caption}`
       }
       onClick={() => onPress(isFront, Math.round(position.get() + offset.get()))}
-      className={`absolute top-1/2 left-1/2 aspect-[9/16] overflow-hidden rounded-[22px] border border-white/10 bg-black shadow-[0_30px_70px_-28px_rgba(0,0,0,0.8)] outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
+      className={`absolute top-1/2 left-1/2 aspect-[9/16] overflow-hidden rounded-xl border border-rule bg-paper-2 shadow-pop ${
         isFront ? "cursor-zoom-in" : "cursor-pointer"
       }`}
       style={{ width: "var(--card-w)", transform, opacity, zIndex, visibility }}
@@ -299,34 +295,21 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
   };
 
   return (
-    <section id="gallery" className="scroll-mt-32 py-12 lg:py-14">
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={greeceViewport}
-          variants={greeceFadeUp}
-          custom={0}
-        >
-          <GreeceSectionLabel>Photography</GreeceSectionLabel>
-          <GreeceSectionTitle>Five weeks, in pictures.</GreeceSectionTitle>
-          <p className="mt-3 max-w-2xl text-[15px] leading-[1.65] text-muted">
-            {photos.length} sets from the trip. Drag or use the arrows to turn
-            it, and click the front photo to open it full size.
-          </p>
-        </motion.div>
+    <section id="gallery" className="section-pad scroll-mt-24" aria-labelledby="gallery-title">
+      <div className="wrap">
+        <GreeceSectionHead
+          id="gallery-title"
+          title="Five weeks, in pictures"
+          intro={
+            <p>
+              {photos.length} sets from the trip. Drag or use the arrows to turn it, and click the front photo to
+              open it full size.
+            </p>
+          }
+        />
 
         {groups.length > 1 && (
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={greeceViewport}
-            variants={greeceFadeUp}
-            custom={1}
-            className="mt-6 flex flex-wrap gap-2"
-            role="group"
-            aria-label="Filter photos by place"
-          >
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter photos by place">
             {[{ id: "all" as const, label: "All" }, ...groups].map((group) => {
               const isActive = active === group.id;
               return (
@@ -335,34 +318,21 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
                   type="button"
                   onClick={() => selectGroup(group.id)}
                   aria-pressed={isActive}
-                  className="rounded-full border px-4 py-1.5 text-[13px] font-medium transition-colors duration-300"
-                  style={
+                  className={`press min-h-11 rounded-lg border px-4 text-[15px] font-medium transition-colors duration-150 ${
                     isActive
-                      ? {
-                          borderColor: `rgba(${greeceTheme.accentRgb}, 0.55)`,
-                          backgroundColor: `rgba(${greeceTheme.accentRgb}, 0.14)`,
-                          color: greeceTheme.accent,
-                        }
-                      : {
-                          borderColor: "var(--border)",
-                          color: "var(--muted)",
-                        }
-                  }
+                      ? "border-ink bg-ink text-paper"
+                      : "border-rule text-graphite hover:border-rule-strong hover:text-ink"
+                  }`}
                 >
                   {group.label}
                 </button>
               );
             })}
-          </motion.div>
+          </div>
         )}
       </div>
 
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={greeceViewport}
-        variants={greeceFadeUp}
-        custom={2}
+      <div
         className="mt-6"
         role="region"
         aria-roledescription="carousel"
@@ -406,16 +376,6 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
             }, 0);
           }}
         >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
-            style={{
-              width: "calc(var(--card-w) * 2.6)",
-              height: "calc(var(--card-w) * 1.5)",
-              background: `radial-gradient(closest-side, rgba(${greeceTheme.accentRgb}, 0.28), transparent)`,
-            }}
-          />
-
           {/* Perspective sits on the cards' direct parent: 3D does not pass through a fading wrapper. */}
           <motion.div
             key={active}
@@ -441,14 +401,8 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
         </motion.div>
 
         <div className="mx-auto mt-2 flex max-w-xl flex-col items-center px-6 text-center">
-          <p className="text-[11px] font-semibold tracking-[0.22em] text-muted uppercase">
-            {place}
-            <span className="mx-2 opacity-40" aria-hidden>
-              ·
-            </span>
-            <span className="tabular-nums">
-              {front + 1} / {count}
-            </span>
+          <p className="pnum text-[14px] text-graphite">
+            {place}, {front + 1} of {count}
           </p>
 
           <div
@@ -462,7 +416,7 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.35, ease: GREECE_EASE }}
-                className="text-[17px] leading-snug font-medium tracking-[-0.015em] text-foreground"
+                className="text-[18px] leading-snug font-medium tracking-[-0.01em] text-ink"
               >
                 {current.caption}
               </motion.p>
@@ -483,12 +437,12 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
               {canAutoplay && (
                 <div className="flex items-center gap-2.5 px-1">
                   {/* The bar is the autoplay timer: the ring turns when it fills. */}
-                  <span className="relative block h-[3px] w-24 overflow-hidden rounded-full bg-border">
+                  <span className="relative block h-[3px] w-24 overflow-hidden rounded-full bg-rule">
                     <span
                       key={`${active}-${index}`}
                       className="absolute inset-0 origin-left rounded-full"
                       style={{
-                        backgroundColor: greeceTheme.accent,
+                        backgroundColor: "var(--ink)",
                         animationName: "greece-carousel-progress",
                         animationDuration: `${DWELL_MS}ms`,
                         animationTimingFunction: "linear",
@@ -502,7 +456,7 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
                     type="button"
                     onClick={() => setPlaying((value) => !value)}
                     aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors duration-300 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
+                    className="press flex h-11 w-11 items-center justify-center rounded-lg text-graphite transition-colors duration-150 hover:bg-paper-2 hover:text-ink"
                   >
                     {playing ? <PauseIcon /> : <PlayIcon />}
                   </button>
@@ -520,7 +474,7 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
             </div>
           )}
         </div>
-      </motion.div>
+      </div>
 
       <GreeceLightbox
         photos={visible}

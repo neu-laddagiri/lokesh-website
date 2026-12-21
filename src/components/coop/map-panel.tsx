@@ -3,17 +3,19 @@
 import type { Map as MaplibreMap } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { COOP_MAP } from "@/lib/coop";
-import { OPENFREEMAP_DARK_STYLE } from "@/lib/map-tiles";
-import { OFFICE, applyCoopStyle, webglSupport, zooms, type Camera } from "./intro/coop-map";
+import { COOP_MAP_STYLE, OFFICE, applyCoopStyle, webglSupport, zooms, type Camera } from "./intro/coop-map";
 import { BostonCity } from "./intro/map-fallback";
+import { readPalette, watchPalette } from "./palette";
 
 /**
  * The live map beside the card: Lafayette City Center in 3D, slowly turning
  * until someone drags it. After the intro it picks up the intro's camera, so
- * the full-screen map appears to shrink straight into it.
+ * the full-screen map appears to shrink straight into it. Its colors are the
+ * page's, and follow a theme change while it is open.
  */
 
-const PIN_SVG = `<svg width="26" height="36" viewBox="0 0 30 42" aria-hidden="true"><path d="M15 41C15 41 28 25.6 28 15A13 13 0 0 0 2 15C2 25.6 15 41 15 41Z" fill="#2997ff" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#fff"/></svg>`;
+/** The pin, in the estimate red with a paper rim (CSS variables, so it follows the theme). */
+const PIN_SVG = `<svg width="26" height="36" viewBox="0 0 30 42" aria-hidden="true"><path d="M15 41C15 41 28 25.6 28 15A13 13 0 0 0 2 15C2 25.6 15 41 15 41Z" style="fill:var(--estimate);stroke:var(--paper)" stroke-width="2"/><circle cx="15" cy="15" r="5" style="fill:var(--paper)"/></svg>`;
 const ORBIT_DEG_PER_S = 3.2;
 const VIEW = { pitch: 50, bearing: -20 } as const;
 
@@ -59,6 +61,7 @@ export function MapPanel({ paused, handoff, reveal, onReady, className = "" }: P
     if (!host) return;
     let cancelled = false;
     let raf = 0;
+    let stopWatching = () => {};
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fallback = () => {
       if (cancelled) return;
@@ -81,7 +84,7 @@ export function MapPanel({ paused, handoff, reveal, onReady, className = "" }: P
         if (cancelled) return;
         const map = new maplibregl.Map({
           container: host,
-          style: OPENFREEMAP_DARK_STYLE,
+          style: COOP_MAP_STYLE,
           center: [OFFICE[0], OFFICE[1]],
           zoom: start?.zoom ?? homeZoomRef.current,
           pitch: start ? start.pitch : VIEW.pitch,
@@ -100,7 +103,11 @@ export function MapPanel({ paused, handoff, reveal, onReady, className = "" }: P
           "aria-label",
           `Map of ${COOP_MAP.officeLabel}. Drag, or use the arrow keys, to look around.`,
         );
-        map.on("style.load", () => applyCoopStyle(map, { night: false }));
+        const palette = readPalette();
+        map.on("style.load", () => applyCoopStyle(map, { globe: false, palette }));
+        stopWatching = watchPalette(palette, (next) => {
+          if (map.isStyleLoaded()) applyCoopStyle(map, { globe: false, palette: next });
+        });
         const pin = document.createElement("div");
         pin.innerHTML = PIN_SVG;
         new maplibregl.Marker({ element: pin, anchor: "bottom" }).setLngLat([OFFICE[0], OFFICE[1]]).addTo(map);
@@ -138,6 +145,7 @@ export function MapPanel({ paused, handoff, reveal, onReady, className = "" }: P
       cancelled = true;
       window.clearTimeout(timer);
       cancelAnimationFrame(raf);
+      stopWatching();
       mapRef.current?.remove();
       mapRef.current = null;
     };
@@ -154,12 +162,12 @@ export function MapPanel({ paused, handoff, reveal, onReady, className = "" }: P
   return (
     <section
       aria-label={`Map of ${COOP_MAP.officeLabel}`}
-      className={`rounded-[28px] border border-border bg-background p-2.5 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)] ${className}`}
+      className={`rounded-xl border border-rule bg-paper p-2 shadow-pop ${className}`}
     >
-      <div data-coop-slot="map" className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-[#04070d] md:aspect-square">
+      <div data-coop-slot="map" className="coop-map relative aspect-[4/3] overflow-hidden rounded-[4px] bg-paper-2 md:aspect-square">
         {mode === "fallback" && (
           <>
-            <BostonCity />
+            <BostonCity labelSize={36} />
             {/* The office block sits at the drawing's center; the pin marks it like the live map's. */}
             <span
               aria-hidden
@@ -176,15 +184,15 @@ export function MapPanel({ paused, handoff, reveal, onReady, className = "" }: P
           <button
             type="button"
             onClick={recenter}
-            className="absolute top-2.5 right-2.5 inline-flex h-8 items-center rounded-full border border-white/20 bg-black/55 px-3 text-[12.5px] font-medium text-white backdrop-blur-md transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="press absolute top-2 right-2 inline-flex h-11 items-center rounded-lg border border-rule bg-paper px-3.5 text-[14px] font-bold text-ink transition-colors duration-150 hover:bg-paper-2"
           >
             Recenter
           </button>
         )}
       </div>
-      <div className="flex items-baseline justify-between gap-3 px-2 pt-2.5 pb-1.5">
-        <p className="text-[13px] leading-snug font-medium text-foreground">{COOP_MAP.officeLabel}</p>
-        {mode === "map" && <p className="shrink-0 text-[12px] text-muted">Drag to look around</p>}
+      <div className="flex items-baseline justify-between gap-3 px-2 pt-2.5 pb-1">
+        <p className="text-[14px] leading-snug font-bold text-ink">{COOP_MAP.officeLabel}</p>
+        {mode === "map" && <p className="shrink-0 text-[13px] text-graphite">Drag to look around</p>}
       </div>
     </section>
   );

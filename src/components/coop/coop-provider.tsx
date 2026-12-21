@@ -2,60 +2,24 @@
 
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
-import { INTRO_SEEN_KEY } from "@/lib/coop";
-import { CoopCard, type CardEntrance } from "./coop-card";
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import type { CardEntrance } from "./coop-card";
 import type { Camera } from "./intro/coop-map";
 
-/** Code-split: visitors who never see the intro never download it or MapLibre. */
+/** Code-split: the card loads the first time something opens it. */
+const CoopCard = dynamic(() => import("./coop-card").then((m) => m.CoopCard), { ssr: false });
+
+/** Code-split: visitors who never press play never download it or MapLibre. */
 const CoopIntro = dynamic(() => import("./intro/coop-intro").then((m) => m.CoopIntro), {
   ssr: false,
 });
 
-type Decision = "play" | "card" | "none";
-
-let decision: Decision | null = null;
-
-/**
- * Decided once per page load, on the client. The intro autoplays on the first
- * homepage visit of a browser session; ?intro=1 forces it and ?intro=0
- * suppresses it; reduced motion gets the card instead.
- * Cached at module scope so writing the session flag cannot unmount an intro
- * that has already started.
- */
-function decide(): Decision {
-  if (decision !== null) return decision;
-  decision = "none";
-  try {
-    if (window.location.pathname !== "/") return decision;
-    const param = new URLSearchParams(window.location.search).get("intro");
-    if (param === "0") return decision;
-    const seen = window.sessionStorage.getItem(INTRO_SEEN_KEY) === "1";
-    if (seen && param !== "1") return decision;
-    decision = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "card" : "play";
-  } catch {
-    // Storage blocked: never risk replaying the intro on every page load.
-    decision = "none";
-  }
-  return decision;
-}
-
-const subscribeNever = () => () => {};
-const serverDecision = (): Decision => "none";
-
 type CoopContextValue = {
-  openCard: (trigger?: HTMLElement | null) => void;
-  replayIntro: () => void;
+  /**
+   * Plays the intro, or shows the card on its own with reduced motion. Focus
+   * comes back to `trigger` when it closes, or to the hero's play button.
+   */
+  playIntro: (trigger?: HTMLElement | null) => void;
 };
 
 const CoopContext = createContext<CoopContextValue | null>(null);
@@ -66,11 +30,17 @@ export function useCoop(): CoopContextValue {
   return context;
 }
 
+/** The hero's play button: where focus returns when nothing else opened the intro. */
+export const PLAY_BUTTON_SELECTOR = "[data-coop-play]";
+
+/**
+ * The co-op intro and card. Nothing plays on its own: the hero's play button
+ * and the command palette start it, and /?intro=1 forces it for testing (the
+ * button reads that on mount). Reduced motion gets the card instead.
+ */
 export function CoopProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const auto = useSyncExternalStore(subscribeNever, decide, serverDecision);
-  const [autoDone, setAutoDone] = useState(false);
-  const [replayKey, setReplayKey] = useState<number | null>(null);
+  const [introKey, setIntroKey] = useState<number | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
   const [entrance, setEntrance] = useState<CardEntrance>("fade");
   const [handoff, setHandoff] = useState<Camera | null>(null);
@@ -78,26 +48,25 @@ export function CoopProvider({ children }: { children: ReactNode }) {
   const [panelReady, setPanelReady] = useState(false);
   const triggerRef = useRef<HTMLElement | null>(null);
 
-  const onHome = pathname === "/";
-  const autoIntro = auto === "play" && !autoDone && onHome;
-  const autoCard = auto === "card" && !autoDone && onHome;
-  const introVisible = autoIntro || replayKey !== null;
-  const cardVisible = cardOpen || autoCard;
+  const introVisible = introKey !== null;
 
-  // Once the intro or the reduced-motion card has shown, this session has seen it.
-  useEffect(() => {
-    if (!autoIntro && !autoCard) return;
-    try {
-      window.sessionStorage.setItem(INTRO_SEEN_KEY, "1");
-    } catch {
-      // Storage blocked: nothing to remember.
-    }
-  }, [autoIntro, autoCard]);
+  // Mount the card once it is first needed, then keep it for its exit animation.
+  const [cardMounted, setCardMounted] = useState(false);
+  if ((cardOpen || introVisible) && !cardMounted) setCardMounted(true);
 
-  /** Focus goes back to whatever opened the card, or to "Co-op news". */
+  // A route change (the browser's back button still works under the overlay) closes everything.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setIntroKey(null);
+    setCardOpen(false);
+    setLogoPending(false);
+  }
+
+  /** Focus goes back to whatever opened the intro, or to the hero's play button. */
   const restoreFocus = useCallback(() => {
-    const target =
-      triggerRef.current ?? document.querySelector<HTMLElement>("[data-coop-news]");
+    const trigger = triggerRef.current;
+    const target = trigger?.isConnected ? trigger : document.querySelector<HTMLElement>(PLAY_BUTTON_SELECTOR);
     triggerRef.current = null;
     window.requestAnimationFrame(() => target?.focus({ preventScroll: true }));
   }, []);
@@ -110,28 +79,27 @@ export function CoopProvider({ children }: { children: ReactNode }) {
     setCardOpen(true);
   }, []);
 
-  const openCard = useCallback(
-    (trigger?: HTMLElement | null) => {
-      triggerRef.current = trigger ?? null;
-      showCard();
-    },
-    [showCard],
-  );
-
   const closeCard = useCallback(() => {
     setCardOpen(false);
-    setAutoDone(true);
-    setReplayKey(null);
+    setIntroKey(null);
     setLogoPending(false);
     restoreFocus();
   }, [restoreFocus]);
 
-  const replayIntro = useCallback(() => {
-    setCardOpen(false);
-    setAutoDone(true);
-    setPanelReady(false);
-    setReplayKey((key) => (key ?? 0) + 1);
-  }, []);
+  const playIntro = useCallback(
+    (trigger?: HTMLElement | null) => {
+      // Called without a trigger (the card's "Replay intro"), focus still returns to the original one.
+      if (trigger !== undefined) triggerRef.current = trigger;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        showCard();
+        return;
+      }
+      setCardOpen(false);
+      setPanelReady(false);
+      setIntroKey((key) => (key ?? 0) + 1);
+    },
+    [showCard],
+  );
 
   /** The intro hands off: the card appears and its map panel picks up the intro's final camera. */
   const onLanding = useCallback((camera: Camera | null) => {
@@ -148,38 +116,41 @@ export function CoopProvider({ children }: { children: ReactNode }) {
   /** Skip, from any frame, lands on the same card. */
   const onSkip = useCallback(() => {
     showCard();
-    setAutoDone(true);
-    setReplayKey(null);
+    setIntroKey(null);
   }, [showCard]);
 
   const onIntroEnd = useCallback(() => {
-    setAutoDone(true);
-    setReplayKey(null);
+    setIntroKey(null);
     setLogoPending(false);
   }, []);
 
-  const value = useMemo(() => ({ openCard, replayIntro }), [openCard, replayIntro]);
+  /** "Replay intro" on the card: focus still returns to whatever opened it the first time. */
+  const replay = useCallback(() => playIntro(), [playIntro]);
+
+  const value = useMemo(() => ({ playIntro }), [playIntro]);
 
   return (
     <CoopContext.Provider value={value}>
       {/* The page stays rendered underneath, but cannot be focused or read while something is on top. */}
-      <div className="contents" inert={introVisible || cardVisible || undefined}>
+      <div className="contents" inert={introVisible || cardOpen || undefined}>
         {children}
       </div>
-      <CoopCard
-        open={cardVisible}
-        entrance={entrance}
-        handoff={handoff}
-        logoPending={logoPending}
-        revealMap={!introVisible}
-        onPanelReady={onPanelReady}
-        onClose={closeCard}
-        onReplay={replayIntro}
-      />
+      {cardMounted ? (
+        <CoopCard
+          open={cardOpen}
+          entrance={entrance}
+          handoff={handoff}
+          logoPending={logoPending}
+          revealMap={!introVisible}
+          onPanelReady={onPanelReady}
+          onClose={closeCard}
+          onReplay={replay}
+        />
+      ) : null}
       {introVisible && (
         <CoopIntro
-          key={replayKey ?? "auto"}
-          cardOpen={cardVisible}
+          key={introKey}
+          cardOpen={cardOpen}
           panelReady={panelReady}
           onLanding={onLanding}
           onLogoLanded={onLogoLanded}

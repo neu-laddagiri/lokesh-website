@@ -10,6 +10,7 @@ import {
 } from "@/lib/greece-flights";
 import { useReducedMotion } from "framer-motion";
 import { useEffect, useRef } from "react";
+import { sentenceCase } from "./text";
 
 function PlaneIcon({ className }: { className?: string }) {
   return (
@@ -76,63 +77,54 @@ function FlightCard({
       onBlur={onPreviewEnd}
       aria-pressed={selected}
       aria-label={`${flight.from} to ${flight.to}, ${flight.airline} ${flight.flightNumber}, ${flight.dateDisplay}`}
-      className={`group w-[82vw] max-w-[320px] shrink-0 snap-center rounded-2xl border p-4 text-left transition-[border-color,background-color,box-shadow,transform] duration-300 sm:w-[300px] xl:w-[286px] ${
+      className={`w-[82vw] max-w-[320px] shrink-0 snap-start rounded-xl border bg-paper-2 p-4 text-left transition-[border-color,box-shadow] duration-200 sm:w-[300px] xl:w-[286px] ${
         emphasized
-          ? "border-white/[0.22] bg-white/[0.085]"
-          : "border-white/[0.09] bg-white/[0.035] hover:border-white/[0.15] hover:bg-white/[0.055]"
-      } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
-      style={{
-        boxShadow: emphasized
-          ? `0 0 34px ${flight.arcGlow}, inset 0 1px 0 rgba(255,255,255,0.08)`
-          : undefined,
-      }}
+          ? "border-ink shadow-[inset_0_0_0_1px_var(--ink)]"
+          : "border-rule hover:border-rule-strong"
+      }`}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span
-            className="flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-bold text-[#02040a]"
-            style={{ backgroundColor: flight.arcColor }}
+            className={`flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-bold ${
+              selected ? "bg-estimate text-on-estimate" : "bg-paper-3 text-ink"
+            }`}
           >
             {flight.order}
           </span>
           <div>
-            <p className="text-[10px] font-semibold tracking-[0.09em] text-white/55 uppercase">
-              {flight.dateDisplay}
-            </p>
-            <p className="mt-0.5 text-[10px] text-white/38">{categoryLabel(flight.category)}</p>
+            <p className="pnum text-[13px] font-bold text-ink">{flight.dateDisplay}</p>
+            <p className="mt-0.5 text-[12px] text-graphite">{sentenceCase(categoryLabel(flight.category))}</p>
           </div>
         </div>
-        <span className="text-[11px] text-white/35 transition-transform group-hover:translate-x-0.5">
-          →
-        </span>
       </div>
 
-      <p className="mt-3 text-[1.3rem] font-semibold tracking-[-0.035em] text-white">
-        {flight.from} <span style={{ color: flight.arcColor }}>→</span> {flight.to}
+      <p className="mt-3 text-[1.3rem] font-bold tracking-[-0.03em] text-ink">
+        {flight.from} <span className="text-graphite">→</span> {flight.to}
       </p>
-      <p className="mt-0.5 text-[12px] text-white/50">
+      <p className="mt-0.5 text-[13px] text-graphite">
         {from.city} to {to.city}
       </p>
-      <p className="mt-1 text-[11px] text-white/38">
-        {flight.airline} · {flight.flightNumber}
+      <p className="mt-1 text-[13px] text-graphite">
+        {flight.airline}, {flight.flightNumber}
       </p>
 
       <div className="mt-4 flex items-start gap-2">
         <div className="min-w-[58px] text-left">
-          <p className="text-[12px] font-semibold text-white/90">{formatTime12h(flight.departure)}</p>
-          <p className="mt-0.5 text-[10px] text-white/42">{flight.from}</p>
+          <p className="pnum text-[14px] font-bold text-ink">{formatTime12h(flight.departure)}</p>
+          <p className="mt-0.5 text-[12px] text-graphite">{flight.from}</p>
         </div>
         <div className="relative mt-2 flex flex-1 flex-col items-center px-1">
-          <div className="h-px w-full border-t border-dashed border-white/25" />
-          <PlaneIcon className="absolute -top-[7px] text-white/60" />
-          <p className="mt-2 text-[10px] font-medium text-white/48">{flight.duration}</p>
+          <div className="h-px w-full border-t border-dashed border-rule-strong" />
+          <PlaneIcon className="absolute -top-[7px] text-graphite" />
+          <p className="pnum mt-2 text-[12px] font-medium text-graphite">{flight.duration}</p>
         </div>
         <div className="min-w-[58px] text-right">
-          <p className="text-[12px] font-semibold text-white/90">
+          <p className="pnum text-[14px] font-bold text-ink">
             {formatTime12h(flight.arrival)}
-            {arrivalSuffix && <sup className="ml-0.5 text-[8px] text-white/55">{arrivalSuffix}</sup>}
+            {arrivalSuffix && <span className="ml-1 text-[12px] font-medium text-graphite">{arrivalSuffix}</span>}
           </p>
-          <p className="mt-0.5 text-[10px] text-white/42">{flight.to}</p>
+          <p className="mt-0.5 text-[12px] text-graphite">{flight.to}</p>
         </div>
       </div>
     </button>
@@ -182,26 +174,23 @@ export function FlightItinerary({
 
   return (
     <section
-      className={`flex h-full flex-col border-white/[0.09] bg-[rgba(4,6,10,0.94)] backdrop-blur-2xl ${className}`}
+      className={`flex h-full flex-col ${className}`}
       aria-labelledby="flight-itinerary-heading"
     >
-      <div className="flex items-center justify-between gap-4 px-4 pt-4 sm:px-6 xl:px-8">
+      <div className="wrap flex items-center justify-between gap-4 pt-4">
         <div>
-          <p
-            id="flight-itinerary-heading"
-            className="text-[10px] font-semibold tracking-[0.18em] text-white/52 uppercase"
-          >
+          <h2 id="flight-itinerary-heading" className="text-[15px] font-bold text-ink">
             Route itinerary
-          </p>
-          <p className="mt-1 text-[11px] text-white/38">
-            {sorted.length} flight{sorted.length === 1 ? "" : "s"} · {totalTime} in the air
+          </h2>
+          <p className="pnum mt-0.5 text-[13px] text-graphite">
+            {sorted.length} flight{sorted.length === 1 ? "" : "s"}, {totalTime} in the air
           </p>
         </div>
         <div className="flex items-center gap-1" aria-label="Scroll flight itinerary">
           <button
             type="button"
             onClick={() => scroll(-1)}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.04] text-white/60 transition-colors hover:bg-white/[0.09] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="press flex h-11 w-11 items-center justify-center rounded-lg border border-rule bg-[var(--gr-bg)] text-graphite transition-colors hover:border-rule-strong hover:text-ink"
             aria-label="Earlier flights"
           >
             <ArrowIcon direction="left" />
@@ -209,7 +198,7 @@ export function FlightItinerary({
           <button
             type="button"
             onClick={() => scroll(1)}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.04] text-white/60 transition-colors hover:bg-white/[0.09] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="press flex h-11 w-11 items-center justify-center rounded-lg border border-rule bg-[var(--gr-bg)] text-graphite transition-colors hover:border-rule-strong hover:text-ink"
             aria-label="Later flights"
           >
             <ArrowIcon direction="right" />
@@ -219,7 +208,7 @@ export function FlightItinerary({
 
       <div
         ref={scrollerRef}
-        className="hide-scrollbar mt-3 flex flex-1 snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 sm:gap-4 sm:px-6 xl:px-8"
+        className="gr-rail hide-scrollbar mt-3 flex flex-1 snap-x snap-mandatory gap-3 overflow-x-auto pb-4 sm:gap-4"
       >
         {sorted.map((flight) => (
           <FlightCard

@@ -8,10 +8,12 @@ import {
   type GreeceFlight,
 } from "@/lib/greece-flights";
 import { motion, useReducedMotion } from "framer-motion";
+import { useMounted } from "@/lib/use-mounted";
 import { GREECE_EASE } from "./motion-presets";
+import { sentenceCase } from "./text";
 
-const GLASS =
-  "rounded-2xl border border-white/[0.12] bg-[rgba(8,12,20,0.72)] shadow-[0_18px_70px_rgba(0,0,0,0.55)] backdrop-blur-2xl";
+/** A solid panel over the map: no glass, no glow. */
+const PANEL = "rounded-xl border border-rule bg-paper-2 shadow-pop";
 
 function ChevronIcon({ direction }: { direction: "left" | "right" }) {
   return (
@@ -31,9 +33,9 @@ function ChevronIcon({ direction }: { direction: "left" | "right" }) {
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="grid grid-cols-[88px_1fr] items-start gap-3 border-b border-white/[0.07] py-2.5 last:border-0">
-      <dt className="text-[12px] leading-5 text-white/50">{label}</dt>
-      <dd className="text-right text-[13px] leading-5 font-medium text-white/90">{value}</dd>
+    <div className="grid grid-cols-[88px_1fr] items-start gap-3 border-b border-rule py-2.5 last:border-0">
+      <dt className="text-[13px] leading-5 text-graphite">{label}</dt>
+      <dd className="pnum text-right text-[14px] leading-5 font-medium text-ink">{value}</dd>
     </div>
   );
 }
@@ -53,6 +55,8 @@ export function FlightDetailPanel({
   compact?: boolean;
 }) {
   const reduceMotion = useReducedMotion();
+  /** The server HTML shows the panel; only later changes of flight slide in. */
+  const mounted = useMounted();
   const sorted = sortFlightsByOrder(flights);
   const index = flight ? sorted.findIndex((item) => item.id === flight.id) : -1;
   const previous = index > 0 ? sorted[index - 1] : null;
@@ -60,8 +64,8 @@ export function FlightDetailPanel({
 
   if (!flight) {
     return (
-      <div className={`${GLASS} flex h-full min-h-72 items-center justify-center p-8 text-center`}>
-        <p className="text-sm text-white/55">Choose a route to see its details.</p>
+      <div className={`${PANEL} flex h-full min-h-72 items-center justify-center p-8 text-center`}>
+        <p className="text-[15px] text-graphite">Choose a route to see its details.</p>
       </div>
     );
   }
@@ -73,67 +77,68 @@ export function FlightDetailPanel({
   return (
     <motion.article
       key={flight.id}
-      initial={reduceMotion ? false : { opacity: 0, x: 12 }}
+      initial={mounted && !reduceMotion ? { opacity: 0, x: 12 } : false}
       animate={{ opacity: 1, x: 0 }}
       exit={reduceMotion ? undefined : { opacity: 0, x: 8 }}
       transition={{ duration: reduceMotion ? 0 : 0.28, ease: GREECE_EASE }}
-      className={`${GLASS} flex h-full max-h-full min-h-0 flex-col overflow-hidden`}
+      className={`${PANEL} flex h-full max-h-full min-h-0 flex-col overflow-hidden`}
     >
-      <div className="flex min-h-14 items-center justify-between border-b border-white/[0.08] px-3">
+      <div className="flex min-h-14 items-center justify-between border-b border-rule px-3">
         <button
           type="button"
           disabled={!previous}
           onClick={() => previous && onNavigate(previous.id)}
-          className="flex h-11 w-11 items-center justify-center rounded-xl text-white/60 transition-colors hover:bg-white/[0.07] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-25"
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-graphite transition-colors hover:bg-paper-3 hover:text-ink disabled:opacity-30"
           aria-label="Previous flight"
         >
           <ChevronIcon direction="left" />
         </button>
         <div className="text-center">
-          <p className="text-[10px] font-semibold tracking-[0.16em] text-white/50 uppercase">
+          <p className="pnum text-[13px] font-bold text-ink">
             Flight {index + 1} of {sorted.length}
           </p>
-          <p className="mt-0.5 text-[11px] text-white/35">Journey #{flight.order}</p>
+          <p className="pnum mt-0.5 text-[12px] text-graphite">Journey #{flight.order}</p>
         </div>
         <button
           type="button"
           disabled={!next}
           onClick={() => next && onNavigate(next.id)}
-          className="flex h-11 w-11 items-center justify-center rounded-xl text-white/60 transition-colors hover:bg-white/[0.07] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-25"
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-graphite transition-colors hover:bg-paper-3 hover:text-ink disabled:opacity-30"
           aria-label="Next flight"
         >
           <ChevronIcon direction="right" />
         </button>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+      <div
+        className="min-h-0 flex-1 overflow-y-auto px-5 py-5"
+        role="region"
+        aria-label={`Details for ${flight.from} to ${flight.to}, ${flight.dateDisplay}`}
+        tabIndex={0}
+      >
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2
               id={compact ? "flight-detail-dialog-title" : undefined}
-              className="text-[1.65rem] font-semibold tracking-[-0.035em] text-white"
+              className="text-[1.65rem] font-bold tracking-[-0.03em] text-ink"
             >
-              {flight.from} <span style={{ color: flight.arcColor }}>→</span> {flight.to}
+              {flight.from} <span className="text-graphite">→</span> {flight.to}
             </h2>
-            <p className="mt-1 text-[13px] text-white/55">
+            <p className="mt-1 text-[14px] text-graphite">
               {from.city} to {to.city}
             </p>
           </div>
-          <span
-            className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-[0.06em] uppercase"
-            style={{ backgroundColor: `${flight.arcColor}20`, color: flight.arcColor }}
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-current" />
-            {categoryLabel(flight.category)}
+          <span className="mt-1.5 inline-flex shrink-0 items-center text-[13px] text-graphite">
+            {sentenceCase(categoryLabel(flight.category))}
           </span>
         </div>
 
         <dl className="mt-5">
           <DetailRow label="Date" value={flight.dateDisplay} />
-          <DetailRow label="Departure" value={`${formatTime12h(flight.departure)} · ${flight.from}`} />
+          <DetailRow label="Departure" value={`${formatTime12h(flight.departure)}, ${flight.from}`} />
           <DetailRow
             label="Arrival"
-            value={`${formatTime12h(flight.arrival)}${arrivalSuffix} · ${flight.to}`}
+            value={`${formatTime12h(flight.arrival)}${arrivalSuffix}, ${flight.to}`}
           />
           <DetailRow label="Duration" value={flight.duration} />
           <DetailRow label="Airline" value={flight.airline} />
@@ -142,7 +147,7 @@ export function FlightDetailPanel({
         </dl>
 
         {flight.notes && (
-          <p className="mt-4 rounded-xl border border-white/[0.08] bg-white/[0.035] px-3.5 py-3 text-[12px] leading-5 text-white/55">
+          <p className="mt-4 border-t border-rule pt-3 text-[13px] leading-5 text-graphite">
             {flight.notes}
           </p>
         )}
@@ -150,11 +155,11 @@ export function FlightDetailPanel({
       </div>
 
       {compact && (
-        <div className="border-t border-white/[0.08] p-3">
+        <div className="border-t border-rule p-3">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 w-full rounded-xl border border-white/[0.12] bg-white/[0.06] px-4 text-[13px] font-medium text-white/80 transition-colors hover:bg-white/[0.1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="min-h-11 w-full rounded-lg border border-rule bg-paper px-4 text-[14px] font-medium text-ink transition-colors hover:border-rule-strong"
           >
             Close details
           </button>

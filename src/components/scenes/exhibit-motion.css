@@ -1,0 +1,96 @@
+/*
+ * Entrance primitives for exhibits (see exhibit-motion.ts).
+ * The final state is the default. The start state applies only while scripts
+ * run (.js) and the figure has not played: "ssr" before hydration, "wait"
+ * after it. "play" transitions to the final state; "rest" (reduced motion)
+ * never hides anything. Positioning never uses `transform`, so the individual
+ * scale and translate properties below compose with any layout.
+ *
+ * Per-element timing: --d (delay) and --t (duration).
+ */
+
+.js :is([data-xp="ssr"], [data-xp="wait"]) .xm-x {
+  scale: 0 1;
+}
+.js :is([data-xp="ssr"], [data-xp="wait"]) .xm-y {
+  scale: 1 0;
+}
+.js :is([data-xp="ssr"], [data-xp="wait"]) .xm-fade {
+  opacity: 0;
+}
+.js :is([data-xp="ssr"], [data-xp="wait"]) .xm-rise {
+  opacity: 0;
+  translate: 0 8px;
+}
+.js :is([data-xp="ssr"], [data-xp="wait"]) .xm-drop {
+  opacity: 0;
+  translate: 0 -16px;
+}
+.js :is([data-xp="ssr"], [data-xp="wait"]) .xm-pop {
+  opacity: 0;
+  scale: 0.2;
+}
+.js :is([data-xp="ssr"], [data-xp="wait"]) .xm-wipe {
+  clip-path: inset(0 100% 0 0);
+}
+.js :is([data-xp="ssr"], [data-xp="wait"]) .xm-draw {
+  stroke-dashoffset: 1;
+}
+
+.xm-x {
+  transform-origin: 0 50%;
+}
+.xm-y {
+  transform-origin: 50% 100%;
+}
+.xm-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.xm-draw {
+  stroke-dasharray: 1;
+}
+
+[data-xp="play"] :is(.xm-x, .xm-y, .xm-pop) {
+  transition:
+    scale var(--t, 900ms) var(--ease-out) var(--d, 0ms),
+    opacity calc(var(--t, 900ms) * 0.5) var(--ease-out) var(--d, 0ms);
+}
+[data-xp="play"] .xm-fade {
+  transition: opacity var(--t, 500ms) var(--ease-out) var(--d, 0ms);
+}
+[data-xp="play"] :is(.xm-rise, .xm-drop) {
+  transition:
+    opacity var(--t, 600ms) var(--ease-out) var(--d, 0ms),
+    translate var(--t, 600ms) var(--ease-out) var(--d, 0ms);
+}
+[data-xp="play"] .xm-wipe {
+  transition: clip-path var(--t, 1100ms) var(--ease-in-out) var(--d, 0ms);
+}
+[data-xp="play"] .xm-draw {
+  transition: stroke-dashoffset var(--t, 1100ms) var(--ease-in-out) var(--d, 0ms);
+}
+
+/* If scripts stall before hydration, show the result anyway. */
+.js [data-xp="ssr"] :is(.xm-x, .xm-y, .xm-fade, .xm-rise, .xm-drop, .xm-pop, .xm-wipe, .xm-draw) {
+  animation: xm-failsafe 0s 5s forwards;
+}
+@keyframes xm-failsafe {
+  to {
+    scale: none;
+    translate: none;
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    stroke-dashoffset: 0;
+  }
+}
+
+@media print {
+  .js [data-xp] :is(.xm-x, .xm-y, .xm-fade, .xm-rise, .xm-drop, .xm-pop, .xm-wipe, .xm-draw) {
+    scale: none !important;
+    translate: none !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
