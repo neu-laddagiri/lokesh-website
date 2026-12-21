@@ -69,7 +69,7 @@ D.boolean(barrel, bore)
 D.apply_all(barrel)
 D.add_modifier(barrel, "SMOOTH", factor=0.6, iterations=2)
 D.apply_all(barrel)
-D.add_modifier(barrel, "DECIMATE", ratio=0.18)
+D.add_modifier(barrel, "DECIMATE", ratio=0.07)
 D.apply_all(barrel)
 D.shade_smooth(barrel, angle=50)
 D.assign(barrel, chrome)
@@ -99,8 +99,8 @@ D.assign(ring, chrome)
 curve = bpy.data.curves.new("CordCurve", "CURVE")
 curve.dimensions = "3D"
 curve.bevel_depth = 0.11
-curve.bevel_resolution = 4
-curve.resolution_u = 24
+curve.bevel_resolution = 2
+curve.resolution_u = 12
 sp = curve.splines.new("BEZIER")
 pts = [(1.75, -0.92), (2.9, -1.75), (4.25, -1.35), (4.7, 0.05), (4.0, 1.25), (2.75, 1.4), (1.95, 0.6), (1.55, -0.45)]
 sp.bezier_points.add(len(pts) - 1)

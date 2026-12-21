@@ -77,7 +77,7 @@ hm.node_tree.links.new(vc.outputs["Color"], hm.node_tree.nodes["Principled BSDF"
 D.assign(high, hm)
 
 # Low-poly target with equirectangular UVs.
-bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=R)
+bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=R)
 low = bpy.context.active_object
 low.name = "TennisBall"
 for p in low.data.polygons:
