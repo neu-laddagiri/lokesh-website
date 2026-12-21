@@ -137,7 +137,7 @@ function ensurePatched(opts: { focus: number; size: number; samples: number }): 
   return store[KEY];
 }
 
-export function DeskSoftShadows({ focus = 0.55, size = 18, samples = 24 }: { focus?: number; size?: number; samples?: number }) {
+export function DeskSoftShadows({ focus = 0.55, size = 18, samples = 16 }: { focus?: number; size?: number; samples?: number }) {
   const get = useThree((s) => s.get);
   useEffect(() => {
     const state = ensurePatched({ focus, size, samples });

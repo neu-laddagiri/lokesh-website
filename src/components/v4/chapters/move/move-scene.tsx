@@ -5,7 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { rectSlab } from "../../desk/kit/geometry";
 import { metal, paper, printTexture } from "../../desk/kit/materials";
-import { DeskCanvas, DeskLights, cssToDesk, usePointer, useTopDownCamera } from "../../desk/kit/stage";
+import { DeskCanvas, DeskLights, cssToDesk, useCompiled, usePointer, useTopDownCamera } from "../../desk/kit/stage";
 import * as P from "./move-paint";
 
 export type MoveSlot = { cx: number; cy: number };
@@ -122,6 +122,8 @@ function World(props: MoveSceneProps) {
   const scale = useMemo(() => readLayout()?.scale ?? 19, [readLayout, size.width, size.height]); // eslint-disable-line react-hooks/exhaustive-deps
   useTopDownCamera(scale);
 
+  const compiled = useCompiled();
+  const root = useRef<THREE.Group>(null);
   const envelope = useRef<THREE.Group>(null);
   const stamp = useRef<THREE.Group>(null);
   const card = useRef<THREE.Group>(null);
@@ -181,6 +183,8 @@ function World(props: MoveSceneProps) {
   });
 
   useFrame(() => {
+    if (root.current) root.current.visible = compiled.current;
+    if (!compiled.current) return;
     let moving = false;
     if (process.env.NODE_ENV !== "production") {
       const w = window as unknown as { __mvFrames?: number };
@@ -289,6 +293,7 @@ function World(props: MoveSceneProps) {
   return (
     <>
       <DeskLights dark={dark} pointer={pointer} areaW={size.width / scale} areaH={size.height / scale} lampRest={() => pos.current.env} />
+      <group ref={root} visible={false}>
       <group
         ref={envelope}
         onPointerOver={(e) => {
@@ -332,6 +337,7 @@ function World(props: MoveSceneProps) {
         {/* Two halves back to back so each face has its own print. */}
         <mesh geometry={a.g.cardHalf} material={[a.cardFront, a.cardEdge]} castShadow receiveShadow />
         <mesh geometry={a.g.cardHalf} material={[a.cardBack, a.cardEdge]} rotation={[Math.PI, 0, 0]} castShadow receiveShadow />
+      </group>
       </group>
     </>
   );

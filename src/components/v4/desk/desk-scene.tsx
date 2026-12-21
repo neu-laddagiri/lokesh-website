@@ -9,7 +9,7 @@ import { drop, isTidy, makeBody, mess, step, tidy, type Body, type Bounds } from
 import * as P from "./paint";
 import { dividerShape, rectSlab, roundedRect, slab } from "./kit/geometry";
 import { DESK_COLORS, coatedCard, matte, metal, paper, plastic, printTexture, withFibres, withGrain } from "./kit/materials";
-import { DeskCanvas, DeskLights, cssToDesk, usePointer, useScrollProgress, useTopDownCamera } from "./kit/stage";
+import { DeskCanvas, DeskLights, cssToDesk, useCompiled, usePointer, useScrollProgress, useTopDownCamera } from "./kit/stage";
 
 export type Slot = { cx: number; cy: number; w: number; h: number };
 export type DeskLayout = {
@@ -346,6 +346,8 @@ function World(props: DeskSceneProps) {
   // 0.5 while the hero fills the screen, 1 once it has scrolled away.
   const scroll = useScrollProgress(stage);
   const exit = useRef(0);
+  // The drop starts once every material has compiled, so nothing stutters mid-fall.
+  const compiled = useCompiled();
   const groups = useRef<Partial<Record<DeskObjectId, THREE.Group | null>>>({});
   const ballRef = useRef<THREE.Group | null>(null);
   const bodies = useRef<Body[]>([]);
@@ -425,6 +427,7 @@ function World(props: DeskSceneProps) {
       const w = window as unknown as { __deskFrames?: number };
       w.__deskFrames = (w.__deskFrames ?? 0) + 1;
     }
+    if (intro && !compiled.current) return;
     // Simulate real elapsed time in small steps, so a slow device sees the same
     // motion at a lower frame rate instead of slow motion.
     let moving = false;

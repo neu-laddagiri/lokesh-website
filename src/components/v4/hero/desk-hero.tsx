@@ -27,6 +27,26 @@ const REGION_W = 30;
 
 const NAME = ["Lokesh", "Addagiri"] as const;
 
+/** True once the browser is idle after load, so the 3D never competes with first paint. */
+function useIdle() {
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    // Fetch the scene code right away; mount it a moment later.
+    void import("../desk/desk-scene");
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setIdle(true), { timeout: 900 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = window.setTimeout(() => setIdle(true), 250);
+    return () => window.clearTimeout(t);
+  }, []);
+  return idle;
+}
+
 export function DeskHero() {
   const stage = useRef<HTMLElement>(null);
   const region = useRef<HTMLDivElement>(null);
@@ -39,6 +59,7 @@ export function DeskHero() {
   const webgl = useWebGL();
   // Printing on objects waits for the real fonts.
   const fonts = useDeskFonts(stage);
+  const idle = useIdle();
 
   const readLayout = useCallback((): DeskLayout | null => {
     const st = stage.current;
@@ -201,7 +222,7 @@ export function DeskHero() {
         FIG. 00 / The desk, to scale / Drag anything
       </p>
 
-      {webgl && fonts && (
+      {webgl && fonts && idle && (
         <div className="dk-canvas-wrap">
           <DeskScene
             stage={stage}

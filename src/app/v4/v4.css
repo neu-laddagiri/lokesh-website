@@ -120,8 +120,8 @@ html.dark .dk-mat {
   display: inline-block;
   font-variation-settings: "wdth" var(--w);
   transition: font-variation-settings 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
-  animation: dk-letter 1.15s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  animation-delay: calc(var(--i) * 42ms + 200ms);
+  animation: dk-letter 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--i) * 28ms + 80ms);
 }
 
 @keyframes dk-letter {
@@ -228,6 +228,12 @@ html.dark .dk-mat {
 .dk-toggle[data-tidy="false"] .dk-toggle__label:nth-child(1) {
   opacity: 0;
   transform: translateY(8px);
+  /* Hidden for real once faded, so the button only ever "says" one label. */
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s linear 0.2s;
 }
 
 .dk-btn:focus-visible {

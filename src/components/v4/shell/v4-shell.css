@@ -288,7 +288,6 @@ html.dark .v4h__tab ~ li a:focus-visible {
     background 0.3s;
 }
 
-.v4h-lamp[data-on="true"] .v4h__lamp-track,
 .v4h-lamp[data-on="true"] .v4h-lamp__track {
   background: #2a2b2f;
 }
@@ -408,10 +407,12 @@ html.lenis.lenis-smooth {
 
 /* Footer: the sign-off. */
 .v4f {
+  --f-bg: #131313;
+  --f-fg: #efece5;
   position: relative;
   padding: calc(4 * var(--cm)) clamp(16px, calc(3.6 * var(--cm)), 72px) 22px;
-  background: var(--ink);
-  color: var(--mat);
+  background: var(--f-bg);
+  color: var(--f-fg);
   overflow: hidden;
 }
 
@@ -438,7 +439,7 @@ html.lenis.lenis-smooth {
   font: 500 11px/1 var(--font-v4-mono), monospace;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--mat) 55%, transparent);
+  color: color-mix(in srgb, var(--f-fg) 62%, transparent);
 }
 
 .v4f a,
@@ -446,7 +447,7 @@ html.lenis.lenis-smooth {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--mat);
+  color: var(--f-fg);
   font: 600 16px/1.3 var(--font-v4-display), sans-serif;
   text-decoration: none;
   cursor: pointer;
@@ -471,7 +472,7 @@ html.lenis.lenis-smooth {
 .v4f__top {
   margin-top: 12px;
   padding: 12px 18px !important;
-  border: 1.5px solid var(--mat) !important;
+  border: 1.5px solid var(--f-fg) !important;
   border-radius: 999px;
 }
 
@@ -502,15 +503,14 @@ html.lenis.lenis-smooth {
   justify-content: space-between;
   gap: 16px;
   padding-top: 16px;
-  border-top: 1px solid color-mix(in srgb, var(--mat) 18%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--f-fg) 18%, transparent);
   font: 500 11px/1.4 var(--font-v4-mono), monospace;
   letter-spacing: 0.06em;
-  color: color-mix(in srgb, var(--mat) 62%, transparent);
+  color: color-mix(in srgb, var(--f-fg) 66%, transparent);
 }
 
 html.dark .v4f {
-  background: #050506;
-  color: #efece5;
+  --f-bg: #050506;
 }
 
 @media (max-width: 900px) {

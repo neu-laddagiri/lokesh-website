@@ -32,19 +32,6 @@ function rng(seed: number) {
   };
 }
 
-function grain(g: CanvasRenderingContext2D, w: number, h: number, amount: number, seed = 7) {
-  const r = rng(seed);
-  const img = g.getImageData(0, 0, w, h);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const n = (r() - 0.5) * amount;
-    d[i] += n;
-    d[i + 1] += n;
-    d[i + 2] += n;
-  }
-  g.putImageData(img, 0, 0);
-}
-
 function barcode(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, seed: number, unit = 3) {
   const r = rng(seed);
   let cx = x;
@@ -89,7 +76,6 @@ export function paintPass(f: DeskFonts) {
   const [c, g] = make(2100, 820);
   g.fillStyle = PAPER;
   g.fillRect(0, 0, c.width, c.height);
-  grain(g, c.width, c.height, 9, 3);
 
   // Header band
   g.fillStyle = INK;
@@ -305,7 +291,6 @@ export function paintIndexCard(
   const [c, g] = make(1270, 760);
   g.fillStyle = "#fbf9f2";
   g.fillRect(0, 0, c.width, c.height);
-  grain(g, c.width, c.height, 7, 9);
   g.strokeStyle = "rgba(60,110,200,0.30)";
   g.lineWidth = 3;
   for (let y = 236; y < c.height - 20; y += 86) {

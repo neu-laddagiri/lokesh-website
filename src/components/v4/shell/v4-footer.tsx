@@ -107,7 +107,8 @@ export function V4Footer() {
           </button>
         </div>
       </div>
-      <p ref={nameRef} className="v4f__name" aria-label="Lokesh Addagiri">
+      <p ref={nameRef} className="v4f__name">
+        <span className="sr-only">Lokesh Addagiri</span>
         {Array.from("LOKESH ADDAGIRI").map((ch, i) =>
           ch === " " ? (
             <span key={i} className="v4f__gap" aria-hidden="true" />

@@ -75,6 +75,40 @@ export function cssToDesk(px: number, py: number, width: number, height: number,
 }
 
 /**
+ * Compile every material in the scene off the main thread (KHR_parallel_shader_compile)
+ * before the scene first shows. Hidden objects are briefly made visible so their
+ * materials are included; three gathers them synchronously, so no frame sees them.
+ * Returns a ref that turns true once compiled.
+ */
+export function useCompiled() {
+  const get = useThree((s) => s.get);
+  const ready = useRef(false);
+  useEffect(() => {
+    const { gl, scene, camera } = get();
+    const shown: THREE.Object3D[] = [];
+    scene.traverse((o) => {
+      if (!o.visible) {
+        o.visible = true;
+        shown.push(o);
+      }
+    });
+    const pending = gl.compileAsync(scene, camera);
+    for (const o of shown) o.visible = false;
+    let live = true;
+    const done = () => {
+      if (!live) return;
+      ready.current = true;
+      get().invalidate();
+    };
+    pending.then(done, done);
+    return () => {
+      live = false;
+    };
+  }, [get]);
+  return ready;
+}
+
+/**
  * Scroll progress of an element through the viewport: 0 when its top meets
  * the bottom of the screen, 1 when its bottom meets the top. Pinned sections
  * usually map a sub-range of this. Kept in a ref; requests a frame on change.
@@ -266,6 +300,8 @@ export function DeskCanvas({
         // Matched so white paper on the desk reads as bright as the HTML mat under it.
         gl.toneMappingExposure = 1.24;
         gl.setClearColor(0x000000, 0);
+        // Reading compile status right after each compile stalls the main thread.
+        gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
       }}
     >
       <DeskSoftShadows />

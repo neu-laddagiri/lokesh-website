@@ -97,7 +97,7 @@ function LampSwitch() {
       data-on={isDark}
       onClick={toggle}
       disabled={!mounted}
-      aria-label={isDark ? "Turn the lights on (light theme)" : "Turn the lights off (dark theme)"}
+      aria-label={isDark ? "Lamp: turn the lights on (light theme)" : "Day: turn the lights off (dark theme)"}
       title={isDark ? "Lights on" : "Lights off"}
     >
       <span className="v4h-lamp__track" aria-hidden="true">
@@ -174,12 +174,13 @@ export function V4Header() {
       <header className="v4h" data-menu={menuOpen}>
         <div className="v4h__bar">
           <div className="v4h__left">
-            <Link href="/" className="v4h__mark" aria-label="Lokesh Addagiri, home">
+            <Link href="/" className="v4h__mark">
               <span className="v4h__card" aria-hidden="true">
                 <span className="v4h__card-face">LA</span>
                 <span className="v4h__card-back" />
               </span>
               <span className="v4h__name">Lokesh Addagiri</span>
+              <span className="sr-only"> (home)</span>
             </Link>
             <span className="v4h__section" aria-live="polite">
               <span key={section ?? "none"} className="v4h__section-roll">
@@ -232,9 +233,10 @@ export function V4Header() {
               <span aria-hidden="true">⌕</span>
               <kbd>/</kbd>
             </button>
-            <span className="v4h__clock" aria-label={now ? `${now} in Boston` : undefined}>
+            <span className="v4h__clock">
               <span className="v4h__dot" aria-hidden="true" />
-              {now ? `${now} BOS` : "BOSTON"}
+              <span aria-hidden="true">{now ? `${now} BOS` : "BOSTON"}</span>
+              <span className="sr-only">{now ? `${now} in Boston` : "Boston, Eastern Time"}</span>
             </span>
             <LampSwitch />
             <button
