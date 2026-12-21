@@ -123,6 +123,7 @@ export function V4Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [tab, setTab] = useState<{ left: number; width: number } | null>(null);
   const navRef = useRef<HTMLUListElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
   const active = NAV.find((n) => n.match?.(pathname))?.label ?? null;
 
   // Ctrl or Cmd + K, or "/", opens search; Escape closes the menu.
@@ -144,15 +145,27 @@ export function V4Header() {
     return () => removeEventListener("keydown", onKey);
   }, []);
 
-  // Scroll state for the bar's backdrop and progress line.
+  // Scroll state for the bar's backdrop, and the progress line where CSS can't
+  // drive it from the scroll itself. Writing the line's value on <html> every
+  // frame restyled the whole page and forced a layout per frame; it now lives on
+  // the line, and the backdrop attribute only changes when it flips.
   useEffect(() => {
     const root = document.documentElement;
+    const scripted = !CSS.supports("animation-timeline: scroll()");
     let raf = 0;
+    let scrolled: boolean | null = null;
     const read = () => {
       raf = 0;
-      const max = root.scrollHeight - innerHeight;
-      root.style.setProperty("--v4-progress", String(max > 0 ? scrollY / max : 0));
-      root.toggleAttribute("data-v4-scrolled", scrollY > 24);
+      const now = scrollY > 24;
+      if (now !== scrolled) {
+        scrolled = now;
+        root.toggleAttribute("data-v4-scrolled", now);
+      }
+      const line = progressRef.current;
+      if (scripted && line) {
+        const max = root.scrollHeight - innerHeight;
+        line.style.setProperty("--v4-progress", String(max > 0 ? scrollY / max : 0));
+      }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(read);
@@ -254,7 +267,7 @@ export function V4Header() {
             </button>
           </div>
         </div>
-        <div className="v4h__progress" aria-hidden="true" />
+        <div ref={progressRef} className="v4h__progress" aria-hidden="true" />
       </header>
 
       <div id="v4h-sheet" className="v4h-sheet" data-open={menuOpen} hidden={!menuOpen}>

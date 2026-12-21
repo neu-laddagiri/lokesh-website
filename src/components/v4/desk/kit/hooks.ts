@@ -35,23 +35,38 @@ export function useDarkTheme() {
   );
 }
 
+/*
+ * WebGL2 is assumed to work wherever the browser has the API. Probing with a
+ * throwaway context was the page's first, and by far most expensive, context
+ * (about 300 ms of main thread during hydration), and it was thrown away. The
+ * real canvas finds out instead: if it can't get a context it calls
+ * markWebGLFailed(), and every chapter switches to its fallback.
+ */
 let webglCache: boolean | null = null;
+const webglListeners = new Set<() => void>();
+
 function hasWebGL() {
-  if (webglCache === null) {
-    try {
-      webglCache = Boolean(document.createElement("canvas").getContext("webgl2"));
-    } catch {
-      webglCache = false;
-    }
-  }
+  if (webglCache === null) webglCache = typeof WebGL2RenderingContext !== "undefined";
   return webglCache;
+}
+
+/** A canvas could not get a WebGL context after all: every chapter falls back. */
+export function markWebGLFailed() {
+  if (webglCache === false) return;
+  webglCache = false;
+  for (const listener of webglListeners) listener();
 }
 
 /** WebGL2 available? null during server render. */
 export function useWebGL(): boolean | null {
   return useSyncExternalStore(
-    () => () => {},
-    () => hasWebGL(),
+    (onChange) => {
+      webglListeners.add(onChange);
+      return () => {
+        webglListeners.delete(onChange);
+      };
+    },
+    hasWebGL,
     () => null,
   );
 }

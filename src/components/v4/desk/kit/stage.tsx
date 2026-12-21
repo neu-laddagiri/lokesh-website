@@ -5,6 +5,7 @@ import { Canvas, invalidate as invalidateAll, useFrame, useThree } from "@react-
 import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 import { DeskSoftShadows } from "./soft-shadows";
 import { detailTexturesReady } from "./materials";
+import { markWebGLFailed } from "./hooks";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 
 export { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "./hooks";
@@ -277,6 +278,21 @@ export function DeskLights({
 }
 
 /**
+ * Holds every frame until the scene's materials have compiled off the main
+ * thread (useCompiled), then renders as R3F would. Without it, a chapter's
+ * first frame compiled its shaders synchronously: up to ~100 ms of jank as
+ * each chapter scrolled in. A positive priority hands rendering to this
+ * callback; the scenes' own frame callbacks still run first, every frame.
+ */
+function CompileGate() {
+  const ready = useCompiled();
+  useFrame(({ gl, scene, camera }) => {
+    if (ready.current) gl.render(scene, camera);
+  }, 1);
+  return null;
+}
+
+/**
  * The canvas every desk scene renders into: transparent, on-demand, soft
  * shadows, Neutral tone mapping. Events come from `stage` (usually the
  * section), so HTML under the canvas stays clickable.
@@ -296,7 +312,15 @@ export function DeskCanvas({
       shadows
       frameloop="demand"
       dpr={[1, 1.75]}
-      gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
+      gl={(defaults) => {
+        try {
+          return new THREE.WebGLRenderer({ ...defaults, alpha: true, antialias: true, powerPreference: "high-performance" });
+        } catch (error) {
+          // No context after all (a blocklisted GPU, WebGL switched off): every chapter falls back.
+          markWebGLFailed();
+          throw error;
+        }
+      }}
       eventSource={stage as RefObject<HTMLElement>}
       onCreated={({ gl, setEvents }) => {
         // Map the pointer against where the canvas is on screen right now, so
@@ -318,6 +342,7 @@ export function DeskCanvas({
     >
       <DeskSoftShadows />
       {children}
+      <CompileGate />
     </Canvas>
   );
 }

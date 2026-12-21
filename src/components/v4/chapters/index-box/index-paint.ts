@@ -1,3 +1,4 @@
+import { fitText } from "../../desk/kit/text-fit";
 import type { DeskFonts } from "../../desk/paint";
 import { CARD, GUIDE, type IxCourse, type IxTerm } from "./index-data";
 
@@ -48,13 +49,7 @@ function fitFont(
   maxW: number,
   stretch: CanvasFontStretch = "normal",
 ) {
-  let px = start;
-  setFont(g, weight, px, family, stretch);
-  while (g.measureText(text).width > maxW && px > 8) {
-    px -= 1;
-    setFont(g, weight, px, family, stretch);
-  }
-  return px;
+  return fitText(g, text, (px) => setFont(g, weight, px, family, stretch), start, maxW, 1);
 }
 
 function spaced(g: CanvasRenderingContext2D, text: string, x: number, y: number, tracking: number) {

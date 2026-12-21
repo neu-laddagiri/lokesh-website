@@ -6,6 +6,7 @@
  * Everything printed is either true (from the site's data) or plainly
  * decorative (barcodes, rules, perforations).
  */
+import { fitText } from "./kit/text-fit";
 
 export type DeskFonts = { display: string; mono: string };
 
@@ -62,13 +63,7 @@ function spacedWidth(g: CanvasRenderingContext2D, text: string, tracking: number
 
 /** Shrink a font until text fits a width. */
 function fit(g: CanvasRenderingContext2D, text: string, font: (px: number) => string, start: number, maxW: number) {
-  let px = start;
-  g.font = font(px);
-  while (g.measureText(text).width > maxW && px > 8) {
-    px -= 2;
-    g.font = font(px);
-  }
-  return px;
+  return fitText(g, text, (px) => (g.font = font(px)), start, maxW);
 }
 
 /** 21 x 8.2 cm boarding pass, 100 px per cm. */

@@ -5,6 +5,7 @@
  * rest is plainly decorative (rules, hatching, a compass, the play sketch).
  * No three.js here.
  */
+import { fitText } from "../../desk/kit/text-fit";
 
 import { BAND, BAND_RECT, DETAIL, MAP_RECT, MARKS, SHEET, project, toDetail, type Mark, type Pt } from "./field-geo";
 import { LAND_AEGEAN, LAND_MAIN } from "./field-land";
@@ -62,13 +63,7 @@ function spacedWidth(g: CanvasRenderingContext2D, text: string, tracking: number
 
 /** Shrink a font until the text fits a width. */
 function fit(g: CanvasRenderingContext2D, text: string, font: (px: number) => string, start: number, maxW: number) {
-  let px = start;
-  g.font = font(px);
-  while (g.measureText(text).width > maxW && px > 8) {
-    px -= 2;
-    g.font = font(px);
-  }
-  return px;
+  return fitText(g, text, (px) => (g.font = font(px)), start, maxW);
 }
 
 /* ---------- the yellow card's back, 8 x 11 cm at 100 px per cm ---------- */

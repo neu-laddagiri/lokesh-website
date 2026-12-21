@@ -8,6 +8,7 @@
  * borders, barcodes, perforations, weave. The tickets carry no company,
  * role, or number, because the site has none of that per application.
  */
+import { fitText } from "../../desk/kit/text-fit";
 
 import type { Role, Step } from "./badge-data";
 
@@ -84,13 +85,7 @@ function condensed(g: CanvasRenderingContext2D, on: boolean) {
 
 /** Shrink a font until text fits a width. */
 function fit(g: CanvasRenderingContext2D, text: string, font: (px: number) => string, start: number, maxW: number) {
-  let px = start;
-  g.font = font(px);
-  while (g.measureText(text).width > maxW && px > 8) {
-    px -= 2;
-    g.font = font(px);
-  }
-  return px;
+  return fitText(g, text, (px) => (g.font = font(px)), start, maxW);
 }
 
 /** Word-wrap into at most `maxLines` lines; returns the lines. */
