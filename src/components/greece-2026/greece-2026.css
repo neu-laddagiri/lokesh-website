@@ -19,12 +19,78 @@
  * fold instead and the rail is a short scroll away.
  */
 .gr-hero {
+  /* Paper in the light theme; the night globe's own black in the dark one. */
+  --gr-bg: var(--paper);
   height: calc(100svh - var(--gr-header-h, 64px));
   min-height: 720px;
+  background: var(--gr-bg);
+}
+.dark .gr-hero {
+  --gr-bg: #02040a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark) .gr-hero {
+    --gr-bg: #02040a;
+  }
 }
 @media (min-width: 1024px) {
   .gr-hero {
     min-height: 800px;
+  }
+}
+
+/* Legibility scrims, from the hero's own background. */
+.gr-scrim--top {
+  background: linear-gradient(
+    to bottom,
+    var(--gr-bg),
+    color-mix(in oklab, var(--gr-bg) 70%, transparent),
+    transparent
+  );
+}
+.gr-scrim--bottom {
+  background: linear-gradient(
+    to top,
+    var(--gr-bg),
+    color-mix(in oklab, var(--gr-bg) 78%, transparent),
+    transparent
+  );
+}
+/* Night only: darkens the globe's edges. */
+.gr-vignette {
+  display: none;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.52) 0%, transparent 30%, transparent 74%, rgb(0 0 0 / 0.36) 100%),
+    linear-gradient(180deg, rgb(0 0 0 / 0.36) 0%, transparent 26%, transparent 70%, rgb(0 0 0 / 0.34) 100%);
+}
+.dark .gr-vignette {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark) .gr-vignette {
+    display: block;
+  }
+}
+
+/*
+ * The itinerary rail: its first card starts on the content column's edge,
+ * and cards fade out at the screen edges instead of being cut.
+ */
+.gr-rail {
+  --gr-edge: max(20px, calc((100% - 1104px) / 2));
+  padding-inline: var(--gr-edge);
+  scroll-padding-inline: var(--gr-edge);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 min(64px, var(--gr-edge)), #000 calc(100% - min(64px, var(--gr-edge))), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 min(64px, var(--gr-edge)), #000 calc(100% - min(64px, var(--gr-edge))), transparent);
+}
+@media (min-width: 640px) {
+  .gr-rail {
+    --gr-edge: max(32px, calc((100% - 1104px) / 2));
+  }
+}
+@media (min-width: 1024px) {
+  .gr-rail {
+    --gr-edge: max(48px, calc((100% - 1104px) / 2));
   }
 }
 

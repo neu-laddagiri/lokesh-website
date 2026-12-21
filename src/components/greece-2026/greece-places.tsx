@@ -5,7 +5,7 @@ import { GreeceSectionHead } from "./section-label";
 export function GreecePlaces() {
   return (
     <section id="places" className="wrap section-pad scroll-mt-24" aria-labelledby="places-title">
-      <GreeceSectionHead id="places-title" title="Where the time actually went" />
+      <GreeceSectionHead id="places-title" title="Places worth the trip" />
 
       <ul className="gr-places">
         {greecePlaces.map((place) => (

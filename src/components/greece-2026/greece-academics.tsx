@@ -53,7 +53,7 @@ export function GreeceAcademics() {
               {course.topics.join(", ")}
             </p>
             <Link href={course.href} transitionTypes={["nav-forward"]} className="gr-link">
-              Syllabus and graded work<span className="sr-only">, {course.neuTitle}</span>
+              Syllabus and graded work<span className="sr-only">, {course.neuCode} {course.neuTitle}</span>
             </Link>
           </li>
         ))}
