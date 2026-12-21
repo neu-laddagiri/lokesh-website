@@ -54,13 +54,14 @@ export function useBadgeKit(fonts: P.Fonts) {
       stamped: [0, 1, 2].map((i) =>
         withFibres(paper(tex(P.paintSlipStamped(fonts, FIRST_YEAR, i + 1))), P.SLIP_W, P.SLIP_H, 0.5),
       ),
-      // Powder-coated steel: graphite walls, a lighter flocked floor so an empty tray reads as a tray.
+      // Brushed aluminium walls around a dark flocked floor: the light rim is what makes each
+      // tray read as a tray from above, empty or full.
       trayWall: new THREE.MeshPhysicalMaterial({
-        color: "#323337",
-        roughness: 0.46,
-        metalness: 0.35,
-        clearcoat: 0.35,
-        clearcoatRoughness: 0.3,
+        color: "#b4b7bd",
+        roughness: 0.34,
+        metalness: 0.8,
+        clearcoat: 0.2,
+        clearcoatRoughness: 0.35,
       }),
       trayFloor: matte("#45464b", 0.95),
       badgeFace: new THREE.MeshPhysicalMaterial({
