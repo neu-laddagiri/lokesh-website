@@ -1,3 +1,4 @@
+import { CardEdgeShots } from "./app-shots";
 import { CfpbBanks, CfpbProducts, SeasonPipeline, SecFit, SecVariance } from "./exhibits-analysis";
 import { PrivacyFlow, SourceOfTruth } from "./exhibits-apps";
 import { RifflectFunnel, RifflectStability, ShmsGantt, ShmsRisks } from "./exhibits-plans";
@@ -28,7 +29,12 @@ export function CaseExhibits({ id }: { id: string }) {
         </>
       );
     case "cardedge":
-      return <MonteCarlo variant="full" />;
+      return (
+        <>
+          <CardEdgeShots />
+          <MonteCarlo variant="full" />
+        </>
+      );
     case "ig-wrapped":
       return <PrivacyFlow />;
     case "nfl-salary":

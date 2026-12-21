@@ -2032,3 +2032,28 @@
   color: var(--graphite);
   text-align: center;
 }
+
+/* ---------- App screenshots (CardEdge case page) ---------- */
+
+.pj-shots {
+  display: flex;
+  gap: 24px;
+  margin-top: 20px;
+}
+.pj-shot {
+  display: block;
+  flex: 0 1 280px;
+  min-width: 0;
+  width: 280px;
+  max-width: calc(50% - 12px);
+  height: auto;
+  border: 1px solid var(--rule);
+}
+@media (max-width: 640px) {
+  .pj-shots {
+    gap: 12px;
+  }
+  .pj-shot {
+    max-width: calc(50% - 6px);
+  }
+}
