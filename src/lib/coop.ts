@@ -57,6 +57,9 @@ export const COOP = {
   heading: `I'm joining ${coop.company} this spring`,
   placeAndDates: `${city}, ${coopDates}`,
   dates: coopDates,
+  /** ISO dates ("2027-01-06"), for the card's live countdown. */
+  startDate: coop.start,
+  endDate: coop.end,
   /** For the hero pill and Experience: "Incoming Technology Services Group Co-op at Verisk". */
   incoming: `Incoming ${coop.title} at ${coop.company}`,
   /** Experience-list period, in the site's "Jan to Jun 2027" style. */
@@ -182,9 +185,6 @@ const PHONE_ORBIT_FILES = ["khoury.png", "dmsb.png", "informs.png", "fbc.jpg", "
 export const PHONE_ORBIT_LOGOS: readonly CoopLogo[] = PHONE_ORBIT_FILES.flatMap((file) =>
   ORBIT_LOGOS.filter((entry) => entry.file === file),
 );
-
-/** sessionStorage key from the spec. */
-export const INTRO_SEEN_KEY = "coopIntroSeen";
 
 /** Cheap guards so an edit to the data file cannot quietly put wrong numbers on screen. */
 if (process.env.NODE_ENV !== "production") {

@@ -1,3 +1,4 @@
+import { DOTS } from "@/lib/coop";
 import { academicSemesters } from "@/lib/coursework-archive";
 import { COURSE_ROWS } from "@/lib/lab/course-rows";
 import { PROFILE_LINKS } from "@/lib/profile-links";
@@ -14,7 +15,7 @@ export type SearchItem = {
   hint?: string;
   href?: string;
   external?: boolean;
-  action?: "copy-email" | "toggle-theme" | "toggle-skim";
+  action?: "copy-email" | "toggle-theme" | "toggle-skim" | "play-coop-intro";
   keywords?: string;
 };
 
@@ -89,6 +90,7 @@ const actions: SearchItem[] = [
   { id: "a-copy", title: "Copy my email address", group: "Actions", action: "copy-email", hint: EMAIL },
   { id: "a-theme", title: "Switch light or dark theme", group: "Actions", action: "toggle-theme", keywords: "dark mode light mode" },
   { id: "a-skim", title: "Skim the home page in 30 seconds", group: "Actions", action: "toggle-skim", hint: "Headlines and numbers only", keywords: "tldr summary quick recruiter" },
+  { id: "a-coop", title: "Play: how I landed the Verisk co-op", group: "Actions", action: "play-coop-intro", hint: `From ${DOTS.total} co-op applications to one yes`, keywords: "intro animation story watch replay internship offer" },
 ];
 
 export const SEARCH_ITEMS: readonly SearchItem[] = [

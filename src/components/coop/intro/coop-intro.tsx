@@ -13,10 +13,12 @@ import {
   TIMELINE,
   type CoopLogo,
 } from "@/lib/coop";
+import "../coop.css";
+import { alpha, readPalette } from "../palette";
 import { lockScroll } from "../scroll-lock";
 import { OFFICE, ORIGIN, cameraAt, loadIntroMap, routeLngLat, zooms, type Camera, type IntroMap } from "./coop-map";
-import { drawField, layoutDots, makeGlowSprite, type FieldLayout } from "./dots";
-import { Journey, loadLogoImages, type LogoImages, type Point, type Rect } from "./journey";
+import { drawField, layoutDots, makeFieldRamp, type FieldLayout } from "./dots";
+import { Journey, loadLogoImages, type JourneyColors, type LogoImages, type Point, type Rect } from "./journey";
 import { ATLANTIC_ATHENS, ATLANTIC_BOSTON, MapFallback, arcPoint, atlanticToScreen } from "./map-fallback";
 import {
   TIMINGS,
@@ -24,7 +26,6 @@ import {
   easeInCubic,
   easeInOutCubic,
   easeInOutSine,
-  easeOutBack,
   easeOutCubic,
   lerp,
   progress,
@@ -47,8 +48,8 @@ type Props = {
 
 const TITLE = "Fall 2026. One co-op search.";
 const YES = CARD_STATS.find((stat) => stat.label === "yes");
-/** The card's map panel is rounded at 20 px; the shrinking map matches it. */
-const SLOT_RADIUS = 20;
+/** The card's map is rounded at 4 px inside its panel; the shrinking map matches it. */
+const SLOT_RADIUS = 4;
 /** If the panel's map never reports in, the intro still lets go. */
 const MAX_WAIT_S = 1.8;
 const END_FADE_S = 0.32;
@@ -117,11 +118,11 @@ function LogoBadge({ logo, size }: { logo: CoopLogo; size: number }) {
   return (
     <div
       data-logo
-      className="absolute top-0 left-0 flex items-center justify-center overflow-hidden rounded-[30%] bg-white shadow-[0_10px_28px_-10px_rgba(0,0,0,0.9)] ring-1 ring-white/20 will-change-transform"
+      className="absolute top-0 left-0 flex items-center justify-center overflow-hidden rounded-[28%] bg-white ring-1 ring-rule will-change-transform"
       style={{ width: failed ? "auto" : size, height: size, opacity: 0, padding: failed ? "0 12px" : 0 }}
     >
       {failed ? (
-        <span className="max-w-[150px] truncate text-[11px] font-semibold tracking-[-0.01em] text-neutral-800">
+        <span className="max-w-[150px] truncate text-[12px] font-bold text-[#16191d]">
           {logo.name.split(",")[0]}
         </span>
       ) : (
@@ -160,6 +161,8 @@ function slotRect(selector: string): Rect | null {
 export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSkip, onEnd }: Props) {
   const [variant] = useState<Variant>(() => (window.innerWidth < 640 ? "phone" : "desktop"));
   const [qa] = useState(readQa);
+  /** The page's theme when the intro starts: the page sits inert underneath, so it cannot change mid-way. */
+  const [palette] = useState(readPalette);
   const [mapMode, setMapMode] = useState<"pending" | "map" | "fallback">("pending");
   const rootRef = useRef<HTMLDivElement>(null);
   const skipRef = useRef<HTMLButtonElement>(null);
@@ -200,8 +203,14 @@ export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSki
     const one = <E extends Element>(selector: string) => root.querySelector<E>(selector) ?? undefined;
 
     const dots = layoutDots();
-    const sprite = makeGlowSprite();
+    const ramp = makeFieldRamp(palette);
     const journey = new Journey();
+    const colors: JourneyColors = {
+      ink: palette.ink,
+      estimate: palette.estimate,
+      ribbonEdge: palette.dark ? null : alpha(palette.ink, 0.3),
+      plateEdge: palette.rule,
+    };
     let images: LogoImages | null = null;
     void loadLogoImages()
       .then((loaded) => {
@@ -226,9 +235,11 @@ export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSki
     const pin = one<HTMLElement>("[data-pin]");
     const ring = one<HTMLElement>("[data-ring]");
     const officeLabel = one<HTMLElement>("[data-office-label]");
+    const captions = one<HTMLElement>("[data-captions]");
     const caption1 = one<HTMLElement>("[data-caption='1']");
     const caption2 = one<HTMLElement>("[data-caption='2']");
     const skip = one<HTMLElement>("[data-skip]");
+    const progressBar = one<HTMLElement>("[data-progress]");
 
     let layout = computeLayout(variant, window.innerWidth, window.innerHeight);
     let dpr = 1;
@@ -263,6 +274,7 @@ export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSki
           mode = "fallback";
           setMapMode("fallback");
         },
+        palette,
         allowSoftware: qa.forceMap,
       });
     };
@@ -305,9 +317,14 @@ export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSki
       const ending = endFadeAt === null ? 0 : clamp01((t - endFadeAt) / END_FADE_S);
 
       root.style.opacity = String(easeOutCubic(progress(t, T.mountIn)));
-      // After the landing the intro's own background is gone: the card shows around the shrinking map.
-      root.style.backgroundColor = t >= T.landing ? "transparent" : "#02040a";
+      // After the landing the intro's own paper is gone: the card shows around the shrinking map.
+      root.style.backgroundColor = t >= T.landing ? "transparent" : "var(--paper)";
       if (title) title.style.opacity = String(window01(t, T.title.in, T.title.out));
+      // Where the story is, as a hairline across the top: it fills until the card lands.
+      if (progressBar) {
+        progressBar.style.transform = `scaleX(${clamp01(t / T.landing)})`;
+        progressBar.style.opacity = String(1 - progress(t, [T.landing, T.landing + 0.3]));
+      }
 
       // Logos fly in, orbit, tighten as the search narrows, then fold into the center.
       const spin = 0.11 * Math.max(0, t - T.logosIn[0]);
@@ -408,6 +425,7 @@ export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSki
           route,
           images,
           slot: t >= T.landing ? slotRect("[data-coop-slot='logo']") : null,
+          colors,
         },
         dpr,
       );
@@ -429,7 +447,7 @@ export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSki
         yesY = story.dot.y;
         yesFade = 1 - story.dotAlpha;
       }
-      drawField(ctx, dots, field, t, T, sprite, { x: yesX, y: yesY, fade: yesFade });
+      drawField(ctx, dots, field, t, T, ramp, { x: yesX, y: yesY, fade: yesFade });
 
       // The search in numbers. The first counter rolls with the dots.
       counterEls.forEach((el, i) => {
@@ -469,7 +487,7 @@ export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSki
       const pinAt = office ?? { x: cx, y: cy };
       if (pin) {
         pin.style.opacity = String(clamp01(pinP * 3) * leave);
-        pin.style.transform = `translate3d(${pinAt.x - size.pinW / 2}px, ${pinAt.y - size.pinH + lerp(-70, 0, easeOutBack(pinP))}px, 0) scale(${lerp(1, 0.86, handing)})`;
+        pin.style.transform = `translate3d(${pinAt.x - size.pinW / 2}px, ${pinAt.y - size.pinH + lerp(-70, 0, easeOutCubic(pinP))}px, 0) scale(${lerp(1, 0.86, handing)})`;
       }
       if (ring) {
         const r = progress(t, [T.pin[1] - 0.05, T.pin[1] + 0.9]);
@@ -481,11 +499,12 @@ export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSki
         officeLabel.style.transform = `translate3d(-50%, 0, 0) translate3d(${pinAt.x}px, ${pinAt.y + 14}px, 0)`;
       }
 
-      // Two captions, one sentence across the trip.
+      // Two captions, one sentence across the trip, on a paper caption panel.
       const away = 1 - progress(t, [T.landing, T.landing + 0.4]);
+      if (captions) captions.style.opacity = String(easeOutCubic(progress(t, [T.caption1[0] - 0.15, T.caption1[0] + 0.2])) * away);
       if (caption1) {
         const shown = easeOutCubic(progress(t, T.caption1));
-        caption1.style.opacity = String(shown * lerp(1, 0.5, progress(t, T.caption2)) * away);
+        caption1.style.opacity = String(shown * lerp(1, 0.62, progress(t, T.caption2)) * away);
         caption1.style.clipPath = `inset(-20% ${(1 - shown) * 100}% -20% 0)`;
       }
       if (caption2) {
@@ -547,7 +566,7 @@ export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSki
       window.removeEventListener("resize", onResize);
       stopMap?.();
     };
-  }, [variant, qa, T, size, onLanding, onLogoLanded, onEnd]);
+  }, [variant, qa, palette, T, size, onLanding, onLogoLanded, onEnd]);
 
   return (
     <div
@@ -556,8 +575,8 @@ export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSki
       aria-modal={cardOpen ? undefined : true}
       aria-label={cardOpen ? undefined : "Co-op announcement"}
       aria-hidden={cardOpen || undefined}
-      className={`fixed inset-0 z-[120] overflow-hidden text-white ${cardOpen ? "pointer-events-none" : ""}`}
-      style={{ opacity: 0, backgroundColor: "#02040a" }}
+      className={`fixed inset-0 z-[120] overflow-hidden text-ink ${cardOpen ? "pointer-events-none" : ""}`}
+      style={{ opacity: 0, backgroundColor: "var(--paper)" }}
     >
       <p className="sr-only">
         An animated intro about my fall 2026 co-op search is playing. Skip intro goes straight to the
@@ -566,7 +585,7 @@ export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSki
 
       <div aria-hidden className="absolute inset-0">
         {/* MapLibre sets position: relative on its container, so it gets its own inner host. */}
-        <div data-map className="absolute inset-0" style={{ opacity: 0 }}>
+        <div data-map className="coop-map absolute inset-0" style={{ opacity: 0 }}>
           <div data-map-host className="h-full w-full" />
         </div>
         <div data-fallback-wrap className="absolute inset-0" style={{ opacity: 0 }}>
@@ -581,7 +600,7 @@ export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSki
 
         <p
           data-title
-          className="absolute inset-x-0 top-1/2 -translate-y-1/2 px-6 text-center text-[clamp(1.75rem,4.6vw,3.25rem)] leading-[1.1] font-semibold tracking-[-0.04em]"
+          className="absolute inset-x-0 top-1/2 -translate-y-1/2 px-6 text-center text-[clamp(2rem,1rem+3.6vw,3.75rem)] leading-[1.05] font-bold tracking-[-0.025em] text-balance"
           style={{ opacity: 0 }}
         >
           {TITLE}
@@ -590,10 +609,10 @@ export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSki
         <div className="absolute inset-x-0 bottom-[max(4vh,20px)] mx-auto grid max-w-[1100px] grid-cols-3 gap-x-4 gap-y-4 px-5 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-10">
           {SEARCH_COUNTERS.map((stat) => (
             <div key={stat.label} data-counter className="text-center sm:min-w-[120px]" style={{ opacity: 0 }}>
-              <p className="text-[clamp(1.4rem,3vw,2.15rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+              <p className="tnum text-[clamp(1.5rem,3vw,2.25rem)] leading-none font-bold tracking-[-0.02em]">
                 <span data-counter-value>{stat.kind === "date" ? (variant === "phone" ? stat.short : stat.value) : "0"}</span>
               </p>
-              <p className="mt-1.5 text-[clamp(11px,1.2vw,13px)] leading-snug text-white/65">{stat.label}</p>
+              <p className="mt-1.5 text-[clamp(12px,1.2vw,14px)] leading-snug text-graphite">{stat.label}</p>
             </div>
           ))}
         </div>
@@ -601,57 +620,69 @@ export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSki
         <div className="absolute inset-x-0 bottom-[max(5vh,24px)] flex justify-center gap-10 px-5 sm:gap-16">
           <div data-funnel="dim" className="text-center sm:flex sm:items-center sm:gap-3 sm:text-left" style={{ opacity: 0 }}>
             <p className="flex items-center justify-center gap-2.5 sm:contents">
-              <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-              <span data-funnel-value="dim" className="text-[clamp(1.4rem,3vw,2.15rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums">0</span>
+              <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
+              <span data-funnel-value="dim" className="tnum text-[clamp(1.5rem,3vw,2.25rem)] leading-none font-bold tracking-[-0.02em]">0</span>
             </p>
-            <p className="mt-1.5 text-[clamp(12px,1.3vw,14px)] text-white/65 sm:mt-0">{FUNNEL.dimmed.label}</p>
+            <p className="mt-1.5 text-[clamp(12px,1.3vw,15px)] text-graphite sm:mt-0">{FUNNEL.dimmed.label}</p>
           </div>
           <div data-funnel="glow" className="text-center sm:flex sm:items-center sm:gap-3 sm:text-left" style={{ opacity: 0 }}>
             <p className="flex items-center justify-center gap-2.5 sm:contents">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#9ccbff] shadow-[0_0_12px_3px_rgba(41,151,255,0.7)]" />
-              <span data-funnel-value="glow" className="text-[clamp(1.4rem,3vw,2.15rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums">0</span>
+              <span className="h-2.5 w-2.5 rounded-full bg-estimate outline-1 outline-offset-2 outline-estimate outline-solid" />
+              <span data-funnel-value="glow" className="tnum text-[clamp(1.5rem,3vw,2.25rem)] leading-none font-bold tracking-[-0.02em]">0</span>
             </p>
-            <p className="mt-1.5 text-[clamp(12px,1.3vw,14px)] text-white/65 sm:mt-0">{FUNNEL.glowing.label}</p>
+            <p className="mt-1.5 text-[clamp(12px,1.3vw,15px)] text-graphite sm:mt-0">{FUNNEL.glowing.label}</p>
           </div>
         </div>
 
         <div data-timeline className="absolute top-0 left-0" style={{ opacity: 0 }}>
-          <p data-yes-label className="absolute top-0 left-6 -translate-y-1/2 text-[17px] font-semibold tracking-[-0.02em] whitespace-nowrap" style={{ opacity: 0 }}>
+          <p data-yes-label className="absolute top-0 left-6 -translate-y-1/2 text-[18px] font-bold whitespace-nowrap" style={{ opacity: 0 }}>
             {YES ? `${YES.value} ${YES.label}` : ""}
           </p>
-          <span data-timeline-line className="absolute top-3 left-0 h-[calc(100%+4px)] w-px origin-top -translate-x-1/2 bg-white/25" style={{ transform: "scaleY(0)" }} />
+          <span data-timeline-line className="absolute top-3 left-0 h-[calc(100%+4px)] w-px origin-top -translate-x-1/2 bg-rule-strong" style={{ transform: "scaleY(0)" }} />
           <ol className="relative mt-9 w-[min(440px,calc(100vw-64px))] space-y-3 pl-6">
             {TIMELINE.map((step, i) => (
-              <li key={`${step.iso}-${step.label}`} data-timeline-row className="relative flex gap-3 text-[14px] leading-[1.45]" style={{ opacity: 0 }}>
+              <li key={`${step.iso}-${step.label}`} data-timeline-row className="relative flex gap-3 text-[15px] leading-[1.45]" style={{ opacity: 0 }}>
                 <span
                   className={`absolute top-[7px] -left-6 h-2 w-2 -translate-x-1/2 rounded-full ${
-                    i === TIMELINE.length - 1 ? "bg-[#9ccbff] shadow-[0_0_10px_2px_rgba(41,151,255,0.75)]" : "bg-white/70"
+                    i === TIMELINE.length - 1 ? "bg-estimate" : "bg-ink"
                   }`}
                 />
-                <span className="w-12 shrink-0 font-medium tabular-nums">{step.date}</span>
-                <span className="text-white/75">{step.label}</span>
+                <span className="tnum w-14 shrink-0 font-bold">{step.date}</span>
+                <span className="text-ink-2">{step.label}</span>
               </li>
             ))}
           </ol>
         </div>
 
-        <span data-ring className="absolute top-0 left-0 h-10 w-10 rounded-full border-2 border-[#2997ff]" style={{ opacity: 0 }} />
+        <span data-ring className="absolute top-0 left-0 h-10 w-10 rounded-full border-2 border-estimate" style={{ opacity: 0 }} />
         <svg data-pin className="absolute top-0 left-0 origin-bottom" width={size.pinW} height={size.pinH} viewBox="0 0 30 42" style={{ opacity: 0 }}>
-          <path d="M15 41C15 41 28 25.6 28 15A13 13 0 0 0 2 15C2 25.6 15 41 15 41Z" fill="#2997ff" stroke="#fff" strokeWidth="2" />
-          <circle cx="15" cy="15" r="5" fill="#fff" />
+          <path d="M15 41C15 41 28 25.6 28 15A13 13 0 0 0 2 15C2 25.6 15 41 15 41Z" className="fill-estimate stroke-paper" strokeWidth="2" />
+          <circle cx="15" cy="15" r="5" className="fill-paper" />
         </svg>
-        <p data-office-label className="absolute top-0 left-0 text-[12.5px] font-medium whitespace-nowrap text-white/80 [text-shadow:0_1px_8px_rgba(0,0,0,0.9)]" style={{ opacity: 0 }}>
+        <p
+          data-office-label
+          className="absolute top-0 left-0 rounded-md border border-rule bg-paper px-2 py-0.5 text-[13px] whitespace-nowrap text-ink"
+          style={{ opacity: 0 }}
+        >
           {COOP_MAP.officeLabel}
         </p>
 
-        <div className="absolute inset-x-0 bottom-[max(9vh,56px)] flex flex-col items-center gap-1.5 px-6 text-center">
-          <p data-caption="1" className="text-[clamp(1.15rem,2.3vw,1.7rem)] leading-tight font-semibold tracking-[-0.03em] [text-shadow:0_2px_18px_rgba(0,0,0,0.85)]" style={{ opacity: 0 }}>
-            {COOP_CAPTIONS.origin}
-          </p>
-          <p data-caption="2" className="text-[clamp(1.15rem,2.3vw,1.7rem)] leading-tight font-semibold tracking-[-0.03em] [text-shadow:0_2px_18px_rgba(0,0,0,0.85)]" style={{ opacity: 0 }}>
-            {COOP_CAPTIONS.destination}
-          </p>
+        <div className="absolute inset-x-0 bottom-[max(6vh,32px)] flex justify-center px-4">
+          <div
+            data-captions
+            className="flex max-w-[680px] flex-col items-center gap-1 rounded-xl border border-rule bg-paper px-5 py-3.5 text-center shadow-pop sm:px-7 sm:py-4"
+            style={{ opacity: 0 }}
+          >
+            <p data-caption="1" className="font-serif text-[clamp(1.1rem,2.1vw,1.55rem)] leading-snug text-balance" style={{ opacity: 0 }}>
+              {COOP_CAPTIONS.origin}
+            </p>
+            <p data-caption="2" className="font-serif text-[clamp(1.1rem,2.1vw,1.55rem)] leading-snug text-balance" style={{ opacity: 0 }}>
+              {COOP_CAPTIONS.destination}
+            </p>
+          </div>
         </div>
+
+        <span data-progress className="absolute inset-x-0 top-0 h-[2px] origin-left bg-estimate" style={{ transform: "scaleX(0)" }} />
       </div>
 
       <button
@@ -660,7 +691,7 @@ export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSki
         type="button"
         onClick={onSkip}
         tabIndex={cardOpen ? -1 : 0}
-        className="absolute top-4 right-4 z-10 inline-flex h-10 items-center rounded-full border border-white/20 bg-black/40 px-4 text-[14px] font-medium text-white backdrop-blur-md transition-colors duration-200 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:top-6 sm:right-6"
+        className="press absolute top-4 right-4 z-10 inline-flex h-11 items-center rounded-lg border border-rule-strong bg-paper px-4 text-[15px] font-bold text-ink transition-colors duration-150 hover:bg-paper-2 sm:top-6 sm:right-6"
       >
         Skip intro
       </button>

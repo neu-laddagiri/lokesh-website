@@ -1,4 +1,5 @@
 import { DOTS } from "@/lib/coop";
+import { mix } from "../palette";
 import { clamp01, easeInOutCubic, easeOutCubic, lerp, progress, type Timing } from "./timing";
 
 export type DotRole = "pending" | "dimmed" | "invite" | "yes";
@@ -61,22 +62,14 @@ export function layoutDots(): Dot[] {
   return dots;
 }
 
-/** A soft accent-blue halo, drawn once and stamped behind glowing dots. */
-export function makeGlowSprite(): HTMLCanvasElement {
-  const size = 64;
-  const sprite = document.createElement("canvas");
-  sprite.width = size;
-  sprite.height = size;
-  const ctx = sprite.getContext("2d");
-  if (ctx) {
-    const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    gradient.addColorStop(0, "rgba(41,151,255,0.9)");
-    gradient.addColorStop(0.35, "rgba(41,151,255,0.35)");
-    gradient.addColorStop(1, "rgba(41,151,255,0)");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, size, size);
-  }
-  return sprite;
+/** The field's two inks: every application, and the estimate red the invites turn. */
+export type FieldColors = { ink: string; estimate: string };
+
+const RAMP_STEPS = 16;
+
+/** Ink to estimate red in a few cached steps, so a dot can change color without a string per frame. */
+export function makeFieldRamp({ ink, estimate }: FieldColors): string[] {
+  return Array.from({ length: RAMP_STEPS + 1 }, (_, i) => mix(ink, estimate, i / RAMP_STEPS));
 }
 
 export type YesDotState = {
@@ -97,13 +90,14 @@ export function drawField(
   layout: FieldLayout,
   t: number,
   T: Timing,
-  glowSprite: HTMLCanvasElement,
+  ramp: readonly string[],
   yes: YesDotState,
 ) {
   const spawned = easeOutCubic(progress(t, T.dots)) * dots.length;
   const dim = easeInOutCubic(progress(t, T.dim));
-  const glow = easeInOutCubic(progress(t, T.glow));
+  const mark = easeInOutCubic(progress(t, T.glow));
   const collapse = easeInOutCubic(progress(t, T.collapse));
+  const red = ramp[Math.round(mark * (ramp.length - 1))];
 
   for (const dot of dots) {
     const appear = clamp01((spawned - dot.order) / 4);
@@ -113,13 +107,13 @@ export function drawField(
     let y = layout.cy + dot.y * layout.radius;
     let alpha = 0.78 * appear;
     let scale = 0.35 + 0.65 * easeOutCubic(appear);
-    const glowing = dot.role === "invite" || dot.role === "yes";
+    const invite = dot.role === "invite" || dot.role === "yes";
 
     if (dot.role === "dimmed") {
       alpha *= 1 - 0.82 * dim;
       scale *= 1 - 0.18 * dim;
     }
-    if (glowing) alpha = lerp(alpha, 1, glow);
+    if (invite) alpha = lerp(alpha, 1, mark);
 
     if (dot.role === "yes") {
       x = lerp(x, yes.x, collapse);
@@ -134,13 +128,17 @@ export function drawField(
     if (alpha <= 0.004) continue;
 
     const r = layout.dotRadius * scale;
-    if (glowing && glow > 0) {
-      const halo = r * 7;
-      ctx.globalAlpha = glow * alpha * (dot.role === "yes" ? 1 : 0.85);
-      ctx.drawImage(glowSprite, x - halo / 2, y - halo / 2, halo, halo);
+    // An invite gets a thin ring in the estimate red: a mark, not a glow. The yes keeps it until the field collapses.
+    if (invite && mark > 0) {
+      ctx.globalAlpha = mark * alpha * (dot.role === "yes" ? 1 - collapse : 0.9);
+      ctx.strokeStyle = red;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.arc(x, y, r + 2.6 + 1.4 * mark, 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = glowing && glow > 0.5 ? "rgb(214,234,255)" : "rgb(245,245,247)";
+    ctx.fillStyle = invite ? red : ramp[0];
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();

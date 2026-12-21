@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./home.css";
 import Link from "next/link";
+import { CoopPlayButton } from "@/components/coop/coop-play-button";
 import { ComposeEmail } from "@/components/home/compose-email";
 import { FindingsList, type FindingRow } from "@/components/home/findings-list";
 import { LivingInterval } from "@/components/home/living-interval";
@@ -144,6 +145,7 @@ export default function Home() {
       {/* Hero */}
       <section className="hero wrap" aria-labelledby="hero-title">
         <div className="hero-copy">
+          <CoopPlayButton />
           <h1 id="hero-title" className="hero-title">
             I report results with the{" "}
             <span className="ebar">
