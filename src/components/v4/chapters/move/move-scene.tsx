@@ -176,8 +176,16 @@ function World(props: MoveSceneProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stampKey, reduced]);
 
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production") (window as unknown as { __mv?: unknown }).__mv = { run, lastKey, stampKey, pos };
+  });
+
   useFrame(() => {
     let moving = false;
+    if (process.env.NODE_ENV !== "production") {
+      const w = window as unknown as { __mvFrames?: number };
+      w.__mvFrames = (w.__mvFrames ?? 0) + 1;
+    }
     const now = performance.now() / 1000;
     const [ex, ez] = pos.current.env;
     const [sx, sz] = pos.current.stamp;

@@ -145,10 +145,10 @@ export function ChapterMove() {
             key={id}
             className="mv-slot"
             style={{
-              left: `calc(${s.x} * var(--cm))`,
-              top: `calc(${s.y} * var(--cm))`,
-              width: `calc(${s.w} * var(--cm))`,
-              height: `calc(${s.h} * var(--cm))`,
+              left: `calc(${s.x} * var(--mv-cm))`,
+              top: `calc(${s.y} * var(--mv-cm))`,
+              width: `calc(${s.w} * var(--mv-cm))`,
+              height: `calc(${s.h} * var(--mv-cm))`,
             }}
           />
         ))}

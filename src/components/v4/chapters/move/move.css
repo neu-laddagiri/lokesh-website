@@ -1,6 +1,8 @@
 /* "Your move": the contact desk. Uses the .v4 tokens. */
 
 .mv {
+  /* A closer look than the hero: the same desk, shot macro. */
+  --mv-cm: calc(var(--cm) * 1.35);
   position: relative;
   min-height: max(100svh, calc(40 * var(--cm)));
   overflow: hidden;
@@ -39,7 +41,7 @@ html.dark .mv-mat {
   z-index: 3;
   left: calc(3.6 * var(--cm));
   top: 50%;
-  width: min(calc(38 * var(--cm)), 46vw);
+  width: min(calc(38 * var(--cm)), 40vw);
   transform: translateY(-50%);
 }
 
@@ -197,10 +199,10 @@ html.dark .mv-mat {
 
 .mv-region {
   position: absolute;
-  right: calc(3.4 * var(--cm));
-  top: 50%;
-  width: calc(26.5 * var(--cm));
-  height: calc(14.6 * var(--cm));
+  right: calc(2.6 * var(--cm));
+  top: 52%;
+  width: calc(26.5 * var(--mv-cm));
+  height: calc(14.6 * var(--mv-cm));
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -228,6 +230,7 @@ html.dark .mv-mat {
 
 @media (max-width: 1000px) {
   .mv {
+    --mv-cm: calc(var(--cm) * 1.05);
     min-height: 0;
     padding: 96px 20px calc(22 * var(--cm));
   }

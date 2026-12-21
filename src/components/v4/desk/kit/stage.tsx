@@ -123,6 +123,7 @@ export function DeskLights({
   areaW,
   areaH,
   lampRest,
+  fade,
 }: {
   dark: boolean;
   pointer: RefObject<PointerState>;
@@ -131,10 +132,14 @@ export function DeskLights({
   areaH: number;
   /** Where the lamp points when the pointer is away, in table cm. */
   lampRest?: () => readonly [number, number];
+  /** 0..1: how far objects have lifted off the desk; their shadows fade as they rise. */
+  fade?: RefObject<number>;
 }) {
   const sun = useRef<THREE.DirectionalLight>(null);
   const lamp = useRef<THREE.SpotLight>(null);
+  const catcher = useRef<THREE.ShadowMaterial>(null);
   const invalidate = useThree((s) => s.invalidate);
+  const baseOpacity = dark ? 0.55 : 0.34;
 
   useEffect(() => {
     const light = sun.current;
@@ -153,6 +158,7 @@ export function DeskLights({
 
   useFrame(() => {
     let moving = false;
+    if (catcher.current) catcher.current.opacity = baseOpacity * (1 - 0.8 * (fade?.current ?? 0));
     const p = pointer.current;
     const px = p?.active ? p.x : 0;
     const py = p?.active ? p.y : 0;
@@ -217,7 +223,7 @@ export function DeskLights({
       )}
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[1200, 1200]} />
-        <shadowMaterial transparent opacity={dark ? 0.55 : 0.34} />
+        <shadowMaterial ref={catcher} transparent opacity={baseOpacity} />
       </mesh>
       <ContactShadows
         position={[0, 0.004, 0]}

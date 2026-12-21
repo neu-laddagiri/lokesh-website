@@ -265,6 +265,9 @@ html.dark .dk-mat {
   inset: 0;
   z-index: 2;
   pointer-events: none;
+  /* Feather the last strip so lifted shadows never end in a hard line. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 93%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 93%, transparent 100%);
 }
 
 .dk-canvas-wrap canvas {
@@ -377,5 +380,22 @@ html.dark .dk-tip__kicker {
   .dk-tip {
     animation: none;
     transition: none;
+  }
+}
+
+/* Leaving the hero: the name rides up faster than the page and loosens. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .dk-copy {
+      animation: dk-copy-exit linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 90%;
+    }
+    @keyframes dk-copy-exit {
+      to {
+        translate: 0 -16vh;
+        opacity: 0.15;
+      }
+    }
   }
 }

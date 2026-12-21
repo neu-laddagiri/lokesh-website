@@ -9,7 +9,7 @@ import { drop, isTidy, makeBody, mess, step, tidy, type Body, type Bounds } from
 import * as P from "./paint";
 import { dividerShape, rectSlab, roundedRect, slab } from "./kit/geometry";
 import { DESK_COLORS, coatedCard, matte, metal, paper, plastic, printTexture, withFibres, withGrain } from "./kit/materials";
-import { DeskCanvas, DeskLights, cssToDesk, usePointer, useTopDownCamera } from "./kit/stage";
+import { DeskCanvas, DeskLights, cssToDesk, usePointer, useScrollProgress, useTopDownCamera } from "./kit/stage";
 
 export type Slot = { cx: number; cy: number; w: number; h: number };
 export type DeskLayout = {
@@ -343,6 +343,9 @@ function World(props: DeskSceneProps) {
   const assets = useDeskAssets(fonts);
   const { camera, size, invalidate } = useThree();
   const pointer = usePointer(stage);
+  // 0.5 while the hero fills the screen, 1 once it has scrolled away.
+  const scroll = useScrollProgress(stage);
+  const exit = useRef(0);
   const groups = useRef<Partial<Record<DeskObjectId, THREE.Group | null>>>({});
   const ballRef = useRef<THREE.Group | null>(null);
   const bodies = useRef<Body[]>([]);
@@ -424,11 +427,17 @@ function World(props: DeskSceneProps) {
     }
     const moving = step(bodies.current, delta, bounds.current);
 
-    for (const b of bodies.current) {
+    // Leaving the hero, the objects lift off the desk at different rates and
+    // tilt, as if picked up; their shadows stretch away with the height.
+    const out = intro ? Math.min(1, Math.max(0, (scroll.current - 0.5) * 2.4)) : 0;
+    const lift = out * out * (3 - 2 * out);
+    exit.current = lift;
+
+    bodies.current.forEach((b, i) => {
       const grp = groups.current[b.id as DeskObjectId];
-      if (!grp) continue;
+      if (!grp) return;
       grp.visible = b.mode !== "wait";
-      grp.position.set(b.x, b.y + b.liftNow, b.z);
+      grp.position.set(b.x, b.y + b.liftNow + lift * (5 + (i % 5) * 3.2), b.z);
       if (b.id === "ball") {
         grp.rotation.set(0, 0, 0);
         const d = Math.hypot(b.rollX, b.rollZ);
@@ -438,9 +447,10 @@ function World(props: DeskSceneProps) {
           ballRef.current.quaternion.premultiply(roll);
         }
       } else {
-        grp.rotation.set(b.tiltX, b.yaw, b.tiltZ, "YXZ");
+        const sway = lift * (i % 2 ? 0.22 : -0.18);
+        grp.rotation.set(b.tiltX + sway, b.yaw + lift * ((i % 3) - 1) * 0.12, b.tiltZ - sway * 0.6, "YXZ");
       }
-    }
+    });
 
     // Tooltip follows the hovered object.
     const h = hovered.current;
@@ -473,7 +483,7 @@ function World(props: DeskSceneProps) {
 
   return (
     <>
-      <DeskLights dark={dark} pointer={pointer} areaW={size.width / scale} areaH={size.height / scale} lampRest={lampRest} />
+      <DeskLights dark={dark} pointer={pointer} areaW={size.width / scale} areaH={size.height / scale} lampRest={lampRest} fade={exit} />
       {DESK_OBJECTS.map((o) => (
         <group
           key={o.id}
