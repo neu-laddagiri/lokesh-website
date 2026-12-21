@@ -320,7 +320,6 @@ export function ChapterCall() {
                       type="button"
                       className="cl-step"
                       aria-current={i === step ? "step" : undefined}
-                      aria-label={`Step ${i + 1}: ${s.label}`}
                       onClick={() => goTo(i)}
                     >
                       <span className="cl-step__n">{String(i + 1).padStart(2, "0")}</span>

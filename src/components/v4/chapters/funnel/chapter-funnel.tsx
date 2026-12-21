@@ -441,7 +441,7 @@ export function ChapterFunnel({ head = true }: { head?: boolean } = {}) {
                       type="button"
                       className="fn-step"
                       aria-current={state === k ? "step" : undefined}
-                      aria-label={`Step ${k + 1}: ${s.short}`}
+                      aria-label={`${String(k + 1).padStart(2, "0")}: ${s.short}`}
                       title={s.short}
                       onClick={() => goTo(k)}
                     >
