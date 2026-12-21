@@ -14,8 +14,9 @@ import {
   type GreeceFlight,
 } from "@/lib/greece-flights";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import type { Map as MaplibreMap } from "maplibre-gl";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { Map as MaplibreMap, StyleSpecification } from "maplibre-gl";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { LAND_DOTS, ROUTE_MAP } from "@/components/scenes/off-the-field-land";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 type ScreenPoint = { x: number; y: number };
@@ -33,8 +34,84 @@ type ProjectionMode = "globe" | "mercator";
 type MapStatus = "loading" | "ready" | "error";
 
 /** A solid surface over the map: no glass, no glow. */
-const PANEL =
-  "rounded-xl border border-white/[0.14] bg-[#0a0d13] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.6)]";
+const PANEL = "rounded-xl border border-rule bg-paper-2 shadow-pop";
+
+/**
+ * The dark theme keeps the night-lights globe. The light theme has no light
+ * basemap in map-tiles.ts, so it draws a paper globe with land as dots: the
+ * home page teaser's Natural Earth dots (off-the-field-land.ts), turned back
+ * into longitude and latitude. Colors are the light tokens (globals.css).
+ */
+function landDots(): GeoJSON.FeatureCollection<GeoJSON.Point, { edge: number }> {
+  const lngMax = ROUTE_MAP.lngMin + ROUTE_MAP.width / ROUTE_MAP.kx;
+  const latMin = ROUTE_MAP.latMax - ROUTE_MAP.height / ROUTE_MAP.ky;
+  const features: GeoJSON.Feature<GeoJSON.Point, { edge: number }>[] = [];
+  let x = 0;
+  let y = 0;
+  for (const [, cmd, a, b] of LAND_DOTS.matchAll(/([Mm])(-?[\d.]+)[ ,](-?[\d.]+)/g)) {
+    x = cmd === "M" ? Number(a) : x + Number(a);
+    y = cmd === "M" ? Number(b) : y + Number(b);
+    const lng = x / ROUTE_MAP.kx + ROUTE_MAP.lngMin;
+    const lat = ROUTE_MAP.latMax - y / ROUTE_MAP.ky;
+    // Degrees to the nearest side of the sampled area, so the dots fade out instead of stopping at a straight edge.
+    const edge = Math.min(lng - ROUTE_MAP.lngMin, lngMax - lng, lat - latMin, ROUTE_MAP.latMax - lat);
+    features.push({ type: "Feature", properties: { edge }, geometry: { type: "Point", coordinates: [lng, lat] } });
+  }
+  return { type: "FeatureCollection", features };
+}
+
+const PAPER_STYLE: StyleSpecification = {
+  version: 8,
+  projection: { type: "globe" },
+  sources: {
+    land: { type: "geojson", data: landDots() },
+  },
+  layers: [
+    { id: "globe", type: "background", paint: { "background-color": "#eceeeb" } },
+    {
+      id: "land",
+      type: "circle",
+      source: "land",
+      paint: {
+        // About a third of the dot spacing, so the dots never merge into blobs.
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 0.9, 2, 1.4, 3, 2.2, 4, 3],
+        "circle-color": "#9aa2a9",
+        // The grid is about 1.4 degrees wide, which only reads as land when zoomed out: past
+        // zoom 4 (the island legs) the dots fade away and the globe is plain paper.
+        "circle-opacity": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          3.6,
+          ["interpolate", ["linear"], ["get", "edge"], 0, 0, 7, 1],
+          4.4,
+          0,
+        ],
+      },
+    },
+  ],
+};
+
+/** Follows the theme class next-themes sets on <html>, and the OS when there is none. */
+function subscribeToTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  const scheme = window.matchMedia("(prefers-color-scheme: dark)");
+  scheme.addEventListener("change", onChange);
+  return () => {
+    observer.disconnect();
+    scheme.removeEventListener("change", onChange);
+  };
+}
+function readDark() {
+  const root = document.documentElement.classList;
+  if (root.contains("dark")) return true;
+  if (root.contains("light")) return false;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+/** At phone widths the full route only labels its three hubs; the island airports keep their dots. */
+const NARROW_LABELS: readonly AirportCode[] = ["BOS", "DUB", "ATH"];
 
 /** Hubs get their label first; anything that would overlap keeps only its dot. */
 const LABEL_PRIORITY: readonly AirportCode[] = ["BOS", "ATH", "FCO", "DUB", "CHQ", "JTR"];
@@ -52,6 +129,7 @@ function placeAirportLabels(
   height: number,
 ): Array<ProjectedAirport & { label: PlacedLabel | null }> {
   const showCity = airports.length <= 4;
+  const hubsOnly = width < 640 && !showCity;
   const boxWidth = showCity ? 104 : 42;
   const boxHeight = 16;
   const taken: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
@@ -71,6 +149,10 @@ function placeAirportLabels(
 
   const placements = new Map<AirportCode, PlacedLabel | null>();
   for (const airport of byPriority) {
+    if (hubsOnly && !NARROW_LABELS.includes(airport.code)) {
+      placements.set(airport.code, null);
+      continue;
+    }
     const { x, y } = airport.point;
     // Try right then left, above then below, and take the first clear slot.
     const candidates: PlacedLabel[] = [
@@ -206,6 +288,8 @@ export function FlightMap({
   insets?: MapInsets;
 }) {
   const reduceMotion = useReducedMotion();
+  const dark = useSyncExternalStore(subscribeToTheme, readDark, () => false);
+  const darkRef = useRef(dark);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MaplibreMap | null>(null);
   const frameRef = useRef<number | null>(null);
@@ -270,9 +354,11 @@ export function FlightMap({
       .then((maplibregl) => {
         if (cancelled || !mapContainerRef.current) return;
 
+        // Read the theme now: during hydration the hook above still holds the server's guess.
+        darkRef.current = readDark();
         map = new maplibregl.Map({
           container: mapContainerRef.current,
-          style: NIGHT_EARTH_MAP_STYLE,
+          style: darkRef.current ? NIGHT_EARTH_MAP_STYLE : PAPER_STYLE,
           center: [-24, 44],
           zoom: 2.15,
           minZoom: 1.2,
@@ -322,6 +408,15 @@ export function FlightMap({
     if (mapReady) scheduleOverlay();
   }, [mapReady, scheduleOverlay, flights]);
 
+  // A theme change swaps the basemap; the routes and labels are drawn over it, so they stay.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady || darkRef.current === dark) return;
+    darkRef.current = dark;
+    map.once("style.load", () => map.setProjection({ type: projection }));
+    map.setStyle(dark ? NIGHT_EARTH_MAP_STYLE : PAPER_STYLE, { diff: false });
+  }, [dark, mapReady, projection]);
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -350,7 +445,7 @@ export function FlightMap({
 
   return (
     <div
-      className="absolute inset-0 overflow-hidden bg-[#02040a]"
+      className="absolute inset-0 overflow-hidden bg-[var(--gr-bg)]"
       role="region"
       aria-label={`Interactive map of ${flights.length} ${flights.length === 1 ? "flight" : "flights"}${filter === "all" ? " across Boston, Dublin, Greece, and Rome" : ` for ${categoryLabel(filter)}`}`}
     >
@@ -358,13 +453,8 @@ export function FlightMap({
         <div ref={mapContainerRef} className="h-full w-full" />
       </div>
 
-      <div
-        className="pointer-events-none absolute inset-0 z-[1]"
-        style={{
-          background:
-            "linear-gradient(90deg, rgba(0,0,0,.52) 0%, transparent 30%, transparent 74%, rgba(0,0,0,.36) 100%), linear-gradient(180deg, rgba(0,0,0,.36) 0%, transparent 26%, transparent 70%, rgba(0,0,0,.34) 100%)",
-        }}
-      />
+      {/* Night only: a vignette that keeps the edges of the globe quiet. */}
+      <div className="gr-vignette pointer-events-none absolute inset-0 z-[1]" />
 
       <svg
         className="pointer-events-none absolute inset-0 z-[2] h-full w-full overflow-visible"
@@ -406,18 +496,18 @@ export function FlightMap({
               <path
                 d={path}
                 fill="none"
-                stroke={flight.arcColor}
-                strokeWidth={active ? 3 : 1.8}
+                style={{ stroke: active ? "var(--estimate)" : "var(--ink)" }}
+                strokeWidth={active ? 3 : 1.6}
                 strokeLinecap="round"
-                opacity={dimmed ? 0.26 : active ? 1 : 0.78}
+                opacity={dimmed ? 0.3 : active ? 1 : 0.7}
                 pointerEvents="none"
                 aria-hidden
               />
 
               <g
                 transform={`translate(${midpoint.x} ${midpoint.y}) rotate(${angle})`}
-                fill={flight.arcColor}
-                opacity={dimmed ? 0.25 : active ? 1 : 0.65}
+                style={{ fill: active ? "var(--estimate)" : "var(--ink)" }}
+                opacity={dimmed ? 0.3 : active ? 1 : 0.7}
                 pointerEvents="none"
                 aria-hidden
               >
@@ -437,31 +527,23 @@ export function FlightMap({
                 pointerEvents="none"
                 aria-hidden
               >
-                <circle r={4.5} fill="#ffffff" />
-                <circle
-                  r={8.5}
-                  fill="none"
-                  stroke="rgba(255,255,255,0.3)"
-                  strokeWidth={1}
-                />
+                <circle r={4} style={{ fill: "var(--ink)", stroke: "var(--gr-bg)" }} strokeWidth={1.5} />
                 {label && (
                   <text
                     x={label.dx}
                     y={label.dy}
                     textAnchor={label.anchor}
                     className="text-[12px] font-bold"
-                    fill="#ffffff"
-                    stroke="rgba(2,6,14,0.9)"
+                    style={{ fill: "var(--ink)", stroke: "var(--gr-bg)", letterSpacing: "0.02em", paintOrder: "stroke" }}
                     strokeWidth={3.5}
                     strokeLinejoin="round"
-                    style={{ letterSpacing: "0.02em", paintOrder: "stroke" }}
                   >
                     {code}
                     {label.showCity ? (
                       <tspan
                         dx={6}
                         className="text-[12px] font-medium"
-                        fill="rgba(255,255,255,0.72)"
+                        style={{ fill: "var(--graphite)" }}
                       >
                         {airport.city}
                       </tspan>
@@ -485,17 +567,14 @@ export function FlightMap({
             style={{ left: tooltipPosition.x, top: tooltipPosition.y }}
           >
             <div className="flex items-center justify-between gap-3">
-              <p className="flex items-center gap-2 text-[14px] font-bold text-white">
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: previewFlight.arcColor }} aria-hidden />
-                {flightRouteLabel(previewFlight)}
-              </p>
-              <span className="pnum text-[12px] text-white/70">{previewFlight.duration}</span>
+              <p className="text-[14px] font-bold text-ink">{flightRouteLabel(previewFlight)}</p>
+              <span className="pnum text-[12px] text-graphite">{previewFlight.duration}</span>
             </div>
-            <p className="pnum mt-1 text-[13px] text-white/75">{previewFlight.dateDisplay}</p>
-            <p className="mt-0.5 text-[13px] text-white/85">
+            <p className="pnum mt-1 text-[13px] text-graphite">{previewFlight.dateDisplay}</p>
+            <p className="mt-0.5 text-[13px] text-ink">
               {previewFlight.airline}, {previewFlight.flightNumber}
             </p>
-            <p className="pnum mt-0.5 text-[13px] text-white/75">
+            <p className="pnum mt-0.5 text-[13px] text-graphite">
               {formatTime12h(previewFlight.departure)} to {formatTime12h(previewFlight.arrival)}
               {previewFlight.arrivalDayOffset ? ", next day" : ""}
             </p>
@@ -512,14 +591,14 @@ export function FlightMap({
           {mapStatus === "loading" ? (
             <>
               <span
-                className="block h-3 w-3 shrink-0 rounded-full border-2 border-white/20 border-t-white/70 motion-safe:animate-spin"
+                className="block h-3 w-3 shrink-0 rounded-full border-2 border-rule border-t-graphite motion-safe:animate-spin"
               />
-              <span className="text-[12px] font-medium text-white/75">
+              <span className="text-[12px] font-medium text-graphite">
                 Loading the basemap
               </span>
             </>
           ) : (
-            <span className="text-[12px] font-medium text-white/75">
+            <span className="text-[12px] font-medium text-graphite">
               Basemap unavailable. The route is listed below.
             </span>
           )}

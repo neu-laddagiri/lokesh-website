@@ -103,13 +103,15 @@ function Entry({ entry }: { entry: CaseEntry }) {
         </ul>
       </div>
       <div className="pj-entry-side">
-        <div className="pj-entry-stat">
-          <p className="pj-entry-n">
-            {entry.stat.prefix ? <span className="pj-n-pre">{entry.stat.prefix}</span> : null}
-            <CountUp value={entry.stat.value} suffix={entry.stat.suffix ?? ""} />
-          </p>
-          <p className="pj-entry-unit">{entry.stat.unit}</p>
-        </div>
+        {entry.stat ? (
+          <div className="pj-entry-stat">
+            <p className="pj-entry-n">
+              {entry.stat.prefix ? <span className="pj-n-pre">{entry.stat.prefix}</span> : null}
+              <CountUp value={entry.stat.value} suffix={entry.stat.suffix ?? ""} />
+            </p>
+            <p className="pj-entry-unit">{entry.stat.unit}</p>
+          </div>
+        ) : null}
         <div className="pj-entry-fig">
           <IndexExhibit id={entry.exhibit} />
         </div>

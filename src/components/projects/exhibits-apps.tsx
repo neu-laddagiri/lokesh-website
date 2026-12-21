@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { documentsFor } from "@/lib/course-documents";
 import { academicSemesters } from "@/lib/coursework-archive";
 import { coursesCompleted, documentsPublished, termsCompleted } from "@/lib/site-facts";
 import { FigureFrame, type Vars } from "./figure-frame";
@@ -76,17 +77,24 @@ export function PrivacyFlow() {
 
 /* ---------- This site: counts from data files ---------- */
 
+/**
+ * Documents published per term (each term's courses, counted in
+ * course-documents.ts), so the figure adds up to the page title's number.
+ */
 export function SourceOfTruth() {
-  const terms = academicSemesters.map((t) => ({ label: t.label, n: t.courses.length }));
+  const terms = academicSemesters.map((t) => ({
+    label: t.label,
+    n: t.courses.reduce((sum, c) => sum + documentsFor(c.code).length, 0),
+  }));
   const cumulative = terms.map((_, i) => terms.slice(0, i + 1).reduce((sum, t) => sum + t.n, 0));
-  const top = Math.ceil(coursesCompleted / 5) * 5;
+  const top = Math.ceil(documentsPublished / 5) * 5;
   const colW = 100 / terms.length;
   const points = cumulative.map((c, i) => `${((i + 0.5) * colW * 10).toFixed(1)} ${(1000 - (c / top) * 1000).toFixed(1)}`);
   return (
     <FigureFrame
       title="Every count on this site is written once, in a data file"
-      sub="Courses per term, counted from the coursework archive's data file when the site builds."
-      caption={`Each column counts the courses a term lists in the archive's data file, and the line is the running total, ending at ${coursesCompleted}. The home page, the archive, and this page all read those same files, so they can't disagree.`}
+      sub="Documents published per term, counted from the site's data files when it builds."
+      caption={`Each column counts the documents published for a term's courses, and the line is the running total, ending at ${documentsPublished}. The home page, the archive, and this page all read those same files, so they can't disagree.`}
       source={
         <>
           Browse{" "}
@@ -97,7 +105,7 @@ export function SourceOfTruth() {
       <div
         className="pj-sot"
         role="img"
-        aria-label={`Courses per term: ${terms.map((t) => `${t.label} ${t.n}`).join(", ")}. Running total ${cumulative.join(", ")}. ${documentsPublished} documents published across ${termsCompleted} terms.`}
+        aria-label={`Documents published per term: ${terms.map((t) => `${t.label} ${t.n}`).join(", ")}. Running total ${cumulative.join(", ")}. ${documentsPublished} documents across ${coursesCompleted} courses and ${termsCompleted} terms.`}
       >
         <dl className="pj-sot-facts">
           <div>
@@ -169,7 +177,7 @@ export function SourceOfTruth() {
             ))}
           </div>
           <p className="pj-sot-key" aria-hidden>
-            <span className="pj-sot-swatch" /> Courses that term
+            <span className="pj-sot-swatch" /> Documents that term
             <span className="pj-sot-swatch is-line" /> Running total
           </p>
         </div>

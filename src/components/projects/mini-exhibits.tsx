@@ -6,9 +6,10 @@ import "./projects.css";
 import type { CSSProperties } from "react";
 import { useExhibitMotion } from "@/components/scenes/exhibit-motion";
 import { ExhibitPreview } from "@/components/scenes/exhibit-preview";
+import { documentsFor } from "@/lib/course-documents";
 import { academicSemesters } from "@/lib/coursework-archive";
 import { SHMS_PHASES, SHMS_TOTAL } from "@/lib/project-figures";
-import { coursesCompleted } from "@/lib/site-facts";
+import { documentsPublished } from "@/lib/site-facts";
 import { MonteCarlo } from "./monte-carlo";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
@@ -152,17 +153,26 @@ const SHORT_TERM = (label: string) =>
     .replace("Spring ", "Sp ")
     .replace(/20(\d\d)$/, "$1");
 
+/**
+ * Documents published per term, so the bars add up to the row's number:
+ * each term's courses, counted in course-documents.ts.
+ */
 function TermsMini() {
   const ref = useExhibitMotion<HTMLElement>();
-  const terms = academicSemesters.map((t) => ({ label: t.label, short: SHORT_TERM(t.label), n: t.courses.length }));
+  const terms = academicSemesters.map((t) => ({
+    label: t.label,
+    short: SHORT_TERM(t.label),
+    n: t.courses.reduce((sum, c) => sum + documentsFor(c.code).length, 0),
+  }));
   const max = Math.max(...terms.map((t) => t.n));
-  const top = Math.ceil(max / 2) * 2;
+  // Headroom over the tallest bar for its count label.
+  const top = Math.ceil((max * 1.2) / 5) * 5;
   return (
     <figure ref={ref} className="xp" data-xp="ssr">
       <div
         className="xp-terms"
         role="img"
-        aria-label={`Courses per term, counted from the archive's data file: ${terms.map((t) => `${t.label} ${t.n}`).join(", ")}. ${coursesCompleted} in all.`}
+        aria-label={`Documents published per term, counted from the site's data files: ${terms.map((t) => `${t.label} ${t.n}`).join(", ")}. ${documentsPublished} in all.`}
       >
         <div className="xp-terms-plot">
           {terms.map((t, i) => (
@@ -184,7 +194,7 @@ function TermsMini() {
         </div>
       </div>
       <figcaption className="xp-cap">
-        {`Courses per term, ${coursesCompleted} in all, counted from the archive’s data file at build time.`}
+        {`Documents per term, ${documentsPublished} in all, counted from the site’s data files at build time.`}
       </figcaption>
     </figure>
   );
