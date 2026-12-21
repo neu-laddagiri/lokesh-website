@@ -1,0 +1,381 @@
+/* v4 preview: "The desk". Scoped to .v4 so the live site is untouched. */
+
+body:has(.v4) .site-header,
+body:has(.v4) .site-footer {
+  display: none;
+}
+
+.v4 {
+  --ink: #131313;
+  --mat: #e8e6df;
+  --line: rgba(19, 19, 19, 0.045);
+  --line-strong: rgba(19, 19, 19, 0.09);
+  --muted: #55534d;
+  --yellow: #ffd21f;
+  --red: #e2302a;
+  /* One centimetre of desk, in CSS pixels. Objects are drawn at real size. */
+  --cm: clamp(8px, calc(100vw / 76), 26px);
+  font-family: var(--font-v4-display), system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--mat);
+}
+
+html.dark .v4 {
+  --ink: #efece5;
+  --mat: #111214;
+  --line: rgba(255, 255, 255, 0.035);
+  --line-strong: rgba(255, 255, 255, 0.07);
+  --muted: #a3a19b;
+}
+
+.dk-stage {
+  position: relative;
+  min-height: max(100svh, calc(46 * var(--cm)));
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: pan-y;
+}
+
+/* The cutting mat: centimetre grid, heavier every five. */
+.dk-mat {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--mat);
+  background-image:
+    radial-gradient(ellipse 80% 70% at 62% 45%, transparent 55%, rgba(0, 0, 0, 0.07) 100%),
+    linear-gradient(to right, var(--line-strong) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line-strong) 1px, transparent 1px),
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size:
+    auto,
+    calc(5 * var(--cm)) calc(5 * var(--cm)),
+    calc(5 * var(--cm)) calc(5 * var(--cm)),
+    var(--cm) var(--cm),
+    var(--cm) var(--cm);
+}
+
+html.dark .dk-mat {
+  background-image:
+    radial-gradient(circle calc(22 * var(--cm)) at var(--mx, 70%) var(--my, 40%), rgba(255, 236, 200, 0.11), transparent),
+    radial-gradient(ellipse 80% 70% at 62% 45%, transparent 50%, rgba(0, 0, 0, 0.5) 100%),
+    linear-gradient(to right, var(--line-strong) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line-strong) 1px, transparent 1px),
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+}
+
+.dk-copy {
+  position: absolute;
+  left: calc(3.6 * var(--cm));
+  top: 50%;
+  transform: translateY(-50%);
+  width: calc(40 * var(--cm));
+  z-index: 1;
+}
+
+.dk-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 11px/1.2 var(--font-v4-mono), monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+  margin: 0;
+}
+
+.dk-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.dk-name {
+  margin: calc(1.1 * var(--cm)) 0 calc(1.5 * var(--cm)) calc(-0.25 * var(--cm));
+  font-size: calc(9.4 * var(--cm));
+  font-weight: 900;
+  line-height: 0.82;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.dk-line {
+  display: block;
+  overflow: clip;
+  padding: 0.02em 0 0.05em;
+}
+
+.dk-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.dk-letter {
+  --w: 62;
+  display: inline-block;
+  font-variation-settings: "wdth" var(--w);
+  transition: font-variation-settings 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: dk-letter 1.15s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--i) * 42ms + 200ms);
+}
+
+@keyframes dk-letter {
+  from {
+    transform: translateY(104%);
+    font-variation-settings: "wdth" 125;
+  }
+}
+
+@media (hover: hover) {
+  html.dark .dk-letter {
+    color: transparent;
+    background: radial-gradient(
+        circle calc(15 * var(--cm)) at var(--vx, -9999px) var(--vy, -9999px),
+        #f7f3ea 25%,
+        #727276 100%
+      )
+      fixed;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+.dk-lede {
+  max-width: 31em;
+  margin: 0;
+  font-size: clamp(15px, calc(0.98 * var(--cm)), 21px);
+  font-weight: 450;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
+  text-wrap: pretty;
+}
+
+.dk-actions {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: calc(1.6 * var(--cm));
+}
+
+.dk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 22px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 650 15px/1 var(--font-v4-display), sans-serif;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    border-color 0.25s,
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dk-btn:hover {
+  transform: translateY(-2px);
+}
+
+.dk-btn--primary {
+  background: var(--ink);
+  color: var(--mat);
+}
+
+.dk-btn--primary:hover {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #131313;
+}
+
+.dk-btn--ghost {
+  border-style: dashed;
+}
+
+.dk-btn__icon {
+  font-size: 13px;
+}
+
+.dk-toggle {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.dk-toggle__label {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition:
+    opacity 0.2s,
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dk-toggle[data-tidy="true"] .dk-toggle__label:nth-child(2),
+.dk-toggle[data-tidy="false"] .dk-toggle__label:nth-child(1) {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.dk-btn:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+.dk-region {
+  position: absolute;
+  right: calc(2.8 * var(--cm));
+  top: 50%;
+  width: calc(30 * var(--cm));
+  height: calc(39.4 * var(--cm));
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.dk-slot {
+  position: absolute;
+}
+
+.dk-fig {
+  position: absolute;
+  left: calc(3.6 * var(--cm));
+  bottom: calc(1.4 * var(--cm));
+  margin: 0;
+  font: 500 10.5px/1 var(--font-v4-mono), monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+}
+
+.dk-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.dk-canvas-wrap canvas {
+  pointer-events: none;
+}
+
+.dk-tip {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  gap: 6px;
+  width: 270px;
+  padding: 13px 15px 12px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--mat);
+  font: 450 13.5px/1.42 var(--font-v4-display), sans-serif;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+  transform: translate(-50%, calc(-100% - 12px));
+  pointer-events: none;
+  animation: dk-tip 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes dk-tip {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 2px)) scale(0.96);
+  }
+}
+
+.dk-tip__kicker {
+  font: 500 10.5px/1 var(--font-v4-mono), monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--yellow);
+}
+
+html.dark .dk-tip__kicker {
+  color: #8a6a00;
+}
+
+.dk-tip__hint {
+  font: 500 10px/1 var(--font-v4-mono), monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.55;
+}
+
+.v4-next {
+  padding: calc(6 * var(--cm)) calc(3.6 * var(--cm));
+  min-height: 60vh;
+  border-top: 1px solid var(--line-strong);
+}
+
+.v4-next h2 {
+  margin: 14px 0 0;
+  font-size: calc(3.4 * var(--cm));
+  font-weight: 800;
+  line-height: 0.95;
+  font-variation-settings: "wdth" 75;
+  text-transform: uppercase;
+  max-width: 18ch;
+}
+
+@media (max-width: 760px) {
+  .v4 {
+    --cm: calc(100vw / 33.5);
+  }
+  .dk-stage {
+    min-height: 0;
+    padding-bottom: calc(43 * var(--cm));
+  }
+  .dk-copy {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: auto;
+    padding: 76px 20px 8px;
+  }
+  .dk-name {
+    font-size: 23.5vw;
+    margin-left: -0.04em;
+  }
+  .dk-lede {
+    font-size: 15.5px;
+  }
+  .dk-btn {
+    height: 46px;
+    padding: 0 18px;
+    font-size: 14px;
+  }
+  .dk-region {
+    top: auto;
+    right: 50%;
+    bottom: calc(2.2 * var(--cm));
+    transform: translateX(50%);
+  }
+  .dk-fig {
+    left: 20px;
+    bottom: 12px;
+  }
+  .dk-tip {
+    width: 220px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-letter,
+  .dk-tip {
+    animation: none;
+    transition: none;
+  }
+}

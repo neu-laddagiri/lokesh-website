@@ -1,0 +1,267 @@
+"use client";
+
+import * as THREE from "three";
+import { Canvas, invalidate as invalidateAll, useFrame, useThree } from "@react-three/fiber";
+import { ContactShadows, Environment, Lightformer, SoftShadows } from "@react-three/drei";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+
+export { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "./hooks";
+
+/**
+ * The desk kit's stage. Every v4 scene is a table seen from above, measured
+ * in centimetres, lit the same way, and rendered only when something moves.
+ *
+ * Conventions:
+ * - World units are centimetres. The table is the plane y = 0; +y is up.
+ * - The default camera looks straight down; screen right is +x and screen
+ *   down is +z, so a CSS position maps to the table by (px - centre) / scale.
+ * - `scale` is CSS pixels per centimetre, read from the page (var(--cm)).
+ * - Frames are on demand: call invalidate() whenever state changes.
+ */
+
+export type PointerState = { x: number; y: number; active: boolean };
+
+/** Pointer over an element in normalised device coordinates, kept in a ref. */
+export function usePointer(stage: RefObject<HTMLElement | null>) {
+  const pointer = useRef<PointerState>({ x: 0, y: 0, active: false });
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      pointer.current.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      pointer.current.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      pointer.current.active = true;
+      invalidateAll();
+    };
+    const leave = () => {
+      pointer.current.active = false;
+      invalidateAll();
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    return () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerleave", leave);
+    };
+  }, [stage]);
+  return pointer;
+}
+
+/** Point the default camera straight down so 1 cm on the table = `scale` CSS px. */
+export function useTopDownCamera(scale: number, fov = 18) {
+  const get = useThree((s) => s.get);
+  const size = useThree((s) => s.size);
+  useEffect(() => {
+    const { camera, invalidate } = get();
+    const cam = camera as THREE.PerspectiveCamera;
+    cam.fov = fov;
+    cam.near = 5;
+    cam.far = 4000;
+    const visibleH = size.height / scale;
+    const h = visibleH / 2 / Math.tan(THREE.MathUtils.degToRad(fov / 2));
+    cam.position.set(0, h, 0);
+    cam.up.set(0, 0, -1);
+    cam.lookAt(0, 0, 0);
+    cam.updateProjectionMatrix();
+    invalidate();
+  }, [get, size.width, size.height, scale, fov]);
+}
+
+/** CSS position inside the canvas (px) to table coordinates (cm). */
+export function cssToDesk(px: number, py: number, width: number, height: number, scale: number) {
+  return [(px - width / 2) / scale, (py - height / 2) / scale] as const;
+}
+
+/**
+ * Scroll progress of an element through the viewport: 0 when its top meets
+ * the bottom of the screen, 1 when its bottom meets the top. Pinned sections
+ * usually map a sub-range of this. Kept in a ref; requests a frame on change.
+ */
+export function useScrollProgress(target: RefObject<HTMLElement | null>) {
+  const progress = useRef(0);
+  useEffect(() => {
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const el = target.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const total = r.height + innerHeight;
+      const p = Math.min(1, Math.max(0, (innerHeight - r.top) / total));
+      if (Math.abs(p - progress.current) > 1e-4) {
+        progress.current = p;
+        invalidateAll();
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    read();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    return () => {
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [target]);
+  return progress;
+}
+
+/**
+ * Lights for the desk. By day a low sun from the upper left casts long soft
+ * shadows and leans a little with the pointer. By night (dark theme) a desk
+ * lamp, hung up and to the left of where it points, follows the pointer.
+ * Includes the transparent shadow catcher and soft contact shadows, so the
+ * HTML behind the canvas shows through with shadows printed on it.
+ */
+export function DeskLights({
+  dark,
+  pointer,
+  areaW,
+  areaH,
+  lampRest,
+}: {
+  dark: boolean;
+  pointer: RefObject<PointerState>;
+  /** Visible table size in cm (for the shadow camera and contact shadows). */
+  areaW: number;
+  areaH: number;
+  /** Where the lamp points when the pointer is away, in table cm. */
+  lampRest?: () => readonly [number, number];
+}) {
+  const sun = useRef<THREE.DirectionalLight>(null);
+  const lamp = useRef<THREE.SpotLight>(null);
+  const invalidate = useThree((s) => s.invalidate);
+
+  useEffect(() => {
+    const light = sun.current;
+    if (!light) return;
+    const ext = Math.max(areaW, areaH) * 0.65 + 12;
+    const sc = light.shadow.camera as THREE.OrthographicCamera;
+    sc.left = -ext;
+    sc.right = ext;
+    sc.top = ext;
+    sc.bottom = -ext;
+    sc.near = 1;
+    sc.far = 600;
+    sc.updateProjectionMatrix();
+    invalidate();
+  }, [areaW, areaH, invalidate]);
+
+  useFrame(() => {
+    let moving = false;
+    const p = pointer.current;
+    const px = p?.active ? p.x : 0;
+    const py = p?.active ? p.y : 0;
+    if (sun.current) {
+      const tx = -80 + px * 18;
+      const tz = -95 - py * 14;
+      const cur = sun.current.position;
+      cur.x += (tx - cur.x) * 0.12;
+      cur.z += (tz - cur.z) * 0.12;
+      cur.y = 85;
+      if (Math.abs(tx - cur.x) > 0.05 || Math.abs(tz - cur.z) > 0.05) moving = true;
+    }
+    if (lamp.current) {
+      let tx = (px * areaW) / 2;
+      let tz = (-py * areaH) / 2;
+      if (!p?.active && lampRest) [tx, tz] = lampRest();
+      const aim = lamp.current.target.position;
+      aim.x += (tx - aim.x) * 0.18;
+      aim.z += (tz - aim.z) * 0.18;
+      aim.y = 0;
+      lamp.current.target.updateMatrixWorld();
+      // Off to the side so glossy surfaces don't flash it back at the camera.
+      lamp.current.position.set(aim.x - 55, 95, aim.z - 45);
+      if (Math.abs(tx - aim.x) > 0.05 || Math.abs(tz - aim.z) > 0.05) moving = true;
+    }
+    if (moving) invalidate();
+  });
+
+  return (
+    <>
+      <Environment resolution={256} frames={1} environmentIntensity={dark ? 0.3 : 0.6}>
+        <Lightformer form="rect" intensity={1.3} position={[0, 80, 0]} rotation-x={Math.PI / 2} scale={[120, 80, 1]} />
+        <Lightformer form="rect" intensity={1.4} position={[-90, 30, -20]} rotation-y={Math.PI / 2} scale={[100, 24, 1]} />
+        <Lightformer form="rect" intensity={0.9} position={[90, 40, 20]} rotation-y={-Math.PI / 2} scale={[100, 30, 1]} />
+        <Lightformer form="ring" intensity={1.2} position={[30, 60, -60]} scale={18} />
+      </Environment>
+      <hemisphereLight args={["#ffffff", "#d6cfc0", dark ? 0.08 : 0.3]} />
+      <directionalLight
+        ref={sun}
+        castShadow
+        position={[-80, 85, -95]}
+        intensity={dark ? 0.18 : 2.1}
+        color="#fff3e2"
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
+      />
+      {dark && (
+        <spotLight
+          ref={lamp}
+          castShadow
+          position={[-55, 95, -45]}
+          angle={0.3}
+          penumbra={1}
+          intensity={2.6}
+          decay={0}
+          color="#fff0d2"
+          shadow-mapSize={[2048, 2048]}
+          shadow-bias={-0.0004}
+          shadow-normalBias={0.03}
+        />
+      )}
+      <mesh rotation-x={-Math.PI / 2} receiveShadow>
+        <planeGeometry args={[1200, 1200]} />
+        <shadowMaterial transparent opacity={dark ? 0.55 : 0.34} />
+      </mesh>
+      <ContactShadows
+        position={[0, 0.004, 0]}
+        scale={[areaW + 4, areaH + 4]}
+        resolution={1024}
+        blur={2.2}
+        far={3.5}
+        opacity={dark ? 0.75 : 0.5}
+        color="#1d1a14"
+      />
+    </>
+  );
+}
+
+/**
+ * The canvas every desk scene renders into: transparent, on-demand, soft
+ * shadows, Neutral tone mapping. Events come from `stage` (usually the
+ * section), so HTML under the canvas stays clickable.
+ */
+export function DeskCanvas({
+  stage,
+  children,
+  className = "desk-canvas",
+}: {
+  stage: RefObject<HTMLElement | null>;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Canvas
+      className={className}
+      shadows
+      frameloop="demand"
+      dpr={[1, 1.75]}
+      gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
+      eventSource={stage as RefObject<HTMLElement>}
+      eventPrefix="client"
+      onCreated={({ gl }) => {
+        gl.toneMapping = THREE.NeutralToneMapping;
+        gl.toneMappingExposure = 1;
+        gl.setClearColor(0x000000, 0);
+      }}
+    >
+      <SoftShadows size={22} samples={14} focus={0.55} />
+      {children}
+    </Canvas>
+  );
+}

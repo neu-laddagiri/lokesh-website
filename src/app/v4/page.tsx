@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import { DeskHero } from "@/components/v4/hero/desk-hero";
+import { display, mono } from "@/components/v4/fonts";
+import "./v4.css";
+
+export const metadata: Metadata = {
+  title: "Lokesh Addagiri (v4 preview)",
+  robots: { index: false, follow: false },
+};
+
+export default function V4Preview() {
+  return (
+    <div className={`v4 ${display.variable} ${mono.variable}`}>
+      <DeskHero />
+      <section className="v4-next" aria-label="Next">
+        <p className="dk-kicker">Chapter 01 / The call</p>
+        <h2>Coming next: each object opens its own scene.</h2>
+      </section>
+    </div>
+  );
+}
