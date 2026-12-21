@@ -55,7 +55,12 @@ function walk(
   }
 }
 
-/** The page count of a PDF, when it can be read without a PDF library. */
+/**
+ * The page count of a PDF, when it can be read without a PDF library.
+ * Two readings, and the larger wins: the biggest /Count on a page-tree node
+ * (the root holds the total), and the number of visible /Type /Page objects
+ * (covers files whose root node sits in a compressed object stream).
+ */
 function pdfPageCount(file: string): number | null {
   const text = readFileSync(file).toString("latin1");
   let best: number | null = null;
@@ -65,6 +70,8 @@ function pdfPageCount(file: string): number | null {
     const count = /\/Count\s+(\d+)/.exec(window);
     if (count) best = Math.max(best ?? 0, Number(count[1]));
   }
+  const pageObjects = [...text.matchAll(/\/Type\s*\/Page(?![A-Za-z])/g)].length;
+  if (pageObjects > 0) best = Math.max(best ?? 0, pageObjects);
   return best;
 }
 
@@ -144,7 +151,7 @@ function checkCourse(slug: string, course: CourseData) {
   /* Deliverable files: existence is covered by the href walk below */
   for (const d of course.deliverables) {
     const where = `deliverables.${d.id}`;
-    const file = join(PUBLIC_DIR, d.href);
+    const file = join(PUBLIC_DIR, decodeURIComponent(d.href.split(/[?#]/)[0]));
     if (!existsSync(file)) continue;
     if (d.sizeBytes !== undefined && statSync(file).size !== d.sizeBytes) {
       fail(c, where, `sizeBytes ${d.sizeBytes} but the file is ${statSync(file).size}`);

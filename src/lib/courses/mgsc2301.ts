@@ -68,7 +68,7 @@ export const mgsc2301 = {
 
   featured: {
     id: "sec-spending",
-    title: "SEC Athletic Spending vs. Performance Analysis",
+    title: "SEC Football Spending vs. Performance Analysis",
     badge: "Final Project",
     headline: "Can money buy wins in SEC football?",
     situation: [
@@ -154,7 +154,7 @@ export const mgsc2301 = {
     {
       kind: "pdf",
       deliverable: "final-report",
-      title: "SEC Athletic Spending vs. Performance Analysis Report",
+      title: "SEC Football Spending vs. Performance Analysis Report",
       size: "full",
     },
   ],

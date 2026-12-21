@@ -12,6 +12,7 @@ import {
   DEFAULT_SECTION_COPY,
   defaultTeamHeading,
   type CourseData,
+  type CourseExtra,
   type Deliverable,
   type DeliverableKind,
   type SectionKey,
@@ -162,6 +163,62 @@ function WorkBlock({ item, children, docs }: { item: WorkItem; children?: React.
   );
 }
 
+function SkillList({ skills }: { skills: readonly string[] }) {
+  return (
+    <ul className="crs-tags crs-skills" aria-label="Skills">
+      {skills.map((s) => (
+        <li key={s}>{s}</li>
+      ))}
+    </ul>
+  );
+}
+
+const TONE_LABEL = { positive: "Strength", caution: "Caution", neutral: "" } as const;
+
+function Extras({ extras }: { extras: readonly CourseExtra[] }) {
+  const notes = extras.filter((e) => e.kind === "note");
+  const callouts = extras.filter((e) => e.kind === "callout");
+  const links = extras.filter((e) => e.kind === "link");
+  return (
+    <section className="section-pad wrap" aria-label="More from this course">
+      {notes.map((n) =>
+        n.kind === "note" ? (
+          <div key={n.title} className="crs-note" data-reveal="">
+            <h2 className="crs-h3">{noDot(n.title)}</h2>
+            <p>{n.body}</p>
+          </div>
+        ) : null,
+      )}
+      {callouts.length ? (
+        <ul className="crs-callouts">
+          {callouts.map((c) =>
+            c.kind === "callout" ? (
+              <li key={c.title} data-tone={c.tone}>
+                {TONE_LABEL[c.tone] ? <p className="crs-callout-tone">{TONE_LABEL[c.tone]}</p> : null}
+                <p className="crs-callout-title">{c.title}</p>
+                {c.value ? <p className="crs-callout-value pnum">{c.value}</p> : null}
+                {c.body ? <p className="crs-callout-body">{c.body}</p> : null}
+              </li>
+            ) : null,
+          )}
+        </ul>
+      ) : null}
+      {links.length ? (
+        <p className="crs-actions">
+          {links.map((l) =>
+            l.kind === "link" ? (
+              <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="btn-quiet">
+                {l.label}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : null,
+          )}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
 export function CoursePage({ course }: { course: CourseData }) {
   const colors = courseColors[course.slug];
   const accent: CourseAccent = {
@@ -209,6 +266,7 @@ export function CoursePage({ course }: { course: CourseData }) {
             <span aria-hidden> / </span>
             <span>{course.code}</span>
             {course.transferNote ? <span>, {course.transferNote}</span> : null}
+            {course.kicker ? <span>. {course.kicker}</span> : null}
           </p>
           <h1 className="crs-title">{course.title}</h1>
           <p className="crs-summary">{course.summary}</p>
@@ -412,15 +470,21 @@ export function CoursePage({ course }: { course: CourseData }) {
               </li>
             ))}
           </ul>
-          {course.skills.length ? (
-            <ul className="crs-tags crs-skills" aria-label="Skills">
-              {course.skills.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-          ) : null}
+          {course.skills.length ? <SkillList skills={course.skills} /> : null}
+        </section>
+      ) : course.skills.length ? (
+        <section className="section-pad wrap" aria-labelledby="crs-skills">
+          <header className="section-head">
+            <h2 id="crs-skills" className="section-title">
+              {copy(course, "skills").heading ?? "Skills from this course"}
+            </h2>
+          </header>
+          <SkillList skills={course.skills} />
         </section>
       ) : null}
+
+      {/* Extras: notes, callouts, and links the main fields can't hold */}
+      {course.extras?.length ? <Extras extras={course.extras} /> : null}
 
       {/* Work */}
       {topWork.length ? (
@@ -520,9 +584,12 @@ export function CoursePage({ course }: { course: CourseData }) {
               {copy(course, "documents").heading ?? "Documents"}
             </h2>
             <p className="section-intro">
-              {mine.length} {mine.length === 1 ? "file" : "files"} I submitted
-              {course.deliverables.length > mine.length ? ", plus the course material they answer" : ""}.{" "}
-              {course.deliverables.length === 1 ? "It opens" : "Each opens"} in a new tab.
+              {copy(course, "documents").intro ??
+                (mine.length === 0
+                  ? `Course material from this class. ${course.deliverables.length === 1 ? "It opens" : "Each opens"} in a new tab.`
+                  : `${mine.length} ${mine.length === 1 ? "file" : "files"} I submitted${
+                      course.deliverables.length > mine.length ? ", plus the course material they answer" : ""
+                    }. ${course.deliverables.length === 1 ? "It opens" : "Each opens"} in a new tab.`)}
             </p>
           </header>
           <div className="crs-table-wrap">
@@ -562,7 +629,7 @@ export function CoursePage({ course }: { course: CourseData }) {
                 const d = docs.get(e.deliverable);
                 if (!d) return null;
                 return (
-                  <li key={e.deliverable} className="crs-preview">
+                  <li key={e.deliverable} className={e.size === "full" ? "crs-preview crs-preview-full" : "crs-preview"}>
                     <PdfClickPreview src={d.href} title={e.title ?? `Preview of ${d.title}`} label={d.title} />
                   </li>
                 );

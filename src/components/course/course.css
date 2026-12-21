@@ -941,3 +941,60 @@
   text-decoration-color: rgba(var(--c-rgb), 0.8);
   text-underline-offset: 4px;
 }
+
+/* Full-size PDF previews */
+.crs-preview-full {
+  grid-column: 1 / -1;
+  height: min(80vh, 820px);
+}
+
+/* Extras: notes and callouts */
+.crs-note {
+  max-width: 62ch;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.crs-note + .crs-note {
+  margin-top: 28px;
+}
+.crs-note p {
+  margin: 8px 0 0;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.crs-callouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0 32px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.crs-callouts li {
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--rule);
+}
+.crs-callout-tone {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--graphite);
+}
+.crs-callout-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.crs-callout-value {
+  margin: 6px 0 0;
+  font-size: 26px;
+  font-weight: 700;
+}
+.crs-callout-body {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
