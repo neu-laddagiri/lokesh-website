@@ -424,28 +424,6 @@
   transform: translateX(4px);
 }
 
-/* ---------- the lab page's lead-in ---------- */
-
-.v4 .dck-lab-lead {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  align-content: center;
-  gap: 14px;
-  min-height: 100svh;
-  padding: 0 calc(3.6 * var(--cm));
-}
-
-.v4 .dck-lab-lead h1 {
-  margin: 0;
-  max-width: 14ch;
-  font-size: calc(3.4 * var(--cm));
-  font-weight: 850;
-  line-height: 0.95;
-  text-transform: uppercase;
-  font-variation-settings: "wdth" 72;
-}
-
 /* ---------- phones: a vertical spread, cards kept big ---------- */
 
 @media (max-width: 760px) {
@@ -530,14 +508,6 @@
   .v4 .dck-index {
     max-width: none;
     padding-top: 10px;
-  }
-
-  .v4 .dck-lab-lead {
-    padding: 0 20px;
-  }
-
-  .v4 .dck-lab-lead h1 {
-    font-size: 11vw;
   }
 }
 

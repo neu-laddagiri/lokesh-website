@@ -1154,27 +1154,3 @@ html.dark .bdg-title__line--yes {
     display: inline;
   }
 }
-
-/* ---------- lab page only ---------- */
-
-.bdg-lab-lead,
-.bdg-lab-tail {
-  display: grid;
-  place-content: center;
-  min-height: 70svh;
-  padding: 96px 24px;
-  text-align: center;
-  font: 500 11px/1.6 var(--font-v4-mono), monospace;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.bdg-lab-lead strong,
-.bdg-lab-tail strong {
-  display: block;
-  font: 900 clamp(32px, 5vw, 64px) / 0.9 var(--font-v4-display), sans-serif;
-  font-variation-settings: "wdth" 64;
-  letter-spacing: 0;
-  color: var(--ink);
-}

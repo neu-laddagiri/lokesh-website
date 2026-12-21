@@ -178,22 +178,6 @@
   max-width: none;
 }
 
-.v4-next {
-  padding: calc(6 * var(--cm)) calc(3.6 * var(--cm));
-  min-height: 60vh;
-  border-top: 1px solid var(--line-strong);
-}
-
-.v4-next h2 {
-  margin: 14px 0 0;
-  font-size: calc(3.4 * var(--cm));
-  font-weight: 800;
-  line-height: 0.95;
-  font-variation-settings: "wdth" 75;
-  text-transform: uppercase;
-  max-width: 18ch;
-}
-
 @media (max-width: 760px) {
   .dk-stage {
     min-height: 0;
