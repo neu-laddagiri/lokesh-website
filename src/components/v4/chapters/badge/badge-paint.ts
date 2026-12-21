@@ -422,7 +422,7 @@ export function paintRule(f: Fonts, lengthCm: number) {
 
 export function paintFlock() {
   const [c, g] = make(256, 256);
-  g.fillStyle = "#7a7b80";
+  g.fillStyle = "#cfd0d4";
   g.fillRect(0, 0, 256, 256);
   const r = rng(404);
   // Short fibres in every direction, light and dark, wrapped at the edges so the tile repeats.

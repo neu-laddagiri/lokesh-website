@@ -13,6 +13,8 @@ import {
   INVITES,
   MAX_OUTCOME,
   OUTCOMES,
+  PEOPLE_MET,
+  RESUMES,
   ROLES,
   STEPS,
   STEP_SPAN_DAYS,
@@ -300,6 +302,20 @@ export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
                 their own row instead of a tray.
               </p>
             </div>
+            <dl className="bdg-ledger">
+              <div>
+                <dt>Companies</dt>
+                <dd>{COMPANIES}</dd>
+              </div>
+              <div>
+                <dt>Tailored resumes</dt>
+                <dd>{RESUMES}</dd>
+              </div>
+              <div>
+                <dt>People met along the way</dt>
+                <dd>{PEOPLE_MET}</dd>
+              </div>
+            </dl>
           </div>
 
           <div className="bdg-region">
@@ -384,7 +400,7 @@ export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
               {COOP_LINE.company} said yes {DAYS_TO_OFFER} days after I applied
             </h3>
             <p className="bdg-lede">
-              A {COOP_LINE.title} in {COOP_LINE.city}, {COOP_LINE.dates}. The offer came on {offer.date}, the
+              {COOP_LINE.title} in {COOP_LINE.city}, {COOP_LINE.dates}. The offer came on {offer.date}, the
               afternoon of the panel interview. The lanyard counts the days, one tick each.
             </p>
             <button type="button" className="bdg-watch" data-coop-watch-slot onClick={watch}>
@@ -460,7 +476,7 @@ export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
             <span className="bdg-slot bdg-slot--rule" data-bdg-slot="rule" />
             <ol className="bdg-roles">
               {roles.map((r) => (
-                <li key={r.id} className="bdg-role" data-on={shown === r.id || undefined}>
+                <li key={r.id} className="bdg-role" data-on={shown === r.id || undefined} data-coop={r.isCoop || undefined}>
                   <span className="bdg-slot bdg-slot--card" data-bdg-slot={`card-${r.id}`} />
                   <button
                     type="button"

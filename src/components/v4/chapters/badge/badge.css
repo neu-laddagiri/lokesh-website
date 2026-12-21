@@ -267,7 +267,39 @@ html.dark .bdg-title__line--yes {
 }
 
 .bdg-label[data-empty] .bdg-label__n {
-  color: color-mix(in srgb, var(--ink) 30%, transparent);
+  color: var(--muted);
+}
+
+/* The rest of the search, as a small ledger under the caption. */
+.bdg-ledger {
+  display: flex;
+  gap: calc(1.6 * var(--cm));
+  margin: calc(1.8 * var(--cm)) 0 0;
+  padding-top: calc(1 * var(--cm));
+  border-top: 1px solid var(--line-strong);
+}
+
+.bdg-ledger div {
+  display: grid;
+  gap: 6px;
+}
+
+.bdg-ledger dt {
+  order: 2;
+  max-width: 11ch;
+  font: 500 10.5px/1.3 var(--font-v4-mono), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bdg-ledger dd {
+  order: 1;
+  margin: 0;
+  font-size: calc(2.2 * var(--cm));
+  font-weight: 900;
+  line-height: 0.85;
+  font-variation-settings: "wdth" 62;
 }
 
 .bdg-row[data-id="yes"] .bdg-label__n {
@@ -779,6 +811,18 @@ html.dark .bdg-title__line--yes {
   background: var(--yellow);
 }
 
+.bdg[data-gl="off"] .bdg-slot--badge,
+.bdg[data-gl="off"] .bdg-slot--card {
+  border-radius: calc(0.35 * var(--cm));
+  background: linear-gradient(#161616 0 23%, #fbfbf8 23%);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.bdg[data-gl="off"] .bdg-slot--badge,
+.bdg[data-gl="off"] .bdg-role[data-coop] .bdg-slot--card {
+  background: linear-gradient(var(--yellow) 0 23%, #fbfbf8 23%);
+}
+
 .bdg[data-gl="off"] .bdg-slot--rule {
   border-radius: 3px;
   background: linear-gradient(#b9bdc2, #a7acb2);
@@ -860,7 +904,8 @@ html.dark .bdg-title__line--yes {
   .bdg-work__desk {
     width: calc(42 * var(--cm));
   }
-  .bdg-fig {
+  .bdg-fig,
+  .bdg-ledger {
     display: none;
   }
 }

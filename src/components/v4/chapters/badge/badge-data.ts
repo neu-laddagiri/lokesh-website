@@ -17,6 +17,9 @@ import { TIMINGS } from "@/components/coop/intro/timing";
 const { search } = data;
 
 export const TOTAL = search.coopApplications;
+/** The rest of the search's ledger, as the live site counts it (coop.ts SEARCH_COUNTERS). */
+export const RESUMES = search.tailoredResumes;
+export const PEOPLE_MET = search.networkingContacts;
 export const COMPANIES = search.companies;
 export const INVITES = search.interviewInvites;
 export const DAYS_TO_OFFER = search.daysFromVeriskApplicationToOffer;
@@ -39,7 +42,7 @@ export const OUTCOMES: readonly Outcome[] = [
 export const MAX_OUTCOME = Math.max(...OUTCOMES.map((o) => o.count));
 
 /** The five dated Verisk steps, with short labels for tight spots; the full label is read aloud. */
-const SHORT_STEPS = ["Applied", "Video interview and Excel test", "Panel of eight", "Offer, same afternoon", "Accepted"];
+const SHORT_STEPS = ["Applied", "Video interview and Excel assessment", "Panel of eight", "Offer, same afternoon", "Accepted"];
 
 export type Step = { iso: string; date: string; label: string; short: string; day: number };
 

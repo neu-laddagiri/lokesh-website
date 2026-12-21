@@ -115,7 +115,6 @@ type Stamp = {
   from: M.Pose;
   cur: M.Pose;
   target: number;
-  queue: number[];
 };
 
 /** Release order: top of the pile first. Which tray each one goes to is a seeded shuffle (illustrative). */
@@ -205,7 +204,7 @@ function makeSim() {
     landed: true,
     stamped: false,
   }));
-  const stamp: Stamp = { phase: "rest", t0: 0, from: M.pose(), cur: M.pose(), target: -1, queue: [] };
+  const stamp: Stamp = { phase: "rest", t0: 0, from: M.pose(), cur: M.pose(), target: -1 };
   return {
     slips,
     invites,
@@ -400,6 +399,7 @@ function World(props: BadgeSceneProps) {
     let moving = false;
 
     if (sim.layoutStamp !== Lt) applyLayout(sim, Lt, now);
+    if (kit.settleMaps()) moving = true;
 
     /* anchors */
     const cr = get().gl.domElement.getBoundingClientRect();
@@ -492,10 +492,7 @@ function World(props: BadgeSceneProps) {
         const i = up ? sim.n2 + c : sim.n2 - 1 - c;
         const inv = sim.invites[i];
         inv.out = up;
-        if (!up) {
-          inv.stamped = false;
-          sim.stamp.queue = sim.stamp.queue.filter((q) => q !== i);
-        }
+        if (!up) inv.stamped = false;
         const target = up ? inv.row : inv.spawn;
         if (reduced) {
           M.copyPose(inv.cur, target);
@@ -508,6 +505,30 @@ function World(props: BadgeSceneProps) {
         }
       }
       sim.n2 = n2;
+    }
+
+    /* off-screen: whatever is mid-air simply lands, so no frames go to a desk nobody can see */
+    if (!sg.visible) {
+      for (const s of sim.slips) {
+        if (!s.flight) continue;
+        M.copyPose(s.cur, s.flight.to);
+        s.cur.yaw = s.flight.to.yaw + s.flight.spin;
+        s.flight = null;
+        s.landed = true;
+      }
+      sim.invites.forEach((inv) => {
+        if (inv.flight) {
+          M.copyPose(inv.cur, inv.flight.to);
+          inv.flight = null;
+          inv.landed = true;
+        }
+        if (inv.out) inv.stamped = true;
+      });
+      const st = sim.stamp;
+      if (st.phase !== "rest") {
+        st.phase = "rest";
+        M.copyPose(st.cur, stampRest(Lt));
+      }
     }
 
     /* the pointer over the desk, for brushing tickets */
@@ -570,10 +591,7 @@ function World(props: BadgeSceneProps) {
       const m = inviteMeshes.current[i];
       if (inv.flight) {
         const state = M.flightAt(inv.flight, now, inv.cur);
-        if (state >= 2 && !inv.landed) {
-          inv.landed = true;
-          if (inv.out && !inv.stamped && !sim.stamp.queue.includes(i)) sim.stamp.queue.push(i);
-        }
+        if (state >= 2) inv.landed = true;
         if (state === 3) inv.flight = null;
         else moving = true;
       }
@@ -808,9 +826,16 @@ function stampRest(Lt: Layout): M.Pose {
 const HOVER_Y = 2.7;
 const PRESS_Y = 0.002 + SLIP_T;
 
-/** Advance the stamp: go to the next ticket, press, lift; home when the queue is empty. Returns true while moving. */
+/**
+ * Advance the stamp. It works the row left to right, the way a hand would:
+ * the next ticket is always the leftmost one dealt and not yet stamped, and
+ * the stamp hovers until that ticket has landed. Home when none are left.
+ * Returns true while it moves.
+ */
 function stepStamp(st: Stamp, invites: Invite[], now: number, Lt: Layout): boolean {
   const t = now - st.t0;
+  const next = invites.findIndex((inv) => inv.out && !inv.stamped);
+  const ready = next >= 0 && invites[next].landed;
   const above = (i: number) => {
     const c = invites[i].cur;
     return M.pose(c.x, HOVER_Y, c.z, c.yaw);
@@ -820,16 +845,45 @@ function stepStamp(st: Stamp, invites: Invite[], now: number, Lt: Layout): boole
     st.t0 = now;
     st.from = { ...st.cur };
   };
+  const goNext = () => {
+    if (ready) {
+      st.target = next;
+      begin("go");
+    } else if (next >= 0) {
+      // Wait over the desk for the ticket to land.
+      st.target = -1;
+      begin("go");
+    } else begin("home");
+  };
   switch (st.phase) {
     case "rest": {
-      if (st.queue.length) {
-        st.target = st.queue.shift()!;
-        begin("go");
+      if (next >= 0) {
+        goNext();
         return true;
       }
       return false;
     }
     case "go": {
+      if (st.target < 0) {
+        // Hovering, waiting: move toward the next ticket's spot and hold there.
+        if (ready) {
+          st.target = next;
+          begin("go");
+          return true;
+        }
+        if (next < 0) {
+          begin("home");
+          return true;
+        }
+        const to = above(next);
+        const k = M.clamp01(t / 0.3);
+        const e = M.easeInOutCubic(k);
+        st.cur.x = M.lerp(st.from.x, to.x, e);
+        st.cur.z = M.lerp(st.from.z, to.z, e);
+        st.cur.y = M.lerp(st.from.y, HOVER_Y, e);
+        st.cur.rz = 0;
+        return true;
+      }
       const to = above(st.target);
       const k = M.clamp01(t / 0.2);
       const e = M.easeInOutCubic(k);
@@ -861,15 +915,14 @@ function stepStamp(st: Stamp, invites: Invite[], now: number, Lt: Layout): boole
     case "lift": {
       const k = M.clamp01(t / 0.12);
       st.cur.y = M.lerp(PRESS_Y, HOVER_Y, 1 - (1 - k) * (1 - k));
-      if (k >= 1) {
-        if (st.queue.length) {
-          st.target = st.queue.shift()!;
-          begin("go");
-        } else begin("home");
-      }
+      if (k >= 1) goNext();
       return true;
     }
     case "home": {
+      if (next >= 0 && t > 0.1) {
+        goNext();
+        return true;
+      }
       const to = stampRest(Lt);
       const k = M.clamp01(t / 0.36);
       const e = M.easeInOutCubic(k);
@@ -878,10 +931,7 @@ function stepStamp(st: Stamp, invites: Invite[], now: number, Lt: Layout): boole
       st.cur.y = M.lerp(st.from.y, 0, e);
       st.cur.yaw = M.lerp(st.from.yaw, to.yaw, e);
       st.cur.rz = 0;
-      if (st.queue.length && k > 0.3) {
-        st.target = st.queue.shift()!;
-        begin("go");
-      } else if (k >= 1) {
+      if (k >= 1) {
         M.copyPose(st.cur, to);
         st.phase = "rest";
       }

@@ -56,7 +56,7 @@ export function useBadgeKit(fonts: P.Fonts) {
       ),
       // Powder-coated steel: graphite walls, a lighter flocked floor so an empty tray reads as a tray.
       trayWall: new THREE.MeshPhysicalMaterial({
-        color: "#2a2b2f",
+        color: "#323337",
         roughness: 0.46,
         metalness: 0.35,
         clearcoat: 0.35,
@@ -112,6 +112,30 @@ export function useBadgeKit(fonts: P.Fonts) {
       snap: new THREE.BoxGeometry(0.62, 0.22, 1.05),
     };
 
+    // Fibre normal maps load as images; hold each back until its image exists, so no frame
+    // asks the GPU for a texture that has nothing in it yet.
+    const pending: [THREE.MeshStandardMaterial, THREE.Texture][] = [];
+    for (const mat of [m.slipFace, m.slipEdge, ...m.stamped]) {
+      const nm = mat.normalMap;
+      if (nm && !nm.image) {
+        mat.normalMap = null;
+        pending.push([mat, nm]);
+      }
+    }
+    /** Attach any fibre maps whose images have arrived. True if something changed. */
+    function settleMaps() {
+      let changed = false;
+      for (let i = pending.length - 1; i >= 0; i--) {
+        const [mat, nm] = pending[i];
+        if (!nm.image) continue;
+        mat.normalMap = nm;
+        mat.needsUpdate = true;
+        pending.splice(i, 1);
+        changed = true;
+      }
+      return changed;
+    }
+
     const trays: Sized<{ walls: THREE.BufferGeometry; floor: THREE.BufferGeometry; lining: THREE.Material }> = new Map();
     const lanyards: Sized<{ geometry: THREE.BufferGeometry; face: THREE.Material }> = new Map();
     const rules: Sized<{ geometry: THREE.BufferGeometry; face: THREE.Material }> = new Map();
@@ -130,7 +154,7 @@ export function useBadgeKit(fonts: P.Fonts) {
         flock.needsUpdate = true;
         const lining = m.trayFloor.clone();
         lining.map = flock;
-        lining.color.set("#5b5c62");
+        lining.color.set("#4f5056");
         t = {
           walls: slab(outer, w, d, TRAY.height, 0.05),
           floor: rectSlab(w - 0.1, d - 0.1, TRAY.floor, TRAY.radius - 0.05),
@@ -172,6 +196,7 @@ export function useBadgeKit(fonts: P.Fonts) {
 
     function dispose() {
       flockTile.dispose();
+      for (const [, nm] of pending) nm.dispose();
       for (const v of Object.values(g)) v.dispose();
       for (const v of Object.values(m)) {
         if (Array.isArray(v)) v.forEach((x) => x && disposeMaterial(x));
@@ -188,7 +213,7 @@ export function useBadgeKit(fonts: P.Fonts) {
       }
     }
 
-    return { m, g, tray, lanyard, rule, dispose };
+    return { m, g, tray, lanyard, rule, settleMaps, dispose };
   }, [gl, fonts]);
 
   useEffect(() => () => kit.dispose(), [kit]);
