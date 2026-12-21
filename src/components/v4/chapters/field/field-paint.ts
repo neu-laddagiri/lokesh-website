@@ -188,7 +188,7 @@ function arrowHead(g: CanvasRenderingContext2D, from: Pt, to: Pt, size: number) 
 
 export function paintClipboard(f: Fonts, head: { org: string; team: string; dates: string; form: string }) {
   const [c, g] = make(1296, 1674);
-  g.fillStyle = "#f7f5ee";
+  g.fillStyle = "#fbfaf5";
   g.fillRect(0, 0, c.width, c.height);
   grain(g, c.width, c.height, 6, 33);
 
@@ -259,8 +259,24 @@ export function paintClipboard(f: Fonts, head: { org: string; team: string; date
   g.lineWidth = 9;
   for (const [x, y] of X) {
     const [cx, cy] = P(x, y);
-    scribble(g, [[cx - 24, cy - 24], [cx + 24, cy + 24]], r, 3);
-    scribble(g, [[cx + 24, cy - 24], [cx - 24, cy + 24]], r, 3);
+    scribble(
+      g,
+      [
+        [cx - 24, cy - 24],
+        [cx + 24, cy + 24],
+      ],
+      r,
+      3,
+    );
+    scribble(
+      g,
+      [
+        [cx + 24, cy - 24],
+        [cx - 24, cy + 24],
+      ],
+      r,
+      3,
+    );
   }
   g.strokeStyle = marker;
   g.fillStyle = marker;
@@ -290,7 +306,15 @@ export function paintClipboard(f: Fonts, head: { org: string; team: string; date
   const s1 = P(-11.6, 14.4);
   scribble(g, [s0, s1], r, 2);
   const sa = Math.atan2(s1[1] - s0[1], s1[0] - s0[0]) + Math.PI / 2;
-  scribble(g, [[s1[0] - Math.cos(sa) * 30, s1[1] - Math.sin(sa) * 30], [s1[0] + Math.cos(sa) * 30, s1[1] + Math.sin(sa) * 30]], r, 2);
+  scribble(
+    g,
+    [
+      [s1[0] - Math.cos(sa) * 30, s1[1] - Math.sin(sa) * 30],
+      [s1[0] + Math.cos(sa) * 30, s1[1] + Math.sin(sa) * 30],
+    ],
+    r,
+    2,
+  );
   // 3 curls off the screen to the corner.
   const curl: Pt[] = [P(-16.2, 17.4), P(-14.2, 12.4), P(-17.6, 7.4), P(-21.4, 3.6)];
   scribble(g, curl, r);
@@ -304,6 +328,36 @@ export function paintClipboard(f: Fonts, head: { org: string; team: string; date
     g.lineTo(c.width - 84, y);
     g.stroke();
   }
+  return c;
+}
+
+/* ---------- circled flight numbers, jotted in pencil beside each leg ---------- */
+
+/** One row of `n` cells, 128 px each: a hand-drawn ring and the number, in white on clear. */
+export function paintNumerals(f: Fonts, n: number) {
+  const cell = 128;
+  const [c, g] = make(cell * n, cell);
+  const r = rng(43);
+  g.strokeStyle = "#ffffff";
+  g.fillStyle = "#ffffff";
+  g.lineCap = "round";
+  for (let i = 0; i < n; i++) {
+    const cx = i * cell + cell / 2;
+    const cy = cell / 2;
+    g.lineWidth = 7;
+    g.beginPath();
+    // Not quite closed, the way a quick circle is.
+    const start = -1.9 + r() * 0.5;
+    g.ellipse(cx, cy, 50, 47, r() * 0.5, start, start + Math.PI * 2 + 0.35);
+    g.stroke();
+    const label = String(i + 1);
+    g.font = `700 ${label.length > 1 ? 54 : 62}px ${f.mono}`;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(label, cx + 1, cy + 3);
+  }
+  g.textAlign = "left";
+  g.textBaseline = "alphabetic";
   return c;
 }
 
@@ -338,7 +392,13 @@ function landPath(g: CanvasRenderingContext2D, rings: readonly (readonly number[
 }
 
 /** Sea, water lining, land and coast inside the current clip. */
-function paintGeography(g: CanvasRenderingContext2D, rings: readonly (readonly number[])[], at: Proj, k: number, line: number) {
+function paintGeography(
+  g: CanvasRenderingContext2D,
+  rings: readonly (readonly number[])[],
+  at: Proj,
+  k: number,
+  line: number,
+) {
   g.fillStyle = SEA;
   g.fillRect(0, 0, g.canvas.width, g.canvas.height);
   // Water lining: rings of fine blue lines following every coast.
@@ -648,7 +708,14 @@ export function paintMap(f: Fonts, t: MapText) {
   }
   grain(g, c.width, c.height, 7, 61);
   // Paper ages at the edges.
-  const edge = g.createRadialGradient(c.width / 2, c.height / 2, c.height * 0.5, c.width / 2, c.height / 2, c.width * 0.62);
+  const edge = g.createRadialGradient(
+    c.width / 2,
+    c.height / 2,
+    c.height * 0.5,
+    c.width / 2,
+    c.height / 2,
+    c.width * 0.62,
+  );
   edge.addColorStop(0, "rgba(120, 96, 52, 0)");
   edge.addColorStop(1, "rgba(120, 96, 52, 0.16)");
   g.fillStyle = edge;

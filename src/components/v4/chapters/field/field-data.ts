@@ -99,7 +99,11 @@ export const termDates = (() => {
   return m ? `${m[2]}, ${m[1]}` : greeceAcademicsMeta.term;
 })();
 
-const timeline = (id: string) => must(greeceTimeline.find((t) => t.id === id), `the "${id}" milestone`);
+const timeline = (id: string) =>
+  must(
+    greeceTimeline.find((t) => t.id === id),
+    `the "${id}" milestone`,
+  );
 export const sideTrips = {
   santorini: timeline("santorini").date,
   crete: timeline("crete").date,

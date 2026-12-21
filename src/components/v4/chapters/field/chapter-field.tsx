@@ -97,7 +97,12 @@ function createBus() {
 }
 
 /** Read a desk's slots from the page: CSS places them in centimetres, the scene turns them into the table. */
-function readDesk(panel: HTMLElement | null, region: HTMLElement | null, bar: HTMLElement | null, desk: Desk): FieldLayout | null {
+function readDesk(
+  panel: HTMLElement | null,
+  region: HTMLElement | null,
+  bar: HTMLElement | null,
+  desk: Desk,
+): FieldLayout | null {
   if (!panel || !region) return null;
   const sr = panel.getBoundingClientRect();
   const rr = region.getBoundingClientRect();
@@ -129,7 +134,17 @@ const regionStyle = (d: Desk): CSSProperties => ({
 });
 
 /** Letters rise from a mask and settle in width, like the hero's name. */
-function Kinetic({ text, id, className, as: Tag = "h3" }: { text: string; id?: string; className: string; as?: "h3" | "h4" }) {
+function Kinetic({
+  text,
+  id,
+  className,
+  as: Tag = "h3",
+}: {
+  text: string;
+  id?: string;
+  className: string;
+  as?: "h3" | "h4";
+}) {
   let i = 0;
   const words = text.split(" ");
   return (
@@ -200,8 +215,8 @@ function TripSummary() {
   return (
     <>
       <p className="fd-lede fd-lede--trip">
-        {upperFirst(D.weeksWord)} weeks based in Athens on Northeastern&apos;s summer program at {D.campus}, {D.termDates}:{" "}
-        {D.coursesWord} courses, trips to Santorini and Crete, and one same-day run to Rome.
+        {upperFirst(D.weeksWord)} weeks based in Athens on Northeastern&apos;s summer program at {D.campus},{" "}
+        {D.termDates}: {D.coursesWord} courses, trips to Santorini and Crete, and one same-day run to Rome.
       </p>
       <ul className="fd-stats">
         <li>
@@ -303,8 +318,11 @@ export function ChapterField() {
       setLive((prev) => {
         const next = prev.map((was, i) => {
           if (!near) return false;
-          const d = Math.abs(pos - i);
-          return d < 0.995 ? true : d > 1.25 ? false : was;
+          // The next desk mounts halfway through the slide before it (its shaders take a moment),
+          // and a desk lets go once it is well out of sight.
+          if (pos > i - 1.45 && pos < i + 0.995) return true;
+          if (pos >= i + 1.25 || pos <= i - 1.75) return false;
+          return was;
         });
         return next.every((v, i) => v === prev[i]) ? prev : next;
       });
@@ -333,7 +351,9 @@ export function ChapterField() {
         for (const e of entries) {
           const i = panels.findIndex((p) => p.current === e.target);
           if (i < 0) continue;
-          setLive((prev) => (prev[i] === e.isIntersecting ? prev : prev.map((v, k) => (k === i ? e.isIntersecting : v))));
+          setLive((prev) =>
+            prev[i] === e.isIntersecting ? prev : prev.map((v, k) => (k === i ? e.isIntersecting : v)),
+          );
           if (e.isIntersecting) setSeen((prev) => (prev[i] ? prev : prev.map((v, k) => v || k === i)));
         }
       },
@@ -402,10 +422,12 @@ export function ChapterField() {
   };
 
   const ready = webgl && fonts;
+  // Without WebGL there are no objects: the controls that only move them go, and the count is the plain total.
+  const noGL = webgl === false;
   const counterRow = flight.current > 0 ? D.LOG[Math.min(D.LOG.length, flight.current) - 1] : null;
   const stackRow = shown > 0 ? D.LOG[shown - 1] : null;
   const row = mode === "track" ? counterRow : stackRow;
-  const count = mode === "track" ? flight.done : shown;
+  const count = noGL ? D.flightsTotal : mode === "track" ? flight.done : shown;
 
   return (
     <section
@@ -477,14 +499,21 @@ export function ChapterField() {
                 <p className="fd-aside">
                   I refereed for six years before I <Link href={D.DS3000.href}>{D.DS3000.label}</Link>.
                 </p>
-                <div className="fd-actions">
-                  <button type="button" className="fd-btn fd-btn--primary" aria-pressed={flipped} onClick={() => setFlipChoice(!flipped)}>
-                    Turn the card over
-                  </button>
-                  <button type="button" className="fd-btn" onClick={() => setBlowKey((k) => k + 1)}>
-                    Blow the whistle
-                  </button>
-                </div>
+                {!noGL && (
+                  <div className="fd-actions">
+                    <button
+                      type="button"
+                      className="fd-btn fd-btn--primary"
+                      aria-pressed={flipped}
+                      onClick={() => setFlipChoice(!flipped)}
+                    >
+                      Turn the card over
+                    </button>
+                    <button type="button" className="fd-btn" onClick={() => setBlowKey((k) => k + 1)}>
+                      Blow the whistle
+                    </button>
+                  </div>
+                )}
                 <p className="sr-only">
                   The back of the yellow card reads: six years, several hundred matches, usually the only official.
                 </p>
@@ -510,7 +539,7 @@ export function ChapterField() {
                 </span>
               </div>
               <p className="fd-fig" aria-hidden="true">
-                FIG. 06A / The kit, to scale. Tap the card or the whistle.
+                FIG. 06A / The kit, to scale.{noGL ? null : " Tap the card or the whistle."}
               </p>
               {ready && live[0] && (
                 <div className="fd-canvas" aria-hidden="true">
@@ -545,11 +574,18 @@ export function ChapterField() {
                 <p className="fd-kicker">FIG. 06B / The court</p>
                 <p className="fd-eyebrow">Tennis</p>
                 <Kinetic id="fd-court-title" className="fd-title" text={D.TENNIS} />
-                <div className="fd-actions">
-                  <button type="button" className="fd-btn fd-btn--primary" onClick={() => courtApi.current?.toss()} disabled={!ready}>
-                    Throw the ball
-                  </button>
-                </div>
+                {!noGL && (
+                  <div className="fd-actions">
+                    <button
+                      type="button"
+                      className="fd-btn fd-btn--primary"
+                      onClick={() => courtApi.current?.toss()}
+                      disabled={!ready}
+                    >
+                      Throw the ball
+                    </button>
+                  </div>
+                )}
                 <div className="fd-coach">
                   <h4 className="fd-subtitle">Youth basketball coach, 7th and 8th grade</h4>
                   <p className="fd-lede">
@@ -564,7 +600,8 @@ export function ChapterField() {
                 ))}
               </div>
               <p className="fd-fig" aria-hidden="true">
-                FIG. 06B / The court, to scale. Drag the ball and let go. The play on the clipboard is illustrative.
+                FIG. 06B / The court, to scale.
+                {noGL ? null : " Drag the ball and let go. The play on the clipboard is illustrative."}
               </p>
               {ready && live[1] && (
                 <>
@@ -579,7 +616,7 @@ export function ChapterField() {
                       text={COURT_TEXT}
                       apiRef={courtApi}
                       handleRef={handle}
-                      intro={mode === "track"}
+                      drop={mode === "track" && seen[1]}
                     />
                   </div>
                   <div
@@ -607,18 +644,24 @@ export function ChapterField() {
               <div className="fd-mat" aria-hidden="true" />
               <div className="fd-copy">
                 <p className="fd-kicker">FIG. 06C / Greece 2026</p>
-                <Kinetic id="fd-trip-title" className="fd-title" text={`${upperFirst(D.flightsWord)} flights in ${D.weeksWord} weeks`} />
+                <Kinetic
+                  id="fd-trip-title"
+                  className="fd-title"
+                  text={`${upperFirst(D.flightsWord)} flights in ${D.weeksWord} weeks`}
+                />
                 <div className="fd-counter" aria-hidden="true">
                   <span key={count} className="fd-counter__n">
                     {D.pad2(count)}
                   </span>
                   <span className="fd-counter__side">
                     <span className="fd-counter__of">/{D.pad2(D.flightsTotal)}</span>
-                    <span className="fd-counter__label">flights drawn</span>
+                    <span className="fd-counter__label">{noGL ? "flights" : "flights drawn"}</span>
                   </span>
                 </div>
                 <p className="fd-now" aria-hidden="true">
-                  {row ? (
+                  {noGL ? (
+                    <>{D.termDates}</>
+                  ) : row ? (
                     <>
                       <span className="fd-now__n">{D.pad2(row.n)}</span> {row.fromCity} to {row.toCity}, {row.day},{" "}
                       {row.air} in the air
@@ -629,21 +672,37 @@ export function ChapterField() {
                 </p>
                 <TripSummary />
                 <div className="fd-actions">
-                  <button type="button" className="fd-btn fd-btn--icon" onClick={() => stepFlight(-1)} disabled={shownFlights <= 0}>
-                    <span aria-hidden="true">←</span>
-                    <span className="sr-only">Previous flight</span>
-                  </button>
-                  <button type="button" className="fd-btn fd-btn--icon" onClick={() => stepFlight(1)} disabled={shownFlights >= D.flightsTotal}>
-                    <span aria-hidden="true">→</span>
-                    <span className="sr-only">Next flight</span>
-                  </button>
+                  {!noGL && (
+                    <>
+                      <button
+                        type="button"
+                        className="fd-btn fd-btn--icon"
+                        onClick={() => stepFlight(-1)}
+                        disabled={shownFlights <= 0}
+                      >
+                        <span aria-hidden="true">←</span>
+                        <span className="sr-only">Previous flight</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="fd-btn fd-btn--icon"
+                        onClick={() => stepFlight(1)}
+                        disabled={shownFlights >= D.flightsTotal}
+                      >
+                        <span aria-hidden="true">→</span>
+                        <span className="sr-only">Next flight</span>
+                      </button>
+                    </>
+                  )}
                   <Link className="fd-btn fd-btn--primary" href="/greece-2026">
                     Greece 2026 <span aria-hidden="true">↗</span>
                   </Link>
                 </div>
-                <p className="sr-only" aria-live="polite">
-                  {count} of {D.flightsTotal} flights drawn on the map.
-                </p>
+                {!noGL && (
+                  <p className="sr-only" aria-live="polite">
+                    {count} of {D.flightsTotal} flights drawn on the map.
+                  </p>
+                )}
               </div>
               <div ref={tripRegion} className="fd-region" style={regionStyle(TRIP)} aria-hidden="true">
                 {Object.entries(TRIP.slots).map(([id, s]) => (
@@ -697,4 +756,3 @@ export function ChapterField() {
     </section>
   );
 }
-

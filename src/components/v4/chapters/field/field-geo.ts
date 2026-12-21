@@ -119,6 +119,8 @@ export type Leg = {
   pts: Pt[];
   /** Length of the line in centimetres. */
   len: number;
+  /** Where the leg's number is jotted: beside its midpoint, on the bowed side. */
+  label: Pt;
 };
 
 function lengthOf(pts: readonly Pt[]) {
@@ -135,7 +137,10 @@ function resample(pts: readonly Pt[], n: number): Pt[] {
   let acc = 0;
   for (let k = 0; k < n; k++) {
     const target = (total * k) / (n - 1);
-    while (seg < pts.length - 2 && acc + Math.hypot(pts[seg + 1][0] - pts[seg][0], pts[seg + 1][1] - pts[seg][1]) < target) {
+    while (
+      seg < pts.length - 2 &&
+      acc + Math.hypot(pts[seg + 1][0] - pts[seg][0], pts[seg + 1][1] - pts[seg][1]) < target
+    ) {
       acc += Math.hypot(pts[seg + 1][0] - pts[seg][0], pts[seg + 1][1] - pts[seg][1]);
       seg++;
     }
@@ -210,7 +215,13 @@ export const LEGS: readonly Leg[] = [...greeceFlights]
     const shaped = crossesBand(flight) ? acrossTheBand(arc) : arc;
     const placed = detail ? shaped.map(toDetail) : shaped;
     const pts = bow(resample(placed, 72));
-    return { flight, detail, pts, len: lengthOf(pts) };
+    const a = pts[0];
+    const z = pts[pts.length - 1];
+    const chord = Math.hypot(z[0] - a[0], z[1] - a[1]) || 1;
+    const mid = pts[Math.round((pts.length - 1) / 2)];
+    const off = 0.62;
+    const label: Pt = [mid[0] + ((z[1] - a[1]) / chord) * off, mid[1] - ((z[0] - a[0]) / chord) * off];
+    return { flight, detail, pts, len: lengthOf(pts), label };
   });
 
 /* ---------- the pencil's plan ---------- */

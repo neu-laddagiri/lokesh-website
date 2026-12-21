@@ -17,7 +17,16 @@ import {
   type CourtText,
   type KitText,
 } from "./field-objects";
-import { RADIUS, grab as grabBall, makeBall, release, step as stepBall, toss, type Bounds, type Obstacle } from "./ball-sim";
+import {
+  RADIUS,
+  grab as grabBall,
+  makeBall,
+  release,
+  step as stepBall,
+  toss,
+  type Bounds,
+  type Obstacle,
+} from "./ball-sim";
 import type { Fonts, MapText } from "./field-paint";
 
 export type FieldSlot = { cx: number; cy: number; w: number; h: number };
@@ -54,7 +63,8 @@ export type CourtSceneProps = Common & {
   text: CourtText;
   apiRef: MutableRefObject<CourtApi | null>;
   handleRef: RefObject<HTMLElement | null>;
-  intro: boolean;
+  /** Turns true when the court first comes into view: the ball drops onto the desk. */
+  drop: boolean;
 };
 
 export type TripState = { draw: number; shown: number; scrolled: boolean };
@@ -84,6 +94,21 @@ function useFrameCount(name: string) {
     w.__fieldFrames ??= {};
     w.__fieldFrames[name] = (w.__fieldFrames[name] ?? 0) + 1;
   });
+}
+
+/**
+ * The kit's baked detail maps (paper fibres, plastic grain) load after the
+ * materials exist. Keep a desk's objects hidden until they have, so no frame
+ * draws a material whose map has no image yet.
+ */
+function detailsLoaded(mats: Record<string, unknown>) {
+  for (const m of Object.values(mats)) {
+    const s = m as THREE.MeshStandardMaterial;
+    if (!s || !(s as THREE.Material).isMaterial) continue;
+    if (s.normalMap && !s.normalMap.image) return false;
+    if (s.roughnessMap && !s.roughnessMap.image) return false;
+  }
+  return true;
 }
 
 /** Camera and slot positions shared by the three desks. */
@@ -187,9 +212,12 @@ function KitWorld(props: KitSceneProps) {
     invalidate();
   }, [blowKey, reduced, invalidate]);
 
+  const root = useRef<THREE.Group>(null);
+
   useFrame(() => {
     let moving = false;
     const t = now();
+    if (root.current) root.current.visible = detailsLoaded(a.m);
     for (const id of Object.keys(lift.current) as KitId[]) {
       const target = hover.current === id ? (id === "yellow" ? 0.8 : 0.5) : 0;
       const d = target - lift.current[id];
@@ -276,22 +304,34 @@ function KitWorld(props: KitSceneProps) {
         areaH={size.height / scale}
         lampRest={() => at.current.yellow ?? [0, 0]}
       />
-      <KitPiece id="notebook" onMount={mount} onHover={setHover} onHoverEnd={endHover}>
-        <mesh geometry={a.g.notebook} material={[a.m.cover, a.m.pages]} {...shadow} />
-        <mesh geometry={a.g.elastic} material={a.m.elastic} position={[3.25, SIZES.notebook.t - 0.02, 0]} {...shadow} />
-      </KitPiece>
-      <KitPiece id="red" onMount={mount} onHover={setHover} onHoverEnd={endHover}>
-        <mesh geometry={a.g.cardFull} material={[a.m.red, a.m.red]} {...shadow} />
-      </KitPiece>
-      <KitPiece id="yellow" onMount={mount} onHover={setHover} onHoverEnd={endHover} onPick={onFlip}>
-        <mesh geometry={a.g.cardHalf} material={[a.m.yellow, a.m.yellow]} {...shadow} />
-        <mesh geometry={a.g.cardHalf} material={[a.m.yellowBack, a.m.yellow]} rotation={[0, 0, Math.PI]} {...shadow} />
-      </KitPiece>
-      <KitPiece id="whistle" onMount={mount} onHover={setHover} onHoverEnd={endHover} onPick={onBlow}>
-        <Suspense fallback={null}>
-          <Model url={FIELD_MODELS.whistle} />
-        </Suspense>
-      </KitPiece>
+      <group ref={root} visible={false}>
+        <KitPiece id="notebook" onMount={mount} onHover={setHover} onHoverEnd={endHover}>
+          <mesh geometry={a.g.notebook} material={[a.m.cover, a.m.pages]} {...shadow} />
+          <mesh
+            geometry={a.g.elastic}
+            material={a.m.elastic}
+            position={[3.25, SIZES.notebook.t - 0.02, 0]}
+            {...shadow}
+          />
+        </KitPiece>
+        <KitPiece id="red" onMount={mount} onHover={setHover} onHoverEnd={endHover}>
+          <mesh geometry={a.g.cardFull} material={[a.m.red, a.m.red]} {...shadow} />
+        </KitPiece>
+        <KitPiece id="yellow" onMount={mount} onHover={setHover} onHoverEnd={endHover} onPick={onFlip}>
+          <mesh geometry={a.g.cardHalf} material={[a.m.yellow, a.m.yellow]} {...shadow} />
+          <mesh
+            geometry={a.g.cardHalf}
+            material={[a.m.yellowBack, a.m.yellow]}
+            rotation={[0, 0, Math.PI]}
+            {...shadow}
+          />
+        </KitPiece>
+        <KitPiece id="whistle" onMount={mount} onHover={setHover} onHoverEnd={endHover} onPick={onBlow}>
+          <Suspense fallback={null}>
+            <Model url={FIELD_MODELS.whistle} />
+          </Suspense>
+        </KitPiece>
+      </group>
     </>
   );
 }
@@ -302,7 +342,7 @@ function KitWorld(props: KitSceneProps) {
 const CLIP_Z = 2.1;
 
 function CourtWorld(props: CourtSceneProps) {
-  const { stage, readLayout, fonts, dark, reduced, text, apiRef, handleRef, intro } = props;
+  const { stage, readLayout, fonts, dark, reduced, text, apiRef, handleRef, drop } = props;
   const a = useCourtAssets(fonts, text);
   const { size, invalidate, scale, at, layout } = useDesk(readLayout);
   useFrameCount("court");
@@ -338,17 +378,25 @@ function CourtWorld(props: CourtSceneProps) {
       placed.current = true;
       b.x = home[0];
       b.z = home[1];
-      if (intro && !reduced) {
-        b.y = 30;
-        b.vy = 0;
-        b.mode = "free";
-      }
     } else {
       b.x = Math.min(bounds.current.maxX - RADIUS, Math.max(bounds.current.minX + RADIUS, b.x));
       b.z = Math.min(bounds.current.maxZ - RADIUS, Math.max(bounds.current.minZ + RADIUS, b.z));
     }
     invalidate();
-  }, [size.width, size.height, scale, at, layout, intro, reduced, invalidate]);
+  }, [size.width, size.height, scale, at, layout, invalidate]);
+
+  // The first time the court comes into view, the ball drops in and bounces.
+  const dropped = useRef(drop);
+  useEffect(() => {
+    if (!drop || dropped.current) return;
+    dropped.current = true;
+    if (reduced) return;
+    const b = ball.current;
+    b.y = 30;
+    b.vy = 0;
+    b.mode = "free";
+    invalidate();
+  }, [drop, reduced, invalidate]);
 
   // The ball's controls: the throw button and the grab handle that follows it.
   useEffect(() => {
@@ -408,7 +456,10 @@ function CourtWorld(props: CourtSceneProps) {
     };
   }, [apiRef, stage, scale, reduced, invalidate]);
 
+  const root = useRef<THREE.Group>(null);
+
   useFrame((_, delta) => {
+    if (root.current) root.current.visible = detailsLoaded(a.m);
     const b = ball.current;
     const moving = stepBall(b, delta, bounds.current, obstacles.current);
     if (ballGroup.current) ballGroup.current.position.set(b.x, RADIUS + b.y, b.z);
@@ -441,24 +492,43 @@ function CourtWorld(props: CourtSceneProps) {
         areaH={size.height / scale}
         lampRest={() => [ball.current.x, ball.current.z]}
       />
-      <group ref={board}>
-        <mesh geometry={a.g.board} material={[a.m.board, a.m.boardEdge]} {...shadow} />
-        <mesh geometry={a.g.sheet} material={[a.m.sheet, a.m.sheetEdge]} position={[0, clipboard.t, (clipboard.d - sheet.d) / 2 - 0.55]} {...shadow} />
-        <group position={[0, clipboard.t, top + CLIP_Z]}>
-          <mesh geometry={a.g.plate} material={a.m.steel} {...shadow} />
-          <mesh geometry={a.g.jaw} material={a.m.steel} position={[0, 0.1, 0.75]} rotation={[0.07, 0, 0]} {...shadow} />
-          <mesh geometry={a.g.roll} material={a.m.steel} position={[0, 0.46, -0.72]} {...shadow} />
-          <mesh geometry={a.g.lever} material={a.m.lever} position={[0, 0.58, -0.9]} rotation={[-0.38, 0, 0]} {...shadow} />
-          {[-4.7, 4.7].map((x) => (
-            <mesh key={x} geometry={a.g.rivet} material={a.m.steel} position={[x, 0.12, -0.9]} {...shadow} />
-          ))}
+      <group ref={root} visible={false}>
+        <group ref={board}>
+          <mesh geometry={a.g.board} material={[a.m.board, a.m.boardEdge]} {...shadow} />
+          <mesh
+            geometry={a.g.sheet}
+            material={[a.m.sheet, a.m.sheetEdge]}
+            position={[0, clipboard.t, (clipboard.d - sheet.d) / 2 - 0.55]}
+            {...shadow}
+          />
+          <group position={[0, clipboard.t, top + CLIP_Z]}>
+            <mesh geometry={a.g.plate} material={a.m.steel} {...shadow} />
+            <mesh
+              geometry={a.g.jaw}
+              material={a.m.steel}
+              position={[0, 0.1, 0.75]}
+              rotation={[0.07, 0, 0]}
+              {...shadow}
+            />
+            <mesh geometry={a.g.roll} material={a.m.steel} position={[0, 0.46, -0.72]} {...shadow} />
+            <mesh
+              geometry={a.g.lever}
+              material={a.m.lever}
+              position={[0, 0.58, -0.9]}
+              rotation={[-0.38, 0, 0]}
+              {...shadow}
+            />
+            {[-4.7, 4.7].map((x) => (
+              <mesh key={x} geometry={a.g.rivet} material={a.m.steel} position={[x, 0.12, -0.9]} {...shadow} />
+            ))}
+          </group>
         </group>
-      </group>
-      <group ref={ballGroup}>
-        <group ref={spin} rotation={[0.4, 0.9, 0.2]}>
-          <Suspense fallback={null}>
-            <Model url={FIELD_MODELS.ball} />
-          </Suspense>
+        <group ref={ballGroup}>
+          <group ref={spin} rotation={[0.4, 0.9, 0.2]}>
+            <Suspense fallback={null}>
+              <Model url={FIELD_MODELS.ball} />
+            </Suspense>
+          </group>
         </group>
       </group>
     </>
@@ -482,7 +552,9 @@ function bodyDir(azDeg: number, elDeg: number) {
 function TripWorld(props: TripSceneProps) {
   const { stage, readLayout, fonts, dark, text, state, subscribe } = props;
   const lines = useMemo(() => LEGS.map((l) => l.pts), []);
-  const a = useTripAssets(fonts, text, lines);
+  const labelSpots = useMemo(() => LEGS.map((l) => l.label), []);
+  const a = useTripAssets(fonts, text, lines, labelSpots);
+  const numbers = useRef<(THREE.Mesh | null)[]>([]);
   const { size, invalidate, scale, at } = useDesk(readLayout);
   useFrameCount("trip");
   const pointer = usePointer(stage);
@@ -498,7 +570,10 @@ function TripWorld(props: TripSceneProps) {
 
   useEffect(() => subscribe(() => invalidate()), [subscribe, invalidate]);
 
+  const root = useRef<THREE.Group>(null);
+
   useFrame(() => {
+    if (root.current) root.current.visible = detailsLoaded(a.m);
     const centre = at.current.map;
     const g = mapGroup.current;
     const p = pencil.current;
@@ -531,12 +606,21 @@ function TripWorld(props: TripSceneProps) {
       const segs = Math.floor(f * (LINE_POINTS - 1) + 1e-6);
       m.visible = segs > 0;
       m.geometry.setDrawRange(0, segs * 6);
+      // The number is jotted as the pencil passes the middle of the leg.
+      const n = numbers.current[i];
+      if (n) n.visible = f >= 0.5;
     });
 
     // The pencil: resting beside the map, or upright with its point on the paper.
     const local = (pt: Pt, up: number) =>
-      scratch.v.set(centre[0] + pt[0] - SHEET.w / 2, mapHeight(pt[0], pt[1]) + up, centre[1] + pt[1] - SHEET.h / 2).clone();
-    const restTip = new THREE.Vector3(centre[0] - SHEET.w / 2 + 3.2, SIZES.pencil.radius, centre[1] + SHEET.h / 2 + 1.7);
+      scratch.v
+        .set(centre[0] + pt[0] - SHEET.w / 2, mapHeight(pt[0], pt[1]) + up, centre[1] + pt[1] - SHEET.h / 2)
+        .clone();
+    const restTip = new THREE.Vector3(
+      centre[0] - SHEET.w / 2 + 3.2,
+      SIZES.pencil.radius,
+      centre[1] + SHEET.h / 2 + 1.7,
+    );
     const restQ = scratch.qa.setFromUnitVectors(X, scratch.rest).clone();
     const lean = new THREE.Vector3(-dir[0] * 0.22, 0, -dir[1] * 0.22);
     const drawDir = bodyDir(38, 56).add(lean).normalize();
@@ -577,28 +661,45 @@ function TripWorld(props: TripSceneProps) {
         areaH={size.height / scale}
         lampRest={() => tipWorld.current}
       />
-      <group ref={mapGroup}>
-        <mesh geometry={a.g.map} material={a.m.map} {...shadow} />
-        {a.g.lines.map((geo, i) => (
-          <mesh
-            key={i}
-            ref={(m) => {
-              meshes.current[i] = m;
-            }}
-            geometry={geo}
-            material={a.m.graphite}
-            receiveShadow
-            visible={false}
-            renderOrder={2}
-          />
-        ))}
-      </group>
-      <group ref={pencil}>
-        <mesh geometry={a.g.pencil.body} material={a.m.pencilPaint} {...shadow} />
-        <mesh geometry={a.g.pencil.ferrule} material={a.m.ferrule} {...shadow} />
-        <mesh geometry={a.g.pencil.eraser} material={a.m.eraser} {...shadow} />
-        <mesh geometry={a.g.pencil.cone} material={a.m.wood} {...shadow} />
-        <mesh geometry={a.g.pencil.tip} material={a.m.lead} {...shadow} />
+      <group ref={root} visible={false}>
+        <group ref={mapGroup}>
+          <mesh geometry={a.g.map} material={a.m.map} {...shadow} />
+          {a.g.labels.map((l, i) => (
+            <mesh
+              key={`n${i}`}
+              ref={(m) => {
+                numbers.current[i] = m;
+              }}
+              geometry={l.geo}
+              material={a.m.numerals}
+              position={l.position}
+              quaternion={l.quaternion}
+              receiveShadow
+              visible={false}
+              renderOrder={3}
+            />
+          ))}
+          {a.g.lines.map((geo, i) => (
+            <mesh
+              key={i}
+              ref={(m) => {
+                meshes.current[i] = m;
+              }}
+              geometry={geo}
+              material={a.m.graphite}
+              receiveShadow
+              visible={false}
+              renderOrder={2}
+            />
+          ))}
+        </group>
+        <group ref={pencil}>
+          <mesh geometry={a.g.pencil.body} material={a.m.pencilPaint} {...shadow} />
+          <mesh geometry={a.g.pencil.ferrule} material={a.m.ferrule} {...shadow} />
+          <mesh geometry={a.g.pencil.eraser} material={a.m.eraser} {...shadow} />
+          <mesh geometry={a.g.pencil.cone} material={a.m.wood} {...shadow} />
+          <mesh geometry={a.g.pencil.tip} material={a.m.lead} {...shadow} />
+        </group>
       </group>
     </>
   );

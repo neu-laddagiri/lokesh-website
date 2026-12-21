@@ -16,7 +16,16 @@ import { useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { useMemo } from "react";
 import { rectSlab } from "../../desk/kit/geometry";
-import { DESK_COLORS, matte, metal, paper, plastic, printTexture, withFibres, withGrain } from "../../desk/kit/materials";
+import {
+  DESK_COLORS,
+  matte,
+  metal,
+  paper,
+  plastic,
+  printTexture,
+  withFibres,
+  withGrain,
+} from "../../desk/kit/materials";
 import { SHEET, type Pt } from "./field-geo";
 import * as P from "./field-paint";
 
@@ -80,9 +89,19 @@ export function useKitAssets(fonts: P.Fonts, text: KitText) {
         yellow: withGrain(plastic(DESK_COLORS.yellow), card.w, card.d),
         yellowBack: withGrain(plastic(DESK_COLORS.yellow, back), card.w, card.d),
         red: withGrain(plastic(DESK_COLORS.red), card.w, card.d),
-        cover: new THREE.MeshPhysicalMaterial({ map: cover, roughness: 0.62, sheen: 0.3, sheenColor: new THREE.Color("#ffffff") }),
+        cover: new THREE.MeshPhysicalMaterial({
+          map: cover,
+          roughness: 0.62,
+          sheen: 0.3,
+          sheenColor: new THREE.Color("#ffffff"),
+        }),
         pages: withFibres(paper(), notebook.w, notebook.t * 4),
-        elastic: new THREE.MeshPhysicalMaterial({ color: "#121214", roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.4 }),
+        elastic: new THREE.MeshPhysicalMaterial({
+          color: "#121214",
+          roughness: 0.45,
+          clearcoat: 0.4,
+          clearcoatRoughness: 0.4,
+        }),
       },
     };
   }, [gl, fonts, text]);
@@ -110,7 +129,11 @@ export function useCourtAssets(fonts: P.Fonts, text: CourtText) {
         rivet: new THREE.SphereGeometry(0.3, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2),
       },
       m: {
-        board: withGrain(new THREE.MeshStandardMaterial({ color: "#7b5434", roughness: 0.5 }), clipboard.w, clipboard.d),
+        board: withGrain(
+          new THREE.MeshStandardMaterial({ color: "#7b5434", roughness: 0.5 }),
+          clipboard.w,
+          clipboard.d,
+        ),
         boardEdge: new THREE.MeshStandardMaterial({ color: "#5f3f25", roughness: 0.7 }),
         sheet: withFibres(paper(sheetTex), sheet.w, sheet.d),
         sheetEdge: withFibres(paper(), sheet.w, sheet.d),
@@ -202,7 +225,8 @@ export const LINE_POINTS = 360;
 export function pencilLine(pts: readonly Pt[], width = 0.13) {
   // Even spacing so the drawn length tracks the pencil.
   const lens = [0];
-  for (let i = 1; i < pts.length; i++) lens.push(lens[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  for (let i = 1; i < pts.length; i++)
+    lens.push(lens[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
   const total = lens[lens.length - 1] || 1;
   const even: Pt[] = [];
   let s = 0;
@@ -290,7 +314,28 @@ function pencilParts() {
   };
 }
 
-export function useTripAssets(fonts: P.Fonts, text: P.MapText, lines: readonly (readonly Pt[])[]) {
+/** A small square lying on the map at a sheet point, tilted to the paper there, showing cell `i` of `n`. */
+function jotted(at: Pt, i: number, n: number, size = 1.05) {
+  const geo = new THREE.PlaneGeometry(size, size).rotateX(-Math.PI / 2);
+  const uv = geo.getAttribute("uv") as THREE.BufferAttribute;
+  for (let k = 0; k < uv.count; k++) uv.setX(k, (i + uv.getX(k)) / n);
+  const e = 0.05;
+  const du = (mapHeight(at[0] + e, at[1]) - mapHeight(at[0] - e, at[1])) / (2 * e);
+  const dv = (mapHeight(at[0], at[1] + e) - mapHeight(at[0], at[1] - e)) / (2 * e);
+  const normal = new THREE.Vector3(-du, 1, -dv).normalize();
+  return {
+    geo,
+    position: new THREE.Vector3(at[0] - SHEET.w / 2, mapHeight(at[0], at[1]) + 0.03, at[1] - SHEET.h / 2),
+    quaternion: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal),
+  };
+}
+
+export function useTripAssets(
+  fonts: P.Fonts,
+  text: P.MapText,
+  lines: readonly (readonly Pt[])[],
+  labels: readonly Pt[],
+) {
   const gl = useThree((s) => s.gl);
   return useMemo(() => {
     const print = printTexture(P.paintMap(fonts, text), gl);
@@ -298,13 +343,26 @@ export function useTripAssets(fonts: P.Fonts, text: P.MapText, lines: readonly (
     // A single sheet: let it cast a shadow from either side.
     mapPaper.shadowSide = THREE.DoubleSide;
     const grain = graphiteGrain();
+    const numerals = printTexture(P.paintNumerals(fonts, labels.length), gl);
     return {
       g: {
         map: foldedMap(),
         lines: lines.map((pts) => pencilLine(pts)),
+        labels: labels.map((at, i) => jotted(at, i, labels.length)),
         pencil: pencilParts(),
       },
       m: {
+        numerals: new THREE.MeshStandardMaterial({
+          color: "#2a2b30",
+          map: numerals,
+          roughness: 0.45,
+          metalness: 0.4,
+          transparent: true,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -3,
+          polygonOffsetUnits: -3,
+        }),
         map: mapPaper,
         graphite: new THREE.MeshStandardMaterial({
           color: "#2a2b30",
@@ -329,5 +387,5 @@ export function useTripAssets(fonts: P.Fonts, text: P.MapText, lines: readonly (
         eraser: matte("#e78c93", 0.9),
       },
     };
-  }, [gl, fonts, text, lines]);
+  }, [gl, fonts, text, lines, labels]);
 }

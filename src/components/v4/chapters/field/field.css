@@ -19,6 +19,8 @@
   height: 100svh;
   min-height: 560px;
   overflow: hidden;
+  /* Clip, not a scroll box: focusing a button on a desk off to the side must not scroll the track sideways. */
+  overflow: clip;
 }
 
 .v4 .fd-track {
@@ -44,6 +46,7 @@ html.dark .v4 .fd {
   width: calc(100% / 3);
   height: 100%;
   overflow: hidden;
+  overflow: clip;
   isolation: isolate;
   touch-action: pan-y;
 }
@@ -102,7 +105,11 @@ html.dark .v4 .fd {
 
 html.dark .v4 .fd-mat {
   background-image:
-    radial-gradient(circle calc(20 * var(--fd-cm)) at var(--mx, 70%) var(--my, 45%), rgba(255, 236, 200, 0.09), transparent),
+    radial-gradient(
+      circle calc(20 * var(--fd-cm)) at var(--mx, 70%) var(--my, 45%),
+      rgba(255, 236, 200, 0.09),
+      transparent
+    ),
     radial-gradient(ellipse 80% 70% at 62% 50%, transparent 50%, rgba(0, 0, 0, 0.45) 100%),
     linear-gradient(to right, var(--line-strong) 1px, transparent 1px),
     linear-gradient(to bottom, var(--line-strong) 1px, transparent 1px),
@@ -161,7 +168,9 @@ html.dark .v4 .fd-mat {
   border-radius: 999px;
   background: color-mix(in srgb, var(--mat) 88%, transparent);
   color: var(--ink);
-  font: 600 14px/1 var(--font-v4-display), sans-serif;
+  font:
+    600 14px/1 var(--font-v4-display),
+    sans-serif;
   cursor: pointer;
   transition:
     background 0.25s,
@@ -176,7 +185,9 @@ html.dark .v4 .fd-mat {
   height: 26px;
   border-radius: 50%;
   border: 1.5px solid currentColor;
-  font: 600 11px/1 var(--font-v4-mono), monospace;
+  font:
+    600 11px/1 var(--font-v4-mono),
+    monospace;
 }
 
 .v4 .fd-step:hover {
@@ -212,7 +223,9 @@ html.dark .v4 .fd-mat {
 .v4 .fd-eyebrow,
 .v4 .fd-fig {
   margin: 0;
-  font: 500 11px/1.2 var(--font-v4-mono), monospace;
+  font:
+    500 11px/1.2 var(--font-v4-mono),
+    monospace;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--muted);
@@ -296,7 +309,9 @@ html.dark .v4 .fd-mat {
 }
 
 .v4 .fd-facts dt {
-  font: 500 10.5px/1.2 var(--font-v4-mono), monospace;
+  font:
+    500 10.5px/1.2 var(--font-v4-mono),
+    monospace;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--muted);
@@ -304,7 +319,9 @@ html.dark .v4 .fd-mat {
 
 .v4 .fd-facts dd {
   margin: 0;
-  font: 600 14.5px/1.35 var(--font-v4-display), sans-serif;
+  font:
+    600 14.5px/1.35 var(--font-v4-display),
+    sans-serif;
 }
 
 .v4 .fd-aside {
@@ -315,6 +332,7 @@ html.dark .v4 .fd-mat {
 }
 
 .v4 .fd-aside a {
+  padding-block: 5px;
   color: var(--ink);
   font-weight: 650;
   text-decoration: underline;
@@ -361,7 +379,9 @@ html.dark .v4 .fd-mat {
   border-radius: 999px;
   background: transparent;
   color: var(--ink);
-  font: 650 15px/1 var(--font-v4-display), sans-serif;
+  font:
+    650 15px/1 var(--font-v4-display),
+    sans-serif;
   letter-spacing: -0.01em;
   text-decoration: none;
   cursor: pointer;
@@ -446,7 +466,9 @@ html.dark .v4 .fd-mat {
 }
 
 .v4 .fd-counter__label {
-  font: 500 11px/1.2 var(--font-v4-mono), monospace;
+  font:
+    500 11px/1.2 var(--font-v4-mono),
+    monospace;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--muted);
@@ -455,7 +477,9 @@ html.dark .v4 .fd-mat {
 .v4 .fd-now {
   min-height: 2.9em;
   margin: 12px 0 14px;
-  font: 500 13px/1.45 var(--font-v4-mono), monospace;
+  font:
+    500 13px/1.45 var(--font-v4-mono),
+    monospace;
   color: var(--ink);
 }
 
@@ -476,7 +500,9 @@ html.dark .v4 .fd-mat {
   margin: 16px 0 0;
   padding: 0;
   list-style: none;
-  font: 500 11px/1.2 var(--font-v4-mono), monospace;
+  font:
+    500 11px/1.2 var(--font-v4-mono),
+    monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -484,7 +510,9 @@ html.dark .v4 .fd-mat {
 
 .v4 .fd-stats b {
   margin-right: 4px;
-  font: 800 22px/1 var(--font-v4-display), sans-serif;
+  font:
+    800 22px/1 var(--font-v4-display),
+    sans-serif;
   font-variation-settings: "wdth" 70;
   letter-spacing: 0;
   color: var(--ink);
@@ -662,7 +690,9 @@ html.dark .v4 .fd-mat {
   align-items: baseline;
   padding: 12px 0;
   border-top: 1px solid var(--line-strong);
-  font: 500 13px/1.35 var(--font-v4-mono), monospace;
+  font:
+    500 13px/1.35 var(--font-v4-mono),
+    monospace;
 }
 
 .v4 .fd-log__n {
@@ -674,7 +704,9 @@ html.dark .v4 .fd-mat {
 }
 
 .v4 .fd-log__route {
-  font: 650 15px/1.3 var(--font-v4-display), sans-serif;
+  font:
+    650 15px/1.3 var(--font-v4-display),
+    sans-serif;
 }
 
 .v4 .fd-log__meta {
@@ -749,7 +781,9 @@ html.dark .v4 .fd-mat {
     display: none;
   }
   .v4 .fd-facts dd {
-    font: 500 11px/1.4 var(--font-v4-mono), monospace;
+    font:
+      500 11px/1.4 var(--font-v4-mono),
+      monospace;
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
