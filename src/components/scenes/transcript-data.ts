@@ -50,6 +50,15 @@ const SHORT_TITLES: Record<string, string> = {
 /** "Financial Accounting & Reporting" reads "and" in prose. */
 const plain = (text: string) => text.replaceAll(" & ", " and ");
 
+/**
+ * Northeastern red is the site's --estimate (globals.css), kept for
+ * estimates, intervals, focus, and the one primary action. A course whose
+ * colour in course-colors.ts is that same red (MATH 1231) gets a graphite
+ * square on the board instead.
+ */
+const ESTIMATE_RED = "#c8102e";
+const NEUTRAL = "var(--graphite)";
+
 export type TranscriptCourse = {
   code: string;
   prefix: string;
@@ -66,8 +75,9 @@ export type TranscriptCourse = {
   order: number;
   made: string;
   docs: readonly CourseDocument[];
+  /** The course colour, shown only as a small square before the code. */
   color: string;
-  /** The lighter tint of the same hue, for fields on the dark theme. */
+  /** The lighter tint of the same hue, for the square on the dark theme. */
   colorLight: string;
   group: GroupId;
 };
@@ -96,6 +106,8 @@ function buildTerms(): TranscriptTerm[] {
       const [prefix, num] = course.code.split(" ");
       const slug = course.href.split("/").pop() ?? "";
       const tint = courseColors[slug as CourseSlug];
+      const accent = tint?.accent ?? course.accent;
+      const reserved = accent.toLowerCase() === ESTIMATE_RED;
       const title = plain(course.title);
       return {
         code: course.code,
@@ -111,8 +123,8 @@ function buildTerms(): TranscriptTerm[] {
         order: order++,
         made: COURSE_ROWS[course.code]?.made ?? plain(course.description),
         docs: documentsFor(course.code),
-        color: tint?.accent ?? course.accent,
-        colorLight: tint?.light ?? course.accent,
+        color: reserved ? NEUTRAL : accent,
+        colorLight: reserved ? NEUTRAL : (tint?.light ?? accent),
         group: groupFor(prefix),
       };
     });

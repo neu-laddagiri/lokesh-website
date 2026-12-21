@@ -158,17 +158,16 @@
 .cw-course {
   position: relative;
   min-width: 0;
-  padding-left: 22px;
+  padding-left: 16px;
 }
-/* The course colour as a solid field down the entry's left edge. */
+/* The course colour, as on the board above: an 8 px square before the code. */
 .cw-course::before {
   content: "";
   position: absolute;
-  top: 3px;
-  bottom: 3px;
+  top: 6px;
   left: 0;
-  width: 6px;
-  border-radius: 2px;
+  width: 8px;
+  height: 8px;
   background: var(--c);
 }
 .dark .cw-course::before {
@@ -178,6 +177,14 @@
   :root:not(.light):not(.dark) .cw-course::before {
     background: var(--c-light);
   }
+}
+/*
+ * MATH 1231's colour in course-colors.ts is Northeastern red, the site's
+ * --estimate, which is reserved for estimates, intervals, focus, and the one
+ * primary action. Its square is graphite, as on the board.
+ */
+.cw-course[style*="#C8102E" i]::before {
+  background: var(--graphite);
 }
 .cw-course-title {
   margin: 0;

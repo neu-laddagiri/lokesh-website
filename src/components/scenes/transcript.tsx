@@ -30,13 +30,13 @@ const SPRING: Transition = { type: "spring", stiffness: 380, damping: 34 };
 const INSTANT: Transition = { duration: 0 };
 
 /**
- * The term-by-term build: one column every TERM_MS, rows ROW_MS apart, then
- * each chip's document marks tally in (timings mirror transcript.css).
+ * The term-by-term build: one term every TERM_MS, rows ROW_MS apart, then
+ * each row's document count fades in (timings mirror transcript.css).
  */
 const TERM_MS = 150;
 const ROW_MS = 40;
 const LAND_MS = 420;
-const TALLY_MS = 160 + Math.max(...COURSES.map((c) => c.docs.length)) * 20 + 220;
+const COUNT_MS = 160 + 300;
 
 const COLUMNS: readonly { key: SortKey; label: string; first: SortDir }[] = [
   { key: "code", label: "Code", first: "asc" },
@@ -76,9 +76,10 @@ function sortCaption({ key, dir }: Sort): string {
 
 /**
  * The coursework transcript. Terms run left to right as columns of course
- * chips; subject filters reflow them with FLIP (leavers shrink and fade, the
- * rest glide), and a table view sorts by any column. Each chip's code morphs
- * into its course page's header on navigation.
+ * rows under hairlines (stacked one above the other on narrow screens);
+ * subject filters reflow them with FLIP (leavers fade, the rest glide), and a
+ * table view sorts by any column. Each row's code morphs into its course
+ * page's header on navigation.
  *
  * The server HTML is the full resting state: every course, every count.
  */
@@ -126,7 +127,7 @@ export function Transcript({ variant = "home" }: { variant?: "home" | "full" }) 
         io.disconnect();
         setPhase("running");
         TERMS.forEach((_, i) => timers.push(window.setTimeout(() => setStep(i + 1), i * TERM_MS + 120)));
-        const total = (TERMS.length - 1) * TERM_MS + (MAX_PER_TERM - 1) * ROW_MS + Math.max(LAND_MS, TALLY_MS) + 80;
+        const total = (TERMS.length - 1) * TERM_MS + (MAX_PER_TERM - 1) * ROW_MS + Math.max(LAND_MS, COUNT_MS) + 80;
         timers.push(window.setTimeout(finish, total));
       },
       { rootMargin: "0px 0px -10% 0px" },
@@ -276,7 +277,7 @@ function Grid({
   uid: string;
 }) {
   return (
-    <motion.div className="tx-scroll" layoutScroll>
+    <div className="wrap">
       <div
         ref={gridRef}
         className="tx-grid"
@@ -289,8 +290,12 @@ function Grid({
           const filtered = courses.length !== term.courses.length;
           const headingId = `${uid}-${term.id}`;
           return (
-            <div
+            // Stacked on narrow screens, a term moves up when the ones above it
+            // lose rows, so it glides with them. Side by side it never moves.
+            <motion.div
               key={term.id}
+              layout={reduce ? false : "position"}
+              transition={reduce ? INSTANT : GLIDE}
               className="tx-col"
               role="group"
               aria-labelledby={headingId}
@@ -318,7 +323,7 @@ function Grid({
               <ul className="tx-list">
                 <AnimatePresence mode="popLayout" initial={false}>
                   {courses.map((course, row) => (
-                    <Chip key={course.code} course={course} row={row} reduce={reduce} />
+                    <CourseRow key={course.code} course={course} row={row} reduce={reduce} />
                   ))}
                   {courses.length === 0 ? (
                     <motion.li
@@ -333,19 +338,22 @@ function Grid({
                   ) : null}
                 </AnimatePresence>
               </ul>
-            </div>
+            </motion.div>
           );
         })}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
 /**
- * One course. AnimatePresence's popLayout lifts a leaving chip out of the flow
- * through this ref, so the rest can glide while it shrinks in place.
+ * One course, as a row under a hairline: a small square in the course colour,
+ * the code, the document count at the right, and the title below. Hover or
+ * keyboard focus unfolds what I made over the rows beneath.
+ * AnimatePresence's popLayout lifts a leaving row out of the flow through
+ * this ref, so the rest can glide while it fades in place.
  */
-function Chip({
+function CourseRow({
   course,
   row,
   reduce,
@@ -362,21 +370,13 @@ function Chip({
       ref={ref}
       layout={reduce ? false : "position"}
       className="tx-slot"
-      initial={reduce ? false : { opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={
-        reduce
-          ? { opacity: 0, transition: INSTANT }
-          : { opacity: 0, scale: 0.84, transition: { duration: 0.28, ease: EASE } }
-      }
+      initial={reduce ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={reduce ? { opacity: 0, transition: INSTANT } : { opacity: 0, transition: { duration: 0.22, ease: EASE } }}
       transition={
         reduce
           ? INSTANT
-          : {
-              layout: GLIDE,
-              opacity: { duration: 0.34, ease: EASE, delay: 0.12 + row * 0.04 },
-              scale: { duration: 0.42, ease: EASE, delay: 0.12 + row * 0.04 },
-            }
+          : { layout: GLIDE, opacity: { duration: 0.34, ease: EASE, delay: 0.12 + row * 0.04 } }
       }
       style={
         {
@@ -387,31 +387,27 @@ function Chip({
       }
     >
       <Link href={course.href} transitionTypes={["nav-forward"]} className="tx-chip">
-        <span className="tx-field" aria-hidden />
-        <span className="tx-body">
+        <span className="tx-line">
+          <span className="tx-sq" aria-hidden />
           <ViewTransition name={`course-${course.slug}`} share="morph" default="none">
             <span className="tx-code">{course.code}</span>
           </ViewTransition>
-          <span className="tx-title">
-            {course.shortTitle === course.title ? (
-              course.title
-            ) : (
-              <>
-                <span aria-hidden>{course.shortTitle}</span>
-                <span className="sr-only">{course.title}</span>
-              </>
-            )}
-          </span>
           {n > 0 ? (
-            <span className="tx-docs">
-              <span className="tx-marks" aria-hidden>
-                {course.docs.map((d, i) => (
-                  <span key={d.href} className="tx-mark" style={{ "--m": i } as React.CSSProperties} />
-                ))}
-              </span>
-              <span className="pnum">{n}</span> {plural(n, "document", "documents")}
+            <span className="tx-n">
+              <span className="pnum">{n}</span>
+              <span className="tx-n-word"> {plural(n, "document", "documents")}</span>
             </span>
           ) : null}
+        </span>
+        <span className="tx-title">
+          {course.shortTitle === course.title ? (
+            course.title
+          ) : (
+            <>
+              <span aria-hidden>{course.shortTitle}</span>
+              <span className="sr-only">{course.title}</span>
+            </>
+          )}
         </span>
         <span className="tx-reveal">
           <span className="tx-reveal-label">What I made</span>
