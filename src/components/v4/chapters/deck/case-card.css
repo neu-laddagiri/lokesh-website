@@ -22,6 +22,17 @@
   width: calc(var(--dcc-w) * var(--cm));
 }
 
+/*
+ * Wide screens: a closer look than the home deck (as the contact desk takes), so the card
+ * reads at the size of the headline beside it instead of as a thumbnail. At 1440 the card
+ * is about 190 px wide on a 380 x 470 px piece of mat.
+ */
+@media (min-width: 1064px) {
+  .v4 .dcc {
+    --cm: clamp(14px, calc(100vw / 76 * 1.6), 40px);
+  }
+}
+
 /* An offcut of the desk's mat: the centimetre grid, heavier every five, rulers on two edges. */
 .v4 .dcc-mat {
   position: relative;

@@ -313,7 +313,9 @@ export function DeskCanvas({
   return (
     <Canvas
       className={className}
-      shadows
+      // Basic from the start: the soft-shadow patch needs the plain depth map, and three r187
+      // no longer has the PCFSoftShadowMap r3f would otherwise begin with (it warns).
+      shadows="basic"
       frameloop="demand"
       dpr={[1, 1.75]}
       gl={(defaults) => {

@@ -35,6 +35,8 @@ type Tip = { i: number; x: number; y: number; yb: number; below: boolean };
  */
 export function ChapterDeck({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) {
   const Heading = heading;
+  // The list title sits one level under the chapter title, whichever level that is.
+  const SubHeading = heading === "h1" ? "h2" : "h3";
   const section = useRef<HTMLElement>(null);
   const region = useRef<HTMLDivElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
@@ -323,7 +325,7 @@ export function ChapterDeck({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) 
 
         <div className="dck-index">
           <div className="dck-index__head">
-            <h3 className="dck-index__title">The {numberWord(N)} cards, as a list</h3>
+            <SubHeading className="dck-index__title">The {numberWord(N)} cards, as a list</SubHeading>
             <p className="dck-index__note">Each opens its case or course page</p>
           </div>
           <p className="sr-only" aria-live="polite">
