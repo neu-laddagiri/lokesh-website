@@ -316,15 +316,17 @@ function World(props: BadgeSceneProps) {
   const pointer = useRef<PointerState & { cx: number; cy: number }>({ x: 0, y: 0, active: false, cx: -1, cy: -1 });
   useEffect(() => {
     const root = section.current;
-    const onScroll = () => {
-      invalidate();
-      get().events.update?.();
-    };
     const toNdc = () => {
       const r = get().gl.domElement.getBoundingClientRect();
       const p = pointer.current;
       p.x = ((p.cx - r.left) / r.width) * 2 - 1;
       p.y = -((p.cy - r.top) / r.height) * 2 + 1;
+    };
+    const onScroll = () => {
+      // The canvas itself moves while the section enters or leaves, so the pointer's place on it does too.
+      if (pointer.current.active) toNdc();
+      invalidate();
+      get().events.update?.();
     };
     const move = (e: PointerEvent) => {
       const p = pointer.current;
