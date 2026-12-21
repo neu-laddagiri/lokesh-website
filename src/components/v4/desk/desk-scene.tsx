@@ -425,11 +425,26 @@ function World(props: DeskSceneProps) {
       const w = window as unknown as { __deskFrames?: number };
       w.__deskFrames = (w.__deskFrames ?? 0) + 1;
     }
-    const moving = step(bodies.current, delta, bounds.current);
+    // Simulate real elapsed time in small steps, so a slow device sees the same
+    // motion at a lower frame rate instead of slow motion.
+    let moving = false;
+    let left = Math.min(delta, 0.25);
+    while (left > 1e-4) {
+      const dt = Math.min(left, 1 / 60);
+      moving = step(bodies.current, dt, bounds.current) || moving;
+      left -= dt;
+    }
 
     // Leaving the hero, the objects lift off the desk at different rates and
     // tilt, as if picked up; their shadows stretch away with the height.
-    const out = intro ? Math.min(1, Math.max(0, (scroll.current - 0.5) * 2.4)) : 0;
+    // Measured from the desk's bottom edge, so on a phone (where the desk sits below
+    // the fold) nothing lifts until the whole desk has been on screen.
+    let out = 0;
+    const el = stage.current;
+    if (intro && el && scroll.current > 0) {
+      const r = el.getBoundingClientRect();
+      out = Math.min(1, Math.max(0, (innerHeight - r.bottom) / (innerHeight * 0.75)));
+    }
     const lift = out * out * (3 - 2 * out);
     exit.current = lift;
 
