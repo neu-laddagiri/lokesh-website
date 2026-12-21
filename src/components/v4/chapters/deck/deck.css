@@ -1,0 +1,584 @@
+/* v4 chapter C, "The deck". Scoped to .v4; every class starts with dck-. */
+
+.v4 .dck {
+  /*
+   * The arrangement in centimetres, read by deck-layout.ts, so the page is the
+   * right size before any script runs. Desktop: a 5 x 2 spread, the deck under it.
+   */
+  --dck-cols: 5;
+  --dck-gx: 1.5;
+  --dck-gy: 1.7;
+  --dck-spread-x: 0;
+  --dck-spread-y: 0;
+  --dck-spread-w: 37.5; /* 5 x 6.3 + 4 x 1.5 */
+  --dck-spread-h: 19.3; /* 2 x 8.8 + 1.7 */
+  --dck-fan: 0.42;
+  --dck-deck-x: 18.75;
+  --dck-deck-y: 27.6; /* 19.3 + 3.9 + 8.8 / 2 */
+  --dck-w: 37.5;
+  --dck-h: 32;
+  --dck-center: 1;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  border-top: 1px solid var(--line-strong);
+}
+
+/*
+ * Desktop: copy and the list on the left, the desk on the right. The desk
+ * stays on screen while the list scrolls past it, so pointing at or tabbing
+ * to a project lifts a card you can see.
+ */
+.v4 .dck-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--dck-w) * var(--cm));
+  grid-template-areas:
+    "copy desk"
+    "index desk";
+  grid-template-rows: auto 1fr;
+  column-gap: calc(3.6 * var(--cm));
+  padding: calc(6 * var(--cm)) calc(3.6 * var(--cm)) calc(7 * var(--cm));
+}
+
+/* ---------- copy ---------- */
+
+.v4 .dck-copy {
+  grid-area: copy;
+  position: relative;
+  z-index: 3;
+  max-width: calc(30 * var(--cm));
+}
+
+.v4 .dck-title {
+  margin: calc(1.1 * var(--cm)) 0 calc(1.5 * var(--cm)) calc(-0.12 * var(--cm));
+  font-size: calc(3.75 * var(--cm));
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.006em;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 66;
+  text-wrap: balance;
+}
+
+/* Each word rises from its own mask and settles from wide to condensed. */
+.v4 .dck-w {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+  padding: 0.05em 0.02em 0.1em;
+  margin: -0.05em -0.02em -0.1em;
+}
+
+.v4 .dck-wi {
+  display: inline-block;
+}
+
+.v4 .dck-armed .dck-wi {
+  transform: translateY(112%) scaleX(1.22);
+  transform-origin: 0 100%;
+}
+
+.v4 .dck-in .dck-wi {
+  transform: none;
+  transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 48ms);
+}
+
+.v4 .dck-lede {
+  max-width: 34em;
+  margin: 0;
+  font-size: clamp(15px, calc(0.86 * var(--cm)), 19px);
+  font-weight: 450;
+  line-height: 1.5;
+  letter-spacing: -0.004em;
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
+  text-wrap: pretty;
+}
+
+.v4 .dck-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: calc(1.6 * var(--cm));
+}
+
+.v4 .dck-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 10px 0 15px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 650 14px/1 var(--font-v4-display), sans-serif;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.v4 .dck-chip:hover {
+  transform: translateY(-2px);
+}
+
+.v4 .dck-chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--mat);
+}
+
+.v4 .dck-chip__n {
+  min-width: 22px;
+  padding: 4px 5px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  font: 600 11px/1 var(--font-v4-mono), monospace;
+  text-align: center;
+}
+
+.v4 .dck-chip[aria-pressed="true"] .dck-chip__n {
+  background: var(--yellow);
+  color: #131313;
+}
+
+.v4 .dck-chip:focus-visible,
+.v4 .dck-again:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--yellow);
+}
+
+.v4 .dck-again {
+  white-space: nowrap;
+  height: 44px;
+  padding: 0 17px;
+  font-size: 14px;
+  background: var(--mat);
+}
+
+.v4 .dck-again[data-ready="false"] {
+  visibility: hidden;
+}
+
+/* ---------- the desk ---------- */
+
+.v4 .dck-desk {
+  --fw: calc(6.3 + (var(--dck-n) - 1) * var(--dck-fan));
+  grid-area: desk;
+  position: sticky;
+  top: max(16px, calc((100svh - var(--dck-h) * var(--cm) - 44px) / 2));
+  align-self: start;
+}
+
+.v4 .dck-region {
+  position: relative;
+  width: calc(var(--dck-w) * var(--cm));
+  height: calc(var(--dck-h) * var(--cm));
+}
+
+/* Crop marks at the corners of the spread, as on a print sheet. */
+.v4 .dck-crop {
+  --o: calc(0.8 * var(--cm));
+  --m: calc(1 * var(--cm));
+  --k: 1.5px;
+  --c: color-mix(in srgb, var(--ink) 34%, transparent);
+  position: absolute;
+  left: calc(var(--dck-spread-x) * var(--cm) - var(--o));
+  top: calc(var(--dck-spread-y) * var(--cm) - var(--o));
+  width: calc(var(--dck-spread-w) * var(--cm) + 2 * var(--o));
+  height: calc(var(--dck-spread-h) * var(--cm) + 2 * var(--o));
+  pointer-events: none;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--m) var(--k) no-repeat,
+    linear-gradient(var(--c), var(--c)) left top / var(--k) var(--m) no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / var(--m) var(--k) no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / var(--k) var(--m) no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / var(--m) var(--k) no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / var(--k) var(--m) no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / var(--m) var(--k) no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / var(--k) var(--m) no-repeat;
+}
+
+/* Where the deck lives: a dashed outline printed on the mat. */
+.v4 .dck-deckmark {
+  position: absolute;
+  left: calc((var(--dck-deck-x) - var(--fw) / 2) * var(--cm));
+  top: calc((var(--dck-deck-y) - 4.4) * var(--cm));
+  width: calc(var(--fw) * var(--cm));
+  height: calc(8.8 * var(--cm));
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: calc(0.45 * var(--cm));
+}
+
+/* The deck's label and its one control sit beside it on the mat. */
+.v4 .dck-deckui {
+  position: absolute;
+  z-index: 3;
+  left: calc((var(--dck-deck-x) + var(--fw) / 2 + 1.1) * var(--cm));
+  top: calc((var(--dck-deck-y) - 1.9) * var(--cm));
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  width: max-content;
+}
+
+.v4 .dck-deckui__label {
+  white-space: nowrap;
+  font: 500 11px/1.2 var(--font-v4-mono), monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.v4 .dck-canvas {
+  position: absolute;
+  inset: calc(-5 * var(--cm)) calc(-3.6 * var(--cm)) calc(-6 * var(--cm)) calc(-5 * var(--cm));
+  z-index: 2;
+  pointer-events: none;
+}
+
+.v4 .dck-canvas canvas {
+  pointer-events: none;
+}
+
+.v4 .dck-tip {
+  width: 292px;
+}
+
+.v4 .dck-tip--below {
+  transform: translate(-50%, 12px);
+}
+
+.v4 .dck-tip__stat {
+  font: 500 11px/1.35 var(--font-v4-mono), monospace;
+  letter-spacing: 0.03em;
+  color: color-mix(in srgb, var(--mat) 82%, transparent);
+}
+
+.v4 .dck-fig {
+  margin: calc(1.4 * var(--cm)) 0 0;
+  font: 500 10.5px/1.5 var(--font-v4-mono), monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+}
+
+.v4 .dck-fig__touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .v4 .dck-fig__hover {
+    display: none;
+  }
+  .v4 .dck-fig__touch {
+    display: inline;
+  }
+}
+
+/* No WebGL: the same cards, flat and printed in HTML. */
+.v4 .dck-flat {
+  position: absolute;
+  left: calc(var(--dck-spread-x) * var(--cm));
+  top: calc(var(--dck-spread-y) * var(--cm));
+  width: calc(var(--dck-spread-w) * var(--cm));
+  height: calc(var(--dck-spread-h) * var(--cm));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: calc(var(--dck-gy) * var(--cm)) calc(var(--dck-gx) * var(--cm));
+}
+
+.v4 .dck-flat__card {
+  display: flex;
+  flex-direction: column;
+  width: calc(6.3 * var(--cm));
+  height: calc(8.8 * var(--cm));
+  padding: calc(0.62 * var(--cm)) calc(0.6 * var(--cm));
+  border-radius: calc(0.35 * var(--cm));
+  background: #161616;
+  color: #f4f2ec;
+  box-shadow:
+    inset 0 0 0 calc(0.28 * var(--cm)) #161616,
+    inset 0 0 0 calc(0.36 * var(--cm)) #ffcf00,
+    0 calc(0.3 * var(--cm)) calc(0.8 * var(--cm)) rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.v4 .dck-flat__kicker,
+.v4 .dck-flat__unit {
+  font: 600 calc(0.3 * var(--cm)) / 1.2 var(--font-v4-mono), monospace;
+}
+
+.v4 .dck-flat__kicker {
+  color: #ffcf00;
+}
+
+.v4 .dck-flat__title {
+  margin-top: calc(0.45 * var(--cm));
+  font-size: calc(0.66 * var(--cm));
+  font-weight: 850;
+  line-height: 1.03;
+}
+
+.v4 .dck-flat__value {
+  margin-top: auto;
+  color: #ffcf00;
+  font-size: calc(1.6 * var(--cm));
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ---------- the list under the desk ---------- */
+
+.v4 .dck-index {
+  grid-area: index;
+  position: relative;
+  z-index: 3;
+  max-width: calc(30 * var(--cm));
+  padding-top: calc(3 * var(--cm));
+}
+
+.v4 .dck-index__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.v4 .dck-index__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 78;
+}
+
+.v4 .dck-index__note {
+  margin: 0;
+  font: 500 10.5px/1.3 var(--font-v4-mono), monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.v4 .dck-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v4 .dck-item[hidden] {
+  display: none;
+}
+
+.v4 .dck-link {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.4em minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 5px;
+  align-items: baseline;
+  min-height: 44px;
+  padding: 15px 2px 15px 0;
+  border-bottom: 1px solid var(--line-strong);
+  color: inherit;
+  text-decoration: none;
+}
+
+.v4 .dck-link::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--yellow);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.v4 .dck-item[data-active] .dck-link::before,
+.v4 .dck-link:hover::before,
+.v4 .dck-link:focus-visible::before {
+  transform: scaleX(1);
+}
+
+.v4 .dck-link:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.v4 .dck-item__n {
+  grid-row: 1 / span 2;
+  font: 600 11px/1.6 var(--font-v4-mono), monospace;
+  color: var(--muted);
+}
+
+.v4 .dck-item__title {
+  font: 620 16px/1.32 var(--font-v4-display), sans-serif;
+  letter-spacing: -0.008em;
+  text-wrap: pretty;
+}
+
+.v4 .dck-item__stat {
+  grid-column: 2;
+  font: 500 11px/1.45 var(--font-v4-mono), monospace;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.v4 .dck-item__go {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: 16px;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.v4 .dck-item[data-active] .dck-item__go,
+.v4 .dck-link:hover .dck-item__go {
+  transform: translateX(4px);
+}
+
+/* ---------- the lab page's lead-in ---------- */
+
+.v4 .dck-lab-lead {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  min-height: 100svh;
+  padding: 0 calc(3.6 * var(--cm));
+}
+
+.v4 .dck-lab-lead h1 {
+  margin: 0;
+  max-width: 14ch;
+  font-size: calc(3.4 * var(--cm));
+  font-weight: 850;
+  line-height: 0.95;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 72;
+}
+
+/* ---------- phones: a vertical spread, cards kept big ---------- */
+
+@media (max-width: 760px) {
+  .v4 .dck {
+    /* The camera comes closer: two columns of full-size cards across the phone. */
+    --cm: calc((100vw - 40px) / 13.5);
+    --dck-cols: 2;
+    --dck-gx: 0.9;
+    --dck-gy: 1.1;
+    --dck-spread-w: 13.5; /* 2 x 6.3 + 0.9 */
+    --dck-spread-h: 48.4; /* 5 x 8.8 + 4 x 1.1 */
+    --dck-spread-y: 12.2; /* the deck, its label and button, then the spread */
+    --dck-fan: 0.3;
+    --dck-deck-x: 6.75;
+    --dck-deck-y: 4.4;
+    --dck-w: 13.5;
+    --dck-h: 60.6;
+    --dck-center: 0;
+  }
+
+  .v4 .dck-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "copy"
+      "desk"
+      "index";
+    grid-template-rows: auto auto auto;
+    row-gap: 30px;
+    padding: 72px 20px 60px;
+  }
+
+  .v4 .dck-desk {
+    position: relative;
+    top: auto;
+    justify-self: center;
+  }
+
+  .v4 .dck-deckui {
+    left: 50%;
+    top: calc(9.25 * var(--cm));
+    transform: translateX(-50%);
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .v4 .dck-copy {
+    max-width: none;
+  }
+
+  .v4 .dck-title {
+    margin: 14px 0 16px -1px;
+    font-size: 12.4vw;
+    line-height: 0.9;
+  }
+
+  .v4 .dck-lede {
+    font-size: 15.5px;
+  }
+
+  .v4 .dck-filters {
+    margin-top: 20px;
+  }
+
+  .v4 .dck-chip {
+    padding: 0 10px 0 14px;
+    font-size: 14px;
+  }
+
+  .v4 .dck-canvas {
+    inset: calc(-2.2 * var(--cm)) -20px calc(-2 * var(--cm));
+  }
+
+  .v4 .dck-fig {
+    margin-top: 18px;
+  }
+
+  .v4 .dck-flat {
+    align-content: flex-start;
+  }
+
+  .v4 .dck-index {
+    max-width: none;
+    padding-top: 10px;
+  }
+
+  .v4 .dck-lab-lead {
+    padding: 0 20px;
+  }
+
+  .v4 .dck-lab-lead h1 {
+    font-size: 11vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v4 .dck-armed .dck-wi {
+    transform: none;
+  }
+  .v4 .dck-in .dck-wi,
+  .v4 .dck-chip,
+  .v4 .dck-link::before,
+  .v4 .dck-item__go {
+    transition: none;
+  }
+}
