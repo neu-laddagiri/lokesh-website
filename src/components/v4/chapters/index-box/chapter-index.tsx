@@ -294,6 +294,8 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
     <section
       ref={section}
       className="ix"
+      // The v3 home page had a #courses section; old links land here.
+      id="courses"
       data-section={sectionLabel("index")}
       data-scroll={scroll ? "true" : "false"}
       data-webgl={webgl === false ? "false" : undefined}
