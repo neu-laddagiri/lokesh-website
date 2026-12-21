@@ -697,7 +697,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                         <b>{D.weeks}</b> weeks
                       </li>
                       <li>
-                        <b>{D.coursesAbroad}</b> courses
+                        <b>{D.coursesAbroad}</b> courses, <b>{D.gpaAbroad}</b>
                       </li>
                       <li>
                         <b>{D.flightsTotal}</b> flights

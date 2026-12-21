@@ -2,12 +2,6 @@ import Link from "next/link";
 import { greeceAcademicsMeta, greeceCourses } from "@/lib/greece-2026";
 import { GreeceSectionHead } from "./section-label";
 
-const WORDS = ["zero", "one", "two", "three", "four", "five", "six"];
-const word = (n: number) => WORDS[n] ?? String(n);
-const onCampus = greeceCourses.filter((course) => course.mode.startsWith("On campus")).length;
-/** "Three courses, two on campus", counted from the course list. */
-const TITLE = `${word(greeceCourses.length).replace(/^./, (c) => c.toUpperCase())} courses, ${word(onCampus)} on campus`;
-
 const facts = [
   { label: "Campus", value: greeceAcademicsMeta.campus },
   { label: "Neighborhood", value: greeceAcademicsMeta.neighborhood },
@@ -23,7 +17,7 @@ export function GreeceAcademics() {
     <section id="academics" className="wrap section-pad scroll-mt-24" aria-labelledby="academics-title">
       <GreeceSectionHead
         id="academics-title"
-        title={TITLE}
+        title="Three courses, one 4.0"
         intro={<p>{greeceAcademicsMeta.note}</p>}
       />
 

@@ -5,8 +5,9 @@
  * - Tennis: the resume's only line about it, "Tennis (Four-Year Varsity)",
  *   which the v3 site also showed. No years,
  *   records, or counts exist, so none are shown.
- * - Greece: src/lib/greece-2026.ts and src/lib/greece-flights.ts. Grades are
- *   never shown, so greeceHero.description and the GPA stat are not used.
+ * - Greece: src/lib/greece-2026.ts and src/lib/greece-flights.ts. The home desk
+ *   leaves out the term GPA; the /greece-2026 opener shows it beside the course
+ *   count, as the v3 page did ("3 courses, 4.0").
  * - The DS 3000 link: REFEREE in src/lib/lab/findings.ts.
  */
 
@@ -93,6 +94,8 @@ export const weeks = stat("Weeks abroad");
 export const weeksWord = inWords(weeks);
 export const coursesAbroad = stat("Courses");
 export const coursesWord = inWords(coursesAbroad);
+/** The term GPA, shown only on the /greece-2026 opener. */
+export const gpaAbroad = stat("GPA abroad");
 export const flightsTotal = TOTAL_FLIGHTS;
 export const flightsWord = inWords(String(TOTAL_FLIGHTS));
 export const airportsTotal = Object.keys(greeceAirports).length;
