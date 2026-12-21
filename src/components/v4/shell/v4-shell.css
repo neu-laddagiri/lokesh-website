@@ -1,0 +1,407 @@
+/* v4 shell: header, phone menu, scroll progress. Scoped under .v4 tokens. */
+
+.v4h {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.v4h__bar {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 64px;
+  padding: 0 clamp(16px, calc(3.6 * var(--cm)), 72px);
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.35s,
+    border-color 0.35s;
+}
+
+html[data-v4-scrolled] .v4h__bar,
+.v4h[data-menu="true"] .v4h__bar {
+  background: var(--mat);
+  border-color: var(--line-strong);
+}
+
+.v4h__progress {
+  height: 2px;
+  background: var(--yellow);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--v4-progress, 0));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+html[data-v4-scrolled] .v4h__progress {
+  opacity: 1;
+}
+
+.v4h__left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+}
+
+.v4h__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* The monogram is a tiny referee card that flips over on hover. */
+.v4h__card {
+  position: relative;
+  width: 24px;
+  height: 32px;
+  perspective: 300px;
+  transform: rotate(-7deg);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.v4h__card-face,
+.v4h__card-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  backface-visibility: hidden;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 1px 2px 0 rgba(0, 0, 0, 0.18);
+}
+
+.v4h__card-face {
+  display: grid;
+  place-items: center;
+  background: var(--yellow);
+  color: #131313;
+  font: 900 11px/1 var(--font-v4-display), sans-serif;
+  font-variation-settings: "wdth" 70;
+  letter-spacing: 0.02em;
+}
+
+.v4h__card-back {
+  background:
+    repeating-linear-gradient(45deg, #131313 0 3px, var(--yellow) 3px 6px);
+  transform: rotateY(180deg);
+}
+
+.v4h__mark:hover .v4h__card {
+  transform: rotate(4deg) scale(1.08);
+}
+
+.v4h__mark:hover .v4h__card-face {
+  transform: rotateY(-180deg);
+}
+
+.v4h__mark:hover .v4h__card-back {
+  transform: rotateY(0deg);
+}
+
+.v4h__name {
+  font: 800 15px/1 var(--font-v4-display), sans-serif;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 80;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.35s,
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The big name on the desk is the wordmark until you scroll past it. */
+html[data-v4-scrolled] .v4h__name {
+  opacity: 1;
+  transform: none;
+}
+
+.v4h__section {
+  position: relative;
+  overflow: hidden;
+  height: 14px;
+  font: 500 11px/14px var(--font-v4-mono), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.v4h__section-roll {
+  display: block;
+  animation: v4h-roll 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes v4h-roll {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+.v4h__nav ul {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v4h__nav a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: var(--ink);
+  font: 500 12px/1 var(--font-v4-mono), monospace;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.v4h__nav a[aria-current="page"] {
+  box-shadow: inset 0 -2px 0 var(--yellow);
+}
+
+.v4h__tab {
+  position: absolute;
+  top: 0;
+  height: 36px;
+  border-radius: 6px;
+  background: var(--yellow);
+  transition:
+    left 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: v4h-tab 0.25s ease-out;
+}
+
+@keyframes v4h-tab {
+  from {
+    opacity: 0;
+  }
+}
+
+.v4h__nav li:has(~ .v4h__tab) a,
+.v4h__tab ~ li a {
+  color: var(--ink);
+}
+
+html.dark .v4h__tab ~ li a:hover,
+html.dark .v4h__tab ~ li a:focus-visible {
+  color: #131313;
+}
+
+.v4h__right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.v4h__search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 15px/1 var(--font-v4-mono), monospace;
+  cursor: pointer;
+}
+
+.v4h__search kbd {
+  font: 500 11px/1 var(--font-v4-mono), monospace;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--line-strong);
+}
+
+.v4h__clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 11px/1 var(--font-v4-mono), monospace;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.v4h__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1f9d6b;
+  animation: v4h-blink 2.4s ease-in-out infinite;
+}
+
+@keyframes v4h-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* The lamp switch: a rocker whose knob slides over and turns yellow at night. */
+.v4h-lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.v4h-lamp__track {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: background 0.3s;
+}
+
+.v4h-lamp__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--mat);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 0.4s cubic-bezier(0.34, 1.4, 0.5, 1),
+    background 0.3s;
+}
+
+.v4h-lamp[data-on="true"] .v4h__lamp-track,
+.v4h-lamp[data-on="true"] .v4h-lamp__track {
+  background: #2a2b2f;
+}
+
+.v4h-lamp[data-on="true"] .v4h-lamp__knob {
+  transform: translateX(18px);
+  background: var(--yellow);
+}
+
+.v4h-lamp__label {
+  min-width: 32px;
+  font: 500 10.5px/1 var(--font-v4-mono), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.v4h__menu {
+  display: none;
+  height: 36px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 12px/1 var(--font-v4-mono), monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.v4h a:focus-visible,
+.v4h button:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+/* Phone menu: big condensed links rising in. */
+.v4h-sheet {
+  position: fixed;
+  inset: 64px 0 0;
+  z-index: 59;
+  padding: 24px 20px;
+  background: var(--mat);
+  overflow-y: auto;
+}
+
+.v4h-sheet ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v4h-sheet li {
+  border-bottom: 1px solid var(--line-strong);
+  animation: v4h-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--i) * 50ms);
+}
+
+@keyframes v4h-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.v4h-sheet a {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 14px 0;
+  color: var(--ink);
+  text-decoration: none;
+  font: 900 13vw/0.95 var(--font-v4-display), sans-serif;
+  font-variation-settings: "wdth" 66;
+  text-transform: uppercase;
+}
+
+.v4h-sheet__num {
+  font: 500 12px/1 var(--font-v4-mono), monospace;
+  color: var(--muted);
+}
+
+@media (max-width: 1080px) {
+  .v4h__clock {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .v4h__nav,
+  .v4h__search,
+  .v4h-lamp__label {
+    display: none;
+  }
+  .v4h__menu {
+    display: inline-flex;
+    align-items: center;
+  }
+  .v4h__section {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v4h *,
+  .v4h-sheet li {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Lenis drives the scroll every frame; CSS smoothing on top of it stutters. */
+html.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}

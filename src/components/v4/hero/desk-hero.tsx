@@ -121,7 +121,7 @@ export function DeskHero() {
   let letterIndex = 0;
 
   return (
-    <section ref={stage} className="dk-stage" aria-labelledby="dk-name">
+    <section ref={stage} className="dk-stage" aria-labelledby="dk-name" data-section="00 / The desk">
       <div className="dk-mat" aria-hidden="true" />
       <div className="dk-copy">
         <p className="dk-kicker">
