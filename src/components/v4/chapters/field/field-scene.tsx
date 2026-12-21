@@ -11,6 +11,7 @@ import {
   Model,
   SIZES,
   mapHeight,
+  useDisposeOnUnmount,
   useCourtAssets,
   useKitAssets,
   useTripAssets,
@@ -96,21 +97,6 @@ function useFrameCount(name: string) {
   });
 }
 
-/**
- * The kit's baked detail maps (paper fibres, plastic grain) load after the
- * materials exist. Keep a desk's objects hidden until they have, so no frame
- * draws a material whose map has no image yet.
- */
-function detailsLoaded(mats: Record<string, unknown>) {
-  for (const m of Object.values(mats)) {
-    const s = m as THREE.MeshStandardMaterial;
-    if (!s || !(s as THREE.Material).isMaterial) continue;
-    if (s.normalMap && !s.normalMap.image) return false;
-    if (s.roughnessMap && !s.roughnessMap.image) return false;
-  }
-  return true;
-}
-
 /** Camera and slot positions shared by the three desks. */
 function useDesk(readLayout: () => FieldLayout | null) {
   const { size, invalidate } = useThree();
@@ -180,6 +166,7 @@ function KitPiece({
 function KitWorld(props: KitSceneProps) {
   const { stage, readLayout, fonts, dark, reduced, text, flipped, onFlip, blowKey, onBlow } = props;
   const a = useKitAssets(fonts, text);
+  useDisposeOnUnmount(a);
   const { size, invalidate, scale, at } = useDesk(readLayout);
   useFrameCount("kit");
   const pointer = usePointer(stage);
@@ -212,12 +199,9 @@ function KitWorld(props: KitSceneProps) {
     invalidate();
   }, [blowKey, reduced, invalidate]);
 
-  const root = useRef<THREE.Group>(null);
-
   useFrame(() => {
     let moving = false;
     const t = now();
-    if (root.current) root.current.visible = detailsLoaded(a.m);
     for (const id of Object.keys(lift.current) as KitId[]) {
       const target = hover.current === id ? (id === "yellow" ? 0.8 : 0.5) : 0;
       const d = target - lift.current[id];
@@ -304,7 +288,7 @@ function KitWorld(props: KitSceneProps) {
         areaH={size.height / scale}
         lampRest={() => at.current.yellow ?? [0, 0]}
       />
-      <group ref={root} visible={false}>
+      <group>
         <KitPiece id="notebook" onMount={mount} onHover={setHover} onHoverEnd={endHover}>
           <mesh geometry={a.g.notebook} material={[a.m.cover, a.m.pages]} {...shadow} />
           <mesh
@@ -344,6 +328,7 @@ const CLIP_Z = 2.1;
 function CourtWorld(props: CourtSceneProps) {
   const { stage, readLayout, fonts, dark, reduced, text, apiRef, handleRef, drop } = props;
   const a = useCourtAssets(fonts, text);
+  useDisposeOnUnmount(a);
   const { size, invalidate, scale, at, layout } = useDesk(readLayout);
   useFrameCount("court");
   const pointer = usePointer(stage);
@@ -456,10 +441,7 @@ function CourtWorld(props: CourtSceneProps) {
     };
   }, [apiRef, stage, scale, reduced, invalidate]);
 
-  const root = useRef<THREE.Group>(null);
-
   useFrame((_, delta) => {
-    if (root.current) root.current.visible = detailsLoaded(a.m);
     const b = ball.current;
     const moving = stepBall(b, delta, bounds.current, obstacles.current);
     if (ballGroup.current) ballGroup.current.position.set(b.x, RADIUS + b.y, b.z);
@@ -492,7 +474,7 @@ function CourtWorld(props: CourtSceneProps) {
         areaH={size.height / scale}
         lampRest={() => [ball.current.x, ball.current.z]}
       />
-      <group ref={root} visible={false}>
+      <group>
         <group ref={board}>
           <mesh geometry={a.g.board} material={[a.m.board, a.m.boardEdge]} {...shadow} />
           <mesh
@@ -554,6 +536,7 @@ function TripWorld(props: TripSceneProps) {
   const lines = useMemo(() => LEGS.map((l) => l.pts), []);
   const labelSpots = useMemo(() => LEGS.map((l) => l.label), []);
   const a = useTripAssets(fonts, text, lines, labelSpots);
+  useDisposeOnUnmount(a);
   const numbers = useRef<(THREE.Mesh | null)[]>([]);
   const { size, invalidate, scale, at } = useDesk(readLayout);
   useFrameCount("trip");
@@ -570,10 +553,7 @@ function TripWorld(props: TripSceneProps) {
 
   useEffect(() => subscribe(() => invalidate()), [subscribe, invalidate]);
 
-  const root = useRef<THREE.Group>(null);
-
   useFrame(() => {
-    if (root.current) root.current.visible = detailsLoaded(a.m);
     const centre = at.current.map;
     const g = mapGroup.current;
     const p = pencil.current;
@@ -661,7 +641,7 @@ function TripWorld(props: TripSceneProps) {
         areaH={size.height / scale}
         lampRest={() => tipWorld.current}
       />
-      <group ref={root} visible={false}>
+      <group>
         <group ref={mapGroup}>
           <mesh geometry={a.g.map} material={a.m.map} {...shadow} />
           {a.g.labels.map((l, i) => (

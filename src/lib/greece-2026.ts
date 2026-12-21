@@ -18,13 +18,12 @@ export const greeceHero = {
   title: "Greece 2026",
   subtitle: "Athens, the islands, and one detour to Rome",
   description:
-    "Five weeks based in Athens on the Northeastern summer program: three courses, a 4.0, and ten flights across six airports. Everything below is from the trip itself.",
+    "Five weeks based in Athens on the Northeastern summer program: three courses and ten flights across six airports. Everything below is from the trip itself.",
 } as const;
 
 export const greeceStats = [
   { value: "5", label: "Weeks abroad" },
   { value: "3", label: "Courses" },
-  { value: "4.0", label: "GPA abroad" },
   { value: "10", label: "Flights" },
 ] as const;
 
@@ -167,7 +166,7 @@ export const greeceTimeline: readonly GreeceTimelineMilestone[] = [
     date: "Jun 16 to 18",
     label: "Final presentations",
     description:
-      "Team deliverables and finals for both Deree courses. Finished the term at a 4.0.",
+      "Team deliverables and finals for both Deree courses.",
   },
   {
     id: "return",

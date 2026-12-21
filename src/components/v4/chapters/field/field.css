@@ -25,7 +25,8 @@
 
 .v4 .fd-track {
   display: flex;
-  width: 300%;
+  /* --fd-n desks side by side (three on home, one on /greece-2026). */
+  width: calc(var(--fd-n, 3) * 100%);
   height: 100%;
   will-change: transform;
 }
@@ -42,8 +43,8 @@ html.dark .v4 .fd {
   --fd-cm: var(--cm);
   background: var(--fd-table);
   position: relative;
-  flex: 0 0 calc(100% / 3);
-  width: calc(100% / 3);
+  flex: 0 0 calc(100% / var(--fd-n, 3));
+  width: calc(100% / var(--fd-n, 3));
   height: 100%;
   overflow: hidden;
   overflow: clip;
@@ -204,7 +205,7 @@ html.dark .v4 .fd-mat {
 .v4 .fd-btn:focus-visible,
 .v4 .fd-aside a:focus-visible,
 .v4 .fd-log a:focus-visible {
-  outline: 3px solid var(--yellow);
+  outline: 3px solid var(--focus, var(--yellow));
   outline-offset: 3px;
 }
 
@@ -644,6 +645,60 @@ html.dark .v4 .fd-mat {
   width: min(26.5rem, 29vw);
 }
 
+/* ---------- the trip alone, opening /greece-2026 ---------- */
+
+.v4 .fd--trip {
+  --fd-n: 1;
+  border-top: 0;
+}
+
+/* Opening a page, the desk tucks under the fixed header like the home hero, so it is pinned from the first frame. */
+.v4 main > .fd--trip:first-child {
+  margin-top: -64px;
+}
+
+/* One desk, nothing to slide to: the mat runs edge to edge. */
+.v4 .fd--trip .fd-mat {
+  inset: 0;
+  box-shadow: none;
+}
+
+/* No chapter bar here: copy and map centre under the site header. */
+.v4 .fd--trip .fd-copy,
+.v4 .fd--trip .fd-region {
+  top: calc(64px + (100% - 64px) / 2);
+}
+
+.v4 .fd-sub {
+  max-width: 26em;
+  margin: -4px 0 0;
+  font-size: clamp(17px, calc(1.05 * var(--cm)), 22px);
+  font-weight: 500;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--ink) 86%, transparent);
+  text-wrap: balance;
+}
+
+.v4 .fd-stats--page {
+  margin: 14px 0 22px;
+}
+
+/* Without WebGL: the same print, flat, with every flight pencilled in. */
+.v4 .fd-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.14),
+    calc(0.5 * var(--fd-cm)) calc(0.8 * var(--fd-cm)) calc(1.6 * var(--fd-cm)) rgba(0, 0, 0, 0.18);
+}
+
+html.dark .v4 .fd-still {
+  filter: brightness(0.86);
+}
+
 /* ---------- the flight log ---------- */
 
 .v4 .fd-log {
@@ -883,5 +938,34 @@ html.dark .v4 .fd-mat {
     100% {
       opacity: 0;
     }
+  }
+}
+
+/* The trip alone on phones: the copy, then the map centred in what is left above the caption.
+   Last in the file, so it wins over the shared phone rules above. */
+@media (max-width: 760px) {
+  .v4 .fd--trip .fd-panel {
+    display: flex;
+    flex-direction: column;
+  }
+  .v4 .fd--trip .fd-copy {
+    position: relative;
+    inset: auto;
+    top: auto;
+    flex: none;
+    padding: 92px 20px 0;
+    transform: none;
+  }
+  .v4 .fd--trip .fd-region {
+    position: relative;
+    inset: auto;
+    flex: none;
+    margin: auto;
+    transform: none;
+  }
+  .v4 .fd--trip .fd-panel::after {
+    content: "";
+    flex: none;
+    height: 44px;
   }
 }
