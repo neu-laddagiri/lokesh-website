@@ -1,0 +1,510 @@
+/* v4 chapter: "The funnel" (Rifflect). Scoped to .v4; every class starts with fn-. */
+
+.v4 .fn {
+  position: relative;
+  --fn-track: 420svh;
+}
+
+.v4 .fn-head--flow {
+  display: none;
+}
+
+.v4 .fn-track {
+  position: relative;
+  height: var(--fn-track);
+}
+
+/* The pinned desk. Its centimetre also fits the height, so the grid, rule, and tray always show. */
+.v4 .fn-stage {
+  --cm: min(clamp(8px, calc(100vw / 76), 26px), calc(100svh / 45));
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: pan-y;
+  border-top: 1px solid var(--line-strong);
+}
+
+/* ---------- the copy column ---------- */
+
+.v4 .fn-col {
+  position: absolute;
+  z-index: 1;
+  left: calc(3.6 * var(--cm));
+  top: 50%;
+  transform: translateY(-50%);
+  width: calc(28.5 * var(--cm));
+  display: flex;
+  flex-direction: column;
+}
+
+.v4 .fn-title {
+  margin: calc(0.9 * var(--cm)) 0 calc(0.85 * var(--cm)) calc(-0.12 * var(--cm));
+  font-size: calc(2.95 * var(--cm));
+  font-weight: 860;
+  line-height: 0.9;
+  letter-spacing: -0.006em;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 66;
+  text-wrap: balance;
+}
+
+.v4 .fn-word {
+  display: inline-block;
+  overflow: clip;
+  padding: 0.04em 0 0.07em;
+  margin-bottom: -0.07em;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.v4 .fn-letter {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js .v4 .fn-title:not([data-in]) .fn-letter {
+    transform: translateY(108%);
+  }
+  .v4 .fn-title[data-in] .fn-letter {
+    animation: fn-letter 1.05s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(var(--i) * 16ms + 60ms);
+  }
+}
+
+@keyframes fn-letter {
+  from {
+    transform: translateY(108%);
+    font-variation-settings: "wdth" 125;
+  }
+}
+
+.v4 .fn-lede {
+  margin: 0;
+  max-width: 34em;
+  font-size: clamp(14px, calc(0.8 * var(--cm)), 16.5px);
+  font-weight: 450;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--ink) 84%, transparent);
+  text-wrap: pretty;
+}
+
+.v4 .fn-link {
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  border-radius: 3px;
+}
+
+.v4 .fn-link:hover {
+  text-decoration-color: var(--yellow);
+  text-decoration-thickness: 3px;
+}
+
+.v4 .fn-link:focus-visible,
+.v4 .fn-step:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+/* The big number and what it counts. */
+.v4 .fn-read {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(0.7 * var(--cm));
+  margin-top: calc(1.5 * var(--cm));
+}
+
+.v4 .fn-num {
+  margin: 0 0 -0.06em;
+  overflow: clip;
+  font-size: calc(5.2 * var(--cm));
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  font-variation-settings: "wdth" 62;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.v4 .fn-num__v {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .v4 .fn-num:not([data-live]) .fn-num__v {
+    animation: fn-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes fn-rise {
+  from {
+    transform: translateY(100%);
+    font-variation-settings: "wdth" 110;
+  }
+}
+
+.v4 .fn-num-label {
+  display: grid;
+  gap: 5px;
+  margin: 0 0 calc(0.35 * var(--cm));
+  font: 600 12px/1.25 var(--font-v4-mono), monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.v4 .fn-num-sub {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.v4 .fn-text {
+  margin: calc(0.9 * var(--cm)) 0 0;
+  max-width: 33em;
+  min-height: 4.5em;
+  font-size: clamp(14.5px, calc(0.84 * var(--cm)), 17px);
+  font-weight: 450;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* ---------- controls: above the canvas ---------- */
+
+.v4 .fn-controls {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: calc(1.1 * var(--cm));
+}
+
+.v4 .fn-steps {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v4 .fn-step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font: 600 12.5px/1 var(--font-v4-mono), monospace;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.v4 .fn-step:hover {
+  transform: translateY(-2px);
+}
+
+.v4 .fn-step[aria-current="step"] {
+  background: var(--yellow);
+  border-color: #131313;
+  color: #131313;
+}
+
+.v4 .fn-step-name {
+  min-width: 9ch;
+  margin: 0;
+  font: 600 12px/1 var(--font-v4-mono), monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.v4 .fn-toy {
+  height: 44px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+.v4 .fn-progress {
+  flex-basis: 100%;
+  height: 2px;
+  background: var(--line-strong);
+  overflow: hidden;
+}
+
+.v4 .fn-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+}
+
+/* ---------- the desk ---------- */
+
+.v4 .fn-region {
+  position: absolute;
+  z-index: 1;
+  right: calc(2.6 * var(--cm));
+  top: calc(5.4 * var(--cm));
+  width: calc(34.5 * var(--cm));
+  height: calc(29.9 * var(--cm));
+  pointer-events: none;
+}
+
+.v4 .fn-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.v4 .fn-canvas-wrap canvas {
+  pointer-events: none;
+}
+
+.v4 .fn-fig {
+  z-index: 1;
+}
+
+/* Labels printed on the mat beside the objects. */
+.v4 .fn-tags {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.v4 .fn-tags[data-on] {
+  opacity: 1;
+  transition: opacity 0.45s 0.08s;
+}
+
+.v4 .fn-tag {
+  position: absolute;
+  margin: 0;
+  font: 600 10.5px/1.3 var(--font-v4-mono), monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.v4 .fn-tag--mid {
+  transform: translateX(-50%);
+}
+
+.v4 .fn-tag--right {
+  transform: translateX(-100%);
+}
+
+.v4 .fn-bracket {
+  position: absolute;
+  height: 7px;
+  border: 1.5px solid var(--ink);
+  border-top: 0;
+}
+
+.v4 .fn-bracket .fn-tag {
+  top: 11px;
+  left: 0;
+}
+
+.v4 .fn-bracket--up {
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 0;
+}
+
+.v4 .fn-bracket--up .fn-tag {
+  top: auto;
+  bottom: 11px;
+}
+
+.v4 .fn-vbracket {
+  position: absolute;
+  width: 7px;
+  border: 1.5px solid var(--ink);
+  border-left: 0;
+}
+
+.v4 .fn-vbracket .fn-tag {
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.v4 .fn-vbracket--one {
+  border-style: dashed;
+  border-left: 0;
+}
+
+.v4 .fn-tick {
+  position: absolute;
+  width: 2px;
+  height: calc(0.42 * var(--cm));
+  background: var(--ink);
+  transform: translateX(-50%);
+}
+
+/* Without WebGL: the arrangement, flat. */
+.v4 .fn-flat {
+  position: absolute;
+  overflow: visible;
+}
+
+.v4 .fn-flat-tok {
+  fill: #f1e6cc;
+  stroke: #131313;
+  stroke-width: 0.09;
+}
+
+.v4 .fn-flat-sticker {
+  fill: #ffcc00;
+}
+
+.v4 .fn-flat-tray {
+  fill: #2b2c2f;
+}
+
+.v4 .fn-flat-rule {
+  fill: #b3b8bd;
+  stroke: #131313;
+  stroke-width: 0.06;
+}
+
+.v4 .fn-flat-strip {
+  fill: #f5f2ea;
+  stroke: #131313;
+  stroke-width: 0.06;
+}
+
+.v4 .fn-flat-board {
+  fill: #5b3f2c;
+}
+
+.v4 .fn-flat-peg {
+  fill: #ffcc00;
+}
+
+.v4 .fn-flat-ring {
+  fill: none;
+  stroke: #f1ede4;
+  stroke-width: 0.22;
+}
+
+/* ---------- phones: the headline scrolls in first, then the desk pins ---------- */
+
+@media (max-width: 760px) {
+  .v4 .fn {
+    --fn-track: 440svh;
+  }
+
+  .v4 .fn-head--flow {
+    display: block;
+    padding: 64px 20px 22px;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .v4 .fn-head--stage {
+    display: none;
+  }
+
+  .v4 .fn-head--flow .fn-title {
+    margin: 14px 0 14px -0.04em;
+    font-size: clamp(30px, 10vw, 44px);
+    line-height: 0.9;
+  }
+
+  .v4 .fn-stage {
+    /* The grid spans the width; the tray shows its near half, the rest runs under the controls. */
+    --cm: min(calc((100vw - 24px) / 34.5), calc((100svh - 264px) / 51));
+    display: flex;
+    flex-direction: column;
+    padding: 14px 12px 12px;
+    border-top: 0;
+  }
+
+  .v4 .fn-col {
+    display: contents;
+  }
+
+  .v4 .fn-read {
+    order: 1;
+    margin-top: 0;
+    gap: 12px;
+  }
+
+  .v4 .fn-num {
+    font-size: 46px;
+  }
+
+  .v4 .fn-num-label {
+    margin-bottom: 4px;
+    font-size: 11px;
+  }
+
+  .v4 .fn-text {
+    order: 2;
+    margin-top: 8px;
+    /* Four lines held open, so the desk below never moves when the caption changes. */
+    min-height: calc(4 * 1.42em);
+    font-size: 14px;
+    line-height: 1.42;
+  }
+
+  .v4 .fn-region {
+    order: 3;
+    position: relative;
+    right: auto;
+    top: auto;
+    flex: none;
+    margin: calc(4.6 * var(--cm)) auto calc(16.5 * var(--cm));
+  }
+
+  .v4 .fn-controls {
+    order: 4;
+    z-index: 3;
+    margin: auto -12px 0;
+    padding: 10px 12px 0;
+    gap: 8px 10px;
+    background: var(--mat);
+    box-shadow: 0 -1px 0 var(--line-strong);
+  }
+
+  .v4 .fn-step-name {
+    min-width: 0;
+    font-size: 11px;
+  }
+
+  .v4 .fn-toy {
+    height: 44px;
+    padding: 0 14px;
+    font-size: 13.5px;
+  }
+
+  .v4 .fn-fig {
+    display: none;
+  }
+
+  .v4 .fn-tag {
+    font-size: 9.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v4 .fn-tags,
+  .v4 .fn-tags[data-on],
+  .v4 .fn-step {
+    transition: none;
+  }
+}
