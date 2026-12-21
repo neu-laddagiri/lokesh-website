@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 import { CaseExhibits } from "@/components/projects/case-exhibits";
 import { EntryLink } from "@/components/projects/project-index";
+import { CaseCard } from "@/components/v4/chapters/deck/case-card";
 import { CASE_DETAILS, CASE_ORDER, caseEntry } from "@/lib/project-cases";
 import { projects } from "@/lib/projects";
 import { linkedinUrl } from "@/lib/teams";
@@ -73,6 +74,8 @@ export default async function CasePage({ params }: Props) {
               All projects
             </Link>
           </p>
+          {/* The project's card from the home deck, on a piece of mat (decoration; the facts are below). */}
+          <CaseCard id={id} />
           <ViewTransition name={entry.vt} share="morph" default="none">
             <h1 className="pj-case-title">{entry.title}</h1>
           </ViewTransition>

@@ -231,8 +231,52 @@
 
 /* ---------- Case pages ---------- */
 
+/* The card on its piece of mat (case-card.css) reaches past the page edge on narrow screens. */
+.pj-case {
+  overflow-x: clip;
+}
 .pj-case-head {
   padding-top: 28px;
+}
+/* Wide screens: the project's card from the home deck sits in the head's right column. */
+@media (min-width: 761px) {
+  .pj-case-head:has(> .dcc) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "crumb card"
+      "title card"
+      "premise card"
+      "meta meta"
+      "actions actions";
+    column-gap: clamp(32px, 4.5vw, 80px);
+    align-items: start;
+  }
+  .pj-case-head > .pj-crumb {
+    grid-area: crumb;
+  }
+  .pj-case-head > .pj-case-title {
+    grid-area: title;
+  }
+  .pj-case-head > .pj-case-premise {
+    grid-area: premise;
+  }
+  .pj-case-head > .pj-case-meta {
+    grid-area: meta;
+  }
+  .pj-case-head > .pj-case-actions {
+    grid-area: actions;
+  }
+  .pj-case-head > .dcc {
+    grid-area: card;
+    margin-top: 14px;
+  }
+}
+/* Phones: a band of mat above the title. */
+@media (max-width: 760px) {
+  .pj-case-head > .dcc {
+    margin: 10px 0 26px;
+  }
 }
 .pj-crumb {
   margin: 0;
