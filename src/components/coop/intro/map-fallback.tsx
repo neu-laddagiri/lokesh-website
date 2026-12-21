@@ -61,14 +61,26 @@ const BLOCKS = (() => {
   return blocks;
 })();
 
-function Label({ x, y, size = 15, children }: { x: number; y: number; size?: number; children: string }) {
+function Label({
+  x,
+  y,
+  size = 15,
+  anchor = "middle",
+  children,
+}: {
+  x: number;
+  y: number;
+  size?: number;
+  anchor?: "middle" | "end";
+  children: string;
+}) {
   return (
     <text
       x={x}
       y={y}
       fontSize={size}
       fontWeight={500}
-      textAnchor="middle"
+      textAnchor={anchor}
       style={{ fill: "var(--graphite)", fontFamily: "var(--font-schibsted), sans-serif" }}
     >
       {children}
@@ -76,8 +88,19 @@ function Label({ x, y, size = 15, children }: { x: number; y: number; size?: num
   );
 }
 
-/** Downtown Boston, drawn in the map's colors (coop.css): water, the Common, blocks, and the office block outlined in red. */
-export function BostonCity({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
+/**
+ * Downtown Boston, drawn in the map's colors (coop.css): water, the Common, blocks, and the office block outlined
+ * in red. `labelSize` is in drawing units (1000 across): the card's small panel needs larger ones to stay at 12 px or more.
+ */
+export function BostonCity({
+  className = "",
+  style,
+  labelSize = 15,
+}: {
+  className?: string;
+  style?: React.CSSProperties;
+  labelSize?: number;
+}) {
   return (
     <svg
       data-fb="boston"
@@ -107,10 +130,10 @@ export function BostonCity({ className = "", style }: { className?: string; styl
             }
           />
         ))}
-        <Label x={150} y={140}>Charles River</Label>
-        <Label x={280} y={540}>Boston Common</Label>
-        <Label x={930} y={330}>Boston Harbor</Label>
-        <Label x={500} y={640}>Downtown Crossing</Label>
+        <Label x={150} y={140} size={labelSize}>Charles River</Label>
+        <Label x={280} y={540} size={labelSize}>Boston Common</Label>
+        <Label x={930} y={330} size={labelSize} anchor="end">Boston Harbor</Label>
+        <Label x={500} y={640} size={labelSize}>Downtown Crossing</Label>
       </g>
     </svg>
   );

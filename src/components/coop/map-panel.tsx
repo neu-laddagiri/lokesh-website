@@ -167,7 +167,7 @@ export function MapPanel({ paused, handoff, reveal, onReady, className = "" }: P
       <div data-coop-slot="map" className="coop-map relative aspect-[4/3] overflow-hidden rounded-[4px] bg-paper-2 md:aspect-square">
         {mode === "fallback" && (
           <>
-            <BostonCity />
+            <BostonCity labelSize={36} />
             {/* The office block sits at the drawing's center; the pin marks it like the live map's. */}
             <span
               aria-hidden

@@ -504,7 +504,7 @@ export function CoopIntro({ cardOpen, panelReady, onLanding, onLogoLanded, onSki
       if (captions) captions.style.opacity = String(easeOutCubic(progress(t, [T.caption1[0] - 0.15, T.caption1[0] + 0.2])) * away);
       if (caption1) {
         const shown = easeOutCubic(progress(t, T.caption1));
-        caption1.style.opacity = String(shown * lerp(1, 0.5, progress(t, T.caption2)) * away);
+        caption1.style.opacity = String(shown * lerp(1, 0.62, progress(t, T.caption2)) * away);
         caption1.style.clipPath = `inset(-20% ${(1 - shown) * 100}% -20% 0)`;
       }
       if (caption2) {
