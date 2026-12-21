@@ -2,7 +2,8 @@
 
 import * as THREE from "three";
 import { Canvas, invalidate as invalidateAll, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
+import { ContactShadows } from "@react-three/drei";
+import { BakedEnvironment } from "./baked-env";
 import { DeskSoftShadows } from "./soft-shadows";
 import { detailTexturesReady } from "./materials";
 import { markWebGLFailed } from "./hooks";
@@ -228,12 +229,8 @@ export function DeskLights({
 
   return (
     <>
-      <Environment resolution={256} frames={1} environmentIntensity={dark ? 0.3 : 0.6}>
-        <Lightformer form="rect" intensity={1.3} position={[0, 80, 0]} rotation-x={Math.PI / 2} scale={[120, 80, 1]} />
-        <Lightformer form="rect" intensity={1.4} position={[-90, 30, -20]} rotation-y={Math.PI / 2} scale={[100, 24, 1]} />
-        <Lightformer form="rect" intensity={0.9} position={[90, 40, 20]} rotation-y={-Math.PI / 2} scale={[100, 30, 1]} />
-        <Lightformer form="ring" intensity={1.2} position={[30, 60, -60]} scale={18} />
-      </Environment>
+      {/* The studio light: four soft panels and a ring, baked (tools/v4/env-bake). */}
+      <BakedEnvironment intensity={dark ? 0.3 : 0.6} />
       <hemisphereLight args={["#ffffff", "#d6cfc0", dark ? 0.08 : 0.3]} />
       <directionalLight
         ref={sun}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Desk environment bake</title>
+  </head>
+  <body>
+    <script type="module">
+      // Builds the desk's studio environment exactly as the site did at runtime
+      // (drei <Environment resolution={256}> with four <Lightformer>s, see
+      // src/components/v4/desk/kit/stage.tsx), runs three's PMREMGenerator on it,
+      // and reads back the 32, 16 and 8 px mip levels of every cube face as half
+      // floats. Served by bake.mjs, which writes public/v4/env/desk-env.bin.
+      import * as THREE from "/three/three.module.js";
+
+      const renderer = new THREE.WebGLRenderer({ antialias: false });
+      const scene = new THREE.Scene();
+
+      // drei's Lightformer: a double-sided MeshBasicMaterial (no tone mapping)
+      // whose colour is white times the intensity, turned to face the origin
+      // (its rotation-x / rotation-y props are reset by its own lookAt).
+      const forms = [
+        { form: "rect", intensity: 1.3, position: [0, 80, 0], scale: [120, 80, 1] },
+        { form: "rect", intensity: 1.4, position: [-90, 30, -20], scale: [100, 24, 1] },
+        { form: "rect", intensity: 0.9, position: [90, 40, 20], scale: [100, 30, 1] },
+        { form: "ring", intensity: 1.2, position: [30, 60, -60], scale: [18, 18, 18] },
+      ];
+      for (const f of forms) {
+        const geometry = f.form === "ring" ? new THREE.RingGeometry(0.25, 0.5, 64) : new THREE.PlaneGeometry(1, 1);
+        const material = new THREE.MeshBasicMaterial({ toneMapped: false, side: THREE.DoubleSide });
+        material.color.set("white").multiplyScalar(f.intensity);
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.position.set(...f.position);
+        mesh.scale.set(...f.scale);
+        scene.add(mesh);
+        mesh.quaternion.identity();
+        mesh.lookAt(0, 0, 0);
+      }
+
+      const fbo = new THREE.WebGLCubeRenderTarget(256);
+      fbo.texture.type = THREE.HalfFloatType;
+      const cubeCamera = new THREE.CubeCamera(0.1, 1000, fbo);
+      renderer.autoClear = true;
+      cubeCamera.update(renderer, scene);
+
+      const pmrem = new THREE.PMREMGenerator(renderer).fromCubemap(fbo.texture);
+      const levels = pmrem.texture.mipmaps.length;
+
+      const gl = renderer.getContext();
+      const glTexture = renderer.properties.get(pmrem.texture).__webglTexture;
+      const framebuffer = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+
+      // The last three levels: 32, 16 and 8 px.
+      const keep = [levels - 3, levels - 2, levels - 1];
+      const out = [];
+      const sizes = [];
+      for (const level of keep) {
+        const size = 256 >> level;
+        sizes.push(size);
+        for (let face = 0; face < 6; face++) {
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + face, glTexture, level);
+          const pixels = new Float32Array(size * size * 4);
+          gl.readPixels(0, 0, size, size, gl.RGBA, gl.FLOAT, pixels);
+          for (const v of pixels) out.push(THREE.DataUtils.toHalfFloat(v));
+        }
+      }
+      const bytes = new Uint8Array(new Uint16Array(out).buffer);
+      let binary = "";
+      for (const b of bytes) binary += String.fromCharCode(b);
+      window.__bake = { levels, sizes, halfs: out.length, max: Math.max(...out.map((h) => THREE.DataUtils.fromHalfFloat(h))), base64: btoa(binary) };
+    </script>
+  </body>
+</html>
