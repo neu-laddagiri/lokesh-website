@@ -10,28 +10,34 @@ Live site: [lokeshaddagiri.com](https://www.lokeshaddagiri.com)
 
 | Route | What it holds |
 | --- | --- |
-| `/` | Availability, projects, experience, toolkit, coursework summary, contact |
-| `/projects` | Full write-ups for every project, with live apps, source, and reports |
-| `/coursework` | 14 completed courses and 5 in progress, each with its own page |
-| `/coursework/[code]` | Syllabus plus every report, presentation, model, and poster |
-| `/greece-2026` | Study abroad archive: academics, photos, places, and flight map |
+| `/` | The desk: real objects at true scale that open each part of the site, then chapters on the projects, the referee study, Rifflect, the co-op search and work, coursework, off the field, and contact |
+| `/projects` | Every project with its numbers and sources; each has a case page under `/projects/[id]` |
+| `/coursework` | Every course, by term, each with its own page under `/coursework/[code]` and its reports, presentations, models, and posters |
+| `/fbc` | Consulting with Northeastern's Family Business Consulting Club: the Rifflect campus expansion strategy |
+| `/greece-2026` | Study abroad in Athens: the trip map and flight log, the courses, photos, and places |
 
 ## Projects linked from the site
 
-- **Banking Fraud and Corporate Misconduct** (DS 2500 capstone): roughly 35,000 CFPB consumer complaints pulled through the API to test whether enforcement actions change bank behavior. Python, Pandas, Matplotlib.
-- **Smart Health Monitoring System Rollout Plan** (MG 4057 team capstone, American College of Greece): a 195-day, 55-task rollout plan with a work breakdown structure, Microsoft Project schedule, stakeholder matrix, and ten ranked risks.
-- **CardEdge** ([live](https://cardedge-five.vercel.app) · [source](https://github.com/neu-laddagiri/cardedge)): poker and blackjack decision trainer with a Monte Carlo equity simulator in cancellable Web Workers. Next.js, TypeScript, Supabase, Vitest.
-- **IG Wrapped** ([live](https://ig-wrapped-snowy.vercel.app) · [source](https://github.com/neu-laddagiri/ig-wrapped)): privacy-first Instagram export analyzer that parses the archive locally in the browser. Ships with synthetic demo data, so no real export is needed.
-- **NFL Salary vs. Team Performance** ([source](https://github.com/bclynde/nfl-salary-performance)): DATA Club project, as project lead. Ten seasons of salary allocation modeled against team results with scikit-learn, plus a Panel and Plotly dashboard.
-- **SEC Football Spending vs. Performance** (MGSC 2301 capstone): regression across 70 SEC program-seasons showing spending explained only 8.7% of performance variance.
+Titles as the site states them; the numbers come from the data files in `src/lib/`.
+
+- **Banking Fraud and Corporate Misconduct** (DS 2500 capstone): over 82% of 35,000 bank complaints fell in just three products. A cross-sectional snapshot of CFPB complaints, 5,000 for each of seven banks.
+- **Premier League Referee Study** (DS 3000): one season can't show Premier League referees favor the home team.
+- **Rifflect Campus Expansion Strategy** (Family Business Consulting Club): 195 New England schools narrowed to 6 launch campuses.
+- **Rate Shifts** (CS 3200): only 3 of 10 funds trimmed tech, real estate, and utilities before the 2026 hike.
+- **SEC Football Spending vs. Performance** (MGSC 2301 final project): athletic spending is significant but explains under 9% of SEC standings.
+- **Smart Health Monitoring System Rollout Plan** (MG 4057 capstone, American College of Greece): a 195-working-day rollout plan in five phases, with 3 of 10 risks rated high.
+- **CardEdge** ([live](https://cardedge-five.vercel.app) · [source](https://github.com/neu-laddagiri/cardedge)): a poker and blackjack trainer that tests each move against a 95% interval.
+- **IG Wrapped** ([live](https://ig-wrapped-snowy.vercel.app) · [source](https://github.com/neu-laddagiri/ig-wrapped)): an Instagram export analyzer where the raw export never leaves your device.
+- **NFL Salary vs. Team Performance** ([source](https://github.com/bclynde/nfl-salary-performance)): DATA Club project, as project lead. At the midway check, quarterback spending tracked win percentage only weakly (about 0.13).
+- **This site**: it publishes 29 documents, and every count on it comes from its data files.
 
 ## Stack
 
-Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind 4, Framer Motion, MapLibre GL, deployed on Vercel.
+Next.js 16 (App Router, Turbopack), React 19 with the React Compiler, TypeScript, Tailwind 4, three.js with React Three Fiber and drei, Lenis, Framer Motion, and MapLibre GL, deployed on Vercel. The desk's models are built in Blender from scripts in `tools/blender/`. The design rules are in `DESIGN.md`.
 
 ## Source of truth for content
 
-`src/lib/site-facts.ts` holds availability, education, and every count shown on the site. Course counts derive from `src/lib/coursework-archive.ts` and project copy lives in `src/lib/projects.ts`, so the homepage and the archive cannot disagree. Update those files rather than editing numbers in components.
+`src/lib/site-facts.ts` holds availability, education, and every count shown on the site. Course counts derive from `src/lib/coursework-archive.ts` and project copy lives in `src/lib/projects.ts`, so the pages cannot disagree. Update those files rather than editing numbers in components.
 
 ## Development
 
