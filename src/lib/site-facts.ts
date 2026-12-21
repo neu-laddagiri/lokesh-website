@@ -55,7 +55,7 @@ export const EDUCATION = {
 
 /** One line of evidence, not adjectives. Used in the hero and in metadata. */
 export const HEADLINE_EVIDENCE =
-  "I pulled roughly 35,000 consumer complaints through the CFPB API to chart how bank complaints moved around enforcement actions, and I ship web apps that run Monte Carlo simulations in the browser.";
+  "I pulled roughly 35,000 consumer complaints through the CFPB API to compare seven banks against their enforcement histories, and I ship web apps that run Monte Carlo simulations in the browser.";
 
 /** Counted from the archive so the number can never drift from the content. */
 export const coursesCompleted = academicSemesters.reduce(

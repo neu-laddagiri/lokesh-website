@@ -102,7 +102,7 @@ export const CASE_ENTRIES: readonly CaseEntry[] = [
     vt: "finding-cfpb",
     href: `/projects/${cfpb.id}`,
     meta: `DS 2500 capstone, four-person team, ${cfpb.period}`,
-    summary: `A four-person team pulled ${CFPB_WINDOW.perBank.toLocaleString("en-US")} complaints from each of seven banks through the CFPB API, then compared complaint patterns at Wells Fargo and TD Bank around major enforcement events. Checking accounts led at Wells Fargo, at 45.5% of its complaints.`,
+    summary: `A four-person team pulled ${CFPB_WINDOW.perBank.toLocaleString("en-US")} complaints from each of seven banks through the CFPB API. Eight years after its 2016 scandal, Wells Fargo had the highest checking-account share (45.5%), and TD Bank served as a baseline before its 2024 penalty.`,
     stat: { prefix: N_EQ, value: CFPB.n, unit: CFPB.unit },
     exhibit: "cfpb",
     links: [
@@ -203,14 +203,14 @@ export const CASE_ENTRIES: readonly CaseEntry[] = [
   {
     id: nfl.id,
     kind: "analysis",
-    // No model results are in this repo (they live in the team's GitHub), so
-    // the title says what was modeled, not what it found.
-    title: "Ten NFL seasons of salary cap spending by position group, modeled against team results",
+    // The midway check's numbers (team deck, as read in his chats); the final
+    // model results live in the team's GitHub.
+    title: "At the midway check, quarterback spending tracked win percentage only weakly (about 0.13)",
     vt: `project-${nfl.id}`,
     href: `/projects/${nfl.id}`,
     meta: meta(nfl),
     summary: nfl.tagline ?? nfl.premise,
-    stat: { prefix: N_EQ, value: 10, unit: "seasons of salary cap and results data, 2013 to 2022" },
+    stat: { prefix: `n${NBSP}\u2248${NBSP}`, value: 2633, unit: "games in the merged modeling set, 2013 to 2022 seasons" },
     exhibit: "nfl",
     links: ownLinks(nfl),
   },
@@ -240,7 +240,7 @@ export function caseEntry(id: string): CaseEntry | undefined {
 /** Case-page content per project, in addition to projects.ts. */
 export const CASE_DETAILS: Record<string, CaseDetail> = {
   [cfpb.id]: {
-    premise: `We asked whether major penalties change how banks treat customers, using complaints filed with the Consumer Financial Protection Bureau, and compared complaint patterns at Wells Fargo and TD Bank around major enforcement events. The complaints run from ${CFPB_WINDOW.from} to ${CFPB_WINDOW.to}.`,
+    premise: `We asked whether major penalties change how banks treat customers, using complaints filed with the Consumer Financial Protection Bureau. The complaints run from ${CFPB_WINDOW.from} to ${CFPB_WINDOW.to}, so the study is a snapshot, not a before-and-after: Wells Fargo is the case study eight years after its 2016 scandal, and TD Bank is a baseline before its October 2024 penalty.`,
     didTitle: "What the team did",
     did: [
       `Pulled ${CFPB_WINDOW.perBank.toLocaleString("en-US")} complaints for each of seven banks from the CFPB API, page by page, and merged them into one ${CFPB.n.toLocaleString("en-US")}-record table with about 20 fields per complaint.`,
@@ -301,9 +301,9 @@ export const CASE_DETAILS: Record<string, CaseDetail> = {
     didTitle: "What I built",
     did: cardedge.bullets,
     keyNumbers: [
-      { value: "95%", label: "confidence interval on each equity estimate" },
-      { value: "3", label: "simulation modes: Fast, Balanced, and Precise" },
-      { value: "2 to 10", label: "players at the table engine" },
+      { value: "61", label: "automated tests passing, version 0.3.1" },
+      { value: "86.86%", label: "line coverage, version 0.3.0" },
+      { value: "82%", label: "statement coverage, version 0.3.0" },
     ],
     documents: ownLinks(cardedge),
   },
@@ -311,7 +311,11 @@ export const CASE_DETAILS: Record<string, CaseDetail> = {
     premise: igWrapped.premise,
     didTitle: "What I built",
     did: igWrapped.bullets,
-    keyNumbers: [],
+    keyNumbers: [
+      { value: "1,028", label: "files in the real export it was tested on" },
+      { value: "232", label: "JSON files in that export, parsed in the browser" },
+      { value: "About 246 MB", label: "the export's size, handled without a crash" },
+    ],
     documents: ownLinks(igWrapped),
     note: igWrapped.note,
   },
@@ -320,8 +324,9 @@ export const CASE_DETAILS: Record<string, CaseDetail> = {
     didTitle: "What I did",
     did: nfl.bullets,
     keyNumbers: [
-      { value: "10", label: "seasons of salary allocation" },
-      { value: "2013 to 2022", label: "the seasons covered" },
+      { value: "About 2,633", label: "games in the merged modeling set, at the midway check" },
+      { value: "About 0.13", label: "correlation of quarterback spending with win percentage, at the midway check" },
+      { value: "10", label: "seasons of salary allocation, 2013 to 2022" },
       { value: "4", label: "people on the team, which I led" },
     ],
     documents: ownLinks(nfl),

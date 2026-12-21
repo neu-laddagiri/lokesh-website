@@ -56,7 +56,7 @@ const FINDINGS: readonly FindingRow[] = [
     id: "cfpb",
     title: "Over 82% of 35,000 bank complaints fell in just three products",
     summary:
-      "My first complete pipeline: 5,000 complaints from each of seven banks, pulled through the CFPB API, then compared complaint patterns at Wells Fargo and TD Bank around major enforcement events. Checking accounts led at Wells Fargo, at 45.5% of its complaints.",
+      "My first complete pipeline: 5,000 complaints from each of seven banks, pulled through the CFPB API. Eight years after its 2016 scandal, Wells Fargo had the highest checking-account share (45.5%), and TD Bank served as a baseline before its 2024 penalty.",
     href: "/projects/banking-fraud",
     nPrefix: `n${NBSP}=${NBSP}`,
     nValue: CFPB.n,

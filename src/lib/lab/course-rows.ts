@@ -42,7 +42,7 @@ export const COURSE_ROWS: Record<string, CourseRow> = {
     made: "A StoryMap on how Boston\u2019s sports spaces shape the city\u2019s identity",
     docs: [],
   },
-  "FINA 2201": { made: "DCF valuation, CAPM, and capital budgeting in Excel", docs: [] },
+  "FINA 2201": { made: "DCF valuation, CAPM, and capital budgeting on a BA II Plus calculator", docs: [] },
   "GBST 1012": {
     made: "A team study of overtourism in Seoul and New York",
     docs: [{ label: "Slides", href: doc("Tourism Presentation.pdf") }],

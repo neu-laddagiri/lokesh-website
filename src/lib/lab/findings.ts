@@ -116,7 +116,7 @@ export const FINDINGS: readonly Finding[] = [
     id: "cfpb",
     title: "Banking fraud and corporate misconduct",
     summary:
-      "How complaints at Wells Fargo and TD Bank moved around major enforcement actions. My first complete data pipeline, pulled through the CFPB API.",
+      "Complaints at seven banks, read against their enforcement histories: Wells Fargo eight years after its 2016 scandal, TD Bank before its 2024 penalty. My first complete data pipeline, pulled through the CFPB API.",
     n: {
       prefix: `n${NBSP}${CFPB.approximate ? "\u2248" : "="}${NBSP}`,
       value: num(CFPB.n),

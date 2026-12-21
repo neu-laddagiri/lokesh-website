@@ -57,7 +57,7 @@ export const ds2500 = {
     title: "Banking Fraud and Corporate Misconduct",
     badge: "Capstone Research Project",
     headline: "Banking fraud and corporate misconduct.",
-    question: "How do complaint patterns look around enforcement actions?",
+    question: "When regulators hit banks with huge penalties, do the same problems keep coming back?",
     situation: [
       "Using 35,000 CFPB consumer complaints collected through the CFPB API, our team compared complaint patterns across seven large banks and read them alongside public enforcement actions. The window is short, so the report makes no causal claims. The project combined API-based data collection, exploratory analysis, visualization, and summary statistics across the banks.",
     ],

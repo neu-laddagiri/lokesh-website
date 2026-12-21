@@ -34,10 +34,10 @@ export const projects: readonly Project[] = [
     name: "Banking Fraud and Corporate Misconduct",
     role: "DS 2500 capstone, four-person team",
     period: "Spring 2026",
-    premise: "How did consumer complaints at big banks move around major enforcement actions?",
+    premise: "When regulators hit banks with huge penalties, do the same problems keep coming back?",
     bullets: [
       "Collected roughly 35,000 consumer complaints through the CFPB API, handling paginated JSON and restructuring nested payloads into analysis-ready tables.",
-      "Compared complaint patterns at Wells Fargo and TD Bank around major enforcement events.",
+      "Studied Wells Fargo eight years after its 2016 fake-accounts scandal, and used TD Bank as a baseline before its October 2024 penalty.",
       "Built time-series visualizations and institution-level breakdowns.",
     ],
     stack: ["Python", "Pandas", "Matplotlib", "REST APIs", "Git"],

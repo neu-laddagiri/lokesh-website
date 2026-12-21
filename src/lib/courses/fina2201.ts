@@ -24,7 +24,7 @@ export const fina2201 = {
   term: "spring-2026",
 
   metaDescription:
-    "Corporate finance coursework covering DCF valuation, capital budgeting, CAPM, bond and stock valuation, cost of capital, and Excel financial modeling.",
+    "Corporate finance coursework covering DCF valuation, capital budgeting, CAPM, bond and stock valuation, and cost of capital, worked on a BA II Plus financial calculator.",
   summary:
     "Studying corporate finance, valuation, capital budgeting, financial markets, and investment decision making through quantitative financial analysis.",
   tags: [
@@ -54,7 +54,7 @@ export const fina2201 = {
     "Stock Valuation",
     "Cost of Capital",
     "Risk & Return",
-    "Excel Financial Modeling",
+    "BA II Plus Financial Calculator",
     "Investment Decision Making",
   ],
 
