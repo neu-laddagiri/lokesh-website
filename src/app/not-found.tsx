@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Scramble } from "@/components/motion/scramble";
+import "./not-found.css";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -8,52 +8,59 @@ export const metadata: Metadata = {
 };
 
 const LINKS = [
-  { label: "Home", href: "/" },
+  { label: "The desk", href: "/" },
   { label: "Projects", href: "/projects" },
   { label: "Courses", href: "/coursework" },
   { label: "Consulting", href: "/fbc" },
   { label: "Greece 2026", href: "/greece-2026" },
 ];
 
-/** A 404 drawn as an outlier: the page you asked for landed outside the interval. */
+/**
+ * A 404 as a shadow board: the painted outlines that show where each tool
+ * hangs. Every outline has its object except one, the page you asked for.
+ */
 export default function NotFound() {
   return (
-    <main className="wrap nf">
-      <p className="nf-code">
-        <Scramble text="404" className="pnum" />
-      </p>
-      <h1 className="nf-title">This page landed outside the interval.</h1>
-      <figure className="nf-fig" aria-hidden>
-        <svg viewBox="0 0 600 120" className="fig">
-          <line x1="20" x2="580" y1="80" y2="80" className="fig-axis" />
-          <g className="fig-ci">
-            <line x1="120" x2="330" y1="50" y2="50" />
-            <line x1="120" x2="120" y1="40" y2="60" />
-            <line x1="330" x2="330" y1="40" y2="60" />
+    <main className="nf4">
+      <div className="nf4-copy">
+        <p className="nf4-kicker">FIG. 404 / Shadow board</p>
+        <h1 className="nf4-title">Nothing hangs here.</h1>
+        <p className="nf4-body">
+          The link may be old, or the address has a typo. Press <kbd>/</kbd> to search every page, course, and
+          document, or pick something that is on the board:
+        </p>
+        <ul className="nf4-links">
+          {LINKS.map((l) => (
+            <li key={l.href}>
+              <Link href={l.href}>{l.label}</Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <figure className="nf4-board" aria-hidden="true">
+        <svg viewBox="0 0 520 400">
+          {/* Outlines with their objects in place. */}
+          <g className="nf4-filled">
+            <rect x="36" y="40" width="120" height="164" rx="9" />
+            <rect x="196" y="40" width="92" height="128" rx="7" />
+            <circle cx="380" cy="104" r="58" />
+            <rect x="36" y="244" width="250" height="38" rx="6" />
+            <rect x="470" y="40" width="14" height="250" rx="6" />
           </g>
-          <circle cx="225" cy="50" r="7" className="fig-pt" />
-          <text x="225" y="106" textAnchor="middle" className="fig-note">
-            every page that exists
-          </text>
-          <circle cx="520" cy="50" r="7" className="nf-outlier" />
-          <text x="520" y="28" textAnchor="middle" className="fig-note">
-            you are here
+          <g className="nf4-objects">
+            <rect x="36" y="40" width="120" height="164" rx="9" className="nf4-card nf4-card--yellow" />
+            <rect x="196" y="40" width="92" height="128" rx="7" className="nf4-card nf4-card--red" />
+            <circle cx="380" cy="104" r="58" className="nf4-ball" />
+            <rect x="36" y="244" width="250" height="38" rx="6" className="nf4-rule" />
+            <rect x="470" y="40" width="14" height="250" rx="6" className="nf4-pencil" />
+          </g>
+          {/* The one outline with nothing on it. */}
+          <rect x="316" y="214" width="124" height="150" rx="10" className="nf4-missing" />
+          <text x="378" y="294" textAnchor="middle" className="nf4-q">
+            ?
           </text>
         </svg>
       </figure>
-      <p className="nf-body">
-        The link may be old, or the address has a typo. Press <kbd>/</kbd> to search every page, course, and
-        document, or start from one of these:
-      </p>
-      <ul className="nf-links">
-        {LINKS.map((l) => (
-          <li key={l.href}>
-            <Link href={l.href} transitionTypes={["nav-back"]} className="btn-quiet">
-              {l.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
     </main>
   );
 }

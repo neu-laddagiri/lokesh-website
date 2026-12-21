@@ -1,0 +1,177 @@
+/* 404: a shadow board with one empty outline. Uses the .v4 tokens on <body>. */
+
+.nf4 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 80px);
+  min-height: calc(100svh - 64px);
+  padding: clamp(24px, 5vw, 72px);
+  background-color: var(--mat);
+  background-image:
+    linear-gradient(to right, var(--line-strong) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line-strong) 1px, transparent 1px),
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size:
+    calc(5 * var(--cm)) calc(5 * var(--cm)),
+    calc(5 * var(--cm)) calc(5 * var(--cm)),
+    var(--cm) var(--cm),
+    var(--cm) var(--cm);
+}
+
+.nf4-kicker {
+  margin: 0;
+  font: 500 11px/1.2 var(--font-v4-mono), monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.nf4-title {
+  margin: 14px 0 18px;
+  font-size: clamp(56px, 8.4vw, 136px);
+  font-weight: 900;
+  line-height: 0.86;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 62;
+}
+
+.nf4-body {
+  max-width: 34em;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.nf4-body kbd {
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  font: 500 13px/1 var(--font-v4-mono), monospace;
+}
+
+.nf4-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nf4-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  font: 650 15px/1 var(--font-v4-display), sans-serif;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nf4-links li:first-child a {
+  background: var(--ink);
+  color: var(--mat);
+}
+
+.nf4-links a:hover {
+  transform: translateY(-2px);
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #131313;
+}
+
+.nf4-links a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.nf4-board {
+  margin: 0;
+  padding: clamp(14px, 2vw, 28px);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--mat));
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.nf4-board svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The painted outlines. */
+.nf4-filled rect,
+.nf4-filled circle,
+.nf4-missing {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-dasharray: 10 7;
+  opacity: 0.5;
+}
+
+/* The objects sit just off their outlines, as if hung slightly askew. */
+.nf4-objects > * {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translate(5px, 4px) rotate(-1.2deg);
+  filter: drop-shadow(4px 7px 5px rgba(0, 0, 0, 0.22));
+}
+
+.nf4-card--yellow {
+  fill: #ffd21f;
+}
+
+.nf4-card--red {
+  fill: #c81d17;
+}
+
+.nf4-ball {
+  fill: #cfe82a;
+}
+
+.nf4-rule {
+  fill: #b9bdc2;
+}
+
+.nf4-pencil {
+  fill: #f4bd00;
+}
+
+.nf4-missing {
+  opacity: 0.85;
+  stroke-width: 3.5;
+  animation: nf4-breathe 2.6s ease-in-out infinite;
+}
+
+.nf4-q {
+  font: 900 64px/1 var(--font-v4-display), sans-serif;
+  fill: var(--ink);
+  opacity: 0.35;
+}
+
+@keyframes nf4-breathe {
+  50% {
+    stroke-dashoffset: 34;
+  }
+}
+
+@media (max-width: 860px) {
+  .nf4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf4-missing {
+    animation: none;
+  }
+}
