@@ -14,7 +14,8 @@ export type DeskObjectId =
   | "deck"
   | "badge"
   | "pencil"
-  | "ruler";
+  | "ruler"
+  | "whistle";
 
 export type DeskObject = {
   id: DeskObjectId;
@@ -126,6 +127,23 @@ export const DESK_OBJECTS: readonly DeskObject[] = [
     height: 0.1,
     circles: strip(5.4, 8.6),
     mass: 0.6,
+    yaw: 0,
+  },
+  {
+    id: "whistle",
+    label: "Referee's whistle",
+    note: "My DS 3000 study of 380 Premier League matches: one season can't show referees favor the home team.",
+    href: "/coursework/ds3000",
+    size: [8.1, 3.5],
+    height: 1.3,
+    // Barrel, mouthpiece, and the cord loop (modelled in Blender, tools/blender/build_whistle.py).
+    circles: [
+      [-0.79, -0.14, 1.05],
+      [-2.4, -0.72, 0.5],
+      [-3.5, -0.72, 0.45],
+      [2.3, 0.25, 1.55],
+    ],
+    mass: 0.5,
     yaw: 0,
   },
   {

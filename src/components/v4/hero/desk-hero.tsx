@@ -20,6 +20,7 @@ const SLOTS: Record<DeskObjectId, { x: number; y: number; w: number; h: number }
   index: { x: 0, y: 26.3, w: 12.7, h: 8.4 },
   deck: { x: 14.4, y: 26.1, w: 8.9, h: 8.8 },
   ruler: { x: 0, y: 36.8, w: 30, h: 2.6 },
+  whistle: { x: 19.7, y: 20.6, w: 8.1, h: 3.5 },
 };
 /** Width of the desk region in centimetres (the ruler sets it). */
 const REGION_W = 30;

@@ -1,11 +1,12 @@
 import * as THREE from "three";
+import { invalidate as invalidateAllRoots } from "@react-three/fiber";
 
 /**
  * The desk's material presets. Values were tuned on the hero under the kit's
  * lights with Neutral tone mapping; reuse them so every scene matches.
  */
 export const DESK_COLORS = {
-  yellow: "#ffcc00",
+  yellow: "#ffd400",
   red: "#c81d17",
   ink: "#161616",
   paper: "#e9e5da",
@@ -51,4 +52,54 @@ export function printTexture(canvas: HTMLCanvasElement, renderer: THREE.WebGLRen
   t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   t.needsUpdate = true;
   return t;
+}
+
+/*
+ * Surface detail baked in Blender (tools/blender/bake_surfaces.py). The tiles
+ * are seamless; each object gets its own repeat so the grain stays the same
+ * physical size (centimetres) on every object.
+ */
+const detailCache = new Map<string, THREE.Texture>();
+
+function detailBase(url: string) {
+  let t = detailCache.get(url);
+  if (!t) {
+    t = new THREE.TextureLoader().load(url, () => invalidateAllRoots());
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.NoColorSpace;
+    detailCache.set(url, t);
+  }
+  return t;
+}
+
+/** A repeat of a detail tile sized for an object w x d centimetres, `tileCm` per tile. */
+function detail(url: string, w: number, d: number, tileCm: number) {
+  const t = detailBase(url).clone();
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(w / tileCm, d / tileCm);
+  return t;
+}
+
+/** Paper fibres as a normal map for a w x d cm sheet. */
+export function paperFibres(w: number, d: number) {
+  return detail("/v4/textures/paper-normal.webp", w, d, 3.2);
+}
+
+/** Moulded-plastic roughness variation for a w x d cm part. */
+export function plasticGrain(w: number, d: number) {
+  return detail("/v4/textures/plastic-rough.webp", w, d, 5);
+}
+
+/** Give a printed or plain paper material its fibres. */
+export function withFibres<M extends THREE.MeshStandardMaterial>(m: M, w: number, d: number, strength = 0.55) {
+  m.normalMap = paperFibres(w, d);
+  m.normalScale.set(strength, strength);
+  return m;
+}
+
+/** Give a plastic material its micro-roughness (roughness becomes the map's value). */
+export function withGrain<M extends THREE.MeshStandardMaterial>(m: M, w: number, d: number) {
+  m.roughnessMap = plasticGrain(w, d);
+  m.roughness = 1;
+  return m;
 }

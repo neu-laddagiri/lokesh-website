@@ -2,12 +2,13 @@
 
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode, type RefObject } from "react";
+import { useGLTF } from "@react-three/drei";
+import { Suspense, useEffect, useMemo, useRef, type MutableRefObject, type ReactNode, type RefObject } from "react";
 import { DESK_OBJECTS, type DeskObjectId } from "./objects-data";
 import { drop, isTidy, makeBody, mess, step, tidy, type Body, type Bounds } from "./sim";
 import * as P from "./paint";
 import { dividerShape, rectSlab, roundedRect, slab } from "./kit/geometry";
-import { DESK_COLORS, coatedCard, matte, metal, paper, plastic, printTexture } from "./kit/materials";
+import { DESK_COLORS, coatedCard, matte, metal, paper, plastic, printTexture, withFibres, withGrain } from "./kit/materials";
 import { DeskCanvas, DeskLights, cssToDesk, usePointer, useTopDownCamera } from "./kit/stage";
 
 export type Slot = { cx: number; cy: number; w: number; h: number };
@@ -54,14 +55,11 @@ function useDeskAssets(fonts: P.DeskFonts) {
   const gl = useThree((s) => s.gl);
   return useMemo(() => {
     const tex = (c: HTMLCanvasElement, srgb = true) => printTexture(c, gl, srgb);
-    const fuzz = tex(P.paintFuzz(), false);
-    fuzz.wrapS = fuzz.wrapT = THREE.RepeatWrapping;
-    fuzz.repeat.set(3, 3);
     const phone = tex(P.paintPhone(fonts));
 
     const m = {
-      passFace: paper(tex(P.paintPass(fonts))),
-      paperEdge: paper(),
+      passFace: withFibres(paper(tex(P.paintPass(fonts))), 21, 8.2),
+      paperEdge: withFibres(paper(), 12, 12),
       phoneGlass: new THREE.MeshPhysicalMaterial({
         color: "#07070a",
         roughness: 0.08,
@@ -79,19 +77,10 @@ function useDeskAssets(fonts: P.DeskFonts) {
         clearcoat: 1,
         clearcoatRoughness: 0.02,
       }),
-      yellow: plastic(DESK_COLORS.yellow),
-      red: plastic(DESK_COLORS.red),
-      tennis: new THREE.MeshPhysicalMaterial({
-        map: tex(P.paintTennis()),
-        roughness: 0.95,
-        bumpMap: fuzz,
-        bumpScale: 2.2,
-        sheen: 1,
-        sheenRoughness: 0.55,
-        sheenColor: new THREE.Color("#fbffc9"),
-      }),
-      indexFace: paper(tex(P.paintIndexCard(fonts, TERMS, 19, 29))),
-      indexCard: paper(),
+      yellow: withGrain(plastic(DESK_COLORS.yellow), 8, 11),
+      red: withGrain(plastic(DESK_COLORS.red), 8, 11),
+      indexFace: withFibres(paper(tex(P.paintIndexCard(fonts, TERMS, 19, 29))), 12.7, 7.6),
+      indexCard: withFibres(paper(), 12.7, 7.6),
       tabs: DESK_COLORS.tabs.map((c) => matte(c)),
       cardFaces: PROJECT_CARDS.map((c) => coatedCard(tex(P.paintProjectCard(fonts, c)))),
       cardEdge: matte("#efece4", 0.7),
@@ -126,7 +115,6 @@ function useDeskAssets(fonts: P.DeskFonts) {
       phoneBody: rectSlab(7.15, 14.7, 0.78, 1.05, 0.24),
       phoneScreen: rectSlab(6.6, 14.1, 0.004, 0.86),
       refCard: rectSlab(8, 11, 0.07, 0.5, 0.02),
-      ball: new THREE.SphereGeometry(3.35, 96, 64),
       card: rectSlab(12.7, 7.6, 0.022, 0.35),
       dividers: TERMS.map((_, i) => slab(dividerShape(12.7, 7.6, 0.35, -4.6 + i * 2.3, 2.1, 0.75), 12.7, 7.6, 0.03)),
       projCard: rectSlab(6.3, 8.8, 0.04, 0.35, 0.008),
@@ -152,9 +140,29 @@ function useDeskAssets(fonts: P.DeskFonts) {
 
 /* ---------- objects ---------- */
 
+/** A Blender-made object (public/v4/models), every mesh casting and catching shadows. */
+function Model({ url }: { url: string }) {
+  const { scene } = useGLTF(url, false);
+  const copy = useMemo(() => {
+    const c = scene.clone(true);
+    c.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) {
+        m.castShadow = true;
+        m.receiveShadow = true;
+      }
+    });
+    return c;
+  }, [scene]);
+  return <primitive object={copy} />;
+}
+
+useGLTF.preload("/v4/models/whistle.glb", false);
+useGLTF.preload("/v4/models/ball.glb", false);
+
 type Assets = ReturnType<typeof useDeskAssets>;
 
-function ObjectMeshes({ id, a, ballRef }: { id: DeskObjectId; a: Assets; ballRef: RefObject<THREE.Mesh | null> }) {
+function ObjectMeshes({ id, a, ballRef }: { id: DeskObjectId; a: Assets; ballRef: RefObject<THREE.Group | null> }) {
   const { m, g } = a;
   const shadow = { castShadow: true, receiveShadow: true };
   switch (id) {
@@ -175,8 +183,13 @@ function ObjectMeshes({ id, a, ballRef }: { id: DeskObjectId; a: Assets; ballRef
         </group>
       );
     case "ball":
+      // Modelled and baked in Blender: a carved seam and felt (tools/blender/build_ball.py).
       return (
-        <mesh ref={ballRef} geometry={g.ball} material={m.tennis} position={[0, 3.35, 0]} rotation={[0.4, 0.9, 0.2]} {...shadow} />
+        <group ref={ballRef} position={[0, 3.35, 0]} rotation={[0.4, 0.9, 0.2]}>
+          <Suspense fallback={null}>
+            <Model url="/v4/models/ball.glb" />
+          </Suspense>
+        </group>
       );
     case "index": {
       // Five term dividers, each followed by that term's course cards, the summary card on top.
@@ -225,6 +238,12 @@ function ObjectMeshes({ id, a, ballRef }: { id: DeskObjectId; a: Assets; ballRef
       );
     case "ruler":
       return <mesh geometry={g.ruler} material={[m.steelFace, m.steelEdge]} {...shadow} />;
+    case "whistle":
+      return (
+        <Suspense fallback={null}>
+          <Model url="/v4/models/whistle.glb" />
+        </Suspense>
+      );
   }
 }
 
@@ -317,7 +336,7 @@ function beginDrag(ctx: DragCtx, id: DeskObjectId, e: { clientX: number; clientY
 
 /* ---------- world ---------- */
 
-const DROP_ORDER: DeskObjectId[] = ["ruler", "pass", "index", "deck", "badge", "cards", "phone", "pencil", "ball"];
+const DROP_ORDER: DeskObjectId[] = ["ruler", "pass", "index", "deck", "badge", "cards", "phone", "whistle", "pencil", "ball"];
 
 function World(props: DeskSceneProps) {
   const { stage, readLayout, fonts, dark, intro, apiRef, onHover, onOpen, onTidyChange } = props;
@@ -325,7 +344,7 @@ function World(props: DeskSceneProps) {
   const { camera, size, invalidate } = useThree();
   const pointer = usePointer(stage);
   const groups = useRef<Partial<Record<DeskObjectId, THREE.Group | null>>>({});
-  const ballRef = useRef<THREE.Mesh | null>(null);
+  const ballRef = useRef<THREE.Group | null>(null);
   const bodies = useRef<Body[]>([]);
   const bounds = useRef<Bounds>({ minX: -40, maxX: 40, minZ: -25, maxZ: 25 });
   const hovered = useRef<DeskObjectId | null>(null);

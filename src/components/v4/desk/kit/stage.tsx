@@ -257,7 +257,8 @@ export function DeskCanvas({
       eventPrefix="client"
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NeutralToneMapping;
-        gl.toneMappingExposure = 1;
+        // Matched so white paper on the desk reads as bright as the HTML mat under it.
+        gl.toneMappingExposure = 1.24;
         gl.setClearColor(0x000000, 0);
       }}
     >
