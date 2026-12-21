@@ -1,0 +1,71 @@
+/* A course page's card from the index box, on a cut of mat. Classes start with crs-card. */
+
+.crs-card {
+  position: relative;
+}
+
+/* The cut of mat: 16.5 x 12.5 cm, its centimetre grid heavier every five. */
+.crs-card-mat {
+  position: relative;
+  width: calc(16.5 * var(--cm));
+  max-width: 100%;
+  aspect-ratio: 16.5 / 12.5;
+  border-radius: 3px;
+  background-color: color-mix(in srgb, var(--mat) 97%, var(--ink));
+  background-image:
+    linear-gradient(to right, var(--line-strong) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line-strong) 1px, transparent 1px),
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size:
+    calc(500% / 16.5) calc(500% / 12.5),
+    calc(500% / 16.5) calc(500% / 12.5),
+    calc(100% / 16.5) calc(100% / 12.5),
+    calc(100% / 16.5) calc(100% / 12.5);
+  background-position: -1px -1px;
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+/* The canvas reaches past the mat to the lower right, where the low sun throws the shadow. */
+.crs-card-gl {
+  position: absolute;
+  inset: -16% -48.5% -64% -12.1%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+}
+
+.crs-card-gl[data-ready] {
+  opacity: 1;
+}
+
+.crs-card-gl canvas {
+  pointer-events: none;
+}
+
+.crs-card-fig {
+  margin: 12px 0 0;
+  font: 500 10.5px/1.35 var(--font-v4-mono), ui-monospace, monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* With JavaScript and WebGL the card replaces the flat tile; without either, the tile stays. */
+.js .crs-card[data-mode="card"] > .crs-badge {
+  display: none;
+}
+
+html:not(.js) .crs-card-mat,
+html:not(.js) .crs-card-fig {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crs-card-gl {
+    transition: none;
+  }
+}

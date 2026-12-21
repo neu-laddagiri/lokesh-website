@@ -200,8 +200,12 @@ export function paintCard(f: DeskFonts, c: IxCourse, t: IxTerm) {
   return cv;
 }
 
-/** A term guide: the short term on the tab; the term, its counts, dates, and codes on the face. */
-export function paintGuide(f: DeskFonts, t: IxTerm, total: number) {
+/**
+ * A term guide: the short term on the tab; the term, its counts, dates, and
+ * codes on the face. `face: false` prints the tab alone, for a divider that
+ * only shows its edge (under a card on a course page).
+ */
+export function paintGuide(f: DeskFonts, t: IxTerm, total: number, face = true) {
   const W = cm(GUIDE.w);
   const tabH = cm(GUIDE.tab.h);
   const H = cm(GUIDE.h + GUIDE.tab.h);
@@ -218,6 +222,7 @@ export function paintGuide(f: DeskFonts, t: IxTerm, total: number) {
   g.textAlign = "center";
   g.fillText(t.short, tx, tabH - cm(0.33));
   g.textAlign = "left";
+  if (!face) return cv;
 
   const y0 = tabH;
   const margin = cm(0.5);
