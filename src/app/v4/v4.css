@@ -133,6 +133,41 @@
   position: absolute;
 }
 
+/* The keyboard path to the desk (one link per object): hidden until focused, then a pill
+   by the figure caption while the object lifts and its tip opens. */
+.dk-keys {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dk-key {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dk-key:focus-visible {
+  z-index: 4;
+  left: calc(3.6 * var(--cm));
+  bottom: calc(3.2 * var(--cm));
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--mat);
+  font: 650 14px/1 var(--font-v4-display), sans-serif;
+  text-decoration: none;
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
 /* Without WebGL: a still of the tidy desk, captured with 2 cm of margin for the shadows. */
 .dk-still {
   position: absolute;

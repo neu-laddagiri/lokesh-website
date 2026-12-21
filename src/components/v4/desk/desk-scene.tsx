@@ -20,7 +20,12 @@ export type DeskLayout = {
   height: number;
   slots: Partial<Record<DeskObjectId, Slot>>;
 };
-export type DeskApi = { mess(): void; tidy(): void };
+export type DeskApi = {
+  mess(): void;
+  tidy(): void;
+  /** Keyboard focus on an object's link: lift it and show its tip, as a hover does (null lets go). */
+  focus(id: DeskObjectId | null): void;
+};
 
 export type DeskSceneProps = {
   stage: RefObject<HTMLElement | null>;
@@ -417,11 +422,23 @@ function World(props: DeskSceneProps) {
         tidy(bodies.current);
         invalidate();
       },
+      focus(id) {
+        const prev = hovered.current;
+        if (prev && prev !== id) {
+          const pb = bodies.current.find((x) => x.id === prev);
+          if (pb) pb.lift = 0;
+        }
+        hovered.current = id;
+        const b = id ? bodies.current.find((x) => x.id === id) : undefined;
+        if (b) b.lift = id === "ball" ? 0 : 1.4;
+        if (!id) onHover(null, 0, 0);
+        invalidate();
+      },
     };
     return () => {
       apiRef.current = null;
     };
-  }, [apiRef, invalidate]);
+  }, [apiRef, invalidate, onHover]);
 
   const proj = useMemo(() => new THREE.Vector3(), []);
   const roll = useMemo(() => new THREE.Quaternion(), []);

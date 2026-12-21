@@ -207,7 +207,14 @@ export function V4Header() {
           </div>
 
           <nav aria-label="Main" className="v4h__nav">
-            <ul ref={navRef} onPointerLeave={() => setTab(null)}>
+            <ul
+              ref={navRef}
+              onPointerLeave={() => setTab(null)}
+              // Focus leaving the nav lets the tab go, as the pointer leaving does.
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setTab(null);
+              }}
+            >
               {tab && <li className="v4h__tab" aria-hidden="true" style={{ left: tab.left, width: tab.width }} />}
               {NAV.map((n) => (
                 <li key={n.label}>

@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DESK_BY_ID, type DeskObjectId } from "../desk/objects-data";
+import { DESK_BY_ID, DESK_OBJECTS, type DeskObjectId } from "../desk/objects-data";
 import type { DeskApi, DeskLayout, Slot } from "../desk/desk-scene";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../desk/kit/hooks";
 import { PROFILE_LINKS } from "@/lib/profile-links";
@@ -55,6 +55,8 @@ export function DeskHero() {
   const region = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLHeadingElement>(null);
   const api = useRef<DeskApi | null>(null);
+  // True while a desk link has keyboard focus, so the tip says how to open it from the keyboard.
+  const [keyed, setKeyed] = useState(false);
   const [tip, setTip] = useState<{ id: DeskObjectId; x: number; y: number } | null>(null);
   const [tidy, setTidy] = useState(true);
   const reduced = useReducedMotion();
@@ -229,6 +231,30 @@ export function DeskHero() {
         )}
       </div>
 
+      {/* The keyboard path to the desk: a link per object that opens something. Focus lifts the
+          object and opens its tip, as a hover does; the link shows as a pill while focused. */}
+      <ul className="dk-keys" aria-label="On the desk">
+        {DESK_OBJECTS.filter((o) => o.href).map((o) => (
+          <li key={o.id}>
+            <a
+              className="dk-key"
+              href={o.href ?? undefined}
+              onFocus={() => {
+                setKeyed(true);
+                api.current?.focus(o.id);
+              }}
+              onBlur={() => {
+                setKeyed(false);
+                api.current?.focus(null);
+              }}
+            >
+              {o.label}
+              <span className="sr-only">: {o.note}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
       <p className="dk-fig" aria-hidden="true">
         {fig("hero")} / The desk, to scale{webgl === false ? "" : " / Drag anything"}
       </p>
@@ -253,7 +279,9 @@ export function DeskHero() {
         <div className="dk-tip" style={{ left: tip.x, top: tip.y }} role="status">
           <span className="dk-tip__kicker">{tipObj.label}</span>
           <span className="dk-tip__note">{tipObj.note}</span>
-          <span className="dk-tip__hint">{tipObj.href ? "Click to open, or drag it" : "Just a prop. Drag it"}</span>
+          <span className="dk-tip__hint">
+            {keyed ? "Press Enter to open" : tipObj.href ? "Click to open, or drag it" : "Just a prop. Drag it"}
+          </span>
         </div>
       )}
     </section>
