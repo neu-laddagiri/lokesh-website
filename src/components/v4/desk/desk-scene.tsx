@@ -7,6 +7,7 @@ import { Suspense, useEffect, useMemo, useRef, type MutableRefObject, type React
 import { DESK_OBJECTS, type DeskObjectId } from "./objects-data";
 import { drop, isTidy, makeBody, mess, step, tidy, type Body, type Bounds } from "./sim";
 import * as P from "./paint";
+import { DECK } from "../chapters/deck/deck-data";
 import { dividerShape, rectSlab, roundedRect, slab } from "./kit/geometry";
 import { DESK_COLORS, coatedCard, matte, metal, paper, plastic, printTexture, withFibres, withGrain } from "./kit/materials";
 import { DeskCanvas, DeskLights, cssToDesk, useCompiled, usePointer, useScrollProgress, useTopDownCamera } from "./kit/stage";
@@ -41,13 +42,17 @@ const TERMS = [
   { label: "FA26", count: 5 },
 ] as const;
 
-const PROJECT_CARDS = [
-  { kicker: "CS 3200 / TEN FUNDS", title: "Rate Shifts", value: "99,876", unit: "FUND HOLDINGS" },
-  { kicker: "MGSC 2301", title: "SEC football spending", value: "70", unit: "PROGRAM-SEASONS" },
-  { kicker: "DATA CLUB / MIDWAY", title: "NFL salary vs. wins", value: "2,633", unit: "GAMES, ABOUT" },
-  { kicker: "DS 2500 / SEVEN BANKS", title: "CFPB complaints", value: "35K", unit: "COMPLAINTS, ABOUT" },
-  { kicker: "DS 3000 / 2024-25 SEASON", title: "Referee home bias", value: "380", unit: "PREMIER LEAGUE MATCHES" },
-] as const;
+/**
+ * The hero's five project cards print exactly what the deck chapter prints
+ * (one source: chapters/deck/deck-data.ts, built from project-cases.ts), bottom
+ * to top; the top card is the one fully seen.
+ */
+const HERO_DECK_IDS = ["rate-shifts", "sec-football", "nfl-salary", "banking-fraud", "referee"] as const;
+const PROJECT_CARDS = HERO_DECK_IDS.map((id) => {
+  const d = DECK.find((x) => x.entry.id === id);
+  if (!d) throw new Error('No deck card for ' + id);
+  return d.print;
+});
 
 /* ---------- assets ---------- */
 

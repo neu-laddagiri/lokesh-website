@@ -6,6 +6,7 @@ import { SmoothScroll } from "@/components/v4/shell/smooth-scroll";
 import { V4Footer } from "@/components/v4/shell/v4-footer";
 import { ChapterMove } from "@/components/v4/chapters/move/chapter-move";
 import { ChapterIndex } from "@/components/v4/chapters/index-box/chapter-index";
+import { ChapterDeck } from "@/components/v4/chapters/deck/chapter-deck";
 import "./v4.css";
 
 export const metadata: Metadata = {
@@ -20,6 +21,7 @@ export default function V4Preview() {
       <V4Header />
       <DeskHero />
       {/* Chapters land here in reading order as they are built. */}
+      <ChapterDeck />
       <ChapterIndex />
       <ChapterMove />
       <V4Footer />
