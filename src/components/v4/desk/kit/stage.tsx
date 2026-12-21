@@ -294,8 +294,16 @@ export function DeskCanvas({
       dpr={[1, 1.75]}
       gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
       eventSource={stage as RefObject<HTMLElement>}
-      eventPrefix="client"
-      onCreated={({ gl }) => {
+      onCreated={({ gl, setEvents }) => {
+        // Map the pointer against where the canvas is on screen right now, so
+        // hover and drag line up anywhere on the page, not only at the top.
+        setEvents({
+          compute: (event, state) => {
+            const r = state.gl.domElement.getBoundingClientRect();
+            state.pointer.set(((event.clientX - r.left) / r.width) * 2 - 1, -((event.clientY - r.top) / r.height) * 2 + 1);
+            state.raycaster.setFromCamera(state.pointer, state.camera);
+          },
+        });
         gl.toneMapping = THREE.NeutralToneMapping;
         // Matched so white paper on the desk reads as bright as the HTML mat under it.
         gl.toneMappingExposure = 1.24;
