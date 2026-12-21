@@ -2,6 +2,7 @@
 
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
+import { useGLTF } from "@react-three/drei";
 import { useEffect, useMemo, type RefObject } from "react";
 import type { DeskFonts } from "../../desk/paint";
 import { rectSlab, roundedRect, slab } from "../../desk/kit/geometry";
@@ -250,8 +251,20 @@ export function useFunnelKit(fonts: DeskFonts): FunnelKit {
     },
     [kit],
   );
-  return kit;
+  // The tray is modelled in Blender (tools/blender/build_tray.py): walnut walls and a felt floor
+  // with baked grain and occlusion, built to DIMS.tray.
+  const trayModel = useGLTF("/v4/models/tray.glb", false);
+  return useMemo(() => {
+    const tray: Part[] = [];
+    trayModel.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) tray.push({ geometry: m.geometry, material: m.material });
+    });
+    return { ...kit, tray: tray.length ? tray : kit.tray };
+  }, [kit, trayModel]);
 }
+
+useGLTF.preload("/v4/models/tray.glb", false);
 
 /* ---------- renderers ---------- */
 
