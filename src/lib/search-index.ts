@@ -3,7 +3,7 @@ import { academicSemesters } from "@/lib/coursework-archive";
 import { COURSE_ROWS } from "@/lib/lab/course-rows";
 import { PROFILE_LINKS } from "@/lib/profile-links";
 import { projects } from "@/lib/projects";
-import { EMAIL } from "@/lib/site-facts";
+import { EMAIL, coursesCompleted } from "@/lib/site-facts";
 
 export type SearchGroup = "Pages" | "Projects" | "Courses" | "Documents" | "Elsewhere" | "Actions";
 
@@ -20,10 +20,10 @@ export type SearchItem = {
 };
 
 const pages: SearchItem[] = [
-  { id: "p-home", title: "Home", group: "Pages", href: "/", hint: "Findings, work, courses, contact" },
+  { id: "p-home", title: "Home", group: "Pages", href: "/", hint: "The desk: projects, studies, courses, contact" },
   { id: "p-projects", title: "Projects", group: "Pages", href: "/projects", hint: "Every project, with reports" },
-  { id: "p-coursework", title: "Coursework", group: "Pages", href: "/coursework", hint: "19 courses and their documents" },
-  { id: "p-fbc", title: "Consulting: the FBC case study", group: "Pages", href: "/fbc", hint: "Rifflect expansion strategy", keywords: "financial business club rifflect technology consultant project manager" },
+  { id: "p-coursework", title: "Coursework", group: "Pages", href: "/coursework", hint: `${coursesCompleted} courses and their documents` },
+  { id: "p-fbc", title: "Consulting: the FBC case study", group: "Pages", href: "/fbc", hint: "Rifflect expansion strategy", keywords: "family business consulting club rifflect technology consultant project manager" },
   { id: "p-greece", title: "Greece 2026", group: "Pages", href: "/greece-2026", hint: "Study abroad in Athens, with the flight map", keywords: "athens acg study abroad flights travel" },
   { id: "p-work", title: "Work and experience", group: "Pages", href: "/#work", keywords: "verisk co-op experience jobs referee" },
   { id: "p-contact", title: "Contact", group: "Pages", href: "/#contact", keywords: "email reach hire" },

@@ -103,8 +103,8 @@ export default function FbcPage() {
     <main className="fbc">
       {/* Hero: the conclusion first. The home page's findings row morphs into this headline. */}
       <section className="wrap fbc-hero" aria-labelledby="fbc-title">
-        <Link href="/#work" transitionTypes={["nav-back"]} className="fbc-back">
-          Back to the work timeline
+        <Link href="/" transitionTypes={["nav-back"]} className="fbc-back">
+          Back to the desk
         </Link>
         <h1 id="fbc-title" className="fbc-title">
           <ViewTransition name="finding-rifflect" share="morph">
