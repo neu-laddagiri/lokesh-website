@@ -11,7 +11,7 @@
  */
 
 import { experience, type ExperienceEntry } from "@/lib/site-facts";
-import { greeceAcademicsMeta, greeceStats } from "@/lib/greece-2026";
+import { greeceAcademicsMeta, greeceHero, greeceStats } from "@/lib/greece-2026";
 import {
   TOTAL_FLIGHTS,
   computeTotalJourneyTime,
@@ -83,6 +83,11 @@ const inWords = (value: string) => {
   const n = Number(value);
   return Number.isInteger(n) && n >= 0 && n < WORDS.length ? WORDS[n] : value;
 };
+
+/** The Greece page's own title and subtitle, for the desk that opens it. */
+export const greeceTitle = greeceHero.title;
+export const greeceSubtitle = greeceHero.subtitle;
+export const greeceEyebrow = greeceHero.eyebrow;
 
 export const weeks = stat("Weeks abroad");
 export const weeksWord = inWords(weeks);

@@ -11,9 +11,11 @@ import type { CourtApi, FieldLayout, TripState } from "./field-scene";
 import type { KitText, CourtText } from "./field-objects";
 import type { MapText } from "./field-paint";
 import "./field.css";
-import { fig, sectionLabel } from "../order";
+import { CHAPTERS, fig, sectionLabel } from "../order";
 
 const FieldScene = dynamic(() => import("./field-scene"), { ssr: false });
+/** The trip's map as a flat print, fetched only when WebGL is missing. */
+const FieldStill = dynamic(() => import("./field-still"), { ssr: false });
 
 /* ---------- desks: where each object rests, in centimetres inside its region ---------- */
 
@@ -67,6 +69,25 @@ function timeline(s: number) {
   t -= SEG.pan2;
   return { pos: 2, draw: Math.min(1, t / SEG.draw) };
 }
+
+/** How a variant spends its scroll: total screens, the state at each point, and where the drawing runs. */
+type Plan = {
+  total: number;
+  timeline(s: number): { pos: number; draw: number };
+  drawAt: number;
+  drawLen: number;
+};
+
+const HOME_PLAN: Plan = { total: TOTAL, timeline, drawAt: DRAW_AT, drawLen: SEG.draw };
+
+/** The trip alone (it opens /greece-2026): a breath at rest, the ten flights, a short hold. */
+const TRIP_SEG = { lead: 0.15, draw: 1.8, hold: 0.3 } as const;
+const TRIP_PLAN: Plan = {
+  total: TRIP_SEG.lead + TRIP_SEG.draw + TRIP_SEG.hold,
+  timeline: (s) => ({ pos: 0, draw: Math.min(1, Math.max(0, (s - TRIP_SEG.lead) / TRIP_SEG.draw)) }),
+  drawAt: TRIP_SEG.lead,
+  drawLen: TRIP_SEG.draw,
+};
 
 /** The scene spends its first and last 5% picking the pencil up and putting it down. */
 const PICK = 0.05;
@@ -144,7 +165,7 @@ function Kinetic({
   text: string;
   id?: string;
   className: string;
-  as?: "h3" | "h4";
+  as?: "h1" | "h3" | "h4";
 }) {
   let i = 0;
   const words = text.split(" ");
@@ -242,7 +263,18 @@ const PANELS = [
 
 /* ---------- the chapter ---------- */
 
-export function ChapterField() {
+/**
+ * "Off the field". On the home page (variant "home") three desks share one
+ * pinned track. variant "trip" is the trip desk alone, the opener of
+ * /greece-2026: the page's own title, a shorter scroll, and the same map,
+ * pencil, counter, and flight log.
+ */
+export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" } = {}) {
+  const tripOnly = variant === "trip";
+  const plan = tripOnly ? TRIP_PLAN : HOME_PLAN;
+  /** How many desks are on the track, and where the trip sits among them. */
+  const n = tripOnly ? 1 : 3;
+  const T = tripOnly ? 0 : 2;
   const section = useRef<HTMLElement>(null);
   const pin = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -267,8 +299,8 @@ export function ChapterField() {
   const fonts = useDeskFonts(section);
   const mode: "track" | "stack" = mounted && !reduced ? "track" : "stack";
 
-  const [live, setLive] = useState<readonly boolean[]>([false, false, false]);
-  const [seen, setSeen] = useState<readonly boolean[]>([false, false, false]);
+  const [live, setLive] = useState<readonly boolean[]>(() => Array<boolean>(n).fill(false));
+  const [seen, setSeen] = useState<readonly boolean[]>(() => Array<boolean>(n).fill(false));
   const [active, setActive] = useState(0);
   const [flight, setFlight] = useState({ done: 0, current: 0 });
   const [flipChoice, setFlipChoice] = useState<boolean | null>(null);
@@ -277,7 +309,7 @@ export function ChapterField() {
   // The record is the real state: reduced motion shows it from the start.
   const flipped = flipChoice ?? reduced;
 
-  const panels = useMemo(() => [kitPanel, courtPanel, tripPanel] as const, []);
+  const panels = useMemo(() => (tripOnly ? [tripPanel] : [kitPanel, courtPanel, tripPanel]), [tripOnly]);
   const readKit = useCallback(() => readDesk(kitPanel.current, kitRegion.current, bar.current, KIT), []);
   const readCourt = useCallback(() => readDesk(courtPanel.current, courtRegion.current, bar.current, COURT), []);
   const readTrip = useCallback(() => readDesk(tripPanel.current, tripRegion.current, bar.current, TRIP), []);
@@ -303,9 +335,9 @@ export function ChapterField() {
       const r = p.getBoundingClientRect();
       const span = r.height - st.offsetHeight;
       const raw = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
-      const { pos, draw } = timeline(raw * TOTAL);
+      const { pos, draw } = plan.timeline(raw * plan.total);
       posRef.current = pos;
-      tr.style.transform = `translate3d(${((-pos * 100) / 3).toFixed(4)}%, 0, 0)`;
+      tr.style.transform = `translate3d(${((-pos * 100) / n).toFixed(4)}%, 0, 0)`;
       if (trip.current.draw !== draw || !trip.current.scrolled) {
         trip.current.draw = draw;
         trip.current.scrolled = true;
@@ -342,7 +374,7 @@ export function ChapterField() {
       removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);
     };
-  }, [mode, bus]);
+  }, [mode, bus, plan, n]);
 
   /* The stack: each desk goes live as it nears the screen. */
   useEffect(() => {
@@ -366,7 +398,7 @@ export function ChapterField() {
 
   /* The yellow card turns itself over once, a moment after the kit comes into view. */
   useEffect(() => {
-    if (flipChoice !== null || reduced || !live[0]) return;
+    if (tripOnly || flipChoice !== null || reduced || !live[0]) return;
     const el = kitPanel.current;
     if (!el) return;
     let timer = 0;
@@ -382,17 +414,20 @@ export function ChapterField() {
       io.disconnect();
       window.clearTimeout(timer);
     };
-  }, [flipChoice, reduced, live]);
+  }, [tripOnly, flipChoice, reduced, live]);
 
   /* Scroll to a point on the track, in screens. */
-  const scrollToScreens = useCallback((s: number, smooth: boolean) => {
-    const p = pin.current;
-    const st = stage.current;
-    if (!p || !st) return;
-    const top = p.getBoundingClientRect().top + scrollY;
-    const span = p.offsetHeight - st.offsetHeight;
-    window.scrollTo({ top: top + (s / TOTAL) * span + 1, behavior: smooth ? "smooth" : "auto" });
-  }, []);
+  const scrollToScreens = useCallback(
+    (s: number, smooth: boolean) => {
+      const p = pin.current;
+      const st = stage.current;
+      if (!p || !st) return;
+      const top = p.getBoundingClientRect().top + scrollY;
+      const span = p.offsetHeight - st.offsetHeight;
+      window.scrollTo({ top: top + (s / plan.total) * span + 1, behavior: smooth ? "smooth" : "auto" });
+    },
+    [plan],
+  );
 
   const goPanel = (i: number) => {
     if (mode === "track") scrollToScreens(PANEL_AT[i], true);
@@ -410,7 +445,7 @@ export function ChapterField() {
     const target = Math.min(LEGS.length, Math.max(0, shownFlights + dir));
     if (mode === "track") {
       const draw = target === 0 ? 0 : drawFor(progressAfterLeg(target - 1));
-      scrollToScreens(DRAW_AT + draw * SEG.draw, true);
+      scrollToScreens(plan.drawAt + draw * plan.drawLen, true);
     } else setShown(target);
   };
 
@@ -433,223 +468,255 @@ export function ChapterField() {
   return (
     <section
       ref={section}
-      className="fd"
-      id="off-the-field"
+      className={tripOnly ? "fd fd--trip" : "fd"}
+      id={tripOnly ? "route" : "off-the-field"}
       data-mode={mode}
-      data-section={sectionLabel("field")}
-      aria-labelledby="fd-title"
+      data-section={tripOnly ? `${CHAPTERS.field.n} / ${D.greeceTitle}` : sectionLabel("field")}
+      aria-labelledby={tripOnly ? "greece-title" : "fd-title"}
     >
-      <div ref={pin} className="fd-pin" style={{ "--fd-screens": TOTAL } as CSSProperties}>
+      <div ref={pin} className="fd-pin" style={{ "--fd-screens": plan.total } as CSSProperties}>
         <div ref={stage} className="fd-stage">
-          <div ref={bar} className="fd-bar">
-            <h2 id="fd-title" className="fd-bar__title">
-              <span className="fd-dot" aria-hidden="true" />
-              <span className="fd-bar__long">06 / Off the field</span>
-            </h2>
-            <nav className="fd-steps" aria-label="Off the field">
-              {PANELS.map((p, i) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className="fd-step"
-                  aria-current={active === i ? "step" : undefined}
-                  onClick={() => goPanel(i)}
-                >
-                  <span className="fd-step__n" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  {p.step}
-                </button>
-              ))}
-            </nav>
-          </div>
+          {!tripOnly && (
+            <div ref={bar} className="fd-bar">
+              <h2 id="fd-title" className="fd-bar__title">
+                <span className="fd-dot" aria-hidden="true" />
+                <span className="fd-bar__long">06 / Off the field</span>
+              </h2>
+              <nav className="fd-steps" aria-label="Off the field">
+                {PANELS.map((p, i) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="fd-step"
+                    aria-current={active === i ? "step" : undefined}
+                    onClick={() => goPanel(i)}
+                  >
+                    <span className="fd-step__n" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    {p.step}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          )}
 
           <div ref={track} className="fd-track">
-            {/* ---------- 1. the referee's kit ---------- */}
-            <article
-              ref={kitPanel}
-              className="fd-panel fd-kit"
-              aria-labelledby="fd-kit-title"
-              data-seen={seen[0] || undefined}
-              onFocus={() => onPanelFocus(0)}
-              onPointerMove={trackLamp}
-            >
-              <div className="fd-mat" aria-hidden="true" />
-              <div className="fd-copy">
-                <p className="fd-kicker">{fig("field")}A / The referee&apos;s kit</p>
-                <Kinetic id="fd-kit-title" className="fd-title" text="Six years as a referee" />
-                <p className="fd-lede">
-                  I {lowerFirst(D.referee.points[0])} I {lowerFirst(D.referee.points[1])}
-                </p>
-                <dl className="fd-facts">
-                  <div>
-                    <dt>Role</dt>
-                    <dd>{D.referee.role}</dd>
-                  </div>
-                  <div>
-                    <dt>Where</dt>
-                    <dd>
-                      {D.referee.org}, {D.referee.location}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>When</dt>
-                    <dd>{D.referee.period}</dd>
-                  </div>
-                </dl>
-                <p className="fd-aside">
-                  I refereed for six years before I <Link href={D.DS3000.href}>{D.DS3000.label}</Link>.
-                </p>
-                {!noGL && (
-                  <div className="fd-actions">
-                    <button
-                      type="button"
-                      className="fd-btn fd-btn--primary"
-                      aria-pressed={flipped}
-                      onClick={() => setFlipChoice(!flipped)}
-                    >
-                      Turn the card over
-                    </button>
-                    <button type="button" className="fd-btn" onClick={() => setBlowKey((k) => k + 1)}>
-                      Blow the whistle
-                    </button>
-                  </div>
-                )}
-                <p className="sr-only">
-                  The back of the yellow card reads: six years, several hundred matches, usually the only official.
-                </p>
-              </div>
-              <div ref={kitRegion} className="fd-region" style={regionStyle(KIT)} aria-hidden="true">
-                {Object.entries(KIT.slots).map(([id, s]) => (
-                  <span key={id} className="fd-slot" data-id={id} style={slotStyle(s)} />
-                ))}
-              </div>
-              <div className="fd-region fd-region--over" style={regionStyle(KIT)} aria-hidden="true">
-                <span
-                  key={blowKey}
-                  className="fd-blast"
-                  data-on={blowKey > 0 || undefined}
-                  style={{
-                    left: `calc(${KIT.slots.whistle.x} * var(--fd-cm))`,
-                    top: `calc(${KIT.slots.whistle.y + KIT.slots.whistle.h * 0.38} * var(--fd-cm))`,
-                  }}
+            {!tripOnly && (
+              <>
+                {/* ---------- 1. the referee's kit ---------- */}
+                <article
+                  ref={kitPanel}
+                  className="fd-panel fd-kit"
+                  aria-labelledby="fd-kit-title"
+                  data-seen={seen[0] || undefined}
+                  onFocus={() => onPanelFocus(0)}
+                  onPointerMove={trackLamp}
                 >
-                  <i />
-                  <i />
-                  <i />
-                </span>
-              </div>
-              <p className="fd-fig" aria-hidden="true">
-                {fig("field")}A / The kit, to scale.{noGL ? null : " Tap the card or the whistle."}
-              </p>
-              {ready && live[0] && (
-                <div className="fd-canvas" aria-hidden="true">
-                  <FieldScene
-                    panel="kit"
-                    stage={kitPanel}
-                    readLayout={readKit}
-                    fonts={fonts}
-                    dark={dark}
-                    reduced={reduced}
-                    text={KIT_TEXT}
-                    flipped={flipped}
-                    onFlip={() => setFlipChoice(!flipped)}
-                    blowKey={blowKey}
-                    onBlow={() => setBlowKey((k) => k + 1)}
-                  />
-                </div>
-              )}
-            </article>
-
-            {/* ---------- 2. the court ---------- */}
-            <article
-              ref={courtPanel}
-              className="fd-panel fd-court"
-              aria-labelledby="fd-court-title"
-              data-seen={seen[1] || undefined}
-              onFocus={() => onPanelFocus(1)}
-              onPointerMove={trackLamp}
-            >
-              <div className="fd-mat" aria-hidden="true" />
-              <div className="fd-copy">
-                <p className="fd-kicker">{fig("field")}B / The court</p>
-                <p className="fd-eyebrow">Tennis</p>
-                <Kinetic id="fd-court-title" className="fd-title" text={D.TENNIS} />
-                {!noGL && (
-                  <div className="fd-actions">
-                    <button
-                      type="button"
-                      className="fd-btn fd-btn--primary"
-                      onClick={() => courtApi.current?.toss()}
-                      disabled={!ready}
+                  <div className="fd-mat" aria-hidden="true" />
+                  <div className="fd-copy">
+                    <p className="fd-kicker">{fig("field")}A / The referee&apos;s kit</p>
+                    <Kinetic id="fd-kit-title" className="fd-title" text="Six years as a referee" />
+                    <p className="fd-lede">
+                      I {lowerFirst(D.referee.points[0])} I {lowerFirst(D.referee.points[1])}
+                    </p>
+                    <dl className="fd-facts">
+                      <div>
+                        <dt>Role</dt>
+                        <dd>{D.referee.role}</dd>
+                      </div>
+                      <div>
+                        <dt>Where</dt>
+                        <dd>
+                          {D.referee.org}, {D.referee.location}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>When</dt>
+                        <dd>{D.referee.period}</dd>
+                      </div>
+                    </dl>
+                    <p className="fd-aside">
+                      I refereed for six years before I <Link href={D.DS3000.href}>{D.DS3000.label}</Link>.
+                    </p>
+                    {!noGL && (
+                      <div className="fd-actions">
+                        <button
+                          type="button"
+                          className="fd-btn fd-btn--primary"
+                          aria-pressed={flipped}
+                          onClick={() => setFlipChoice(!flipped)}
+                        >
+                          Turn the card over
+                        </button>
+                        <button type="button" className="fd-btn" onClick={() => setBlowKey((k) => k + 1)}>
+                          Blow the whistle
+                        </button>
+                      </div>
+                    )}
+                    <p className="sr-only">
+                      The back of the yellow card reads: six years, several hundred matches, usually the only official.
+                    </p>
+                  </div>
+                  <div ref={kitRegion} className="fd-region" style={regionStyle(KIT)} aria-hidden="true">
+                    {Object.entries(KIT.slots).map(([id, s]) => (
+                      <span key={id} className="fd-slot" data-id={id} style={slotStyle(s)} />
+                    ))}
+                  </div>
+                  <div className="fd-region fd-region--over" style={regionStyle(KIT)} aria-hidden="true">
+                    <span
+                      key={blowKey}
+                      className="fd-blast"
+                      data-on={blowKey > 0 || undefined}
+                      style={{
+                        left: `calc(${KIT.slots.whistle.x} * var(--fd-cm))`,
+                        top: `calc(${KIT.slots.whistle.y + KIT.slots.whistle.h * 0.38} * var(--fd-cm))`,
+                      }}
                     >
-                      Throw the ball
-                    </button>
+                      <i />
+                      <i />
+                      <i />
+                    </span>
                   </div>
-                )}
-                <div className="fd-coach">
-                  <h4 className="fd-subtitle">Youth basketball coach, 7th and 8th grade</h4>
-                  <p className="fd-lede">
-                    {D.coach.org}, {D.coachPeriod.long}. I {lowerFirst(COACH_CORE)}
-                    {COACH_MORE ? <span className="fd-coach__more">, {COACH_MORE}</span> : null}.
+                  <p className="fd-fig" aria-hidden="true">
+                    {fig("field")}A / The kit, to scale.{noGL ? null : " Tap the card or the whistle."}
                   </p>
-                </div>
-              </div>
-              <div ref={courtRegion} className="fd-region" style={regionStyle(COURT)} aria-hidden="true">
-                {Object.entries(COURT.slots).map(([id, s]) => (
-                  <span key={id} className="fd-slot" data-id={id} style={slotStyle(s)} />
-                ))}
-              </div>
-              <p className="fd-fig" aria-hidden="true">
-                {fig("field")}B / The court, to scale.
-                {noGL ? null : " Drag the ball and let go. The play on the clipboard is illustrative."}
-              </p>
-              {ready && live[1] && (
-                <>
-                  <div className="fd-canvas" aria-hidden="true">
-                    <FieldScene
-                      panel="court"
-                      stage={courtPanel}
-                      readLayout={readCourt}
-                      fonts={fonts}
-                      dark={dark}
-                      reduced={reduced}
-                      text={COURT_TEXT}
-                      apiRef={courtApi}
-                      handleRef={handle}
-                      drop={mode === "track" && seen[1]}
-                    />
+                  {ready && live[0] && (
+                    <div className="fd-canvas" aria-hidden="true">
+                      <FieldScene
+                        panel="kit"
+                        stage={kitPanel}
+                        readLayout={readKit}
+                        fonts={fonts}
+                        dark={dark}
+                        reduced={reduced}
+                        text={KIT_TEXT}
+                        flipped={flipped}
+                        onFlip={() => setFlipChoice(!flipped)}
+                        blowKey={blowKey}
+                        onBlow={() => setBlowKey((k) => k + 1)}
+                      />
+                    </div>
+                  )}
+                </article>
+
+                {/* ---------- 2. the court ---------- */}
+                <article
+                  ref={courtPanel}
+                  className="fd-panel fd-court"
+                  aria-labelledby="fd-court-title"
+                  data-seen={seen[1] || undefined}
+                  onFocus={() => onPanelFocus(1)}
+                  onPointerMove={trackLamp}
+                >
+                  <div className="fd-mat" aria-hidden="true" />
+                  <div className="fd-copy">
+                    <p className="fd-kicker">{fig("field")}B / The court</p>
+                    <p className="fd-eyebrow">Tennis</p>
+                    <Kinetic id="fd-court-title" className="fd-title" text={D.TENNIS} />
+                    {!noGL && (
+                      <div className="fd-actions">
+                        <button
+                          type="button"
+                          className="fd-btn fd-btn--primary"
+                          onClick={() => courtApi.current?.toss()}
+                          disabled={!ready}
+                        >
+                          Throw the ball
+                        </button>
+                      </div>
+                    )}
+                    <div className="fd-coach">
+                      <h4 className="fd-subtitle">Youth basketball coach, 7th and 8th grade</h4>
+                      <p className="fd-lede">
+                        {D.coach.org}, {D.coachPeriod.long}. I {lowerFirst(COACH_CORE)}
+                        {COACH_MORE ? <span className="fd-coach__more">, {COACH_MORE}</span> : null}.
+                      </p>
+                    </div>
                   </div>
-                  <div
-                    ref={handle}
-                    className="fd-handle"
-                    aria-hidden="true"
-                    onPointerDown={(e) => {
-                      e.preventDefault();
-                      courtApi.current?.grab(e.nativeEvent);
-                    }}
-                  />
-                </>
-              )}
-            </article>
+                  <div ref={courtRegion} className="fd-region" style={regionStyle(COURT)} aria-hidden="true">
+                    {Object.entries(COURT.slots).map(([id, s]) => (
+                      <span key={id} className="fd-slot" data-id={id} style={slotStyle(s)} />
+                    ))}
+                  </div>
+                  <p className="fd-fig" aria-hidden="true">
+                    {fig("field")}B / The court, to scale.
+                    {noGL ? null : " Drag the ball and let go. The play on the clipboard is illustrative."}
+                  </p>
+                  {ready && live[1] && (
+                    <>
+                      <div className="fd-canvas" aria-hidden="true">
+                        <FieldScene
+                          panel="court"
+                          stage={courtPanel}
+                          readLayout={readCourt}
+                          fonts={fonts}
+                          dark={dark}
+                          reduced={reduced}
+                          text={COURT_TEXT}
+                          apiRef={courtApi}
+                          handleRef={handle}
+                          drop={mode === "track" && seen[1]}
+                        />
+                      </div>
+                      <div
+                        ref={handle}
+                        className="fd-handle"
+                        aria-hidden="true"
+                        onPointerDown={(e) => {
+                          e.preventDefault();
+                          courtApi.current?.grab(e.nativeEvent);
+                        }}
+                      />
+                    </>
+                  )}
+                </article>
+              </>
+            )}
 
             {/* ---------- 3. the trip ---------- */}
             <article
               ref={tripPanel}
               className="fd-panel fd-trip"
-              aria-labelledby="fd-trip-title"
-              data-seen={seen[2] || undefined}
-              onFocus={() => onPanelFocus(2)}
+              aria-labelledby={tripOnly ? "greece-title" : "fd-trip-title"}
+              data-seen={seen[T] || undefined}
+              onFocus={() => onPanelFocus(T)}
               onPointerMove={trackLamp}
             >
               <div className="fd-mat" aria-hidden="true" />
               <div className="fd-copy">
-                <p className="fd-kicker">{fig("field")}C / Greece 2026</p>
-                <Kinetic
-                  id="fd-trip-title"
-                  className="fd-title"
-                  text={`${upperFirst(D.flightsWord)} flights in ${D.weeksWord} weeks`}
-                />
+                {tripOnly ? (
+                  <>
+                    <p className="fd-kicker">
+                      {fig("field")}C / {D.greeceEyebrow}
+                    </p>
+                    <Kinetic as="h1" id="greece-title" className="fd-title" text={D.greeceTitle} />
+                    <p className="fd-sub">{D.greeceSubtitle}</p>
+                    <ul className="fd-stats fd-stats--page">
+                      <li>
+                        <b>{D.weeks}</b> weeks
+                      </li>
+                      <li>
+                        <b>{D.coursesAbroad}</b> courses
+                      </li>
+                      <li>
+                        <b>{D.flightsTotal}</b> flights
+                      </li>
+                      <li>
+                        <b>{D.inTheAir}</b> in the air
+                      </li>
+                    </ul>
+                  </>
+                ) : (
+                  <>
+                    <p className="fd-kicker">{fig("field")}C / Greece 2026</p>
+                    <Kinetic
+                      id="fd-trip-title"
+                      className="fd-title"
+                      text={`${upperFirst(D.flightsWord)} flights in ${D.weeksWord} weeks`}
+                    />
+                  </>
+                )}
                 <div className="fd-counter" aria-hidden="true">
                   <span key={count} className="fd-counter__n">
                     {D.pad2(count)}
@@ -671,7 +738,7 @@ export function ChapterField() {
                     <>Scroll, and the pencil draws each flight in order.</>
                   )}
                 </p>
-                <TripSummary />
+                {!tripOnly && <TripSummary />}
                 <div className="fd-actions">
                   {!noGL && (
                     <>
@@ -695,9 +762,15 @@ export function ChapterField() {
                       </button>
                     </>
                   )}
-                  <Link className="fd-btn fd-btn--primary" href="/greece-2026">
-                    Greece 2026 <span aria-hidden="true">↗</span>
-                  </Link>
+                  {tripOnly ? (
+                    <a className="fd-btn fd-btn--primary" href="#flight-log">
+                      The flight log <span aria-hidden="true">↓</span>
+                    </a>
+                  ) : (
+                    <Link className="fd-btn fd-btn--primary" href="/greece-2026">
+                      Greece 2026 <span aria-hidden="true">↗</span>
+                    </Link>
+                  )}
                 </div>
                 {!noGL && (
                   <p className="sr-only" aria-live="polite">
@@ -707,13 +780,15 @@ export function ChapterField() {
               </div>
               <div ref={tripRegion} className="fd-region" style={regionStyle(TRIP)} aria-hidden="true">
                 {Object.entries(TRIP.slots).map(([id, s]) => (
-                  <span key={id} className="fd-slot" data-id={id} style={slotStyle(s)} />
+                  <span key={id} className="fd-slot" data-id={id} style={slotStyle(s)}>
+                    {id === "map" && tripOnly && noGL && fonts && <FieldStill fonts={fonts} text={MAP_TEXT} />}
+                  </span>
                 ))}
               </div>
               <p className="fd-fig" aria-hidden="true">
                 {fig("field")}C / The trip. Not to scale: the Atlantic is shortened and the Aegean enlarged.
               </p>
-              {ready && live[2] && (
+              {ready && live[T] && (
                 <div className="fd-canvas" aria-hidden="true">
                   <FieldScene
                     panel="trip"
@@ -734,8 +809,12 @@ export function ChapterField() {
       </div>
 
       {/* ---------- the flight log, every flight in text ---------- */}
-      <div className="fd-log">
-        <h3 className="fd-log__title">The flight log</h3>
+      <div className="fd-log" id={tripOnly ? "flight-log" : undefined}>
+        {tripOnly ? (
+          <h2 className="fd-log__title">The flight log</h2>
+        ) : (
+          <h3 className="fd-log__title">The flight log</h3>
+        )}
         <p className="fd-log__note">
           {D.flightsTotal} flights, {D.termDates}, with {D.inTheAir} in the air. Departure times are local.
         </p>

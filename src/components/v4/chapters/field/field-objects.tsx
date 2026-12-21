@@ -14,7 +14,7 @@
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { rectSlab } from "../../desk/kit/geometry";
 import {
   DESK_COLORS,
@@ -66,6 +66,56 @@ export function Model({ url }: { url: string }) {
 
 useGLTF.preload(FIELD_MODELS.whistle, false);
 useGLTF.preload(FIELD_MODELS.ball, false);
+
+function disposeAssets(assets: { g: object; m: object }) {
+  const seen = new Set<unknown>();
+  const visit = (v: unknown) => {
+    if (!v || typeof v !== "object" || seen.has(v)) return;
+    seen.add(v);
+    if (v instanceof THREE.BufferGeometry || v instanceof THREE.Texture) {
+      v.dispose();
+    } else if (v instanceof THREE.Material) {
+      for (const value of Object.values(v)) if (value instanceof THREE.Texture) value.dispose();
+      v.dispose();
+    } else if (!(v instanceof THREE.Object3D)) {
+      for (const value of Object.values(v)) visit(value);
+    }
+  };
+  visit(assets.g);
+  visit(assets.m);
+  if (process.env.NODE_ENV !== "production") {
+    const w = window as unknown as { __fieldDisposed?: number };
+    w.__fieldDisposed = (w.__fieldDisposed ?? 0) + 1;
+  }
+}
+
+const pendingDisposal = new WeakMap<object, number>();
+
+/**
+ * Free a desk's GPU memory when its canvas unmounts: every geometry, material,
+ * and texture its asset hook made (the map's print alone is 2464 x 1456).
+ * Shared detail tiles are clones, so disposing them leaves the cache intact.
+ * The disposal waits a tick and is cancelled if the same assets mount again,
+ * so React's development double mount never frees what is still compiling.
+ */
+export function useDisposeOnUnmount(assets: { g: object; m: object }) {
+  useEffect(() => {
+    const pending = pendingDisposal.get(assets);
+    if (pending !== undefined) {
+      window.clearTimeout(pending);
+      pendingDisposal.delete(assets);
+    }
+    return () => {
+      pendingDisposal.set(
+        assets,
+        window.setTimeout(() => {
+          pendingDisposal.delete(assets);
+          disposeAssets(assets);
+        }, 0),
+      );
+    };
+  }, [assets]);
+}
 
 /* ---------- the kit: two referee cards and a match notebook ---------- */
 
