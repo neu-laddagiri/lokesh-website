@@ -82,8 +82,16 @@ export function useDarkTheme() {
 let webglCache: boolean | null = null;
 const webglListeners = new Set<() => void>();
 
+/** The browser's data saver is on: the visitor asked for less data. */
+function savesData() {
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+  return nav.connection?.saveData === true;
+}
+
 function hasWebGL() {
-  if (webglCache === null) webglCache = typeof WebGL2RenderingContext !== "undefined";
+  // With data saver on, the desk is drawn from its stills and flat figures: the 3D code, models
+  // and textures (several hundred kilobytes) never load.
+  if (webglCache === null) webglCache = typeof WebGL2RenderingContext !== "undefined" && !savesData();
   return webglCache;
 }
 
