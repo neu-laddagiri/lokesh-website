@@ -1,0 +1,98 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { fig } from "../order";
+import { IX_COURSES } from "./index-data";
+import type { CardLayout } from "./course-card-scene";
+import "./course-card.css";
+
+const CourseCardScene = dynamic(() => import("./course-card-scene"), { ssr: false });
+
+/** The cut of mat the card lies on: 16.5 x 12.5 cm (course-card.css sizes it). */
+const MAT_W = 16.5;
+
+/** True once the browser is idle after load, so the 3D never competes with first paint. */
+function useIdle() {
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    // Fetch the scene code right away; mount it when the page is idle.
+    void import("./course-card-scene");
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setIdle(true), { timeout: 900 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = window.setTimeout(() => setIdle(true), 250);
+    return () => window.clearTimeout(t);
+  }, []);
+  return idle;
+}
+
+/**
+ * The course's own card from the index box, lying on its term's divider on a
+ * cut of mat, at true scale. Decorative: the code and term are in the page's
+ * HTML. `children` is the flat tile, kept for pages without WebGL (or without
+ * JavaScript) and for any course the box does not hold.
+ */
+export function CourseCard({ href, children }: { href: string; children: ReactNode }) {
+  const index = IX_COURSES.findIndex((c) => c.href === href);
+  const course = index >= 0 ? IX_COURSES[index] : null;
+  const wrap = useRef<HTMLDivElement>(null);
+  const mat = useRef<HTMLDivElement>(null);
+  const layer = useRef<HTMLDivElement>(null);
+  const webgl = useWebGL();
+  const reduced = useReducedMotion();
+  const dark = useDarkTheme();
+  const fonts = useDeskFonts(wrap);
+  const idle = useIdle();
+  const [ready, setReady] = useState(false);
+  const mode = course && webgl !== false ? "card" : "tile";
+
+  const readLayout = useCallback((): CardLayout | null => {
+    const m = mat.current;
+    const g = layer.current;
+    if (!m || !g) return null;
+    const mr = m.getBoundingClientRect();
+    const gr = g.getBoundingClientRect();
+    const scale = mr.width / MAT_W;
+    if (!scale) return null;
+    return {
+      scale,
+      x: (mr.left + mr.width / 2 - (gr.left + gr.width / 2)) / scale,
+      z: (mr.top + mr.height / 2 - (gr.top + gr.height / 2)) / scale,
+    };
+  }, []);
+
+  const onReady = useCallback(() => setReady(true), []);
+
+  return (
+    <div ref={wrap} className="crs-card" data-mode={mode} aria-hidden="true">
+      {children}
+      {mode === "card" && course ? (
+        <>
+          <div ref={mat} className="crs-card-mat">
+            <div ref={layer} className="crs-card-gl" data-ready={ready || undefined}>
+              {idle && fonts ? (
+                <CourseCardScene
+                  stageRef={wrap}
+                  readLayout={readLayout}
+                  course={index}
+                  fonts={fonts}
+                  dark={dark}
+                  reduced={reduced}
+                  onReady={onReady}
+                />
+              ) : null}
+            </div>
+          </div>
+          <p className="crs-card-fig">{fig("index")} / From the index box, to scale</p>
+        </>
+      ) : null}
+    </div>
+  );
+}

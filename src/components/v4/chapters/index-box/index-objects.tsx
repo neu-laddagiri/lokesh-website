@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { Suspense, useMemo, useRef, type RefObject } from "react";
+import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
 import type { DeskFonts } from "../../desk/paint";
 import { rectSlab, roundedRect } from "../../desk/kit/geometry";
 import { DESK_COLORS, metal, printTexture } from "../../desk/kit/materials";
@@ -12,7 +12,7 @@ import { paintCard, paintGuide, paintLabel, paintPeel } from "./index-paint";
 
 /*
  * Every three.js geometry and material of the index box lives in this file,
- * behind four exports, so modelled parts can replace the procedural ones:
+ * behind a few exports, so modelled parts can replace the procedural ones:
  *
  * - useItemObjects(fonts): one ItemObject per card and divider, front to
  *   back. A modelled card body can replace `itemGeometry` if it keeps the
@@ -26,6 +26,8 @@ import { paintCard, paintGuide, paintLabel, paintPeel } from "./index-paint";
  *   inside length (BOX_INNER_L), because the cards stand at itemZ(i).
  * - <MatGrid>: the cutting mat's grid, drawn in perspective.
  * - <Pencil>: a prop for scale.
+ * - useCoursePair(course, fonts): one card and its term's divider, for the
+ *   course pages.
  */
 
 /** The box's finish: satin black powder coat on steel. */
@@ -113,7 +115,7 @@ function itemGeometry(spec: ItemSpec, tabCentre: number) {
   return geo;
 }
 
-function makeItem(item: IxItem, fonts: DeskFonts, gl: THREE.WebGLRenderer, backMap: THREE.Texture): ItemObject {
+function makeItem(item: IxItem, fonts: DeskFonts, gl: THREE.WebGLRenderer, backMap: THREE.Texture, guideFace = true): ItemObject {
   let spec: ItemSpec;
   let tab: number;
   let front: THREE.MeshStandardMaterial;
@@ -130,7 +132,10 @@ function makeItem(item: IxItem, fonts: DeskFonts, gl: THREE.WebGLRenderer, backM
     const t = IX_TERMS[item.term];
     spec = GUIDE;
     tab = t.tab;
-    front = new THREE.MeshStandardMaterial({ map: printTexture(paintGuide(fonts, t, IX_TERMS.length), gl), roughness: 0.7 });
+    front = new THREE.MeshStandardMaterial({
+      map: printTexture(paintGuide(fonts, t, IX_TERMS.length, guideFace), gl),
+      roughness: 0.7,
+    });
     const base = new THREE.Color(t.color);
     edge = new THREE.MeshStandardMaterial({ color: base.clone().multiplyScalar(0.82), roughness: 0.8 });
     back = new THREE.MeshStandardMaterial({ color: base, roughness: 0.74 });
@@ -151,6 +156,17 @@ function makeItem(item: IxItem, fonts: DeskFonts, gl: THREE.WebGLRenderer, backM
   };
 }
 
+/** The plain back of a card. */
+function backMapFor(gl: THREE.WebGLRenderer) {
+  const backCanvas = document.createElement("canvas");
+  backCanvas.width = 256;
+  backCanvas.height = 160;
+  const g = backCanvas.getContext("2d")!;
+  g.fillStyle = STOCK_BACK;
+  g.fillRect(0, 0, 256, 160);
+  return printTexture(backCanvas, gl);
+}
+
 /** Cards and dividers, front to back, with their printed faces. */
 export function useItemObjects(fonts: DeskFonts): readonly ItemObject[] {
   const gl = useThree((s) => s.gl);
@@ -158,16 +174,53 @@ export function useItemObjects(fonts: DeskFonts): readonly ItemObject[] {
     if (process.env.NODE_ENV !== "production" && DESK_COLORS.tabs.some((c, i) => c !== IX_TERMS[i]?.color)) {
       console.warn("index box: divider colours no longer match DESK_COLORS.tabs");
     }
-    const backCanvas = document.createElement("canvas");
-    backCanvas.width = 256;
-    backCanvas.height = 160;
-    const g = backCanvas.getContext("2d")!;
-    g.fillStyle = STOCK_BACK;
-    g.fillRect(0, 0, 256, 160);
-    const backMap = printTexture(backCanvas, gl);
+    const backMap = backMapFor(gl);
     return IX_ITEMS.map((it) => makeItem(it, fonts, gl, backMap));
   }, [fonts, gl]);
 }
+
+/** Free an object's printed textures and materials (geometry is shared and cached). */
+function releaseItem(o: ItemObject) {
+  for (const m of o.materials) {
+    const sm = m as THREE.MeshStandardMaterial;
+    sm.map?.dispose();
+    sm.dispose();
+  }
+}
+
+/**
+ * One course's card, printed exactly as the box prints it, and its term's
+ * divider with only its tab printed (just its edge shows under the card), for
+ * the course pages. Freed when the canvas unmounts.
+ */
+export function useCoursePair(course: number, fonts: DeskFonts): { card: ItemObject; guide: ItemObject } {
+  const gl = useThree((s) => s.gl);
+  const pair = useMemo(() => {
+    const c = IX_COURSES[course];
+    const backMap = backMapFor(gl);
+    return {
+      card: makeItem(IX_ITEMS[c.item], fonts, gl, backMap),
+      guide: makeItem(IX_ITEMS[IX_TERMS[c.term].item], fonts, gl, backMap, false),
+    };
+  }, [course, fonts, gl]);
+  useEffect(() => {
+    // A remount straight after an unmount (React's development double run)
+    // keeps the pair; only a real unmount frees it.
+    clearTimeout(pendingRelease.get(pair));
+    return () => {
+      pendingRelease.set(
+        pair,
+        setTimeout(() => {
+          releaseItem(pair.card);
+          releaseItem(pair.guide);
+        }, 0),
+      );
+    };
+  }, [pair]);
+  return pair;
+}
+
+const pendingRelease = new WeakMap<object, ReturnType<typeof setTimeout>>();
 
 /* ------------------------------------------------------------------ */
 /* The box                                                             */

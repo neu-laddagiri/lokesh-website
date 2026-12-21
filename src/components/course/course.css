@@ -13,13 +13,15 @@
 /* Hero */
 .crs-hero {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  /* Wide enough for the course's card on its cut of mat, at true scale. */
+  grid-template-columns: max(220px, calc(16.5 * var(--cm))) minmax(0, 1fr);
   gap: 48px;
   align-items: start;
   padding-top: 48px;
 }
 .crs-badge {
   position: relative;
+  max-width: 220px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -125,6 +127,7 @@
     padding-top: 24px;
   }
   .crs-badge {
+    max-width: none;
     aspect-ratio: auto;
     flex-direction: row;
     align-items: baseline;

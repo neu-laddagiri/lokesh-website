@@ -20,6 +20,7 @@ import {
 } from "@/lib/course-schema";
 import { academicSemesters } from "@/lib/coursework-archive";
 import { courseTeams } from "@/lib/teams";
+import { CourseCard } from "@/components/v4/chapters/index-box/course-card";
 import { ExhibitFigure } from "./exhibits";
 import { FrameEmbed } from "./frame-embed";
 import "./course.css";
@@ -253,19 +254,23 @@ export function CoursePage({ course }: { course: CourseData }) {
       }>
       {/* Hero */}
       <header className="crs-hero wrap">
-        <div className="crs-badge" aria-hidden>
-          <ViewTransition name={`course-${course.slug}`} share="morph">
+        {/* The course's card from the index box; the flat tile is its fallback. */}
+        <CourseCard href={`/coursework/${course.slug}`}>
+          <div className="crs-badge" aria-hidden>
             <span className="crs-badge-code">{course.code}</span>
-          </ViewTransition>
-          <span className="crs-badge-term">{term?.label}</span>
-        </div>
+            <span className="crs-badge-term">{term?.label}</span>
+          </div>
+        </CourseCard>
         <div className="crs-hero-copy">
           <p className="crs-kicker">
             <Link href="/coursework" transitionTypes={["nav-back"]}>
               Coursework
             </Link>
             <span aria-hidden> / </span>
-            <span>{course.code}</span>
+            {/* The transcript's code chip on /coursework morphs into this one. */}
+            <ViewTransition name={`course-${course.slug}`} share="morph">
+              <span>{course.code}</span>
+            </ViewTransition>
             {course.transferNote ? <span>, {course.transferNote}</span> : null}
             {course.kicker ? <span>. {course.kicker}</span> : null}
           </p>
