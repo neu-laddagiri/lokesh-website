@@ -22,6 +22,21 @@ export function useReducedMotion() {
   );
 }
 
+const NARROW = "(max-width: 760px)";
+
+/** Phone layout (the same 760 px break as the desk CSS), live. */
+export function useNarrow() {
+  return useSyncExternalStore(
+    (cb) => {
+      const q = matchMedia(NARROW);
+      q.addEventListener("change", cb);
+      return () => q.removeEventListener("change", cb);
+    },
+    () => matchMedia(NARROW).matches,
+    () => false,
+  );
+}
+
 /** Tracks the site theme (next-themes puts "dark" on <html>). */
 export function useDarkTheme() {
   return useSyncExternalStore(

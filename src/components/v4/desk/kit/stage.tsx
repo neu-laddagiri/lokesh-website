@@ -6,7 +6,7 @@ import { ContactShadows } from "@react-three/drei";
 import { BakedEnvironment } from "./baked-env";
 import { DeskSoftShadows } from "./soft-shadows";
 import { detailTexturesReady } from "./materials";
-import { markWebGLFailed } from "./hooks";
+import { markWebGLFailed, useNarrow } from "./hooks";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 
 export { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "./hooks";
@@ -180,6 +180,11 @@ export function DeskLights({
   const catcher = useRef<THREE.ShadowMaterial>(null);
   const invalidate = useThree((s) => s.invalidate);
   const baseOpacity = dark ? 0.55 : 0.34;
+  // Phones: a smaller shadow map and no contact-shadow pass. The contact pass re-renders the
+  // scene's depth and blurs it twice on every animated frame; on a phone-sized desk the soft
+  // (PCSS) shadows already ground the objects.
+  const narrow = useNarrow();
+  const mapSize: [number, number] = narrow ? [1024, 1024] : [2048, 2048];
 
   useEffect(() => {
     const light = sun.current;
@@ -238,7 +243,7 @@ export function DeskLights({
         position={[-80, 85, -95]}
         intensity={dark ? 0.18 : 2.1}
         color="#fff3e2"
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={mapSize}
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
       />
@@ -252,7 +257,7 @@ export function DeskLights({
           intensity={2.6}
           decay={0}
           color="#fff0d2"
-          shadow-mapSize={[2048, 2048]}
+          shadow-mapSize={mapSize}
           shadow-bias={-0.0004}
           shadow-normalBias={0.03}
         />
@@ -261,15 +266,17 @@ export function DeskLights({
         <planeGeometry args={[1200, 1200]} />
         <shadowMaterial ref={catcher} transparent opacity={baseOpacity} />
       </mesh>
-      <ContactShadows
-        position={[0, 0.004, 0]}
-        scale={[areaW + 4, areaH + 4]}
-        resolution={1024}
-        blur={2.2}
-        far={3.5}
-        opacity={dark ? 0.75 : 0.5}
-        color="#1d1a14"
-      />
+      {!narrow && (
+        <ContactShadows
+          position={[0, 0.004, 0]}
+          scale={[areaW + 4, areaH + 4]}
+          resolution={1024}
+          blur={2.2}
+          far={3.5}
+          opacity={dark ? 0.75 : 0.5}
+          color="#1d1a14"
+        />
+      )}
     </>
   );
 }

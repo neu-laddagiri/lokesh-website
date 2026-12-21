@@ -29,6 +29,7 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
 import { BakedEnvironment } from "../../desk/kit/baked-env";
+import { useNarrow } from "../../desk/kit/hooks";
 import { useEffect, useLayoutEffect, useMemo, useRef, type MutableRefObject, type ReactNode, type RefObject } from "react";
 import type { ThreeEvent } from "@react-three/fiber";
 import type { PointerState } from "../../desk/kit/stage";
@@ -438,6 +439,9 @@ export function CallLights({
   const contact = useRef<THREE.Group>(null);
   const lean = useRef({ x: -80, z: -95 });
   const invalidate = useThree((s) => s.invalidate);
+  // Phones: as in the kit DeskLights, a smaller shadow map and no contact-shadow pass.
+  const narrow = useNarrow();
+  const mapSize: [number, number] = narrow ? [1024, 1024] : [2048, 2048];
 
   useEffect(() => {
     const light = sun.current;
@@ -496,7 +500,7 @@ export function CallLights({
         position={[-80, 85, -95]}
         intensity={dark ? 0.18 : 2.1}
         color="#fff3e2"
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={mapSize}
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
       />
@@ -510,7 +514,7 @@ export function CallLights({
           intensity={2.6}
           decay={0}
           color="#fff0d2"
-          shadow-mapSize={[2048, 2048]}
+          shadow-mapSize={mapSize}
           shadow-bias={-0.0004}
           shadow-normalBias={0.03}
         />
@@ -520,14 +524,16 @@ export function CallLights({
         <shadowMaterial transparent opacity={dark ? 0.55 : 0.34} />
       </mesh>
       <group ref={contact}>
-        <ContactShadows
-          scale={[areaW + 4, areaH + 4]}
-          resolution={1024}
-          blur={2.2}
-          far={3.5}
-          opacity={dark ? 0.75 : 0.5}
-          color="#1d1a14"
-        />
+        {!narrow && (
+          <ContactShadows
+            scale={[areaW + 4, areaH + 4]}
+            resolution={1024}
+            blur={2.2}
+            far={3.5}
+            opacity={dark ? 0.75 : 0.5}
+            color="#1d1a14"
+          />
+        )}
       </group>
     </>
   );
