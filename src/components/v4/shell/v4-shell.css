@@ -470,6 +470,7 @@ html.lenis.lenis-smooth {
 }
 
 .v4f__top {
+  white-space: nowrap;
   margin-top: 12px;
   padding: 12px 18px !important;
   border: 1.5px solid var(--f-fg) !important;
@@ -519,8 +520,14 @@ html.dark .v4f {
     grid-template-columns: 1fr 1fr;
   }
   .v4f__col--end {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr auto;
+    align-items: center;
     justify-items: start;
     text-align: left;
+  }
+  .v4f__col--end .v4f__label {
+    grid-column: 1 / -1;
   }
   .v4f__name {
     font-size: 10.3vw;
