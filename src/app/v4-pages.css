@@ -309,3 +309,68 @@ html.dark .v4 .palette__panel {
     font-size: 18px;
   }
 }
+
+/* ---------- Buttons on the inner pages: the desk's pills ---------- */
+
+.v4 .btn-primary,
+.v4 .pj-btn {
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 22px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font: 650 15px/1 var(--font-v4-display), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.25s,
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.v4 .btn-primary {
+  background: var(--ink);
+  color: var(--mat);
+}
+
+.v4 .btn-primary:hover {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #131313;
+  transform: translateY(-2px);
+}
+
+.v4 .pj-btn {
+  min-height: 44px;
+  background: transparent;
+  color: var(--ink);
+}
+
+.v4 .pj-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  transform: translateY(-2px);
+}
+
+.v4 .btn-primary:focus-visible,
+.v4 .pj-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.v4 .btn-quiet {
+  font: 650 16px/1.2 var(--font-v4-display), system-ui, sans-serif;
+  text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.v4 .btn-quiet:hover {
+  text-decoration-color: var(--ink);
+}
+
+/* Case pages: the key numbers row reads like the desk's counters. */
+.v4 .pj-keys b {
+  font-size: clamp(34px, 1.6rem + 1.4vw, 48px);
+  line-height: 0.95;
+  font-weight: 900;
+  font-variation-settings: "wdth" 70;
+  letter-spacing: -0.01em;
+}
