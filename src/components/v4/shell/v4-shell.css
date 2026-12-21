@@ -405,3 +405,126 @@ html.dark .v4h__tab ~ li a:focus-visible {
 html.lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
+
+/* Footer: the sign-off. */
+.v4f {
+  position: relative;
+  padding: calc(4 * var(--cm)) clamp(16px, calc(3.6 * var(--cm)), 72px) 22px;
+  background: var(--ink);
+  color: var(--mat);
+  overflow: hidden;
+}
+
+.v4f__row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.v4f__col {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 10px;
+}
+
+.v4f__col--end {
+  justify-items: end;
+  text-align: right;
+}
+
+.v4f__label {
+  margin: 0 0 6px;
+  font: 500 11px/1 var(--font-v4-mono), monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--mat) 55%, transparent);
+}
+
+.v4f a,
+.v4f button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mat);
+  font: 600 16px/1.3 var(--font-v4-display), sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.v4f a:hover,
+.v4f button:hover {
+  color: var(--yellow);
+}
+
+.v4f a:focus-visible,
+.v4f button:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+.v4f__clock {
+  margin: 0;
+  font: 500 13px/1.3 var(--font-v4-mono), monospace;
+}
+
+.v4f__top {
+  margin-top: 12px;
+  padding: 12px 18px !important;
+  border: 1.5px solid var(--mat) !important;
+  border-radius: 999px;
+}
+
+.v4f__name {
+  display: flex;
+  justify-content: space-between;
+  margin: calc(3 * var(--cm)) 0 calc(1.4 * var(--cm));
+  font-size: 15.6vw;
+  font-weight: 900;
+  line-height: 0.8;
+  color: var(--yellow);
+  user-select: none;
+}
+
+.v4f__name span[data-l] {
+  --w: 62;
+  display: inline-block;
+  font-variation-settings: "wdth" var(--w);
+  transition: font-variation-settings 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.v4f__gap {
+  width: 0.18em;
+}
+
+.v4f__base {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--mat) 18%, transparent);
+  font: 500 11px/1.4 var(--font-v4-mono), monospace;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--mat) 62%, transparent);
+}
+
+html.dark .v4f {
+  background: #050506;
+  color: #efece5;
+}
+
+@media (max-width: 900px) {
+  .v4f__row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .v4f__col--end {
+    justify-items: start;
+    text-align: left;
+  }
+  .v4f__name {
+    font-size: 14.2vw;
+  }
+  .v4f__base {
+    flex-direction: column;
+  }
+}

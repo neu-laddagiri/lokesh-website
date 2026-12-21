@@ -2,7 +2,8 @@
 
 import * as THREE from "three";
 import { Canvas, invalidate as invalidateAll, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, Lightformer, SoftShadows } from "@react-three/drei";
+import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
+import { DeskSoftShadows } from "./soft-shadows";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 
 export { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "./hooks";
@@ -260,7 +261,7 @@ export function DeskCanvas({
         gl.setClearColor(0x000000, 0);
       }}
     >
-      <SoftShadows size={22} samples={14} focus={0.55} />
+      <DeskSoftShadows />
       {children}
     </Canvas>
   );
