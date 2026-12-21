@@ -5,7 +5,7 @@ import type { CourseAccent } from "@/components/coursework/artifact-cards";
 import { TeamCredits } from "@/components/coursework/course-credits";
 import { CountUp } from "@/components/motion/count-up";
 import { SplitWords } from "@/components/motion/split-words";
-import { DotFunnel } from "@/components/scenes/dot-funnel";
+import { ChapterFunnel } from "@/components/v4/chapters/funnel/chapter-funnel";
 import { RIFFLECT } from "@/lib/lab/findings";
 import { rifflectClient, rifflectTeam, websiteAuditPartner } from "@/lib/teams";
 
@@ -195,7 +195,7 @@ export default function FbcPage() {
           </dl>
         </div>
         <div className="fbc-funnel">
-          <DotFunnel variant="full" />
+          <ChapterFunnel head={false} />
         </div>
       </section>
 

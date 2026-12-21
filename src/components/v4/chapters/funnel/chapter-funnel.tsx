@@ -295,8 +295,11 @@ function FlatFigure({ state }: { state: number }) {
  * Chapter: "The funnel". Rifflect's campus screen as counters on the desk: 195 of them, a steel rule
  * that sweeps 184 into a tray, 11 scored in a row, six with stickers, and a peg board of nine tests.
  * Scroll drives it; the numbered buttons reach every state without scrolling.
+ *
+ * `head={false}` drops the kicker, headline, and case-study link, for the /fbc case page: its own
+ * section heading already says it, and the link would point at the page itself.
  */
-export function ChapterFunnel() {
+export function ChapterFunnel({ head = true }: { head?: boolean } = {}) {
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -410,13 +413,19 @@ export function ChapterFunnel() {
   const toy = state === 0 ? "Bump the desk" : "Shake the tray";
 
   return (
-    <section ref={section} className="fn" aria-labelledby="fn-title">
-      <Head variant="flow" />
+    <section
+      ref={section}
+      className="fn"
+      data-headless={!head || undefined}
+      aria-labelledby={head ? "fn-title" : undefined}
+      aria-label={head ? undefined : "The screen, step by step"}
+    >
+      {head && <Head variant="flow" />}
       <div ref={track} className="fn-track">
         <div ref={stage} className="fn-stage">
           <div className="dk-mat" aria-hidden="true" />
           <div className="fn-col">
-            <Head variant="stage" />
+            {head && <Head variant="stage" />}
             <Readout state={state} live={live} count={count} />
             <p className="fn-text" aria-live="polite">
               {STEPS[state].body}

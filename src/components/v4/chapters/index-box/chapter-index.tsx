@@ -73,7 +73,9 @@ const TITLE_WORDS = (() => {
 
 type Tip = { target: HoverTarget; x: number; y: number; touch: boolean };
 
-export function ChapterIndex() {
+/** `heading="h1"` when the box opens /coursework, whose title it already says. */
+export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) {
+  const Heading = heading;
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const slot = useRef<HTMLDivElement>(null);
@@ -303,7 +305,7 @@ export function ChapterIndex() {
           <p className="dk-kicker">
             <span className="dk-dot" /> Coursework / The index box
           </p>
-          <h2 id="ix-title" className="ix-title">
+          <Heading id="ix-title" className="ix-title">
             <span className="sr-only">{HEADLINE}</span>
             <span aria-hidden="true">
               {TITLE_WORDS.map((w, wi) => (
@@ -318,7 +320,7 @@ export function ChapterIndex() {
                 </span>
               ))}
             </span>
-          </h2>
+          </Heading>
         </div>
 
         <div className="ix-readout">

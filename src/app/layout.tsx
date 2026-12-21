@@ -12,6 +12,8 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { COOP } from "@/lib/coop";
 import "./globals.css";
 import "./v4-tokens.css";
+import "./v4-kit.css";
+import "./v4-pages.css";
 
 
 const SITE_TITLE = "Lokesh Addagiri | Data Science and Business Administration";

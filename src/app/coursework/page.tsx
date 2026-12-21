@@ -3,6 +3,7 @@ import "./coursework.css";
 import { CountUp } from "@/components/motion/count-up";
 import { SplitWords } from "@/components/motion/split-words";
 import { Transcript } from "@/components/scenes/transcript";
+import { ChapterIndex } from "@/components/v4/chapters/index-box/chapter-index";
 import { COURSES, countWord, groupCount } from "@/components/scenes/transcript-data";
 import { courseColors, type CourseSlug } from "@/lib/course-colors";
 import { documentsFor } from "@/lib/course-documents";
@@ -37,10 +38,9 @@ const withDocuments = COURSES.filter((c) => c.docs.length > 0).length;
 export default function CourseworkPage() {
   return (
     <main className="cw">
-      <section className="cw-hero wrap" data-section="Coursework" aria-labelledby="cw-title">
-        <h1 id="cw-title" className="cw-title">
-          {coursesCompleted} courses, {documentsPublished} documents you can read
-        </h1>
+      {/* The index box opens the page; its headline is the page title. */}
+      <ChapterIndex heading="h1" />
+      <section className="cw-hero wrap" data-section="Coursework" aria-label="Coursework in numbers">
         <p className="cw-lede">
           Every course I{"\u2019"}ve taken at {EDUCATION.school}, from {firstTerm} through {lastTerm}
           {abroadSchool ? `, including ${countWord(abroad.length)} at the ${abroadSchool} in Athens` : null}. Each

@@ -1,0 +1,131 @@
+/*
+ * v4 type on the inner pages. The desk chapters set display type in Archivo at
+ * its narrowest width, heavy and in capitals, with small labels in Geist Mono;
+ * the inner pages kept v3's sentence-case bold. These rules bring them in line
+ * without touching any page's layout. Every selector starts with .v4, so it
+ * wins over the single-class page rules whatever order the files load in.
+ */
+
+/* ---------- Page titles ---------- */
+
+.v4 .fbc-title,
+.v4 .pj-case-title,
+.v4 .crs-title,
+.v4 .pj-title,
+.v4 #greece-title {
+  font-weight: 900;
+  font-variation-settings: "wdth" 66;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: -0.004em;
+}
+
+.v4 .fbc-title {
+  max-width: 14em;
+  font-size: clamp(2.9rem, 1.2rem + 5vw, 5.8rem);
+}
+
+.v4 .pj-case-title {
+  max-width: 20ch;
+  font-size: clamp(2.5rem, 1.2rem + 4vw, 4.8rem);
+}
+
+.v4 .crs-title {
+  font-size: clamp(2.6rem, 1.1rem + 4.4vw, 5rem);
+}
+
+.v4 .pj-title {
+  max-width: 18ch;
+  font-size: clamp(2.3rem, 1.2rem + 3.6vw, 4.25rem);
+}
+
+.v4 #greece-title {
+  font-size: clamp(3rem, 1.2rem + 6vw, 6.2rem);
+}
+
+/* ---------- Section titles ---------- */
+
+.v4 .section-title {
+  font-size: clamp(2.1rem, 1.1rem + 3vw, 3.7rem);
+  font-weight: 860;
+  font-variation-settings: "wdth" 70;
+  text-transform: uppercase;
+  line-height: 0.94;
+  letter-spacing: -0.002em;
+}
+
+.v4 .pj-h2 {
+  font-size: 15px;
+  font-weight: 800;
+  font-variation-settings: "wdth" 80;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Small labels: Geist Mono, in capitals ---------- */
+
+.v4 .fbc-back,
+.v4 .pj-crumb a,
+.v4 .crs-kicker,
+.v4 .pj-kicker,
+.v4 .cw-stat dt,
+.v4 .crs-stats dt,
+.v4 .fbc-fact dt,
+.v4 .pj-case-meta dt {
+  font-family: var(--font-v4-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.v4 .pj-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.v4 .pj-kicker::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+/* ---------- Numbers: heavy and condensed, like the counters on the desk ---------- */
+
+.v4 .cw-stat dd,
+.v4 .fbc-stat-value,
+.v4 .crs-stats dd {
+  font-weight: 900;
+  font-variation-settings: "wdth" 70;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.v4 .cw-stat dd,
+.v4 .fbc-stat-value {
+  font-size: clamp(2.8rem, 1.6rem + 3vw, 4.6rem);
+  line-height: 0.95;
+}
+
+.v4 .crs-stats dd {
+  font-size: 38px;
+  line-height: 1;
+}
+
+/* ---------- /projects: the detailed index under the deck ---------- */
+
+.v4 .pj-detail {
+  padding-top: calc(6 * var(--cm));
+  border-top: 1px solid var(--line-strong);
+}
+
+.v4 .pj-detail .pj-head {
+  padding-top: 0;
+}

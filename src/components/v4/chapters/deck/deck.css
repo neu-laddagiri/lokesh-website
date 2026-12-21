@@ -24,6 +24,11 @@
   border-top: 1px solid var(--line-strong);
 }
 
+/* As the opening of /projects, straight under the header: no rule above it. */
+.v4 .dck[data-lead] {
+  border-top: 0;
+}
+
 /*
  * Desktop: copy and the list on the left, the desk on the right. The desk
  * stays on screen while the list scrolls past it, so pointing at or tabbing

@@ -10,36 +10,6 @@
   touch-action: pan-y;
 }
 
-/* The cutting mat: centimetre grid, heavier every five. */
-.dk-mat {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-color: var(--mat);
-  background-image:
-    radial-gradient(ellipse 80% 70% at 62% 45%, transparent 55%, rgba(0, 0, 0, 0.07) 100%),
-    linear-gradient(to right, var(--line-strong) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--line-strong) 1px, transparent 1px),
-    linear-gradient(to right, var(--line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-  background-size:
-    auto,
-    calc(5 * var(--cm)) calc(5 * var(--cm)),
-    calc(5 * var(--cm)) calc(5 * var(--cm)),
-    var(--cm) var(--cm),
-    var(--cm) var(--cm);
-}
-
-html.dark .dk-mat {
-  background-image:
-    radial-gradient(circle calc(22 * var(--cm)) at var(--mx, 70%) var(--my, 40%), rgba(255, 236, 200, 0.11), transparent),
-    radial-gradient(ellipse 80% 70% at 62% 45%, transparent 50%, rgba(0, 0, 0, 0.5) 100%),
-    linear-gradient(to right, var(--line-strong) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--line-strong) 1px, transparent 1px),
-    linear-gradient(to right, var(--line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-}
-
 .dk-copy {
   position: absolute;
   left: calc(3.6 * var(--cm));
@@ -53,25 +23,6 @@ html.dark .dk-mat {
   position: relative;
   z-index: 3;
   margin-bottom: calc(1.4 * var(--cm));
-}
-
-.dk-kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font: 500 11px/1.2 var(--font-v4-mono), monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--muted);
-  margin: 0;
-}
-
-.dk-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--yellow);
-  box-shadow: 0 0 0 1.5px var(--ink);
 }
 
 .dk-name {
@@ -141,50 +92,6 @@ html.dark .dk-mat {
   margin-top: calc(1.6 * var(--cm));
 }
 
-.dk-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 50px;
-  padding: 0 22px;
-  border: 1.5px solid var(--ink);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  font: 650 15px/1 var(--font-v4-display), sans-serif;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background 0.25s,
-    color 0.25s,
-    border-color 0.25s,
-    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.dk-btn:hover {
-  transform: translateY(-2px);
-}
-
-.dk-btn--primary {
-  background: var(--ink);
-  color: var(--mat);
-}
-
-.dk-btn--primary:hover {
-  background: var(--yellow);
-  border-color: var(--yellow);
-  color: #131313;
-}
-
-.dk-btn--ghost {
-  border-style: dashed;
-}
-
-.dk-btn__icon {
-  font-size: 13px;
-}
-
 .dk-toggle {
   display: inline-grid;
   justify-items: center;
@@ -212,11 +119,6 @@ html.dark .dk-mat {
     visibility 0s linear 0.2s;
 }
 
-.dk-btn:focus-visible {
-  outline: 3px solid var(--yellow);
-  outline-offset: 3px;
-}
-
 .dk-region {
   position: absolute;
   right: calc(2.8 * var(--cm));
@@ -229,73 +131,6 @@ html.dark .dk-mat {
 
 .dk-slot {
   position: absolute;
-}
-
-.dk-fig {
-  position: absolute;
-  left: calc(3.6 * var(--cm));
-  bottom: calc(1.4 * var(--cm));
-  margin: 0;
-  font: 500 10.5px/1 var(--font-v4-mono), monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--muted);
-}
-
-.dk-canvas-wrap {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  /* Feather the last strip so lifted shadows never end in a hard line. */
-  -webkit-mask-image: linear-gradient(to bottom, #000 93%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 93%, transparent 100%);
-}
-
-.dk-canvas-wrap canvas {
-  pointer-events: none;
-}
-
-.dk-tip {
-  position: absolute;
-  z-index: 5;
-  display: grid;
-  gap: 6px;
-  width: 270px;
-  padding: 13px 15px 12px;
-  border-radius: 12px;
-  background: var(--ink);
-  color: var(--mat);
-  font: 450 13.5px/1.42 var(--font-v4-display), sans-serif;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
-  transform: translate(-50%, calc(-100% - 12px));
-  pointer-events: none;
-  animation: dk-tip 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@keyframes dk-tip {
-  from {
-    opacity: 0;
-    transform: translate(-50%, calc(-100% - 2px)) scale(0.96);
-  }
-}
-
-.dk-tip__kicker {
-  font: 500 10.5px/1 var(--font-v4-mono), monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--yellow);
-}
-
-html.dark .dk-tip__kicker {
-  color: #8a6a00;
-}
-
-.dk-tip__hint {
-  font: 500 10px/1 var(--font-v4-mono), monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  opacity: 0.55;
 }
 
 .v4-next {
@@ -315,9 +150,6 @@ html.dark .dk-tip__kicker {
 }
 
 @media (max-width: 760px) {
-  .v4 {
-    --cm: calc(100vw / 33.5);
-  }
   .dk-stage {
     min-height: 0;
     padding-bottom: calc(43 * var(--cm));
@@ -337,29 +169,16 @@ html.dark .dk-tip__kicker {
   .dk-lede {
     font-size: 15.5px;
   }
-  .dk-btn {
-    height: 46px;
-    padding: 0 18px;
-    font-size: 14px;
-  }
   .dk-region {
     top: auto;
     right: 50%;
     bottom: calc(2.2 * var(--cm));
     transform: translateX(50%);
   }
-  .dk-fig {
-    left: 20px;
-    bottom: 12px;
-  }
-  .dk-tip {
-    width: 220px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dk-letter .wv-glyph,
-  .dk-tip {
+  .dk-letter .wv-glyph {
     animation: none;
     transition: none;
   }

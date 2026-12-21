@@ -31,7 +31,8 @@ type Tip = { i: number; x: number; y: number; yb: number; below: boolean };
  * deck and re-spread the rest, the same cards moving. The list under the desk
  * mirrors the cards and is the keyboard path: focusing an item lifts its card.
  */
-export function ChapterDeck() {
+export function ChapterDeck({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) {
+  const Heading = heading;
   const section = useRef<HTMLElement>(null);
   const region = useRef<HTMLDivElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
@@ -208,14 +209,14 @@ export function ChapterDeck() {
   const tipEntry = tip ? DECK[tip.i] : null;
 
   return (
-    <section ref={section} className="dck" aria-labelledby="dck-title">
+    <section ref={section} className="dck" data-lead={heading === "h1" || undefined} aria-labelledby="dck-title">
       <div className="dk-mat" aria-hidden="true" />
       <div className="dck-stage">
         <div className="dck-copy">
           <p className="dk-kicker">
             <span className="dk-dot" /> Projects / The deck
           </p>
-          <h2 id="dck-title" ref={title} className="dck-title">
+          <Heading id="dck-title" ref={title} className="dck-title">
             {HEADLINE.split(" ").map((w, k) => (
               <span key={k}>
                 <span className="dck-w">
@@ -225,7 +226,7 @@ export function ChapterDeck() {
                 </span>{" "}
               </span>
             ))}
-          </h2>
+          </Heading>
           <p className="dck-lede">{LEDE}</p>
           <div className="dck-filters" role="group" aria-label="Show projects by kind">
             {FILTERS.map((f) => (
