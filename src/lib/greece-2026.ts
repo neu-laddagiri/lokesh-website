@@ -1,3 +1,5 @@
+import { courseColors } from "@/lib/course-colors";
+
 /** Photos live in public/images/greece-2026/. */
 export const GREECE_GALLERY_DIR = "/images/greece-2026" as const;
 
@@ -62,7 +64,7 @@ export const greeceCourses: readonly GreeceCourse[] = [
       "Microsoft Project",
     ],
     href: "/coursework/mg4057",
-    accent: "#8045da",
+    accent: courseColors.mg4057.accent,
   },
   {
     id: "acct2301",
@@ -85,7 +87,7 @@ export const greeceCourses: readonly GreeceCourse[] = [
       "Relevant costing",
     ],
     href: "/coursework/af3116",
-    accent: "#0d9488",
+    accent: courseColors.af3116.accent,
   },
   {
     id: "mgsc2301",
@@ -104,7 +106,7 @@ export const greeceCourses: readonly GreeceCourse[] = [
       "SPSS",
     ],
     href: "/coursework/mgsc2301",
-    accent: "#1b698f",
+    accent: courseColors.mgsc2301.accent,
   },
 ] as const;
 
