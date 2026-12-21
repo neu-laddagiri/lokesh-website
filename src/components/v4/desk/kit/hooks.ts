@@ -37,6 +37,28 @@ export function useNarrow() {
   );
 }
 
+/**
+ * True once the browser first goes idle after mount (or after `timeout` ms). A scene that opens a
+ * page mounts behind this, so its 3D code is fetched, evaluated and built after the page has
+ * painted and hydrated, not in competition with them.
+ */
+export function useAfterIdle(timeout = 900) {
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setIdle(true), { timeout });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = window.setTimeout(() => setIdle(true), 250);
+    return () => window.clearTimeout(t);
+  }, [timeout]);
+  return idle;
+}
+
 /** Tracks the site theme (next-themes puts "dark" on <html>). */
 export function useDarkTheme() {
   return useSyncExternalStore(

@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useMounted } from "@/lib/use-mounted";
-import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { useAfterIdle, useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
 import { LEGS, pencilAt, progressAfterLeg } from "./field-geo";
 import * as D from "./field-data";
 import type { CourtApi, FieldLayout, TripState } from "./field-scene";
@@ -271,6 +271,9 @@ const PANELS = [
  */
 export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" } = {}) {
   const tripOnly = variant === "trip";
+  // Opening /greece-2026, the trip desk waits for the first idle moment before it loads three.js
+  // and builds its scene, so the page paints and hydrates first (as the home hero does).
+  const idle = useAfterIdle();
   const plan = tripOnly ? TRIP_PLAN : HOME_PLAN;
   /** How many desks are on the track, and where the trip sits among them. */
   const n = tripOnly ? 1 : 3;
@@ -690,7 +693,12 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                     <p className="fd-kicker">
                       {fig("field")}C / {D.greeceEyebrow}
                     </p>
-                    <Kinetic as="h1" id="greece-title" className="fd-title" text={D.greeceTitle} />
+                    {/* Plain text, not risen letter by letter: as the page title it should be on screen at
+                        first paint (letters split into spans are each too small to be the largest paint, so
+                        the page waited on script for its LCP). The pencil on the map is the motion here. */}
+                    <h1 id="greece-title" className="fd-title">
+                      {D.greeceTitle}
+                    </h1>
                     <p className="fd-sub">{D.greeceSubtitle}</p>
                     <ul className="fd-stats fd-stats--page">
                       <li>
@@ -788,7 +796,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
               <p className="fd-fig" aria-hidden="true">
                 {fig("field")}C / The trip. Not to scale: the Atlantic is shortened and the Aegean enlarged.
               </p>
-              {ready && live[T] && (
+              {ready && live[T] && (!tripOnly || idle) && (
                 <div className="fd-canvas" aria-hidden="true">
                   <FieldScene
                     panel="trip"

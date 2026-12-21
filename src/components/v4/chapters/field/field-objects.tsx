@@ -64,8 +64,8 @@ export function Model({ url }: { url: string }) {
   return <primitive object={copy} />;
 }
 
-useGLTF.preload(FIELD_MODELS.whistle, false);
-useGLTF.preload(FIELD_MODELS.ball, false);
+// No module-level preload: the trip desk opening /greece-2026 imports this file too and never
+// draws the whistle or the ball. The kit and court desks fetch them as they mount, near the viewport.
 
 function disposeAssets(assets: { g: object; m: object }) {
   const seen = new Set<unknown>();
