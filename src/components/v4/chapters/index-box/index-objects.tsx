@@ -28,7 +28,7 @@ import { paintCard, paintGuide, paintLabel, paintPeel } from "./index-paint";
  */
 
 /** The box's finish: satin black powder coat on steel. */
-const COAT = { color: "#1c1d20", roughness: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.36 } as const;
+const COAT = { color: "#1e1f23", roughness: 0.46, clearcoat: 0.75, clearcoatRoughness: 0.24, envMapIntensity: 1.6 } as const;
 const STOCK_BACK = "#f4f0e6";
 const STOCK_EDGE = "#e9e3d5";
 

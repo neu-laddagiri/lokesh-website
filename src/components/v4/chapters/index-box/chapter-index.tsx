@@ -292,6 +292,7 @@ export function ChapterIndex() {
       ref={section}
       className="ix"
       data-scroll={scroll ? "true" : "false"}
+      data-webgl={webgl === false ? "false" : undefined}
       aria-labelledby="ix-title"
       style={{ "--ix-units": SCROLL_UNITS } as CSSProperties}
     >

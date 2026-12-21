@@ -545,6 +545,15 @@ html.dark .v4 .ix-tip__kicker {
   text-decoration: none;
 }
 
+/* Without WebGL the page is the index alone: one column, no empty stage. */
+.v4 .ix[data-webgl="false"] .ix-slot {
+  display: none;
+}
+
+.v4 .ix[data-webgl="false"] .ix-stage {
+  grid-template-columns: calc(3.6 * var(--cm)) minmax(0, 640px) minmax(0, 1fr);
+}
+
 /* ---------- phones: one term at a time, the box in the middle ---------- */
 
 @media (max-width: 760px) {
@@ -562,7 +571,12 @@ html.dark .v4 .ix-tip__kicker {
   .v4 .ix[data-scroll="false"] .ix-stage {
     min-height: 0;
     padding: 0 0 24px;
-    grid-template-rows: auto auto 62vw auto;
+    grid-template-rows: auto auto 92vw auto;
+  }
+
+  .v4 .ix[data-webgl="false"] .ix-stage {
+    grid-template-columns: 18px minmax(0, 1fr) 18px;
+    grid-template-rows: auto auto auto;
   }
 
   .v4 .ix-head {
