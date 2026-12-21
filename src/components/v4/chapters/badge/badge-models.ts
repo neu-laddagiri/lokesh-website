@@ -1,0 +1,198 @@
+import * as THREE from "three";
+import { useThree } from "@react-three/fiber";
+import { useEffect, useMemo } from "react";
+import { rectSlab, roundedRect, slab } from "../../desk/kit/geometry";
+import { coatedCard, matte, metal, paper, printTexture, withFibres } from "../../desk/kit/materials";
+import { paintBadge } from "../../desk/paint";
+import { FIRST_YEAR, ROLES, STEPS, STEP_SPAN_DAYS } from "./badge-data";
+import * as P from "./badge-paint";
+
+/*
+ * Every geometry and material in "The badge", built in one place. The scene
+ * only places these. To swap in a Blender model later (tools/blender ->
+ * public/v4/models), replace the factory here with a GLB-backed one that
+ * returns the same shape of object: sizes are in centimetres, objects sit on
+ * the table plane (y = 0 at their base), and top faces are UV-mapped over
+ * their footprint with the print's top toward -z (the top of the screen).
+ *
+ * Fixed-size parts (ticket, badge, cards, stamp) are made once. Parts whose
+ * length follows the page layout (trays, lanyard, rule) are made on demand
+ * and cached by size.
+ */
+
+/** Tray walls and floor, in cm. */
+export const TRAY = { wall: 0.24, height: 0.72, floor: 0.14, radius: 0.42 } as const;
+/** Ticket thickness: light card stock. */
+export const SLIP_T = 0.024;
+/** The badge and the role cards: a CR80 card, portrait. */
+export const CARD = { w: 5.4, d: 8.6, t: 0.08 } as const;
+/** Stamp: rubber pad, wooden mount, turned handle. */
+export const STAMP = { padW: 2.0, padD: 4.0, padT: 0.26, blockW: 2.4, blockD: 4.4, blockT: 1.0 } as const;
+
+type Sized<T> = Map<string, T>;
+const key = (...n: number[]) => n.map((v) => v.toFixed(2)).join("x");
+
+function disposeMaterial(m: THREE.Material | THREE.Material[]) {
+  for (const x of Array.isArray(m) ? m : [m]) {
+    for (const v of Object.values(x)) if (v instanceof THREE.Texture) v.dispose();
+    x.dispose();
+  }
+}
+
+export function useBadgeKit(fonts: P.Fonts) {
+  const gl = useThree((s) => s.gl);
+
+  const kit = useMemo(() => {
+    const tex = (c: HTMLCanvasElement) => printTexture(c, gl);
+
+    const stampTop = tex(P.paintStampTop(fonts));
+    const flockTile = tex(P.paintFlock());
+    flockTile.wrapS = flockTile.wrapT = THREE.RepeatWrapping;
+    const m = {
+      slipFace: withFibres(paper(tex(P.paintSlip(fonts, FIRST_YEAR))), P.SLIP_W, P.SLIP_H, 0.5),
+      slipEdge: withFibres(paper(), P.SLIP_W, P.SLIP_H, 0.4),
+      stamped: [0, 1, 2].map((i) =>
+        withFibres(paper(tex(P.paintSlipStamped(fonts, FIRST_YEAR, i + 1))), P.SLIP_W, P.SLIP_H, 0.5),
+      ),
+      // Powder-coated steel: graphite walls, a lighter flocked floor so an empty tray reads as a tray.
+      trayWall: new THREE.MeshPhysicalMaterial({
+        color: "#2a2b2f",
+        roughness: 0.46,
+        metalness: 0.35,
+        clearcoat: 0.35,
+        clearcoatRoughness: 0.3,
+      }),
+      trayFloor: matte("#45464b", 0.95),
+      badgeFace: new THREE.MeshPhysicalMaterial({
+        map: tex(paintBadge(fonts)),
+        roughness: 0.38,
+        clearcoat: 0.6,
+        clearcoatRoughness: 0.15,
+      }),
+      cardEdge: matte("#f4f4f0", 0.5),
+      clip: metal(),
+      cardFaces: ROLES.map((r, i) => (r.isCoop ? null : coatedCard(tex(P.paintRoleCard(fonts, r, i))))),
+      stampWood: new THREE.MeshStandardMaterial({ map: stampTop, roughness: 0.7 }),
+      stampWoodSide: new THREE.MeshStandardMaterial({ color: "#b48a57", roughness: 0.72 }),
+      stampKnob: new THREE.MeshPhysicalMaterial({ color: "#151515", roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 }),
+      stampRubber: new THREE.MeshStandardMaterial({ color: "#d9a300", roughness: 0.75 }),
+      stampDot: metal("#d9b100", 0.35),
+      hardware: metal("#c3c6ca", 0.24),
+      lanyardEdge: matte("#d9a800", 0.85),
+      steelEdge: metal("#b3b8bd", 0.3),
+    };
+
+    // The stamp's handle: a turned profile, neck up to a round knob.
+    const profile = [
+      [0, 0],
+      [0.62, 0],
+      [0.55, 0.2],
+      [0.45, 0.7],
+      [0.47, 1.1],
+      [0.72, 1.42],
+      [1.0, 1.76],
+      [1.07, 2.1],
+      [0.94, 2.42],
+      [0.56, 2.62],
+      [0, 2.67],
+    ].map(([r, y]) => new THREE.Vector2(r, y));
+
+    const ring = new THREE.TorusGeometry(0.42, 0.085, 12, 36);
+    ring.rotateX(Math.PI / 2);
+
+    const g = {
+      slip: rectSlab(P.SLIP_W, P.SLIP_H, SLIP_T, 0.1),
+      card: rectSlab(CARD.w, CARD.d, CARD.t, 0.35, 0.02),
+      clip: new THREE.BoxGeometry(1.7, 0.28, 0.9),
+      stampPad: rectSlab(STAMP.padW, STAMP.padD, STAMP.padT, 0.2, 0.04),
+      stampBlock: rectSlab(STAMP.blockW, STAMP.blockD, STAMP.blockT, 0.28, 0.09),
+      stampHandle: new THREE.LatheGeometry(profile, 40),
+      stampDot: new THREE.CylinderGeometry(0.3, 0.3, 0.04, 28),
+      ring,
+      snap: new THREE.BoxGeometry(0.62, 0.22, 1.05),
+    };
+
+    const trays: Sized<{ walls: THREE.BufferGeometry; floor: THREE.BufferGeometry; lining: THREE.Material }> = new Map();
+    const lanyards: Sized<{ geometry: THREE.BufferGeometry; face: THREE.Material }> = new Map();
+    const rules: Sized<{ geometry: THREE.BufferGeometry; face: THREE.Material }> = new Map();
+
+    /** A shallow sorting tray, w x d cm outside. */
+    function tray(w: number, d: number) {
+      const k = key(w, d);
+      let t = trays.get(k);
+      if (!t) {
+        const outer = roundedRect(w, d, TRAY.radius);
+        const inner = roundedRect(w - 2 * TRAY.wall, d - 2 * TRAY.wall, TRAY.radius - TRAY.wall);
+        outer.holes.push(new THREE.Path(inner.getPoints(12).reverse()));
+        // The flocked lining repeats every 4 cm, whatever the tray's length.
+        const flock = flockTile.clone();
+        flock.repeat.set(w / 4, d / 4);
+        flock.needsUpdate = true;
+        const lining = m.trayFloor.clone();
+        lining.map = flock;
+        lining.color.set("#5b5c62");
+        t = {
+          walls: slab(outer, w, d, TRAY.height, 0.05),
+          floor: rectSlab(w - 0.1, d - 0.1, TRAY.floor, TRAY.radius - 0.05),
+          lining,
+        };
+        trays.set(k, t);
+      }
+      return t;
+    }
+
+    /** The lanyard strap, L cm long, printed with the day scale. */
+    function lanyard(L: number) {
+      const k = key(L);
+      let l = lanyards.get(k);
+      if (!l) {
+        const map = tex(P.paintLanyard(fonts, L, STEPS, STEP_SPAN_DAYS));
+        l = {
+          geometry: rectSlab(L, P.LANYARD_W, 0.07, 0.18, 0.015),
+          face: new THREE.MeshStandardMaterial({ map, roughness: 0.86 }),
+        };
+        lanyards.set(k, l);
+      }
+      return l;
+    }
+
+    /** A steel rule, L cm long. */
+    function rule(L: number) {
+      const k = key(L);
+      let r = rules.get(k);
+      if (!r) {
+        r = {
+          geometry: rectSlab(L, 2.6, 0.08, 0.18),
+          face: new THREE.MeshPhysicalMaterial({ map: tex(P.paintRule(fonts, L)), metalness: 0.5, roughness: 0.4 }),
+        };
+        rules.set(k, r);
+      }
+      return r;
+    }
+
+    function dispose() {
+      flockTile.dispose();
+      for (const v of Object.values(g)) v.dispose();
+      for (const v of Object.values(m)) {
+        if (Array.isArray(v)) v.forEach((x) => x && disposeMaterial(x));
+        else disposeMaterial(v);
+      }
+      for (const t of trays.values()) {
+        t.walls.dispose();
+        t.floor.dispose();
+        disposeMaterial(t.lining);
+      }
+      for (const l of [...lanyards.values(), ...rules.values()]) {
+        l.geometry.dispose();
+        disposeMaterial(l.face);
+      }
+    }
+
+    return { m, g, tray, lanyard, rule, dispose };
+  }, [gl, fonts]);
+
+  useEffect(() => () => kit.dispose(), [kit]);
+  return kit;
+}
+
+export type BadgeKit = ReturnType<typeof useBadgeKit>;
