@@ -153,10 +153,23 @@ export function ChapterMove() {
             }}
           />
         ))}
+        {webgl === false && (
+          // eslint-disable-next-line @next/next/no-img-element -- a fallback still, fetched only when WebGL is missing
+          <img
+            className="mv-still"
+            src={dark ? "/v4/move-still-dark.webp" : "/v4/move-still-light.webp"}
+            alt=""
+            width={1556}
+            height={950}
+            decoding="async"
+          />
+        )}
       </div>
-      <p className="mv-fig" aria-hidden="true">
-        Pick a role and the stamp prints it. The card flips.
-      </p>
+      {webgl !== false && (
+        <p className="mv-fig" aria-hidden="true">
+          Pick a role and the stamp prints it. The card flips.
+        </p>
+      )}
 
       {webgl && fonts && near && (
         <div className="mv-canvas" aria-hidden="true">

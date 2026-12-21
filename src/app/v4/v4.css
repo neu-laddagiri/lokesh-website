@@ -133,6 +133,16 @@
   position: absolute;
 }
 
+/* Without WebGL: a still of the tidy desk, captured with 2 cm of margin for the shadows. */
+.dk-still {
+  position: absolute;
+  left: calc(-2 * var(--cm));
+  top: calc(-2 * var(--cm));
+  width: calc(34 * var(--cm));
+  height: auto;
+  max-width: none;
+}
+
 .v4-next {
   padding: calc(6 * var(--cm)) calc(3.6 * var(--cm));
   min-height: 60vh;

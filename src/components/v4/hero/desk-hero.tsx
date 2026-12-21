@@ -216,10 +216,21 @@ export function DeskHero() {
             />
           );
         })}
+        {webgl === false && (
+          // eslint-disable-next-line @next/next/no-img-element -- a fallback still, fetched only when WebGL is missing
+          <img
+            className="dk-still"
+            src={dark ? "/v4/desk-still-dark.webp" : "/v4/desk-still-light.webp"}
+            alt=""
+            width={1288}
+            height={1644}
+            decoding="async"
+          />
+        )}
       </div>
 
       <p className="dk-fig" aria-hidden="true">
-        {fig("hero")} / The desk, to scale / Drag anything
+        {fig("hero")} / The desk, to scale{webgl === false ? "" : " / Drag anything"}
       </p>
 
       {webgl && fonts && idle && (

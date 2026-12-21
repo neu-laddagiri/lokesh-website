@@ -207,6 +207,16 @@ html.dark .mv-mat {
   pointer-events: none;
 }
 
+/* Without WebGL: a still of the envelope, stamp, and card, captured with 2 cm of margin. */
+.mv-still {
+  position: absolute;
+  left: calc(-2 * var(--mv-cm));
+  top: calc(-2 * var(--mv-cm));
+  width: calc(30.5 * var(--mv-cm));
+  height: auto;
+  max-width: none;
+}
+
 .mv-slot {
   position: absolute;
 }
