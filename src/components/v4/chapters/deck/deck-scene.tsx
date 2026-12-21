@@ -7,8 +7,9 @@ import { DeskCanvas, DeskLights, useTopDownCamera, type PointerState } from "../
 import type { DeskFonts } from "../../desk/paint";
 import { DECK, matches, type FilterId } from "./deck-data";
 import { CARD, type DeckGeometry } from "./deck-layout";
-import { DeckMotion, type Card } from "./deck-motion";
-import { useDeckObjects, type SheenState } from "./deck-objects";
+import { DeckMotion } from "./deck-motion";
+import { useDeckObjects } from "./deck-objects";
+import { sheenOf } from "./deck-sheen";
 
 export type DeckGate = { deckSeen: boolean; revealed: number };
 export type DeckSceneApi = {
@@ -41,9 +42,6 @@ export type DeckSceneProps = {
 };
 
 const N = DECK.length;
-/** Toward the sun (kit: upper left), on the table plane. */
-const LIGHT_X = -0.64;
-const LIGHT_Z = -0.77;
 
 function setCursor(el: HTMLElement | null, cursor: string) {
   if (el) el.style.cursor = cursor;
@@ -80,23 +78,6 @@ function useWrapPointer(section: RefObject<HTMLElement | null>, wrap: RefObject<
   return pointer;
 }
 
-function sheenOf(c: Card, hovered: boolean): SheenState {
-  // The band lies across the light; tilting the card toward the sun slides it over the coating.
-  const cy = Math.cos(c.yaw);
-  const sy = Math.sin(c.yaw);
-  const bandX = LIGHT_X * cy - LIGHT_Z * sy;
-  const bandZ = LIGHT_X * sy + LIGHT_Z * cy;
-  const offset = (-c.tiltZ * LIGHT_X + c.tiltX * LIGHT_Z) * 7 + 0.18;
-  return {
-    bandX,
-    bandZ,
-    offset,
-    amount: c.sheen,
-    hotX: c.aimX,
-    hotZ: c.aimZ,
-    hot: hovered ? c.sheen : 0,
-  };
-}
 
 function World(props: DeckSceneProps) {
   const { section, wrap, readGeometry, fonts, dark, reduced, filter, gate, apiRef } = props;
@@ -107,7 +88,6 @@ function World(props: DeckSceneProps) {
   const height = useThree((s) => s.size.height);
   const camera = useThree((s) => s.camera);
   const invalidate = useThree((s) => s.invalidate);
-  const setEvents = useThree((s) => s.setEvents);
   const pointer = useWrapPointer(section, wrap);
   const groups = useRef<(THREE.Group | null)[]>([]);
   const engine = useRef<DeckMotion | null>(null);
@@ -118,20 +98,6 @@ function World(props: DeckSceneProps) {
 
   const scale = useMemo(() => readGeometry()?.scale ?? 19, [readGeometry, width, height]); // eslint-disable-line react-hooks/exhaustive-deps
   useTopDownCamera(scale);
-
-  // DeskCanvas maps clientX / width with no offset, which only holds for a
-  // canvas at the viewport's top left. This one sits further down the page.
-  useEffect(() => {
-    setEvents({
-      compute: (event, state) => {
-        const el = wrap.current;
-        if (!el) return;
-        const r = el.getBoundingClientRect();
-        state.pointer.set(((event.clientX - r.left) / r.width) * 2 - 1, -((event.clientY - r.top) / r.height) * 2 + 1);
-        state.raycaster.setFromCamera(state.pointer, state.camera);
-      },
-    });
-  }, [setEvents, wrap]);
 
   // The arrangement follows the page.
   useEffect(() => {

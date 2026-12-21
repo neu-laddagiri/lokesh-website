@@ -1,0 +1,126 @@
+/*
+ * The project's card from the home deck, on a piece of cutting mat at the
+ * top of its case page. Scoped to .v4; every class starts with dcc-.
+ */
+
+.v4 .dcc {
+  /*
+   * The page's centimetre (the home deck's scale), with a floor so the card
+   * stays legible in a tablet's narrow column. It is the same as the page's
+   * from 1064 px up.
+   */
+  --cm: clamp(14px, calc(100vw / 76), 26px);
+  /* The piece of mat and where the card rests on it, in centimetres (read by case-card.tsx). */
+  --dcc-w: 12.6;
+  --dcc-h: 15.4;
+  --dcc-cx: 6.3;
+  --dcc-cy: 7.55;
+  --dcc-fine: color-mix(in srgb, var(--ink) 7%, transparent);
+  --dcc-bold: color-mix(in srgb, var(--ink) 14%, transparent);
+  --dcc-tick: color-mix(in srgb, var(--ink) 34%, transparent);
+  position: relative;
+  width: calc(var(--dcc-w) * var(--cm));
+}
+
+/* An offcut of the desk's mat: the centimetre grid, heavier every five, rulers on two edges. */
+.v4 .dcc-mat {
+  position: relative;
+  height: calc(var(--dcc-h) * var(--cm));
+  border-radius: calc(0.32 * var(--cm));
+  background-color: color-mix(in srgb, var(--ink) 3.5%, var(--mat));
+  background-image:
+    linear-gradient(to right, var(--dcc-bold) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--dcc-bold) 1px, transparent 1px),
+    linear-gradient(to right, var(--dcc-fine) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--dcc-fine) 1px, transparent 1px);
+  background-size:
+    calc(5 * var(--cm)) calc(5 * var(--cm)),
+    calc(5 * var(--cm)) calc(5 * var(--cm)),
+    var(--cm) var(--cm),
+    var(--cm) var(--cm);
+  /* The grid starts a centimetre in from the cut edge, as on a real mat. */
+  background-position: var(--cm) var(--cm);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 11%, transparent),
+    0 1px 1px rgb(0 0 0 / 0.05),
+    0 16px 30px -20px rgb(0 0 0 / 0.5);
+}
+
+html.dark .v4 .dcc-mat {
+  background-color: color-mix(in srgb, #ffffff 4%, var(--mat));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 18px 34px -20px rgb(0 0 0 / 0.8);
+}
+
+/* Ruler ticks along the top and left edges: every centimetre, longer every five. */
+.v4 .dcc-mat::before,
+.v4 .dcc-mat::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.v4 .dcc-mat::before {
+  left: var(--cm);
+  right: calc(0.4 * var(--cm));
+  top: 0;
+  height: calc(0.6 * var(--cm));
+  background:
+    repeating-linear-gradient(to right, var(--dcc-tick) 0 1px, transparent 1px calc(5 * var(--cm))) top left / 100% 100% no-repeat,
+    repeating-linear-gradient(to right, var(--dcc-tick) 0 1px, transparent 1px var(--cm)) top left / 100% 55% no-repeat;
+}
+
+.v4 .dcc-mat::after {
+  top: var(--cm);
+  bottom: calc(0.4 * var(--cm));
+  left: 0;
+  width: calc(0.6 * var(--cm));
+  background:
+    repeating-linear-gradient(to bottom, var(--dcc-tick) 0 1px, transparent 1px calc(5 * var(--cm))) top left / 100% 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--dcc-tick) 0 1px, transparent 1px var(--cm)) top left / 55% 100% no-repeat;
+}
+
+/* The canvas reaches past the mat, so the card's shadow is never cut off. */
+.v4 .dcc-canvas {
+  position: absolute;
+  inset: calc(-3.4 * var(--cm)) calc(-7 * var(--cm)) calc(-6.5 * var(--cm)) calc(-3 * var(--cm));
+  z-index: 2;
+  pointer-events: none;
+}
+
+.v4 .dcc-canvas canvas {
+  pointer-events: none;
+}
+
+/* No WebGL: the same face, flat, set down at the same angle. */
+.v4 .dcc-flat {
+  position: absolute;
+  left: calc((var(--dcc-cx) - 3.15) * var(--cm));
+  top: calc((var(--dcc-cy) - 4.4) * var(--cm));
+  transform: rotate(-3deg);
+}
+
+.v4 .dcc-fig {
+  margin: 10px 0 0;
+  white-space: nowrap;
+  font: 500 10.5px/1.4 var(--font-v4-mono), monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Phones: the deck chapter's phone scale, so the card is as big as on the home deck. */
+@media (max-width: 760px) {
+  .v4 .dcc {
+    --cm: calc((100vw - 40px) / 13.5);
+    --dcc-w: 13.5;
+    --dcc-h: 11.4;
+    --dcc-cx: 6.75;
+    --dcc-cy: 5.7;
+  }
+
+  .v4 .dcc-canvas {
+    inset: calc(-2.6 * var(--cm)) -20px calc(-3.4 * var(--cm));
+  }
+}

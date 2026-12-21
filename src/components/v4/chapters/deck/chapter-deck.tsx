@@ -1,6 +1,7 @@
 "use client";
 
 import "./deck.css";
+import "./flat-card.css";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";

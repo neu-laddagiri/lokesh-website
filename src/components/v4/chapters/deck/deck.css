@@ -304,48 +304,6 @@
   gap: calc(var(--dck-gy) * var(--cm)) calc(var(--dck-gx) * var(--cm));
 }
 
-.v4 .dck-flat__card {
-  display: flex;
-  flex-direction: column;
-  width: calc(6.3 * var(--cm));
-  height: calc(8.8 * var(--cm));
-  padding: calc(0.62 * var(--cm)) calc(0.6 * var(--cm));
-  border-radius: calc(0.35 * var(--cm));
-  background: #161616;
-  color: #f4f2ec;
-  box-shadow:
-    inset 0 0 0 calc(0.28 * var(--cm)) #161616,
-    inset 0 0 0 calc(0.36 * var(--cm)) #ffcf00,
-    0 calc(0.3 * var(--cm)) calc(0.8 * var(--cm)) rgba(0, 0, 0, 0.22);
-  overflow: hidden;
-}
-
-.v4 .dck-flat__kicker,
-.v4 .dck-flat__unit {
-  font: 600 calc(0.3 * var(--cm)) / 1.2 var(--font-v4-mono), monospace;
-}
-
-.v4 .dck-flat__kicker {
-  color: #ffcf00;
-}
-
-.v4 .dck-flat__title {
-  margin-top: calc(0.45 * var(--cm));
-  font-size: calc(0.66 * var(--cm));
-  font-weight: 850;
-  line-height: 1.03;
-}
-
-.v4 .dck-flat__value {
-  margin-top: auto;
-  color: #ffcf00;
-  /* Shrinks with the number's length, as the printed card's fit() does. */
-  font-size: calc(min(1.9, 7.6 / var(--len)) * var(--cm));
-  font-weight: 900;
-  line-height: 1;
-  white-space: nowrap;
-}
-
 /* ---------- the list under the desk ---------- */
 
 .v4 .dck-index {

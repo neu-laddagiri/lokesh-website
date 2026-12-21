@@ -157,15 +157,36 @@ function buildDeck(gl: THREE.WebGLRenderer, fonts: DeskFonts, prints: readonly C
   return { objects, canvases, dispose };
 }
 
+/**
+ * Disposal waits a tick. React runs an effect's cleanup and then the effect
+ * again when it re-checks a component (StrictMode in development); freeing
+ * the materials in between would delete shader programs the kit is still
+ * compiling off the main thread. A real unmount lets the timer run.
+ */
+const pendingDispose = new WeakMap<object, number>();
+
 export function useDeckObjects(fonts: DeskFonts, prints: readonly CardPrint[]): DeckObjects {
   const gl = useThree((s) => s.gl);
   const built = useMemo(() => buildDeck(gl, fonts, prints), [gl, fonts, prints]);
 
   useEffect(() => {
+    const timer = pendingDispose.get(built);
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      pendingDispose.delete(built);
+    }
     if (process.env.NODE_ENV !== "production") {
       (window as unknown as { __deckFaces?: HTMLCanvasElement[] }).__deckFaces = built.canvases;
     }
-    return built.dispose;
+    return () => {
+      pendingDispose.set(
+        built,
+        window.setTimeout(() => {
+          pendingDispose.delete(built);
+          built.dispose();
+        }, 0),
+      );
+    };
   }, [built]);
 
   return built.objects;
