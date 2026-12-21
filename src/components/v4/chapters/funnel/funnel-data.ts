@@ -53,8 +53,8 @@ function mulberry32(seed: number) {
 }
 
 /**
- * Which 11 tokens stay, in illustrative rank order. The same seed and rules as the /fbc dot funnel
- * (src/components/scenes/dot-funnel-data.ts), so both figures pick the same cells: inside the outer
+ * Which 11 tokens stay, in illustrative rank order. The same seed and rules as the v3 /fbc dot funnel
+ * (site-v3.1), so both figures picked the same cells: inside the outer
  * ring, never within two cells of another pick, then shuffled so rank has nothing to do with position.
  */
 function pickCandidates(): number[] {

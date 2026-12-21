@@ -31,8 +31,9 @@ import "./course.css";
  */
 
 /**
- * Home-page findings that open on a course page. Their titles morph into the
- * featured project's heading (ViewTransition names in findings-list.tsx).
+ * View-transition names for the two course studies' headings. The v3 home
+ * page's findings list morphed into them; a link that sets the same name
+ * still does.
  */
 const FINDING_FOR_COURSE: Partial<Record<CourseData["slug"], string>> = {
   ds3000: "finding-referee",

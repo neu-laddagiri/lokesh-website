@@ -3,7 +3,7 @@
  * chapter can never say something the rest of the site does not:
  * - Refereeing and coaching: `experience` in src/lib/site-facts.ts.
  * - Tennis: the resume's only line about it, "Tennis (Four-Year Varsity)",
- *   which v3 also used (src/components/scenes/off-the-field.tsx). No years,
+ *   which the v3 site also showed. No years,
  *   records, or counts exist, so none are shown.
  * - Greece: src/lib/greece-2026.ts and src/lib/greece-flights.ts. Grades are
  *   never shown, so greeceHero.description and the GPA stat are not used.
