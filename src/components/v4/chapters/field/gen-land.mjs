@@ -1,0 +1,154 @@
+/**
+ * Builds field-land.ts, the coastlines printed on the trip desk's map.
+ *
+ * Source: Natural Earth 1:50m land (public domain, naturalearthdata.com),
+ * ne_50m_land.geojson. Rings are clipped to the map window, then simplified
+ * (Douglas-Peucker) in printed centimetres so detail matches the print: the
+ * main map keeps features above 0.035 cm, the Aegean detail (shown three
+ * times larger) above a third of that. Stored as integer hundredths of a
+ * degree, longitude then latitude.
+ *
+ *   node --import ./scripts/register-alias.mjs src/components/v4/chapters/field/gen-land.mjs <ne_50m_land.geojson>
+ */
+
+import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { AEGEAN, BAND, DETAIL, WINDOW, project } from "./field-geo.ts";
+
+const src = process.argv[2];
+if (!src) throw new Error("Pass the path to ne_50m_land.geojson");
+const land = JSON.parse(readFileSync(src, "utf8"));
+
+/** Sutherland-Hodgman clip of a ring to a lng/lat box. */
+function clip(ring, box) {
+  const edges = [
+    (p) => p[0] >= box.west,
+    (p) => p[0] <= box.east,
+    (p) => p[1] >= box.south,
+    (p) => p[1] <= box.north,
+  ];
+  const cut = [
+    (a, b) => [box.west, a[1] + ((b[1] - a[1]) * (box.west - a[0])) / (b[0] - a[0])],
+    (a, b) => [box.east, a[1] + ((b[1] - a[1]) * (box.east - a[0])) / (b[0] - a[0])],
+    (a, b) => [a[0] + ((b[0] - a[0]) * (box.south - a[1])) / (b[1] - a[1]), box.south],
+    (a, b) => [a[0] + ((b[0] - a[0]) * (box.north - a[1])) / (b[1] - a[1]), box.north],
+  ];
+  let out = ring;
+  for (let e = 0; e < 4; e++) {
+    const input = out;
+    out = [];
+    for (let i = 0; i < input.length; i++) {
+      const cur = input[i];
+      const prev = input[(i + input.length - 1) % input.length];
+      const inCur = edges[e](cur);
+      const inPrev = edges[e](prev);
+      if (inCur) {
+        if (!inPrev) out.push(cut[e](prev, cur));
+        out.push(cur);
+      } else if (inPrev) out.push(cut[e](prev, cur));
+    }
+    if (!out.length) return [];
+  }
+  return out;
+}
+
+/** Douglas-Peucker on projected points; returns kept indices. */
+function simplify(pts, tol) {
+  const keep = new Uint8Array(pts.length);
+  keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop();
+    let max = 0;
+    let idx = -1;
+    const [ax, ay] = pts[a];
+    const [bx, by] = pts[b];
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len = Math.hypot(dx, dy);
+    for (let i = a + 1; i < b; i++) {
+      // A closed ring starts and ends on the same point: measure from it instead.
+      const d =
+        len < 1e-9
+          ? Math.hypot(pts[i][0] - ax, pts[i][1] - ay)
+          : Math.abs(dy * pts[i][0] - dx * pts[i][1] + bx * ay - by * ax) / len;
+      if (d > max) {
+        max = d;
+        idx = i;
+      }
+    }
+    if (max > tol && idx > 0) {
+      keep[idx] = 1;
+      stack.push([a, idx], [idx, b]);
+    }
+  }
+  return keep;
+}
+
+function build(box, tol, toCm, minArea) {
+  const rings = [];
+  for (const f of land.features) {
+    const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+    for (const poly of polys) {
+      const clipped = clip(poly[0], box);
+      if (clipped.length < 3) continue;
+      const cm = clipped.map(([lng, lat]) => toCm(lng, lat));
+      // Shoelace area in cm^2; drop specks too small to print.
+      let area = 0;
+      for (let i = 0; i < cm.length; i++) {
+        const [x1, y1] = cm[i];
+        const [x2, y2] = cm[(i + 1) % cm.length];
+        area += x1 * y2 - x2 * y1;
+      }
+      if (Math.abs(area / 2) < minArea) continue;
+      const keep = simplify(cm, tol);
+      const flat = [];
+      clipped.forEach(([lng, lat], i) => {
+        if (keep[i]) flat.push(Math.round(lng * 100), Math.round(lat * 100));
+      });
+      if (flat.length >= 6) rings.push(flat);
+    }
+  }
+  return rings;
+}
+
+const pad = 1.5;
+const mainBox = { west: WINDOW.west - pad, east: WINDOW.east + pad, south: WINDOW.south - pad, north: WINDOW.north + pad };
+const main = build(mainBox, 0.035, project, 0.004).filter((ring) => {
+  // The squeezed band is printed over; leave out land that lies wholly inside it.
+  for (let i = 0; i < ring.length; i += 2) {
+    const lng = ring[i] / 100;
+    if (lng <= BAND.west + 0.5 || lng >= BAND.east - 0.5) return true;
+  }
+  return false;
+});
+
+const r = AEGEAN.radiusDeg * 1.5;
+const aegeanBox = {
+  west: AEGEAN.lng - r / Math.cos((AEGEAN.lat * Math.PI) / 180),
+  east: AEGEAN.lng + r / Math.cos((AEGEAN.lat * Math.PI) / 180),
+  south: AEGEAN.lat - r,
+  north: AEGEAN.lat + r,
+};
+const zoom = DETAIL.zoom;
+const aegean = build(aegeanBox, 0.035 / zoom, project, 0.0015 / (zoom * zoom));
+
+const count = (rings) => rings.reduce((n, ring) => n + ring.length / 2, 0);
+const fmt = (rings) => `[\n${rings.map((ring) => `  [${ring.join(",")}],`).join("\n")}\n]`;
+
+const out = `/*
+ * Generated by gen-land.mjs from Natural Earth 1:50m land (public domain,
+ * naturalearthdata.com). Do not edit by hand; rerun the generator.
+ * Each ring is [lng, lat, lng, lat, ...] in hundredths of a degree.
+ */
+
+/** Coastlines for the main map (${main.length} rings, ${count(main)} points). */
+export const LAND_MAIN: readonly (readonly number[])[] = ${fmt(main)};
+
+/** Finer coastlines for the Aegean detail (${aegean.length} rings, ${count(aegean)} points). */
+export const LAND_AEGEAN: readonly (readonly number[])[] = ${fmt(aegean)};
+`;
+const here = dirname(fileURLToPath(import.meta.url));
+writeFileSync(join(here, "field-land.ts"), out);
+console.log("main", main.length, count(main), "aegean", aegean.length, count(aegean), "bytes", out.length);
