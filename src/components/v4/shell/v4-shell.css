@@ -560,3 +560,12 @@ html.dark .v4f {
   white-space: nowrap;
   font-variation-settings: "wdth" var(--w);
 }
+
+/* The header is fixed: pages start below it. The desk hero tucks back under it. */
+#main {
+  padding-top: 64px;
+}
+
+#main > .dk-stage:first-child {
+  margin-top: -64px;
+}

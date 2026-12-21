@@ -1,32 +1,6 @@
 /* v4 preview: "The desk". Scoped to .v4 so the live site is untouched. */
 
-body:has(.v4) .site-header,
-body:has(.v4) .site-footer {
-  display: none;
-}
 
-.v4 {
-  --ink: #131313;
-  --mat: #e8e6df;
-  --line: rgba(19, 19, 19, 0.045);
-  --line-strong: rgba(19, 19, 19, 0.09);
-  --muted: #55534d;
-  --yellow: #ffd21f;
-  --red: #e2302a;
-  /* One centimetre of desk, in CSS pixels. Objects are drawn at real size. */
-  --cm: clamp(8px, calc(100vw / 76), 26px);
-  font-family: var(--font-v4-display), system-ui, sans-serif;
-  color: var(--ink);
-  background: var(--mat);
-}
-
-html.dark .v4 {
-  --ink: #efece5;
-  --mat: #111214;
-  --line: rgba(255, 255, 255, 0.035);
-  --line-strong: rgba(255, 255, 255, 0.07);
-  --muted: #a3a19b;
-}
 
 .dk-stage {
   position: relative;
@@ -73,6 +47,12 @@ html.dark .dk-mat {
   transform: translateY(-50%);
   width: calc(40 * var(--cm));
   z-index: 1;
+}
+
+.dk-play {
+  position: relative;
+  z-index: 3;
+  margin-bottom: calc(1.4 * var(--cm));
 }
 
 .dk-kicker {

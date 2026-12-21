@@ -10,17 +10,21 @@
  */
 :root {
   color-scheme: light;
-  --paper: #f6f7f5;
-  --paper-2: #eceeeb;
-  --paper-3: #e2e5e1;
-  --ink: #16191d;
-  --ink-2: #2b3036;
-  --graphite: #555c63;
-  --rule: #d8dcdf;
-  --rule-strong: #b4bbc1;
-  --estimate: #c8102e;
+  /* v3 stylesheets name these; v4 points them at Archivo (the fonts are set on <html>). */
+  --font-schibsted: var(--font-v4-display);
+  --font-source-serif: var(--font-v4-display);
+  /* v4 "The desk": the cutting mat, ink, referee yellow and red. */
+  --paper: #e8e6df;
+  --paper-2: #dfdcd4;
+  --paper-3: #d4d1c8;
+  --ink: #131313;
+  --ink-2: #2b2a27;
+  --graphite: #55534d;
+  --rule: #d3d0c7;
+  --rule-strong: #b2aea4;
+  --estimate: #c81d17;
   --on-estimate: #ffffff;
-  --card-yellow: #f2c200;
+  --card-yellow: #ffd21f;
   --shadow-pop: 0 1px 2px rgb(22 25 29 / 0.06), 0 18px 40px -12px rgb(22 25 29 / 0.22);
   --grain-opacity: 0.045;
 
@@ -51,16 +55,16 @@
 
 .dark {
   color-scheme: dark;
-  --paper: #121417;
-  --paper-2: #1a1d21;
-  --paper-3: #22262b;
-  --ink: #eceff1;
-  --ink-2: #d3d8dc;
-  --graphite: #a5acb3;
-  --rule: #2d3236;
-  --rule-strong: #454c52;
-  --estimate: #ff5c70;
-  --on-estimate: #121417;
+  --paper: #111214;
+  --paper-2: #18191c;
+  --paper-3: #202125;
+  --ink: #efece5;
+  --ink-2: #d6d3cc;
+  --graphite: #a3a19b;
+  --rule: #2a2b2f;
+  --rule-strong: #43444a;
+  --estimate: #ff5a4f;
+  --on-estimate: #111214;
   --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 40px -12px rgb(0 0 0 / 0.7);
   --grain-opacity: 0.06;
   --greek-stripe: rgba(13, 94, 175, 0.16);
@@ -110,9 +114,9 @@
   --color-cta-bg: var(--cta-bg);
   --color-cta-text: var(--cta-text);
 
-  --font-sans: var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
-  --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
-  --font-mono: var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-v4-display), "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-v4-display), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-v4-mono), ui-monospace, monospace;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --shadow-pop: var(--shadow-pop);
@@ -129,7 +133,7 @@ html {
 body {
   background-color: var(--paper);
   color: var(--ink);
-  font-family: var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-v4-display), "Helvetica Neue", Arial, sans-serif;
   font-weight: 500;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -722,7 +726,7 @@ html[data-scrolled] .site-header__bg {
   }
 }
 .fig text {
-  font-family: var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-v4-display), "Helvetica Neue", Arial, sans-serif;
   font-weight: 500;
   fill: var(--graphite);
   paint-order: stroke;
@@ -902,7 +906,7 @@ html[data-scrolled] .site-header__bg {
   margin-top: 8px;
   padding-top: 14px;
   border-top: 1px solid var(--rule);
-  font-family: var(--font-source-serif), Georgia, serif;
+  font-family: var(--font-v4-display), sans-serif;
   font-weight: 400;
   font-size: 18px;
   line-height: 1.55;
@@ -918,14 +922,14 @@ html[data-scrolled] .site-header__bg {
   visibility: hidden;
 }
 .li-caption strong {
-  font-family: var(--font-schibsted), sans-serif;
+  font-family: var(--font-v4-display), sans-serif;
   font-weight: 700;
 }
 .li-hint {
   color: var(--graphite);
 }
 .li-reset {
-  font-family: var(--font-schibsted), sans-serif;
+  font-family: var(--font-v4-display), sans-serif;
   font-weight: 700;
   color: var(--estimate);
   text-decoration: underline;
@@ -1091,13 +1095,13 @@ html[data-scrolled] .site-header__bg {
 .nf-body {
   margin: 32px 0 0;
   max-width: 36em;
-  font-family: var(--font-source-serif), Georgia, serif;
+  font-family: var(--font-v4-display), sans-serif;
   font-weight: 400;
   font-size: 20px;
   line-height: 1.55;
 }
 .nf-body kbd {
-  font-family: var(--font-schibsted), sans-serif;
+  font-family: var(--font-v4-display), sans-serif;
   font-size: 15px;
   border: 1px solid var(--rule);
   border-radius: 6px;

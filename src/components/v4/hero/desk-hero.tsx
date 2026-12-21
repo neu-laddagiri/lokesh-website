@@ -6,6 +6,7 @@ import { DESK_BY_ID, type DeskObjectId } from "../desk/objects-data";
 import type { DeskApi, DeskLayout, Slot } from "../desk/desk-scene";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../desk/kit/hooks";
 import { PROFILE_LINKS } from "@/lib/profile-links";
+import { CoopPlayButton } from "@/components/coop/coop-play-button";
 import { useWidthWave } from "../shell/width-wave";
 
 const DeskScene = dynamic(() => import("../desk/desk-scene"), { ssr: false });
@@ -139,6 +140,10 @@ export function DeskHero() {
     <section ref={stage} className="dk-stage" aria-labelledby="dk-name" data-section="00 / The desk">
       <div className="dk-mat" aria-hidden="true" />
       <div className="dk-copy">
+        {/* The Verisk intro, kept as a button to play (his call, 2026-12-20). */}
+        <div className="dk-play">
+          <CoopPlayButton />
+        </div>
         <p className="dk-kicker">
           <span className="dk-dot" /> Northeastern University / Boston
         </p>
