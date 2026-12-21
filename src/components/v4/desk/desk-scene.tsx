@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { Suspense, useEffect, useMemo, useRef, type MutableRefObject, type ReactNode, type RefObject } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, type MutableRefObject, type ReactNode, type RefObject } from "react";
 import { DESK_OBJECTS, type DeskObjectId } from "./objects-data";
 import { drop, isTidy, makeBody, mess, step, tidy, type Body, type Bounds } from "./sim";
 import * as P from "./paint";
@@ -172,6 +172,32 @@ useGLTF.preload("/v4/models/ball.glb", false);
 
 type Assets = ReturnType<typeof useDeskAssets>;
 
+/**
+ * The course cards inside the coursework stack, as one instanced mesh: they share a geometry and a
+ * material pair, so all nineteen take one draw per material group in each pass, instead of two
+ * draws each (about 70 to 110 fewer draws a frame while the desk moves).
+ */
+function StackedCards({
+  geometry,
+  material,
+  positions,
+}: {
+  geometry: THREE.BufferGeometry;
+  material: THREE.Material[];
+  positions: readonly (readonly [number, number, number])[];
+}) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    const m4 = new THREE.Matrix4();
+    positions.forEach(([x, y, z], i) => mesh.setMatrixAt(i, m4.makeTranslation(x, y, z)));
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [positions]);
+  return <instancedMesh ref={ref} args={[geometry, material, positions.length]} castShadow receiveShadow />;
+}
+
 function ObjectMeshes({ id, a, ballRef }: { id: DeskObjectId; a: Assets; ballRef: RefObject<THREE.Group | null> }) {
   const { m, g } = a;
   const shadow = { castShadow: true, receiveShadow: true };
@@ -204,6 +230,7 @@ function ObjectMeshes({ id, a, ballRef }: { id: DeskObjectId; a: Assets; ballRef
     case "index": {
       // Five term dividers, each followed by that term's course cards, the summary card on top.
       const layers: ReactNode[] = [];
+      const cards: [number, number, number][] = [];
       let y = 0;
       let k = 0;
       TERMS.forEach((t, i) => {
@@ -211,13 +238,12 @@ function ObjectMeshes({ id, a, ballRef }: { id: DeskObjectId; a: Assets; ballRef
         y += 0.03;
         for (let c = 0; c < t.count; c++) {
           const jitter = Math.sin(k * 12.9898) * 0.06;
-          layers.push(
-            <mesh key={`c${k}`} geometry={g.card} material={[m.indexCard, m.paperEdge]} position={[jitter, y, jitter * 0.7]} {...shadow} />,
-          );
+          cards.push([jitter, y, jitter * 0.7]);
           y += 0.022;
           k++;
         }
       });
+      layers.push(<StackedCards key="cards" geometry={g.card} material={[m.indexCard, m.paperEdge]} positions={cards} />);
       layers.push(<mesh key="top" geometry={g.card} material={[m.indexFace, m.paperEdge]} position={[0, y, 0]} {...shadow} />);
       return <group position={[0, 0, 0.4]}>{layers}</group>;
     }
