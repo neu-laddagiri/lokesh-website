@@ -173,7 +173,10 @@ export function MonteCarlo({ variant = "full" }: { variant?: "full" | "mini" }) 
   const fieldRef = useRef<HTMLCanvasElement>(null);
   const loop = useRef({ elapsed: 0, last: 0, frame: 0, visible: false, done: false, drawn: 0, n: 0 });
 
-  /** The deal field: one square per deal, red when the flush came. */
+  /**
+   * The deal field: one square per deal, red when the flush came, filled grey
+   * when it missed, and a 1 px outline with no fill while still to be dealt.
+   */
   const drawField = useEffectEvent((n: number, redraw: boolean) => {
     const canvas = fieldRef.current;
     const ctx = canvas?.getContext("2d");
@@ -184,11 +187,19 @@ export function MonteCarlo({ variant = "full" }: { variant?: "full" | "mini" }) 
     const hit = cssVar(canvas, "--estimate");
     const miss = cssVar(canvas, "--rule-strong");
     if (redraw || n < s.drawn) {
-      // Every slot first, faint, so the field reads as deals still to come.
+      // Every slot first, as an outline, so the field reads as deals still to come.
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = cssVar(canvas, "--paper-3");
+      const line = Math.max(1, Math.round(canvas.width / (canvas.clientWidth || canvas.width)));
+      ctx.strokeStyle = cssVar(canvas, "--rule");
+      ctx.lineWidth = line;
       for (let i = 0; i < deals; i += 1) {
-        ctx.fillRect(Math.round((i % COLS) * cell), Math.round(Math.floor(i / COLS) * cell), size, size);
+        // Inset by half the line, so the outline stays inside the square a deal will fill.
+        ctx.strokeRect(
+          Math.round((i % COLS) * cell) + line / 2,
+          Math.round(Math.floor(i / COLS) * cell) + line / 2,
+          size - line,
+          size - line,
+        );
       }
       s.drawn = 0;
     }
@@ -364,10 +375,19 @@ export function MonteCarlo({ variant = "full" }: { variant?: "full" | "mini" }) 
           <div className="pj-mc-field-wrap" aria-hidden>
             <canvas ref={fieldRef} className="pj-mc-field" />
             <p className="pj-mc-legend">
-              <span className="pj-mc-key is-hit" />
-              made the flush
-              <span className="pj-mc-key" />
-              missed, one square per deal
+              <span>One square per deal:</span>
+              <span className="pj-mc-item">
+                <span className="pj-mc-key is-hit" />
+                made the flush
+              </span>
+              <span className="pj-mc-item">
+                <span className="pj-mc-key" />
+                missed
+              </span>
+              <span className="pj-mc-item">
+                <span className="pj-mc-key is-empty" />
+                not dealt yet
+              </span>
             </p>
           </div>
         ) : null}

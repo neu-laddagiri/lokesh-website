@@ -190,6 +190,12 @@
 .pj-entry-fig {
   margin-top: 18px;
 }
+/* The two apps have no sample size, so their figure takes the top of the column. */
+@media (min-width: 768px) {
+  .pj-entry-fig:first-child {
+    margin-top: 4px;
+  }
+}
 .pj-entry-fig .xp {
   max-width: 340px;
 }
@@ -728,7 +734,7 @@
   position: absolute;
   inset: 0;
   background: var(--paper-3);
-  box-shadow: inset 0 0 0 1px var(--rule-strong);
+  box-shadow: inset 0 0 0 1px var(--rule);
 }
 .pj-var-fill {
   position: absolute;
@@ -1642,25 +1648,35 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: 6px 14px;
   margin: 12px 0 0;
   font-size: 14px;
   color: var(--graphite);
 }
+.pj-mc-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
 .pj-mc-key {
   display: inline-block;
+  flex-shrink: 0;
   width: 11px;
   height: 11px;
-  margin-left: 8px;
   background: var(--rule-strong);
 }
 .pj-mc-key.is-hit {
-  margin-left: 0;
   background: var(--estimate);
+}
+/* Still to be dealt: the field draws these as a 1 px --rule outline with no fill. */
+.pj-mc-key.is-empty {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--rule-strong);
 }
 .pj-mc-chart {
   position: relative;
-  padding-right: 112px;
+  padding-right: 96px;
 }
 .pj-mc-plot {
   position: relative;
@@ -1731,13 +1747,20 @@
 .pj-mc-label {
   position: absolute;
   left: calc(100% + 10px);
-  width: 100px;
   translate: 0 -50%;
   font-size: 13px;
   line-height: 1.2;
+  white-space: nowrap;
   color: var(--graphite);
 }
+/*
+ * Break-even sits inside the plot, end-anchored 4 px from its right edge and
+ * just under its dashed line, where the estimate never is by the last deals.
+ */
 .pj-mc-label.is-be {
+  left: auto;
+  right: 4px;
+  translate: 0 4px;
   color: var(--ink);
 }
 .pj-mc-xaxis {
@@ -1807,10 +1830,9 @@
     grid-column: 1 / -1;
   }
   .pj-mc-chart {
-    padding-right: 92px;
+    padding-right: 84px;
   }
   .pj-mc-label {
-    width: 84px;
     font-size: 12px;
   }
   .pj-mc-plot {
@@ -1819,16 +1841,14 @@
 }
 /* The mini version on the index */
 .pj-mc-mini .pj-mc-chart {
-  padding-right: 104px;
+  padding-right: 84px;
 }
 .pj-mc-mini .pj-mc-plot {
   height: 150px;
   margin-left: 30px;
 }
 .pj-mc-mini .pj-mc-label {
-  width: auto;
   font-size: 12px;
-  white-space: nowrap;
 }
 .pj-mc-mini .pj-mc-xaxis,
 .pj-mc-mini .pj-mc-xtitle {

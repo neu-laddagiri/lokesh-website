@@ -43,7 +43,11 @@ export type CaseEntry = {
   /** Role and period, as one sentence. */
   meta: string;
   summary: string;
-  stat: CaseStat;
+  /**
+   * The big number beside the entry: a sample size or the headline result,
+   * nothing else. Left out where the project has neither (the two apps).
+   */
+  stat?: CaseStat;
   /** Which small exhibit sits beside the entry on the index. */
   exhibit: string;
   links: readonly CaseLink[];
@@ -182,7 +186,6 @@ export const CASE_ENTRIES: readonly CaseEntry[] = [
     href: `/projects/${cardedge.id}`,
     meta: meta(cardedge),
     summary: cardedge.tagline ?? cardedge.premise,
-    stat: { value: 95, suffix: "%", unit: "confidence interval on each equity estimate" },
     exhibit: "cardedge",
     links: ownLinks(cardedge),
   },
@@ -194,19 +197,20 @@ export const CASE_ENTRIES: readonly CaseEntry[] = [
     href: `/projects/${igWrapped.id}`,
     meta: meta(igWrapped),
     summary: igWrapped.tagline ?? igWrapped.premise,
-    stat: { value: 0, unit: "uploads needed to try it, with the synthetic demo data" },
     exhibit: "ig-wrapped",
     links: ownLinks(igWrapped),
   },
   {
     id: nfl.id,
     kind: "analysis",
-    title: "Ten NFL seasons of salary allocation, merged into one dataset and modeled against team results",
+    // No model results are in this repo (they live in the team's GitHub), so
+    // the title says what was modeled, not what it found.
+    title: "Ten NFL seasons of salary cap spending by position group, modeled against team results",
     vt: `project-${nfl.id}`,
     href: `/projects/${nfl.id}`,
     meta: meta(nfl),
     summary: nfl.tagline ?? nfl.premise,
-    stat: { value: 10, unit: "seasons, 2013 to 2022" },
+    stat: { prefix: N_EQ, value: 10, unit: "seasons of salary cap and results data, 2013 to 2022" },
     exhibit: "nfl",
     links: ownLinks(nfl),
   },
