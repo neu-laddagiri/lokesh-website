@@ -20,6 +20,7 @@ import {
 } from "./index-data";
 import type { HoverTarget } from "./index-scene";
 import "./index-box.css";
+import { fig, sectionLabel } from "../order";
 
 const IndexScene = dynamic(() => import("./index-scene"), { ssr: false });
 
@@ -293,6 +294,7 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
     <section
       ref={section}
       className="ix"
+      data-section={sectionLabel("index")}
       data-scroll={scroll ? "true" : "false"}
       data-webgl={webgl === false ? "false" : undefined}
       aria-labelledby="ix-title"
@@ -445,7 +447,7 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
         {tipBody}
 
         <p className="dk-fig ix-fig" aria-hidden="true">
-          FIG. 04 / The index box, 5 x 3 in cards, to scale
+          {fig("index")} / The index box, 5 x 3 in cards, to scale
         </p>
       </div>
     </section>

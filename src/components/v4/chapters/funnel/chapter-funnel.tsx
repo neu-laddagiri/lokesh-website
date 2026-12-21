@@ -43,6 +43,7 @@ import {
   rowSlot,
 } from "./funnel-layout";
 import type { FunnelApi, FunnelLayout } from "./funnel-scene";
+import { fig, sectionLabel } from "../order";
 
 const FunnelScene = dynamic(() => import("./funnel-scene"), { ssr: false });
 
@@ -416,6 +417,7 @@ export function ChapterFunnel({ head = true }: { head?: boolean } = {}) {
     <section
       ref={section}
       className="fn"
+      data-section={sectionLabel("funnel")}
       data-headless={!head || undefined}
       aria-labelledby={head ? "fn-title" : undefined}
       aria-label={head ? undefined : "The screen, step by step"}
@@ -471,7 +473,7 @@ export function ChapterFunnel({ head = true }: { head?: boolean } = {}) {
           </div>
 
           <p className="dk-fig fn-fig" aria-hidden="true">
-            FIG. 02 / {SCHOOLS} counters, to scale / Positions illustrative
+            {fig("funnel")} / {SCHOOLS} counters, to scale / Positions illustrative
           </p>
 
           {scene && (

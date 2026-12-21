@@ -8,6 +8,7 @@ import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../desk/
 import { PROFILE_LINKS } from "@/lib/profile-links";
 import { CoopPlayButton } from "@/components/coop/coop-play-button";
 import { useWidthWave } from "../shell/width-wave";
+import { fig, sectionLabel } from "../chapters/order";
 
 const DeskScene = dynamic(() => import("../desk/desk-scene"), { ssr: false });
 
@@ -137,7 +138,7 @@ export function DeskHero() {
   let letterIndex = 0;
 
   return (
-    <section ref={stage} className="dk-stage" aria-labelledby="dk-name" data-section="00 / The desk">
+    <section ref={stage} className="dk-stage" aria-labelledby="dk-name" data-section={sectionLabel("hero")}>
       <div className="dk-mat" aria-hidden="true" />
       <div className="dk-copy">
         {/* The Verisk intro, kept as a button to play (his call, 2026-12-20). */}
@@ -218,7 +219,7 @@ export function DeskHero() {
       </div>
 
       <p className="dk-fig" aria-hidden="true">
-        FIG. 00 / The desk, to scale / Drag anything
+        {fig("hero")} / The desk, to scale / Drag anything
       </p>
 
       {webgl && fonts && idle && (

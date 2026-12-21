@@ -7,6 +7,7 @@ import { PROFILE_LINKS } from "@/lib/profile-links";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
 import type { MoveLayout } from "./move-scene";
 import "./move.css";
+import { fig, sectionLabel } from "../order";
 
 const MoveScene = dynamic(() => import("./move-scene"), { ssr: false });
 
@@ -84,10 +85,10 @@ export function ChapterMove() {
   };
 
   return (
-    <section ref={stage} className="mv" id="contact" data-section="07 / Your move" aria-labelledby="mv-title">
+    <section ref={stage} className="mv" id="contact" data-section={sectionLabel("move")} aria-labelledby="mv-title">
       <div className="mv-mat" aria-hidden="true" />
       <div className="mv-copy">
-        <p className="mv-kicker">FIG. 07 / Your move</p>
+        <p className="mv-kicker">{fig("move")} / Your move</p>
         <h2 id="mv-title" className="mv-title">
           Hiring for summer 2027?
         </h2>

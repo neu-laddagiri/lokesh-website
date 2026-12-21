@@ -6,6 +6,7 @@ import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../de
 import type { CallApi, CallLabels, CallLayout } from "./call-scene";
 import { AXIS, FACTS, PILES, STEPS, STEP_TARGETS, SUMMARY, signed, stepFor } from "./call-data";
 import "./call.css";
+import { fig, sectionLabel } from "../order";
 
 const CallScene = dynamic(() => import("./call-scene"), { ssr: false });
 
@@ -200,6 +201,7 @@ export function ChapterCall() {
     <section
       ref={section}
       className="cl"
+      data-section={sectionLabel("call")}
       aria-labelledby="cl-title"
       data-step={step}
       data-seen={seen}
@@ -363,7 +365,7 @@ export function ChapterCall() {
         </div>
 
         <p className="cl-fig" aria-hidden="true">
-          FIG. 01 / {FACTS.matches} matches, {FACTS.cardEvents} card events / Cards at real size, 8 x 11 cm
+          {fig("call")} / {FACTS.matches} matches, {FACTS.cardEvents} card events / Cards at real size, 8 x 11 cm
         </p>
       </div>
     </section>

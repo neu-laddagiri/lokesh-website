@@ -24,23 +24,27 @@ const NAV: readonly NavItem[] = [
 const noop = () => () => {};
 const clock = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
 
-/** Which [data-section] sits in the middle band of the viewport. */
-function useSectionLabel() {
-  const [label, setLabel] = useState<string | null>(null);
+/**
+ * Which [data-section] sits in the middle band of the viewport. The header
+ * outlives page changes, so the sections are found again on every route, and a
+ * label only counts on the route it was read on.
+ */
+function useSectionLabel(pathname: string) {
+  const [hit, setHit] = useState<{ path: string; label: string | null } | null>(null);
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-section]"));
     if (!sections.length) return;
     const io = new IntersectionObserver(
       (entries) => {
-        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (hit) setLabel(hit.target.getAttribute("data-section"));
+        const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (top) setHit({ path: pathname, label: top.target.getAttribute("data-section") });
       },
       { rootMargin: "-45% 0px -50% 0px" },
     );
     sections.forEach((s) => io.observe(s));
     return () => io.disconnect();
-  }, []);
-  return label;
+  }, [pathname]);
+  return hit && hit.path === pathname ? hit.label : null;
 }
 
 function useBostonTime() {
@@ -112,7 +116,7 @@ function LampSwitch() {
 
 export function V4Header() {
   const pathname = usePathname();
-  const section = useSectionLabel();
+  const section = useSectionLabel(pathname);
   const now = useBostonTime();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteLoaded, setPaletteLoaded] = useState(false);

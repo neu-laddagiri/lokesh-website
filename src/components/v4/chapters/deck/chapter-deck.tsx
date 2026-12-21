@@ -9,6 +9,7 @@ import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../de
 import { DECK, FILTERS, KIND_COUNT, capitalize, countOf, matches, numberWord, type FilterId } from "./deck-data";
 import { deckFootprint, readSpec, slotCenter, type DeckGeometry } from "./deck-layout";
 import type { DeckGate, DeckSceneApi } from "./deck-scene";
+import { fig, sectionLabel } from "../order";
 
 const DeckScene = dynamic(() => import("./deck-scene"), { ssr: false });
 
@@ -209,7 +210,7 @@ export function ChapterDeck({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) 
   const tipEntry = tip ? DECK[tip.i] : null;
 
   return (
-    <section ref={section} className="dck" data-lead={heading === "h1" || undefined} aria-labelledby="dck-title">
+    <section ref={section} className="dck" data-section={sectionLabel("deck")} data-lead={heading === "h1" || undefined} aria-labelledby="dck-title">
       <div className="dk-mat" aria-hidden="true" />
       <div className="dck-stage">
         <div className="dck-copy">
@@ -313,7 +314,7 @@ export function ChapterDeck({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) 
             )}
           </div>
           <p className="dck-fig" aria-hidden="true">
-            FIG. 03 / The project deck, to scale /{" "}
+            {fig("deck")} / The project deck, to scale /{" "}
             <span className="dck-fig__hover">Hover to lift, click to open</span>
             <span className="dck-fig__touch">Tap a card to open it</span>
           </p>
