@@ -25,6 +25,8 @@ import {
 } from "./badge-data";
 import { STEP_AT, captionFor } from "./badge-motion";
 import "./badge.css";
+import { useCoop } from "@/components/coop/coop-provider";
+import { fig, sectionLabel } from "../order";
 
 const BadgeScene = dynamic(() => import("./badge-scene"), { ssr: false });
 
@@ -115,6 +117,7 @@ function RoleDetail({ role, id }: { role: Role; id?: string }) {
 }
 
 export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
+  const { playIntro } = useCoop();
   const section = useRef<HTMLElement>(null);
   const pin = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -236,7 +239,7 @@ export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
 
   const watch = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (onWatch) onWatch(e.currentTarget);
-    else window.location.assign("/?intro=1");
+    else playIntro(e.currentTarget);
   };
 
   const offer = STEPS.find((s) => s.short.startsWith("Offer")) ?? STEPS[STEPS.length - 2];
@@ -246,7 +249,7 @@ export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
       ref={section}
       className="bdg"
       id="work"
-      data-section="05 / The badge"
+      data-section={sectionLabel("badge")}
       data-motion={reduced ? "reduced" : "scroll"}
       data-gl={webgl === false ? "off" : "on"}
       data-step={step}
@@ -280,7 +283,7 @@ export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
         <div ref={stage} className="bdg-stage">
           <div className="bdg-copy">
             <p className="bdg-kicker">
-              <span className="bdg-dot" aria-hidden="true" /> FIG. 05 / The co-op search, fall {FIRST_YEAR}
+              <span className="bdg-dot" aria-hidden="true" /> {fig("badge")} / The co-op search, fall {FIRST_YEAR}
             </p>
             <h2 id="bdg-title" className="bdg-title">
               <span className="bdg-title__n">{TOTAL}</span>{" "}
@@ -395,7 +398,7 @@ export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
         {/* Part 2: the one yes. */}
         <div ref={yes} className="bdg-yes">
           <div className="bdg-yes__copy">
-            <p className="bdg-kicker">FIG. 05B / The one yes</p>
+            <p className="bdg-kicker">{fig("badge")}B / The one yes</p>
             <h3 id="bdg-yes-title" ref={yesTitle} tabIndex={-1} className="bdg-h">
               {COOP_LINE.company} said yes {DAYS_TO_OFFER} days after I applied
             </h3>
@@ -458,7 +461,7 @@ export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
         {/* Part 3: work, along a steel rule. */}
         <div ref={work} className="bdg-work">
           <div className="bdg-work__copy">
-            <p className="bdg-kicker">FIG. 05C / Work, in order</p>
+            <p className="bdg-kicker">{fig("badge")}C / Work, in order</p>
             <h3 id="bdg-work-title" ref={workTitle} tabIndex={-1} className="bdg-h">
               {NUMBER_WORDS[ROLES.length] ?? ROLES.length} roles since {FIRST_ROLE_YEAR}, the newest at{" "}
               {COOP_LINE.company}

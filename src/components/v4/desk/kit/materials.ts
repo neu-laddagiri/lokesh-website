@@ -60,11 +60,22 @@ export function printTexture(canvas: HTMLCanvasElement, renderer: THREE.WebGLRen
  * physical size (centimetres) on every object.
  */
 const detailCache = new Map<string, THREE.Texture>();
+const detailLoads = new Map<string, Promise<void>>();
+/** Clones made before their tile arrived, flagged for upload once it does. */
+const detailWaiting = new Map<string, THREE.Texture[]>();
 
 function detailBase(url: string) {
   let t = detailCache.get(url);
   if (!t) {
-    t = new THREE.TextureLoader().load(url, () => invalidateAllRoots());
+    let settle = () => {};
+    detailLoads.set(url, new Promise<void>((resolve) => (settle = resolve)));
+    const loaded = () => {
+      for (const c of detailWaiting.get(url) ?? []) c.needsUpdate = true;
+      detailWaiting.delete(url);
+      settle();
+      invalidateAllRoots();
+    };
+    t = new THREE.TextureLoader().load(url, loaded, undefined, () => settle());
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.colorSpace = THREE.NoColorSpace;
     detailCache.set(url, t);
@@ -74,10 +85,22 @@ function detailBase(url: string) {
 
 /** A repeat of a detail tile sized for an object w x d centimetres, `tileCm` per tile. */
 function detail(url: string, w: number, d: number, tileCm: number) {
-  const t = detailBase(url).clone();
+  const base = detailBase(url);
+  const t = base.clone();
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(w / tileCm, d / tileCm);
+  if (!base.image) {
+    // clone() marks the copy for upload, and with no image yet three warns
+    // ("no image data found"). It waits at version 0 until the tile loads.
+    t.version = 0;
+    detailWaiting.set(url, [...(detailWaiting.get(url) ?? []), t]);
+  }
   return t;
+}
+
+/** Resolves once every detail tile asked for so far has loaded (or failed). */
+export function detailTexturesReady(): Promise<void> {
+  return Promise.all(detailLoads.values()).then(() => undefined);
 }
 
 /** Paper fibres as a normal map for a w x d cm sheet. */

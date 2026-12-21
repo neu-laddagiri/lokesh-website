@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { Canvas, invalidate as invalidateAll, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 import { DeskSoftShadows } from "./soft-shadows";
+import { detailTexturesReady } from "./materials";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 
 export { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "./hooks";
@@ -93,7 +94,9 @@ export function useCompiled() {
         shown.push(o);
       }
     });
-    const pending = gl.compileAsync(scene, camera);
+    // Shaders compile off the main thread; the paper and plastic detail tiles load alongside,
+    // so nothing is shown with a normal map that has not arrived.
+    const pending = Promise.all([gl.compileAsync(scene, camera), detailTexturesReady()]);
     for (const o of shown) o.visible = false;
     let live = true;
     const done = () => {

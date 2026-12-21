@@ -11,6 +11,7 @@ import type { CourtApi, FieldLayout, TripState } from "./field-scene";
 import type { KitText, CourtText } from "./field-objects";
 import type { MapText } from "./field-paint";
 import "./field.css";
+import { fig, sectionLabel } from "../order";
 
 const FieldScene = dynamic(() => import("./field-scene"), { ssr: false });
 
@@ -435,7 +436,7 @@ export function ChapterField() {
       className="fd"
       id="off-the-field"
       data-mode={mode}
-      data-section="06 / Off the field"
+      data-section={sectionLabel("field")}
       aria-labelledby="fd-title"
     >
       <div ref={pin} className="fd-pin" style={{ "--fd-screens": TOTAL } as CSSProperties}>
@@ -475,7 +476,7 @@ export function ChapterField() {
             >
               <div className="fd-mat" aria-hidden="true" />
               <div className="fd-copy">
-                <p className="fd-kicker">FIG. 06A / The referee&apos;s kit</p>
+                <p className="fd-kicker">{fig("field")}A / The referee&apos;s kit</p>
                 <Kinetic id="fd-kit-title" className="fd-title" text="Six years as a referee" />
                 <p className="fd-lede">
                   I {lowerFirst(D.referee.points[0])} I {lowerFirst(D.referee.points[1])}
@@ -539,7 +540,7 @@ export function ChapterField() {
                 </span>
               </div>
               <p className="fd-fig" aria-hidden="true">
-                FIG. 06A / The kit, to scale.{noGL ? null : " Tap the card or the whistle."}
+                {fig("field")}A / The kit, to scale.{noGL ? null : " Tap the card or the whistle."}
               </p>
               {ready && live[0] && (
                 <div className="fd-canvas" aria-hidden="true">
@@ -571,7 +572,7 @@ export function ChapterField() {
             >
               <div className="fd-mat" aria-hidden="true" />
               <div className="fd-copy">
-                <p className="fd-kicker">FIG. 06B / The court</p>
+                <p className="fd-kicker">{fig("field")}B / The court</p>
                 <p className="fd-eyebrow">Tennis</p>
                 <Kinetic id="fd-court-title" className="fd-title" text={D.TENNIS} />
                 {!noGL && (
@@ -600,7 +601,7 @@ export function ChapterField() {
                 ))}
               </div>
               <p className="fd-fig" aria-hidden="true">
-                FIG. 06B / The court, to scale.
+                {fig("field")}B / The court, to scale.
                 {noGL ? null : " Drag the ball and let go. The play on the clipboard is illustrative."}
               </p>
               {ready && live[1] && (
@@ -643,7 +644,7 @@ export function ChapterField() {
             >
               <div className="fd-mat" aria-hidden="true" />
               <div className="fd-copy">
-                <p className="fd-kicker">FIG. 06C / Greece 2026</p>
+                <p className="fd-kicker">{fig("field")}C / Greece 2026</p>
                 <Kinetic
                   id="fd-trip-title"
                   className="fd-title"
@@ -710,7 +711,7 @@ export function ChapterField() {
                 ))}
               </div>
               <p className="fd-fig" aria-hidden="true">
-                FIG. 06C / The trip. Not to scale: the Atlantic is shortened and the Aegean enlarged.
+                {fig("field")}C / The trip. Not to scale: the Atlantic is shortened and the Aegean enlarged.
               </p>
               {ready && live[2] && (
                 <div className="fd-canvas" aria-hidden="true">
