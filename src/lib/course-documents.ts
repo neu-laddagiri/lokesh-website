@@ -4,9 +4,8 @@ import { documentsPublished } from "@/lib/site-facts";
  * Every published document, by course code (the Northeastern code the archive
  * shows, so MG 4057 is under MGMT 3530).
  *
- * The counts are the audited ones from the remodel data inventory
- * (handoff/remodel/research/motion/data-inventory.md, section 9, "Documents
- * per course"). The rule behind them: the 46 files in public/documents, minus
+ * The counts were audited file by file against public/documents. The rule
+ * behind them: the 46 files in public/documents, minus
  * 13 syllabi, 2 assignment prompts, the instructor's Calyx case, and the
  * resume, leaves 29, which is `documentsPublished` in site-facts.ts.
  *
