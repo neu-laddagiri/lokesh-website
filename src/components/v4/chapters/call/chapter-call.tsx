@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL, writeStyle } from "../../desk/kit/hooks";
 import type { CallApi, CallLabels, CallLayout } from "./call-scene";
 import { AXIS, FACTS, PILES, STEPS, STEP_TARGETS, SUMMARY, signed, stepFor } from "./call-data";
 import "./call.css";
@@ -123,7 +123,7 @@ export function ChapterCall() {
       const vh = innerHeight;
       const total = Math.max(1, r.height - vh);
       const p = Math.min(1, Math.max(0, -r.top / total));
-      el.style.setProperty("--cl-p", p.toFixed(4));
+      writeStyle(el, "--cl-p", p.toFixed(4), "0.0000");
       setStep(stepFor(p));
       if (r.top < vh * 0.6 && r.bottom > vh * 0.4) setSeen(true);
       if (r.top < vh * 0.4 && r.bottom > vh * 0.5) setArmed(true);

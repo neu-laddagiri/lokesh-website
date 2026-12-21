@@ -6,7 +6,7 @@ import { ContactShadows } from "@react-three/drei";
 import { BakedEnvironment } from "./baked-env";
 import { DeskSoftShadows } from "./soft-shadows";
 import { detailTexturesReady } from "./materials";
-import { markWebGLFailed, useNarrow } from "./hooks";
+import { markWebGLFailed, useNarrow, yieldToMain } from "./hooks";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 
 export { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "./hooks";
@@ -79,6 +79,28 @@ export function cssToDesk(px: number, py: number, width: number, height: number,
 }
 
 /**
+ * Sends every texture the scene's materials use (that has its image) to the GPU, one per task.
+ * The first frame would otherwise upload them all inside a single task: on a phone, the hero's
+ * prints alone made that frame several hundred milliseconds long.
+ */
+async function uploadTextures(gl: THREE.WebGLRenderer, scene: THREE.Scene) {
+  const textures = new Set<THREE.Texture>();
+  scene.traverse((o) => {
+    const mat = (o as THREE.Mesh).material;
+    if (!mat) return;
+    for (const m of Array.isArray(mat) ? mat : [mat]) {
+      for (const v of Object.values(m)) if ((v as THREE.Texture | null)?.isTexture) textures.add(v as THREE.Texture);
+    }
+  });
+  for (const t of textures) {
+    // Detail tiles still loading have no image yet; they upload when they arrive.
+    if (!t.image || t.version === 0) continue;
+    await yieldToMain();
+    gl.initTexture(t);
+  }
+}
+
+/**
  * Compile every material in the scene off the main thread (KHR_parallel_shader_compile)
  * before the scene first shows. Hidden objects are briefly made visible so their
  * materials are included; three gathers them synchronously, so no frame sees them.
@@ -97,8 +119,9 @@ export function useCompiled() {
       }
     });
     // Shaders compile off the main thread; the paper and plastic detail tiles load alongside,
-    // so nothing is shown with a normal map that has not arrived.
-    const pending = Promise.all([gl.compileAsync(scene, camera), detailTexturesReady()]);
+    // so nothing is shown with a normal map that has not arrived. The printed textures go up to
+    // the GPU one per task meanwhile, instead of all at once inside the first frame.
+    const pending = Promise.all([gl.compileAsync(scene, camera), detailTexturesReady(), uploadTextures(gl, scene)]);
     for (const o of shown) o.visible = false;
     let live = true;
     const done = () => {
@@ -288,10 +311,16 @@ export function DeskLights({
  * each chapter scrolled in. A positive priority hands rendering to this
  * callback; the scenes' own frame callbacks still run first, every frame.
  */
-function CompileGate() {
+function CompileGate({ onFirstFrame }: { onFirstFrame?: () => void }) {
   const ready = useCompiled();
+  const first = useRef(true);
   useFrame(({ gl, scene, camera }) => {
-    if (ready.current) gl.render(scene, camera);
+    if (!ready.current) return;
+    gl.render(scene, camera);
+    if (first.current) {
+      first.current = false;
+      onFirstFrame?.();
+    }
   }, 1);
   return null;
 }
@@ -305,10 +334,13 @@ export function DeskCanvas({
   stage,
   children,
   className = "desk-canvas",
+  onFirstFrame,
 }: {
   stage: RefObject<HTMLElement | null>;
   children: ReactNode;
   className?: string;
+  /** Called once, right after the first frame that shows the scene (a still can give way then). */
+  onFirstFrame?: () => void;
 }) {
   return (
     <Canvas
@@ -348,7 +380,7 @@ export function DeskCanvas({
     >
       <DeskSoftShadows />
       {children}
-      <CompileGate />
+      <CompileGate onFirstFrame={onFirstFrame} />
     </Canvas>
   );
 }

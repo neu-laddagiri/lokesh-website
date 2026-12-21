@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, type MutableRefObject, type ReactNode, type RefObject } from "react";
+import { Suspense, use, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode, type RefObject } from "react";
 import { DESK_OBJECTS, type DeskObjectId } from "./objects-data";
 import { drop, isTidy, makeBody, mess, step, tidy, type Body, type Bounds } from "./sim";
 import * as P from "./paint";
@@ -11,6 +11,7 @@ import { DECK } from "../chapters/deck/deck-data";
 import { dividerShape, rectSlab, roundedRect, slab } from "./kit/geometry";
 import { DESK_COLORS, coatedCard, matte, metal, paper, plastic, printTexture, withFibres, withGrain } from "./kit/materials";
 import { DeskCanvas, DeskLights, cssToDesk, useCompiled, usePointer, useScrollProgress, useTopDownCamera } from "./kit/stage";
+import { useNarrow, yieldToMain } from "./kit/hooks";
 
 export type Slot = { cx: number; cy: number; w: number; h: number };
 export type DeskLayout = {
@@ -37,6 +38,8 @@ export type DeskSceneProps = {
   onHover(id: DeskObjectId | null, x: number, y: number): void;
   onOpen(id: DeskObjectId): void;
   onTidyChange(tidy: boolean): void;
+  /** The first frame of the live desk has been drawn. */
+  onReady?(): void;
 };
 
 const TERMS = [
@@ -61,14 +64,68 @@ const PROJECT_CARDS = HERO_DECK_IDS.map((id) => {
 
 /* ---------- assets ---------- */
 
-function useDeskAssets(fonts: P.DeskFonts) {
+/**
+ * The prints and shapes, made one at a time with a turn for the browser after each. Built in one
+ * go they were a single task of about a second on a phone (at 4x CPU), long enough to delay taps
+ * and scrolling; as steps, none is long. Phones print at half density (see make() in paint.ts).
+ */
+async function prepareDesk(fonts: P.DeskFonts, k: number) {
+  const step = async <T,>(make: () => T) => {
+    await yieldToMain();
+    return make();
+  };
+  const prints = {
+    pass: await step(() => P.paintPass(fonts, k)),
+    phone: await step(() => P.paintPhone(fonts, k)),
+    index: await step(() => P.paintIndexCard(fonts, TERMS, 19, 29, k)),
+    cards: [] as HTMLCanvasElement[],
+    badge: await step(() => P.paintBadge(fonts, k)),
+    ruler: await step(() => P.paintRuler(fonts, k)),
+  };
+  for (const c of PROJECT_CARDS) prints.cards.push(await step(() => P.paintProjectCard(fonts, c, k)));
+
+  const along = (geo: THREE.BufferGeometry, z: number) => {
+    geo.rotateZ(z);
+    return geo;
+  };
+  const g = {
+    pass: await step(() => rectSlab(21, 8.2, 0.04, 0.35)),
+    phoneBody: await step(() => rectSlab(7.15, 14.7, 0.78, 1.05, 0.24)),
+    phoneScreen: await step(() => rectSlab(6.6, 14.1, 0.004, 0.86)),
+    refCard: await step(() => rectSlab(8, 11, 0.07, 0.5, 0.02)),
+    card: await step(() => rectSlab(12.7, 7.6, 0.022, 0.35)),
+    dividers: await step(() => TERMS.map((_, i) => slab(dividerShape(12.7, 7.6, 0.35, -4.6 + i * 2.3, 2.1, 0.75), 12.7, 7.6, 0.03))),
+    projCard: await step(() => rectSlab(6.3, 8.8, 0.04, 0.35, 0.008)),
+    badge: await step(() => rectSlab(5.4, 8.6, 0.08, 0.35, 0.02)),
+    clip: new THREE.BoxGeometry(1.7, 0.28, 0.9),
+    // Six sides with a flat face down, the way a pencil rests.
+    pencilBody: along(new THREE.CylinderGeometry(0.36, 0.36, 13.4, 6, 1), Math.PI / 2),
+    ferrule: along(new THREE.CylinderGeometry(0.375, 0.375, 1.0, 32, 4), Math.PI / 2),
+    eraser: along(new THREE.CapsuleGeometry(0.34, 0.5, 6, 24), Math.PI / 2),
+    cone: along(new THREE.ConeGeometry(0.36, 1.9, 6, 1), -Math.PI / 2),
+    tip: along(new THREE.ConeGeometry(0.12, 0.48, 16, 1), -Math.PI / 2),
+    ruler: await step(() => {
+      const shape = roundedRect(30, 2.6, 0.18);
+      const hole = new THREE.Path();
+      hole.absarc(-14.25, 0, 0.32, 0, Math.PI * 2, true);
+      shape.holes.push(hole);
+      return slab(shape, 30, 2.6, 0.08, 0);
+    }),
+  };
+  return { prints, g };
+}
+
+type Prepared = Awaited<ReturnType<typeof prepareDesk>>;
+
+function useDeskAssets(prepared: Promise<Prepared>) {
   const gl = useThree((s) => s.gl);
+  const { prints, g } = use(prepared);
   return useMemo(() => {
     const tex = (c: HTMLCanvasElement, srgb = true) => printTexture(c, gl, srgb);
-    const phone = tex(P.paintPhone(fonts));
+    const phone = tex(prints.phone);
 
     const m = {
-      passFace: withFibres(paper(tex(P.paintPass(fonts))), 21, 8.2),
+      passFace: withFibres(paper(tex(prints.pass)), 21, 8.2),
       paperEdge: withFibres(paper(), 12, 12),
       phoneGlass: new THREE.MeshPhysicalMaterial({
         color: "#07070a",
@@ -89,13 +146,13 @@ function useDeskAssets(fonts: P.DeskFonts) {
       }),
       yellow: withGrain(plastic(DESK_COLORS.yellow), 8, 11),
       red: withGrain(plastic(DESK_COLORS.red), 8, 11),
-      indexFace: withFibres(paper(tex(P.paintIndexCard(fonts, TERMS, 19, 29))), 12.7, 7.6),
+      indexFace: withFibres(paper(tex(prints.index)), 12.7, 7.6),
       indexCard: withFibres(paper(), 12.7, 7.6),
       tabs: DESK_COLORS.tabs.map((c) => matte(c)),
-      cardFaces: PROJECT_CARDS.map((c) => coatedCard(tex(P.paintProjectCard(fonts, c)))),
+      cardFaces: prints.cards.map((c) => coatedCard(tex(c))),
       cardEdge: matte("#efece4", 0.7),
       badgeFace: new THREE.MeshPhysicalMaterial({
-        map: tex(P.paintBadge(fonts)),
+        map: tex(prints.badge),
         roughness: 0.38,
         clearcoat: 0.6,
         clearcoatRoughness: 0.15,
@@ -112,40 +169,12 @@ function useDeskAssets(fonts: P.DeskFonts) {
       graphite: new THREE.MeshStandardMaterial({ color: "#2a2a2c", roughness: 0.4, metalness: 0.35 }),
       ferrule: metal("#c9c2b2"),
       eraser: matte("#e78c93", 0.9),
-      steelFace: new THREE.MeshPhysicalMaterial({ map: tex(P.paintRuler(fonts)), metalness: 0.5, roughness: 0.4 }),
+      steelFace: new THREE.MeshPhysicalMaterial({ map: tex(prints.ruler), metalness: 0.5, roughness: 0.4 }),
       steelEdge: metal("#b3b8bd", 0.3),
     };
 
-    const along = (geo: THREE.BufferGeometry, z: number) => {
-      geo.rotateZ(z);
-      return geo;
-    };
-    const g = {
-      pass: rectSlab(21, 8.2, 0.04, 0.35),
-      phoneBody: rectSlab(7.15, 14.7, 0.78, 1.05, 0.24),
-      phoneScreen: rectSlab(6.6, 14.1, 0.004, 0.86),
-      refCard: rectSlab(8, 11, 0.07, 0.5, 0.02),
-      card: rectSlab(12.7, 7.6, 0.022, 0.35),
-      dividers: TERMS.map((_, i) => slab(dividerShape(12.7, 7.6, 0.35, -4.6 + i * 2.3, 2.1, 0.75), 12.7, 7.6, 0.03)),
-      projCard: rectSlab(6.3, 8.8, 0.04, 0.35, 0.008),
-      badge: rectSlab(5.4, 8.6, 0.08, 0.35, 0.02),
-      clip: new THREE.BoxGeometry(1.7, 0.28, 0.9),
-      // Six sides with a flat face down, the way a pencil rests.
-      pencilBody: along(new THREE.CylinderGeometry(0.36, 0.36, 13.4, 6, 1), Math.PI / 2),
-      ferrule: along(new THREE.CylinderGeometry(0.375, 0.375, 1.0, 32, 4), Math.PI / 2),
-      eraser: along(new THREE.CapsuleGeometry(0.34, 0.5, 6, 24), Math.PI / 2),
-      cone: along(new THREE.ConeGeometry(0.36, 1.9, 6, 1), -Math.PI / 2),
-      tip: along(new THREE.ConeGeometry(0.12, 0.48, 16, 1), -Math.PI / 2),
-      ruler: (() => {
-        const shape = roundedRect(30, 2.6, 0.18);
-        const hole = new THREE.Path();
-        hole.absarc(-14.25, 0, 0.32, 0, Math.PI * 2, true);
-        shape.holes.push(hole);
-        return slab(shape, 30, 2.6, 0.08, 0);
-      })(),
-    };
     return { m, g };
-  }, [gl, fonts]);
+  }, [gl, prints, g]);
 }
 
 /* ---------- objects ---------- */
@@ -374,9 +403,9 @@ function beginDrag(ctx: DragCtx, id: DeskObjectId, e: { clientX: number; clientY
 
 const DROP_ORDER: DeskObjectId[] = ["ruler", "pass", "index", "deck", "badge", "cards", "phone", "whistle", "pencil", "ball"];
 
-function World(props: DeskSceneProps) {
-  const { stage, readLayout, fonts, dark, intro, apiRef, onHover, onOpen, onTidyChange } = props;
-  const assets = useDeskAssets(fonts);
+function World(props: DeskSceneProps & { prepared: Promise<Prepared> }) {
+  const { stage, readLayout, dark, intro, apiRef, onHover, onOpen, onTidyChange, prepared } = props;
+  const assets = useDeskAssets(prepared);
   const { camera, size, invalidate } = useThree();
   const pointer = usePointer(stage);
   // 0.5 while the hero fills the screen, 1 once it has scrolled away.
@@ -583,9 +612,12 @@ function World(props: DeskSceneProps) {
 }
 
 export default function DeskScene(props: DeskSceneProps) {
+  const narrow = useNarrow();
+  // Starts at once, in steps, while the canvas and its WebGL context are being set up.
+  const [prepared] = useState(() => prepareDesk(props.fonts, narrow ? 0.5 : 1));
   return (
-    <DeskCanvas stage={props.stage}>
-      <World {...props} />
+    <DeskCanvas stage={props.stage} onFirstFrame={props.onReady}>
+      <World {...props} prepared={prepared} />
     </DeskCanvas>
   );
 }

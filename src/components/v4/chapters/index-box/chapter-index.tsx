@@ -141,11 +141,12 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
     wake.current?.();
   }, [filter, focus]);
 
-  // The free area the box is framed into, read from the layout.
+  // The free area the box is framed into, read from the layout. Only the 3D scene and the tips
+  // use it, so it waits until the box is near the screen (see the observer below).
   useEffect(() => {
     const st = stage.current;
     const sl = slot.current;
-    if (!st || !sl) return;
+    if (!st || !sl || !near) return;
     let raf = 0;
     const measure = () => {
       raf = 0;
@@ -168,7 +169,7 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
       ro.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [near]);
 
   // Mount the 3D only near the viewport; browsers cap live WebGL contexts.
   useEffect(() => {

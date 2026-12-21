@@ -22,6 +22,32 @@ export function useReducedMotion() {
   );
 }
 
+/**
+ * Gives the browser a turn (input, paint) before the caller goes on: scheduler.yield where the
+ * browser has it, so the work resumes ahead of other queued tasks, else a zero-delay timeout.
+ */
+export function yieldToMain(): Promise<void> {
+  const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  return s?.yield ? s.yield() : new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+const written = new WeakMap<HTMLElement, Map<string, string>>();
+
+/**
+ * Sets one style property, only when its value changes. Until the first write the element is taken
+ * to show `initial` (the stylesheet's default), so a scroll handler for a section far down the
+ * page writes nothing while it is out of reach. That matters on load: every chapter reads the
+ * layout in the same frame, and a write between two reads makes the second one lay out the whole
+ * page again.
+ */
+export function writeStyle(el: HTMLElement, prop: string, value: string, initial?: string) {
+  let props = written.get(el);
+  if (!props) written.set(el, (props = new Map()));
+  if ((props.has(prop) ? props.get(prop) : initial) === value) return;
+  props.set(prop, value);
+  el.style.setProperty(prop, value);
+}
+
 const NARROW = "(max-width: 760px)";
 
 /** Phone layout (the same 760 px break as the desk CSS), live. */

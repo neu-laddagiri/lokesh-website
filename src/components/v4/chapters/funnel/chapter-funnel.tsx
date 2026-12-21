@@ -3,7 +3,7 @@
 import "./funnel.css";
 import dynamic from "next/dynamic";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL, writeStyle } from "../../desk/kit/hooks";
 import {
   CASE_STUDY,
   HEADLINE,
@@ -330,7 +330,7 @@ export function ChapterFunnel({ head = true }: { head?: boolean } = {}) {
       const r = tr.getBoundingClientRect();
       const span = Math.max(1, r.height - st.offsetHeight);
       const p = Math.min(1, Math.max(0, -r.top / span));
-      bar.current?.style.setProperty("--p", p.toFixed(4));
+      if (bar.current) writeStyle(bar.current, "--p", p.toFixed(4), "0.0000");
       if (r.top < innerHeight * 0.5) setPlay(true);
       const l = lock.current;
       if (l) {

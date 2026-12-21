@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useMounted } from "@/lib/use-mounted";
-import { useAfterIdle, useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { useAfterIdle, useDarkTheme, useDeskFonts, useReducedMotion, useWebGL, writeStyle } from "../../desk/kit/hooks";
 import { LEGS, pencilAt, progressAfterLeg } from "./field-geo";
 import * as D from "./field-data";
 import type { CourtApi, FieldLayout, TripState } from "./field-scene";
@@ -340,7 +340,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       const raw = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
       const { pos, draw } = plan.timeline(raw * plan.total);
       posRef.current = pos;
-      tr.style.transform = `translate3d(${((-pos * 100) / n).toFixed(4)}%, 0, 0)`;
+      writeStyle(tr, "transform", `translate3d(${((-pos * 100) / n).toFixed(4)}%, 0, 0)`, "translate3d(0.0000%, 0, 0)");
       if (trip.current.draw !== draw || !trip.current.scrolled) {
         trip.current.draw = draw;
         trip.current.scrolled = true;

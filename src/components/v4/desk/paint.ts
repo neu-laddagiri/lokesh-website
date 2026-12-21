@@ -15,13 +15,21 @@ export const YELLOW = "#ffcf00";
 export const RED = "#e0261f";
 export const PAPER = "#f3f0e8";
 
-function make(w: number, h: number) {
+/**
+ * A canvas for a print of w x h at 100 px per cm, stored at density k (1 = full). Painters draw in
+ * the full-density coordinates (the context is scaled), so k only changes how many pixels there
+ * are: a phone shows the hero desk at about 21 px per cm, so its prints are made at k = 0.5, a
+ * quarter of the pixels to paint and upload and still twice what the screen can show. `s` is the
+ * print's size in those coordinates; `c.width` is the stored size.
+ */
+function make(w: number, h: number, k = 1) {
   const c = document.createElement("canvas");
-  c.width = Math.round(w);
-  c.height = Math.round(h);
+  c.width = Math.max(1, Math.round(w * k));
+  c.height = Math.max(1, Math.round(h * k));
   const g = c.getContext("2d")!;
+  g.scale(c.width / w, c.height / h);
   g.textBaseline = "alphabetic";
-  return [c, g] as const;
+  return [c, g, { width: w, height: h }] as const;
 }
 
 /** Deterministic noise so textures look the same on every visit. */
@@ -67,14 +75,14 @@ function fit(g: CanvasRenderingContext2D, text: string, font: (px: number) => st
 }
 
 /** 21 x 8.2 cm boarding pass, 100 px per cm. */
-export function paintPass(f: DeskFonts) {
-  const [c, g] = make(2100, 820);
+export function paintPass(f: DeskFonts, k = 1) {
+  const [c, g, s] = make(2100, 820, k);
   g.fillStyle = PAPER;
-  g.fillRect(0, 0, c.width, c.height);
+  g.fillRect(0, 0, s.width, s.height);
 
   // Header band
   g.fillStyle = INK;
-  g.fillRect(0, 0, c.width, 150);
+  g.fillRect(0, 0, s.width, 150);
   g.fillStyle = YELLOW;
   g.fillRect(0, 0, 40, 150);
   g.fillStyle = PAPER;
@@ -131,7 +139,7 @@ export function paintPass(f: DeskFonts) {
 
   // Perforation
   g.fillStyle = "#cfcabe";
-  for (let y = 172; y < c.height - 8; y += 30) {
+  for (let y = 172; y < s.height - 8; y += 30) {
     g.beginPath();
     g.arc(1500, y, 7, 0, Math.PI * 2);
     g.fill();
@@ -149,20 +157,20 @@ export function paintPass(f: DeskFonts) {
 }
 
 /** 6.6 x 14.1 cm phone screen, IG Wrapped, 100 px per cm. */
-export function paintPhone(f: DeskFonts) {
-  const [c, g] = make(660, 1410);
-  const grd = g.createLinearGradient(0, 0, c.width * 0.5, c.height);
+export function paintPhone(f: DeskFonts, k = 1) {
+  const [c, g, s] = make(660, 1410, k);
+  const grd = g.createLinearGradient(0, 0, s.width * 0.5, s.height);
   grd.addColorStop(0, "#22113f");
   grd.addColorStop(0.5, "#3a0f45");
   grd.addColorStop(1, "#14091f");
   g.fillStyle = grd;
-  g.fillRect(0, 0, c.width, c.height);
+  g.fillRect(0, 0, s.width, s.height);
   const blob = (x: number, y: number, r: number, col: string) => {
     const rg = g.createRadialGradient(x, y, 0, x, y, r);
     rg.addColorStop(0, col);
     rg.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = rg;
-    g.fillRect(0, 0, c.width, c.height);
+    g.fillRect(0, 0, s.width, s.height);
   };
   blob(600, 300, 460, "rgba(255,80,130,0.65)");
   blob(40, 1180, 560, "rgba(120,70,255,0.55)");
@@ -171,10 +179,10 @@ export function paintPhone(f: DeskFonts) {
   g.fillStyle = "#fff";
   g.font = `600 34px ${f.mono}`;
   g.fillText("9:41", 56, 80);
-  g.fillRect(c.width - 118, 56, 62, 28);
+  g.fillRect(s.width - 118, 56, 62, 28);
   g.fillStyle = "#000";
   g.beginPath();
-  g.roundRect(c.width / 2 - 96, 28, 192, 58, 29);
+  g.roundRect(s.width / 2 - 96, 28, 192, 58, 29);
   g.fill();
 
   g.fillStyle = "#fff";
@@ -182,7 +190,7 @@ export function paintPhone(f: DeskFonts) {
   spaced(g, "IG WRAPPED", 56, 214, 7);
 
   const big = "1,028";
-  fit(g, big, (px) => `900 ${px}px ${f.display}`, 230, c.width - 100);
+  fit(g, big, (px) => `900 ${px}px ${f.display}`, 230, s.width - 100);
   g.fillText(big, 48, 470);
   g.font = `700 46px ${f.display}`;
   g.fillText("files in a real export", 56, 540);
@@ -190,10 +198,10 @@ export function paintPhone(f: DeskFonts) {
   const tile = (y: number, bigText: string, small: string) => {
     g.fillStyle = "rgba(255,255,255,0.12)";
     g.beginPath();
-    g.roundRect(44, y, c.width - 88, 236, 30);
+    g.roundRect(44, y, s.width - 88, 236, 30);
     g.fill();
     g.fillStyle = "#fff";
-    fit(g, bigText, (px) => `850 ${px}px ${f.display}`, 120, c.width - 150);
+    fit(g, bigText, (px) => `850 ${px}px ${f.display}`, 120, s.width - 150);
     g.fillText(bigText, 80, y + 128);
     g.fillStyle = "rgba(255,255,255,0.78)";
     g.font = `600 32px ${f.mono}`;
@@ -204,7 +212,7 @@ export function paintPhone(f: DeskFonts) {
 
   g.fillStyle = "rgba(255,255,255,0.9)";
   g.beginPath();
-  g.roundRect(c.width / 2 - 110, c.height - 44, 220, 11, 6);
+  g.roundRect(s.width / 2 - 110, s.height - 44, 220, 11, 6);
   g.fill();
   return c;
 }
@@ -282,22 +290,23 @@ export function paintIndexCard(
   terms: readonly { label: string; count: number }[],
   courses: number,
   docs: number,
+  k = 1,
 ) {
-  const [c, g] = make(1270, 760);
+  const [c, g, s] = make(1270, 760, k);
   g.fillStyle = "#fbf9f2";
-  g.fillRect(0, 0, c.width, c.height);
+  g.fillRect(0, 0, s.width, s.height);
   g.strokeStyle = "rgba(60,110,200,0.30)";
   g.lineWidth = 3;
-  for (let y = 236; y < c.height - 20; y += 86) {
+  for (let y = 236; y < s.height - 20; y += 86) {
     g.beginPath();
     g.moveTo(0, y);
-    g.lineTo(c.width, y);
+    g.lineTo(s.width, y);
     g.stroke();
   }
   g.strokeStyle = "rgba(220,50,50,0.5)";
   g.beginPath();
   g.moveTo(0, 150);
-  g.lineTo(c.width, 150);
+  g.lineTo(s.width, 150);
   g.stroke();
 
   g.fillStyle = INK;
@@ -331,14 +340,15 @@ export function paintIndexCard(
 export function paintProjectCard(
   f: DeskFonts,
   p: { kicker: string; title: string; value: string; unit: string },
+  k = 1,
 ) {
-  const [c, g] = make(630, 880);
+  const [c, g, s] = make(630, 880, k);
   g.fillStyle = INK;
-  g.fillRect(0, 0, c.width, c.height);
+  g.fillRect(0, 0, s.width, s.height);
   g.strokeStyle = YELLOW;
   g.lineWidth = 8;
   g.beginPath();
-  g.roundRect(28, 28, c.width - 56, c.height - 56, 20);
+  g.roundRect(28, 28, s.width - 56, s.height - 56, 20);
   g.stroke();
 
   g.fillStyle = YELLOW;
@@ -352,7 +362,7 @@ export function paintProjectCard(
   let y = 190;
   for (const wd of words) {
     const test = line ? line + " " + wd : wd;
-    if (g.measureText(test).width > c.width - 124) {
+    if (g.measureText(test).width > s.width - 124) {
       g.fillText(line, 60, y);
       line = wd;
       y += 70;
@@ -361,7 +371,7 @@ export function paintProjectCard(
   g.fillText(line, 60, y);
 
   g.fillStyle = YELLOW;
-  fit(g, p.value, (px) => `900 ${px}px ${f.display}`, 220, c.width - 120);
+  fit(g, p.value, (px) => `900 ${px}px ${f.display}`, 220, s.width - 120);
   g.fillText(p.value, 54, 690);
   g.fillStyle = "#f4f2ec";
   g.font = `600 32px ${f.mono}`;
@@ -370,20 +380,20 @@ export function paintProjectCard(
 }
 
 /** Co-op badge, 5.4 x 8.6 cm, 100 px per cm. */
-export function paintBadge(f: DeskFonts) {
-  const [c, g] = make(540, 860);
+export function paintBadge(f: DeskFonts, k = 1) {
+  const [c, g, s] = make(540, 860, k);
   g.fillStyle = "#fbfbf8";
-  g.fillRect(0, 0, c.width, c.height);
+  g.fillRect(0, 0, s.width, s.height);
   g.fillStyle = YELLOW;
-  g.fillRect(0, 0, c.width, 200);
+  g.fillRect(0, 0, s.width, 200);
   g.fillStyle = "#d9d5c9";
   g.beginPath();
-  g.roundRect(c.width / 2 - 80, 36, 160, 30, 15);
+  g.roundRect(s.width / 2 - 80, 36, 160, 30, 15);
   g.fill();
   g.fillStyle = INK;
   g.font = `700 52px ${f.mono}`;
   const cw = spacedWidth(g, "CO-OP", 10);
-  spaced(g, "CO-OP", (c.width - cw) / 2, 160, 10);
+  spaced(g, "CO-OP", (s.width - cw) / 2, 160, 10);
 
   g.fillStyle = INK;
   g.beginPath();
@@ -403,23 +413,25 @@ export function paintBadge(f: DeskFonts) {
   g.fillText("JAN TO JUN", 50, 690);
   g.fillText("2027", 50, 734);
   g.fillStyle = INK;
-  barcode(g, 50, 770, c.width - 100, 56, 23, 5);
+  barcode(g, 50, 770, s.width - 100, 56, 23, 5);
   return c;
 }
 
 /** Steel rule, 30 x 2.6 cm, 100 px per cm. */
-export function paintRuler(f: DeskFonts) {
-  const [c, g] = make(3000, 260);
-  const grd = g.createLinearGradient(0, 0, 0, c.height);
+export function paintRuler(f: DeskFonts, k = 1) {
+  const [c, g, s] = make(3000, 260, k);
+  const grd = g.createLinearGradient(0, 0, 0, s.height);
   grd.addColorStop(0, "#b9bdc2");
   grd.addColorStop(0.5, "#a7acb2");
   grd.addColorStop(1, "#bbc0c5");
   g.fillStyle = grd;
-  g.fillRect(0, 0, c.width, c.height);
+  g.fillRect(0, 0, s.width, s.height);
   const r = rng(31);
-  for (let i = 0; i < 1100; i++) {
+  // Brushed lines: fewer at lower density, so each stored row stacks about as many as at full size.
+  const lines = Math.round(1100 * k);
+  for (let i = 0; i < lines; i++) {
     g.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.06)";
-    g.fillRect(0, r() * c.height, c.width, 1.5);
+    g.fillRect(0, r() * s.height, s.width, 1.5);
   }
   g.fillStyle = "#111214";
   for (let mm = 0; mm <= 290; mm++) {

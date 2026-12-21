@@ -178,6 +178,31 @@
   max-width: none;
 }
 
+/* Phones show the still from the first paint, in the theme's colours, until the live desk has
+   drawn its first frame (DeskHero sets data-live), then cross-fade to it. */
+.dk-still--phone {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .dk-still--phone.dk-still--light {
+    display: block;
+  }
+  html.dark .dk-still--phone.dk-still--light {
+    display: none;
+  }
+  html.dark .dk-still--phone.dk-still--dark {
+    display: block;
+  }
+  .dk-stage[data-live] .dk-still--phone {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.35s ease,
+      visibility 0s linear 0.35s;
+  }
+}
+
 @media (max-width: 760px) {
   .dk-stage {
     min-height: 0;

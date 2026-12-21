@@ -67,16 +67,21 @@ If an effect does none of these, it doesn't ship.
 
 | Metric | Target |
 |---|---|
-| LCP | Equal to FCP: text, at first paint |
+| LCP | Equal to FCP on inner pages (text, at first paint); on a phone's home, the desk still |
 | CLS | Under 0.01 |
 | TBT (desktop) | Under 200 ms |
 | Frames | Zero while nothing moves (on-demand rendering) |
 
 - Never probe WebGL by creating a throwaway context; the first context costs about 300 ms of main thread. `useWebGL()` assumes support and `DeskCanvas` reports failure.
 - A scene that opens a page mounts after `useAfterIdle()`; other scenes mount when near the viewport and unmount when far.
+- **On phones the hero is a still until the first scroll, touch or key** (`useDeskWake` in `desk-hero.tsx`). The still (`public/v4/desk-still-phone-*.webp`, 800 px, with the 1288 px one for dense screens) is preloaded in the system's scheme and fades out on the live desk's first frame (`DeskCanvas onFirstFrame`); the live desk starts tidy so the two match. three.js is not fetched before that.
+- **Long builds run in steps.** The hero paints its prints and builds its shapes one per task (`prepareDesk`, `yieldToMain`), and every scene uploads its textures one per task before its first frame (`useCompiled`). On a phone at 4x CPU the hero was one task of about a second before.
+- **Prints at the density the screen needs.** Painters draw in 100 px per cm coordinates; `make(w, h, k)` stores them at density `k`. The hero uses 0.5 on phones (a quarter of the pixels, still twice what the screen shows); desktop and the case cards stay at 1.
+- **No style writes that change nothing.** Scroll handlers set their properties with `writeStyle`, which skips a value already in place (or the stylesheet default). On load every chapter reads the layout in the same frame, and a write between two reads lays the whole page out again.
 - Repeated objects with the same geometry and materials are one `InstancedMesh`.
 - Don't preload models at module scope unless every scene that imports the module draws them.
 - Phones skip the contact-shadow pass and use 1024 px shadow maps.
+- Lighthouse on this machine drifts by 10 to 20 points over a long session. Compare builds by alternating runs, not against numbers from earlier in the day.
 
 ## Accessibility
 
