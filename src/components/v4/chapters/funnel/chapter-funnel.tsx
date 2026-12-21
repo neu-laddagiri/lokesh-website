@@ -245,14 +245,16 @@ function FlatFigure({ state }: { state: number }) {
       aria-hidden="true"
       focusable="false"
     >
-      <rect
-        x={TRAY_CENTER[0] - DIMS.tray.w / 2}
-        y={TRAY_CENTER[1] - DIMS.tray.d / 2}
-        width={DIMS.tray.w}
-        height={DIMS.tray.d}
-        rx={0.9}
-        className="fn-flat-tray"
-      />
+      {state > 0 && (
+        <rect
+          x={TRAY_CENTER[0] - DIMS.tray.w / 2}
+          y={TRAY_CENTER[1] - DIMS.tray.d / 2}
+          width={DIMS.tray.w}
+          height={DIMS.tray.d}
+          rx={0.9}
+          className="fn-flat-tray"
+        />
+      )}
       {state > 0 && pile().map(([x, z], k) => <circle key={`p${k}`} cx={x} cy={z} r={r} className="fn-flat-tok" />)}
       <rect x={rx - DIMS.rule.length / 2} y={rz - DIMS.rule.width / 2} width={DIMS.rule.length} height={DIMS.rule.width} rx={0.3} className="fn-flat-rule" />
       {(state === 2 || state === 3) && (

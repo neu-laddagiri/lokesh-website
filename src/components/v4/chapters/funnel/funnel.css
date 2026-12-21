@@ -456,6 +456,8 @@
   .v4 .fn-text {
     order: 2;
     margin-top: 8px;
+    /* Four lines held open, so the desk below never moves when the caption changes. */
+    min-height: calc(4 * 1.42em);
     font-size: 14px;
     line-height: 1.42;
   }
