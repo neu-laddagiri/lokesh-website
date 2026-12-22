@@ -6,8 +6,12 @@ import { FKEYS, ROWS, SKILL_USE, usesSkill, type ScreenRow } from "./laptop-data
 
 export const SCREEN = { w: 1280, h: 800 } as const;
 const PAD_X = 64;
-const LIST_Y = 168;
-const ROW_H = 54;
+const LIST_Y = 150;
+const FOOTER = 64;
+/** Rows share the height between the heading and the footer: 54 px for ten projects, less for more. */
+const ROW_H = Math.min(54, Math.floor((SCREEN.h - LIST_Y - FOOTER) / ROWS.length));
+/** Type scales with the row (the sizes were set for 54 px rows). */
+const ROW_K = ROW_H / 54;
 
 export type ScreenState = {
   hover: number;
@@ -63,8 +67,8 @@ export function paintScreen(g: CanvasRenderingContext2D, fonts: DeskFonts, s: Sc
   // Heading.
   g.fillStyle = ink(s.dark);
   g.textBaseline = "alphabetic";
-  g.font = `900 64px ${fonts.display}`;
-  g.fillText("Projects", PAD_X, 108);
+  g.font = `900 60px ${fonts.display}`;
+  g.fillText("Projects", PAD_X, 100);
   g.font = `500 19px ${fonts.mono}`;
   g.fillStyle = muted(s.dark);
   const used = s.skill ? ROWS.filter((r) => usesSkill(r.entry.id, s.skill!)).length : ROWS.length;
@@ -72,10 +76,10 @@ export function paintScreen(g: CanvasRenderingContext2D, fonts: DeskFonts, s: Sc
   const nw = g.measureText(note).width;
   if (s.skill) {
     g.fillStyle = "#ffd21f";
-    g.fillRect(w - PAD_X - nw - 16, 80, nw + 32, 36);
+    g.fillRect(w - PAD_X - nw - 16, 74, nw + 32, 36);
     g.fillStyle = "#131313";
   }
-  g.fillText(note, w - PAD_X - nw, 104);
+  g.fillText(note, w - PAD_X - nw, 98);
 
   // Rows.
   ROWS.forEach((r: ScreenRow, i) => {
@@ -87,16 +91,17 @@ export function paintScreen(g: CanvasRenderingContext2D, fonts: DeskFonts, s: Sc
       g.fillRect(PAD_X - 16, y + 2, w - 2 * PAD_X + 32, ROW_H - 4);
     }
     const sel = i === s.selected;
+    const base = y + ROW_H * 0.66;
     g.fillStyle = sel ? "#131313" : muted(s.dark);
-    g.font = `500 15px ${fonts.mono}`;
-    g.fillText(fit(g, r.print.kicker, 300), PAD_X, y + 33);
+    g.font = `500 ${Math.max(11, Math.round(15 * ROW_K))}px ${fonts.mono}`;
+    g.fillText(fit(g, r.print.kicker, 300), PAD_X, base - 1);
     g.fillStyle = sel ? "#131313" : ink(s.dark);
-    g.font = `750 25px ${fonts.display}`;
-    g.fillText(fit(g, r.print.title, 640), PAD_X + 330, y + 36);
-    g.font = `850 25px ${fonts.display}`;
+    g.font = `750 ${Math.max(15, Math.round(25 * ROW_K))}px ${fonts.display}`;
+    g.fillText(fit(g, r.print.title, 640), PAD_X + 330, base);
+    g.font = `850 ${Math.max(15, Math.round(25 * ROW_K))}px ${fonts.display}`;
     const stat = r.print.value ? `${r.print.value}` : "";
     const sw = g.measureText(stat).width;
-    g.fillText(stat, w - PAD_X - sw, y + 36);
+    g.fillText(stat, w - PAD_X - sw, base);
     g.globalAlpha = 1;
     g.fillStyle = s.dark ? "rgba(255,255,255,0.07)" : "rgba(19,19,19,0.09)";
     g.fillRect(PAD_X - 16, y + ROW_H - 1, w - 2 * PAD_X + 32, 1);
@@ -105,7 +110,7 @@ export function paintScreen(g: CanvasRenderingContext2D, fonts: DeskFonts, s: Sc
   // Footer.
   g.font = `500 17px ${fonts.mono}`;
   g.fillStyle = muted(s.dark);
-  g.fillText("Click a project to open it. Arrow keys move, Enter opens.", PAD_X, h - 40);
+  g.fillText("Click a project to open it. Arrow keys move, Enter opens.", PAD_X, h - 26);
 }
 
 /* ---------------------------------------------------------------- the keycaps */

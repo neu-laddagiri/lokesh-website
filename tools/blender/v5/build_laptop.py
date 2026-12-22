@@ -56,6 +56,8 @@ def mats():
         "Feet": material("Feet", srgb("#cfcfcb"), roughness=0.8),
         "Port": material("Port", srgb("#1a1a1c"), roughness=0.5),
         "Power": material("Power", srgb("#dcdcd8"), metallic=0.5, roughness=0.3),
+        "PowerRing": material("PowerRing", srgb("#b9b9b6"), metallic=0.6, roughness=0.3),
+        "Plaque": material("Plaque", srgb("#cfcfcc"), metallic=0.7, roughness=0.22),
         "Board": material("Board", srgb("#1d2420"), roughness=0.55),
         "Silicon": material("Silicon", srgb("#3a3f46"), metallic=0.6, roughness=0.18),
         "Chip": material("Chip", srgb("#141416"), roughness=0.45),
@@ -150,10 +152,23 @@ def build():
     assign(tp, "Trackpad", M=M)
     objs.append(tp)
 
-    # Power button (round, top right above Delete).
-    pw = rounded_box("Power", 1.25, 1.25, 0.05, r_plan=0.62, r_top=0.02, segs=16, z0=DECK - 0.01, x=11.2, y=9.2)
+    # Power key (top right): a round fingerprint button inside a hexagon frame, as on the 2025 G14.
+    px, py = 11.0, 9.1
+    pw = rounded_box("Power", 1.05, 1.05, 0.05, r_plan=0.52, r_top=0.02, segs=16, z0=DECK - 0.01, x=px, y=py)
     assign(pw, "Power", M=M)
     objs.append(pw)
+    hb = bmesh.new()
+    outer, inner = 0.82, 0.68
+    ring_o = [hb.verts.new((px + outer * math.cos(math.pi / 6 + k * math.pi / 3), py + outer * math.sin(math.pi / 6 + k * math.pi / 3), DECK + 0.004)) for k in range(6)]
+    ring_i = [hb.verts.new((px + inner * math.cos(math.pi / 6 + k * math.pi / 3), py + inner * math.sin(math.pi / 6 + k * math.pi / 3), DECK + 0.004)) for k in range(6)]
+    for k in range(6):
+        hb.faces.new((ring_o[k], ring_o[(k + 1) % 6], ring_i[(k + 1) % 6], ring_i[k]))
+    me = bpy.data.meshes.new("PowerRing")
+    hb.to_mesh(me)
+    hb.free()
+    ring = link(bpy.data.objects.new("PowerRing", me))
+    assign(ring, "PowerRing", M=M)
+    objs.append(ring)
 
     # Ports: left (power, HDMI, USB-C, USB-A, audio) and right (microSD, USB-A, USB-C), as dark inserts.
     ports = bmesh.new()
@@ -234,7 +249,7 @@ def build():
         part(f"Ram{i}", 1.4, 1.2, 0.09, mx, my, top, "Chip")
     # Two fans at the back corners, with copper fin stacks behind them and heat pipes from the chips.
     for side, fx in (("L", -9.6), ("R", 10.0)):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=2.9, depth=0.5, location=(fx, 5.6, top + 0.25))
+        bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=2.9, depth=0.42, location=(fx, 5.6, top + 0.21))
         housing_f = bpy.context.active_object
         housing_f.name = f"Fan{side}"
         assign(housing_f, "Fan", M=M)
@@ -243,7 +258,7 @@ def build():
         hub_r = 0.9
         for k in range(17):
             ang = k / 17 * math.tau
-            bpy.ops.mesh.primitive_cube_add(size=1, location=(fx + math.cos(ang) * 1.85, 5.6 + math.sin(ang) * 1.85, top + 0.53))
+            bpy.ops.mesh.primitive_cube_add(size=1, location=(fx + math.cos(ang) * 1.85, 5.6 + math.sin(ang) * 1.85, top + 0.36))
             blade = bpy.context.active_object
             blade.scale = (1.85, 0.07, 0.05)
             blade.rotation_euler = (0, 0, ang + 0.55)
@@ -251,7 +266,8 @@ def build():
             blade.name = f"Blade{side}{k}"
             assign(blade, "Fan", M=M)
             inside.append(blade)
-        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=hub_r, depth=0.12, location=(fx, 5.6, top + 0.56))
+        # The hub's top stays under the deck (it showed between the keys when it reached 1.01 cm).
+        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=hub_r, depth=0.12, location=(fx, 5.6, top + 0.4))
         hub = bpy.context.active_object
         hub.name = f"Hub{side}"
         assign(hub, "Fan", M=M)
@@ -323,7 +339,7 @@ def build():
     feet = [o for o in objs if o.name.startswith("Foot")]
     group("BottomGroup", [cover] + feet)
     group("InsideGroup", inside + list(anchors.values()))
-    top_parts = [base, well, tp, pw, po] + [o for o in objs if o.name.startswith("Grille")] + keys
+    top_parts = [base, well, tp, pw, ring, po] + [o for o in objs if o.name.startswith("Grille")] + keys
     group("TopGroup", top_parts)
     objs += list(anchors.values())
 
@@ -392,16 +408,28 @@ def build():
     slash = link(bpy.data.objects.new("Slash", me))
     assign(slash, "Slash", M=M)
 
+    # The small plaque near the hinge on the right of the lid's outer face (as ASUS photographs it), left blank: no
+    # logo or words.
+    pq = bmesh.new()
+    qx, qy, qw, qd = 9.2, lid_y + lid_d / 2 - 1.85, 6.2, 1.05
+    pv = [pq.verts.new((qx + dx * qw / 2, qy + dy * qd / 2, top_z + 0.001)) for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    pq.faces.new(pv)
+    me = bpy.data.meshes.new("Plaque")
+    pq.to_mesh(me)
+    pq.free()
+    plaque = link(bpy.data.objects.new("Plaque", me))
+    assign(plaque, "Plaque", M=M)
+
     # Parent the lid's parts to an empty on the hinge axis.
     hinge = link(bpy.data.objects.new("LidHinge", None))
     hinge.location = (0, HINGE_Y, DECK + LIFT)
     # The hinge's world matrix must be current before parenting, or the lid jumps by the hinge's offset.
     bpy.context.view_layer.update()
-    for part in (lid, bezel, screen, housing, slash):
+    for part in (lid, bezel, screen, housing, slash, plaque):
         mw = part.matrix_world.copy()
         part.parent = hinge
         part.matrix_world = mw
-    objs += [hinge, lid, bezel, screen, housing, slash]
+    objs += [hinge, lid, bezel, screen, housing, slash, plaque]
     return objs, M
 
 
