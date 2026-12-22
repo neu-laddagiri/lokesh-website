@@ -144,7 +144,7 @@ export const honr1102 = {
   reflection: {
     heading: "Seeing global issues through multiple perspectives",
     paragraphs: [
-      "Creating the StoryMap changed how I understand youth mental health and digital access. What began as a broad interest became concrete once I chose meaningful locations (Weymouth, Milford, Boston, and Northeastern) and mapped the organizations operating in each place. Connecting personal memories from my hometowns with community-level barriers made the issue feel less abstract and far more urgent.",
+      "Creating the StoryMap changed how I understand youth mental health and digital access. What began as a broad interest became concrete once I chose places that mattered to me (Weymouth, Milford, Boston, and Northeastern) and mapped the organizations operating in each place. Connecting personal memories from my hometowns with community-level barriers made the issue feel less abstract and far more urgent.",
       "The project also clarified where I hope to contribute next, whether through research at the Digital Wellness Lab, data roles at organizations like JED or Crisis Text Line, or co-ops in ed-tech. It left real questions I still carry: how schools evaluate digital mental-health tools, how youth data privacy is protected, and how to ensure access reaches students who need it most. Those questions, and the interdisciplinary habits Honors Discovery built, are shaping my long-term path in data science and business administration.",
     ],
   },

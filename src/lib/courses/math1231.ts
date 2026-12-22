@@ -86,7 +86,7 @@ export const math1231 = {
       { body: "Recommended a final selling price of $20" },
     ],
     result:
-      "Using demand, revenue, cost, and profit functions derived from survey data, the profit-maximizing price was calculated at $20.39, while the revenue-maximizing price was $17.65. After balancing profitability and practical consumer pricing considerations, a final recommended selling price of $20 was selected.",
+      "Using demand, revenue, cost, and profit functions derived from survey data, the profit-maximizing price was calculated at $20.39, while the revenue-maximizing price was $17.65. After balancing profitability against consumer pricing considerations, a final recommended selling price of $20 was selected.",
     links: [{ label: "View the presentation", deliverable: "tshirt-campaign" }],
   },
 

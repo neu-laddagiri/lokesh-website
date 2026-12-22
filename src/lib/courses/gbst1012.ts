@@ -134,7 +134,7 @@ export const gbst1012 = {
     heading: "Seeing global issues through multiple perspectives.",
     paragraphs: [
       "GBST 1012 changed how I approach complex problems. Rather than relying on a single disciplinary lens, I learned to combine history and economics, culture and ethics, to understand global issues from multiple angles. Working in an interdisciplinary team on the Seoul and New York tourism project required analyzing stakeholder perspectives with care. Residents, businesses, policymakers, and visitors each hold legitimate but competing interests.",
-      "The course strengthened my research and presentation skills while giving me practical frameworks (Hofstede, Hall, intercultural praxis) I still use when communicating across difference. That combination of analytical rigor and cultural awareness is preparing me for future work in business and data science, where understanding people, context, and global systems is just as important as the numbers.",
+      "The course strengthened my research and presentation skills while giving me frameworks (Hofstede, Hall, intercultural praxis) I still use when communicating across difference. That combination of analytical rigor and cultural awareness is preparing me for future work in business and data science, where understanding people, context, and global systems is just as important as the numbers.",
     ],
   },
 

@@ -175,7 +175,7 @@ export const mgsc2301 = {
       },
       {
         title: "Significance does not equal importance.",
-        body: "A relationship can be statistically significant while still having limited practical predictive power.",
+        body: "A relationship can be statistically significant while still predicting little.",
       },
     ],
   },

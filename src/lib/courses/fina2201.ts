@@ -89,7 +89,7 @@ export const fina2201 = {
   reflection: {
     heading: "Building the financial foundation for business analysis.",
     paragraphs: [
-      "FINA 2201 strengthened my understanding of how businesses make financial decisions using quantitative analysis. Learning valuation methods, discounted cash flow models, and capital budgeting frameworks gave me practical tools that directly connect finance with data analytics and business strategy.",
+      "FINA 2201 strengthened my understanding of how businesses make financial decisions using quantitative analysis. Learning valuation methods, discounted cash flow models, and capital budgeting frameworks gave me tools that directly connect finance with data analytics and business strategy.",
       "The course also reinforced spreadsheet modeling, financial reasoning, and investment analysis, skills that complement my studies in business administration and data science while preparing me for future work in corporate finance, consulting, and analytics.",
     ],
   },
@@ -103,7 +103,7 @@ export const fina2201 = {
     {
       kind: "note",
       title: "Major finance concepts from the semester.",
-      body: "FINA 2201 connected foundational theory with practical decision-making, from valuing cash flows across time to evaluating how firms finance operations, manage risk, and allocate capital across competing investment opportunities.",
+      body: "FINA 2201 connected foundational theory with real decision-making, from valuing cash flows across time to evaluating how firms finance operations, manage risk, and allocate capital across competing investment opportunities.",
     },
     { kind: "callout", tone: "neutral", title: "Time value of money" },
     { kind: "callout", tone: "neutral", title: "Discounted cash flow" },
