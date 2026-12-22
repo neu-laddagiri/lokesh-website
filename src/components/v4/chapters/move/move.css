@@ -99,7 +99,7 @@ html.dark .mv-mat {
   min-height: 44px;
   padding: 0 16px;
   border: 1.5px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 4px;
   font: 600 14px/1 var(--font-v4-display), sans-serif;
   cursor: pointer;
   transition:
@@ -151,7 +151,7 @@ html.dark .mv-mat {
   height: 50px;
   padding: 0 22px;
   border: 1.5px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 4px;
   background: transparent;
   color: var(--ink);
   font: 650 15px/1 var(--font-v4-display), sans-serif;

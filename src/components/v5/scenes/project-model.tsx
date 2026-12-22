@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import "./project-model.css";
 
 /**
  * The model for a project's case page, if it has one. Each is its own chunk: a case page loads only its own. Its
@@ -11,7 +12,11 @@ const MODELS = {
   rifflect: dynamic(() =>
     import("@/components/v4/chapters/funnel/chapter-funnel").then((m) => {
       function RifflectFunnel() {
-        return <m.ChapterFunnel head={false} />;
+        return (
+          <div className="pmodel-bleed">
+            <m.ChapterFunnel head={false} />
+          </div>
+        );
       }
       return RifflectFunnel;
     }),

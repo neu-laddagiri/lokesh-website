@@ -115,7 +115,7 @@
 }
 .crs-tags li {
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 4px;
   border: 1px solid var(--rule);
   font-size: 14px;
   color: var(--ink-2);

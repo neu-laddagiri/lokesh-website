@@ -1,0 +1,9 @@
+/* A v4 chapter measures itself against the window, so on a case page it leaves the text column and spans it. */
+.pmodel-bleed {
+  margin-inline: calc(50% - 50vw);
+  margin-block: clamp(40px, 6vw, 72px);
+}
+
+html:has(.pmodel-bleed) body {
+  overflow-x: clip;
+}

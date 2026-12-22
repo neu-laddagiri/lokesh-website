@@ -61,7 +61,7 @@ html.dark .dk-mat {
   height: 50px;
   padding: 0 22px;
   border: 1.5px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 4px;
   background: transparent;
   color: var(--ink);
   font: 650 15px/1 var(--font-v4-display), sans-serif;

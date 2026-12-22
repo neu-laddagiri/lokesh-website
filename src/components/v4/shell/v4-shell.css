@@ -271,13 +271,6 @@ html.dark .v4h__tab ~ li a:focus-visible {
   height: 6px;
   border-radius: 50%;
   background: #1f9d6b;
-  animation: v4h-blink 2.4s ease-in-out infinite;
-}
-
-@keyframes v4h-blink {
-  50% {
-    opacity: 0.35;
-  }
 }
 
 /* The lamp switch: a rocker whose knob slides over and turns yellow at night. */
@@ -339,7 +332,7 @@ html.dark .v4h__tab ~ li a:focus-visible {
   height: 36px;
   padding: 0 14px;
   border: 1.5px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 4px;
   background: transparent;
   color: var(--ink);
   font: 600 12px/1 var(--font-v4-mono), monospace;
@@ -503,7 +496,7 @@ html.lenis.lenis-smooth {
   margin-top: 12px;
   padding: 12px 18px !important;
   border: 1.5px solid var(--f-fg) !important;
-  border-radius: 999px;
+  border-radius: 4px;
 }
 
 .v4f__name {

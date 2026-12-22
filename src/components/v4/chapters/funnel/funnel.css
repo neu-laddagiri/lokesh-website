@@ -430,11 +430,12 @@
   }
 
   .v4 .fn-stage {
-    /* The grid spans the width; the tray shows its near half, the rest runs under the controls. */
-    --cm: min(calc((100vw - 24px) / 34.5), calc((100svh - 264px) / 51));
+    /* The grid spans the width; the tray shows its near half, the rest runs under the controls.
+       The stage pins at the top of the window, so its first 64px sit under the header. */
+    --cm: min(calc((100vw - 24px) / 34.5), calc((100svh - 324px) / 51));
     display: flex;
     flex-direction: column;
-    padding: 14px 12px 12px;
+    padding: 74px 12px 12px;
     border-top: 0;
   }
 
