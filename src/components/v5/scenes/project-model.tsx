@@ -23,6 +23,7 @@ const MODELS = {
     }),
   ),
   "sec-football": dynamic(() => import("./sec/sec-story").then((m) => m.SecStory)),
+  "ig-wrapped": dynamic(() => import("./igw/igw-story").then((m) => m.IgwStory)),
 } as const;
 
 export function ProjectModel({ id }: { id: string }) {
