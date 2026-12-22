@@ -1,0 +1,209 @@
+/* The FINA 2201 calculator: its stage, the note on the key just pressed, and the key chips in the copy. */
+
+.fn-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overflow: clip;
+  outline: none;
+}
+
+.fn-stage:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--focus);
+}
+
+.fn-canvas {
+  position: absolute !important;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  touch-action: pan-y;
+}
+
+.fn-stage[data-live] .fn-canvas {
+  opacity: 1;
+}
+
+/* ---------- the note on the key just pressed ---------- */
+
+.fn-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.fn-callout {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% calc(-100% - 10px);
+  opacity: 0;
+  max-width: 260px;
+  padding: 5px 9px 6px;
+  border-radius: 3px;
+  background: var(--mat);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.16);
+  color: var(--ink);
+  font: 650 13px/1.15 var(--font-v4-display), sans-serif;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+/* A tick down to the key (moved along when the note is kept inside the stage). */
+.fn-callout::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + var(--tick, 0px));
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: inherit;
+  z-index: -1;
+}
+
+/* Under the key, tick up: for the row right under the display. */
+.fn-callout[data-below] {
+  translate: -50% 10px;
+}
+
+.fn-callout[data-below]::after {
+  bottom: auto;
+  top: -5px;
+}
+
+html.dark .fn-callout {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.fn-hint {
+  position: absolute;
+  right: clamp(12px, 2vw, 24px);
+  top: clamp(10px, 2.2vh, 22px);
+  z-index: 1;
+  margin: 0;
+  padding: 4px 9px 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--mat) 88%, transparent);
+  color: var(--muted);
+  font: 550 12.5px/1.2 var(--font-v4-display), sans-serif;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.fn-stage[data-live] .fn-hint {
+  opacity: 1;
+}
+
+/* ---------- the key chips in the copy ---------- */
+
+.fn-ex {
+  color: var(--muted);
+}
+
+.fn-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 4px;
+  margin: 0.2em 0 0.9em !important;
+}
+
+.fn-key {
+  display: inline-block;
+  min-width: 2.1em;
+  padding: 3px 7px 4px;
+  border-radius: 999px;
+  background: #242426;
+  color: #f2f2ef;
+  font: 700 12.5px/1.2 var(--font-v4-display), sans-serif;
+  font-stretch: 88%;
+  text-align: center;
+  letter-spacing: 0.01em;
+  box-shadow: inset 0 -1.5px 0 rgba(0, 0, 0, 0.35);
+  transition:
+    opacity 0.2s ease,
+    background-color 0.15s ease,
+    color 0.15s ease,
+    translate 0.12s ease;
+}
+
+.fn-key[data-color="white"] {
+  background: #ecece9;
+  color: #1b1b1c;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.14),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.18);
+}
+
+/* Digits: darker than the real keys' grey, so white type reads. */
+.fn-key[data-color="grey"] {
+  background: #6e6b67;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.fn-key[data-color="cream"] {
+  background: #e6d6ac;
+  color: #1b1b1c;
+}
+
+/* A 2nd function is the label printed above a key: cream type on the black face. */
+.fn-key[data-color="second"] {
+  background: #1c1c1e;
+  color: #e6cf98;
+  border-radius: 4px;
+}
+
+html.dark .fn-key[data-color="black"],
+html.dark .fn-key[data-color="second"] {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* While the model runs: keys still to come are faint, the one being pressed is yellow. */
+.sty:has(.fn-stage[data-live]) .fn-key:not([data-done]) {
+  opacity: 0.42;
+}
+
+.fn-key[data-on] {
+  opacity: 1 !important;
+  background: var(--yellow) !important;
+  color: #131313 !important;
+  translate: 0 1px;
+}
+
+.fn-concepts {
+  margin: 0 0 0.9em;
+  padding-left: 1.5em;
+}
+
+.fn-concepts li {
+  margin: 0.12em 0;
+}
+
+.fn-concepts li::marker {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .fn-hint {
+    top: 8px;
+    right: 8px;
+    font-size: 11.5px;
+  }
+  .fn-callout {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fn-canvas,
+  .fn-hint,
+  .fn-key {
+    transition: none;
+  }
+}

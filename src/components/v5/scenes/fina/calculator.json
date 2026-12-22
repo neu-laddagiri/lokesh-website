@@ -1,0 +1,70 @@
+{
+  "note": "BA II Plus (the 2013 and later case), measured from Texas Instruments' product render: body 7.6 x 15.38 cm. Units: cm. x to the right, y toward the display end (Blender +Y, three.js -Z), origin at the body's centre; heights (z) up from the desk. Read by tools/blender/v5/build_fina_calculator.py (geometry) and the site (legends, labels, presses). Key ids are the emulator's (calculator.ts).",
+  "body": { "w": 7.6, "l": 15.38, "feet": 0.06, "shellTop": 1.28, "frontShell": 0.46, "face": 1.36, "panelTop": 1.405, "frameTop": 1.382, "lcdZ": 1.376, "keyH": 0.22, "travel": 0.075 },
+  "shell": { "x": 3.8, "top": 7.69, "bottom": -7.69, "rTop": 0.62, "rBottom": 0.85 },
+  "faceplate": { "x": 3.805, "top": 7.56, "bottom": -6.84, "rTop": 0.62, "rBottom": 1.3 },
+  "panel": { "x": 3.435, "top": 6.717, "bottom": 2.4, "r": 0.5 },
+  "frame": { "x": 3.24, "top": 5.176, "bottom": 3.212, "r": 0.16 },
+  "lcd": { "x": 3.17, "top": 5.106, "bottom": 3.282, "r": 0.08 },
+  "name": { "text": "BA II Plus", "y": 5.95, "h": 0.42 },
+  "shapes": {
+    "fn": { "w": 0.98, "d": 0.48, "r": 0.2, "label": 0.43 },
+    "num": { "w": 1.0, "d": 0.77, "r": 0.2, "label": 0.56 },
+    "op": { "w": 0.97, "d": 0.69, "r": 0.25, "label": 0.57 }
+  },
+  "cols": [-2.525, -1.265, 0, 1.265, 2.525],
+  "keys": [
+    { "id": "cpt", "legend": "CPT", "second": "QUIT", "col": 0, "y": 1.613, "shape": "fn", "color": "black" },
+    { "id": "enter", "legend": "ENTER", "second": "SET", "col": 1, "y": 1.613, "shape": "fn", "color": "black" },
+    { "id": "up", "legend": "↑", "second": "DEL", "col": 2, "y": 1.613, "shape": "fn", "color": "black" },
+    { "id": "down", "legend": "↓", "second": "INS", "col": 3, "y": 1.613, "shape": "fn", "color": "black" },
+    { "id": "onoff", "legend": "ON|OFF", "second": "", "col": 4, "y": 1.613, "shape": "fn", "color": "black" },
+
+    { "id": "2nd", "legend": "2ND", "second": "", "col": 0, "y": 0.716, "shape": "fn", "color": "cream" },
+    { "id": "cf", "legend": "CF", "second": "", "col": 1, "y": 0.716, "shape": "fn", "color": "black" },
+    { "id": "npv", "legend": "NPV", "second": "", "col": 2, "y": 0.716, "shape": "fn", "color": "black" },
+    { "id": "irr", "legend": "IRR", "second": "", "col": 3, "y": 0.716, "shape": "fn", "color": "black" },
+    { "id": "bksp", "legend": "→", "second": "", "col": 4, "y": 0.716, "shape": "fn", "color": "black" },
+
+    { "id": "n", "legend": "N", "second": "xP/Y", "col": 0, "y": -0.171, "shape": "fn", "color": "white" },
+    { "id": "iy", "legend": "I/Y", "second": "P/Y", "col": 1, "y": -0.171, "shape": "fn", "color": "white" },
+    { "id": "pv", "legend": "PV", "second": "AMORT", "col": 2, "y": -0.171, "shape": "fn", "color": "white" },
+    { "id": "pmt", "legend": "PMT", "second": "BGN", "col": 3, "y": -0.171, "shape": "fn", "color": "white" },
+    { "id": "fv", "legend": "FV", "second": "CLR TVM", "col": 4, "y": -0.171, "shape": "fn", "color": "white" },
+
+    { "id": "pct", "legend": "%", "second": "K", "col": 0, "y": -1.047, "shape": "fn", "color": "black" },
+    { "id": "sqrt", "legend": "√x", "second": "", "col": 1, "y": -1.047, "shape": "fn", "color": "black" },
+    { "id": "sq", "legend": "x²", "second": "", "col": 2, "y": -1.047, "shape": "fn", "color": "black" },
+    { "id": "recip", "legend": "1/x", "second": "", "col": 3, "y": -1.047, "shape": "fn", "color": "black" },
+    { "id": "div", "legend": "÷", "second": "RAND", "col": 4, "y": -1.156, "shape": "op", "color": "black" },
+
+    { "id": "inv", "legend": "INV", "second": "HYP", "col": 0, "y": -1.929, "shape": "fn", "color": "black" },
+    { "id": "lpar", "legend": "(", "second": "SIN", "col": 1, "y": -1.929, "shape": "fn", "color": "black" },
+    { "id": "rpar", "legend": ")", "second": "COS", "col": 2, "y": -1.929, "shape": "fn", "color": "black" },
+    { "id": "pow", "legend": "yˣ", "second": "TAN", "col": 3, "y": -1.929, "shape": "fn", "color": "black" },
+    { "id": "mul", "legend": "×", "second": "x!", "col": 4, "y": -2.251, "shape": "op", "color": "black" },
+
+    { "id": "ln", "legend": "LN", "second": "eˣ", "col": 0, "y": -2.816, "shape": "fn", "color": "black" },
+    { "id": "7", "legend": "7", "second": "DATA", "col": 1, "y": -2.898, "shape": "num", "color": "grey" },
+    { "id": "8", "legend": "8", "second": "STAT", "col": 2, "y": -2.898, "shape": "num", "color": "grey" },
+    { "id": "9", "legend": "9", "second": "BOND", "col": 3, "y": -2.898, "shape": "num", "color": "grey" },
+    { "id": "sub", "legend": "−", "second": "nPr", "col": 4, "y": -3.345, "shape": "op", "color": "black" },
+
+    { "id": "sto", "legend": "STO", "second": "ROUND", "col": 0, "y": -3.683, "shape": "fn", "color": "black" },
+    { "id": "4", "legend": "4", "second": "DEPR", "col": 1, "y": -4.008, "shape": "num", "color": "grey" },
+    { "id": "5", "legend": "5", "second": "Δ%", "col": 2, "y": -4.008, "shape": "num", "color": "grey" },
+    { "id": "6", "legend": "6", "second": "BRKEVN", "col": 3, "y": -4.008, "shape": "num", "color": "grey" },
+    { "id": "add", "legend": "+", "second": "nCr", "col": 4, "y": -4.455, "shape": "op", "color": "black" },
+
+    { "id": "rcl", "legend": "RCL", "second": "", "col": 0, "y": -4.579, "shape": "fn", "color": "black" },
+    { "id": "1", "legend": "1", "second": "DATE", "col": 1, "y": -5.096, "shape": "num", "color": "grey" },
+    { "id": "2", "legend": "2", "second": "ICONV", "col": 2, "y": -5.096, "shape": "num", "color": "grey" },
+    { "id": "3", "legend": "3", "second": "PROFIT", "col": 3, "y": -5.096, "shape": "num", "color": "grey" },
+    { "id": "eq", "legend": "=", "second": "ANS", "col": 4, "y": -5.549, "shape": "op", "color": "black" },
+
+    { "id": "clr", "legend": "CE|C", "second": "CLR WORK", "col": 0, "y": -5.519, "shape": "fn", "color": "black" },
+    { "id": "0", "legend": "0", "second": "MEM", "col": 1, "y": -6.194, "shape": "num", "color": "grey" },
+    { "id": "dot", "legend": ".", "second": "FORMAT", "col": 2, "y": -6.194, "shape": "num", "color": "grey" },
+    { "id": "neg", "legend": "+|−", "second": "RESET", "col": 3, "y": -6.194, "shape": "num", "color": "grey" }
+  ]
+}
