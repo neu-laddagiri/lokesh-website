@@ -29,45 +29,76 @@ import { DRAWER_ALL, DRAWER_ITEMS } from "./drawer/drawer-data";
  */
 
 
-/** Build windows (0 to 1 within PAGE.build): when each part flies in and lands. */
-const WINDOW: Record<string, readonly [number, number]> = {
-  BottomCover: [0.0, 0.06],
-  Battery: [0.05, 0.11],
-  Board: [0.1, 0.17],
-  Ssd: [0.16, 0.21],
-  Wifi: [0.19, 0.24],
-  Cooling: [0.23, 0.29],
-  FanL: [0.28, 0.33],
-  FanR: [0.3, 0.35],
-  Speakers: [0.34, 0.39],
-  TopCase: [0.39, 0.46],
-  Keyboard: [0.45, 0.6],
-  Touchpad: [0.59, 0.63],
-  Hinge: [0.62, 0.66],
-  LidCover: [0.65, 0.71],
-  Panel: [0.7, 0.76],
-  Bezel: [0.75, 0.8],
-  Slash: [0.83, 0.87],
+/**
+ * The build, in the factory's order. The top case lands upside down as a tray and the inside goes into it (the
+ * board's chips face the bottom cover, so they face up here), the bottom cover closes it, the laptop turns over, the
+ * keycaps land, then the hinges and the lid; the lid shuts to show the Slash and opens on the screen. Every window is
+ * a share of PAGE.build. A part the model does not have is skipped.
+ */
+const TRAY = [
+  "TopCase",
+  "KeyboardModule",
+  "Touchpad",
+  "Tweeters",
+  "Board",
+  "Cooling",
+  "FanL",
+  "FanR",
+  "Wifi",
+  "Speakers",
+  "Battery",
+  "Ssd",
+  "BottomCover",
+] as const;
+/** How long each tray part takes, relative to the others. */
+const WEIGHT: Record<string, number> = { TopCase: 1.3, Board: 1.5, Cooling: 1.3, BottomCover: 1.3 };
+const TRAY_SPAN: readonly [number, number] = [0.0, 0.5];
+/** The laptop turns right side up. */
+const FLIP: readonly [number, number] = [0.5, 0.58];
+const UPRIGHT: Record<string, readonly [number, number]> = {
+  Keyboard: [0.58, 0.71],
+  Hinge: [0.71, 0.74],
+  LidCover: [0.74, 0.79],
+  Panel: [0.79, 0.84],
+  Bezel: [0.84, 0.88],
+  Slash: [0.9, 0.94],
 };
 /** The lid: open while its cover, panel and bezel land, shut to light the Slash, open again for the screen. */
-const LID = { close: [0.8, 0.85], slash: [0.84, 0.9], open: [0.9, 0.96], screen: [0.95, 1.0] } as const;
-const INSIDE = ["Battery", "Board", "Ssd", "Wifi", "Cooling", "FanL", "FanR", "Speakers"] as const;
+const LID = { close: [0.88, 0.91], slash: [0.9, 0.94], open: [0.94, 0.975], screen: [0.965, 1.0] } as const;
+
+/** Every part's window: the tray parts share TRAY_SPAN by weight, in order (overlapping a little), then the rest. */
+function windows(present: (id: string) => boolean) {
+  const ids = TRAY.filter(present);
+  const total = ids.reduce((s, id) => s + (WEIGHT[id] ?? 1), 0);
+  const out: Record<string, readonly [number, number]> = { ...UPRIGHT };
+  let at = TRAY_SPAN[0];
+  const len = TRAY_SPAN[1] - TRAY_SPAN[0];
+  for (const id of ids) {
+    const w = ((WEIGHT[id] ?? 1) / total) * len;
+    out[id] = [at, Math.min(TRAY_SPAN[1], at + w * 1.35)];
+    at += w;
+  }
+  return out;
+}
 
 /**
- * The camera, by page progress: high over the open chassis for the inside, lower for the keys, back for the lid, up
- * over the shut lid for the Slash, round to the front for the screen, then across to the drawer.
+ * The camera, by page progress: high over the tray while the inside goes in, back for the turn, close over the deck
+ * for the keys, round to the front for the lid, up over the shut lid for the Slash, the front again for the screen,
+ * then across to the drawer.
  */
 const SHOTS: readonly Shot[] = [
-  { at: 0.0, pos: [-24, 60, 40], look: [4, 0, -1], fov: 30, fit: 1.6 },
-  { at: 0.12, pos: [-20, 50, 38], look: [4, 1, -1], fov: 30, fit: 1.6 },
-  { at: 0.26, pos: [-22, 47, 40], look: [4, 1, 0], fov: 30, fit: 1.6 },
-  { at: 0.34, pos: [-24, 40, 44], look: [4, 2, 2], fov: 30, fit: 1.6 },
-  { at: 0.44, pos: [-30, 34, 54], look: [4, 7, -3], fov: 30, fit: 1.6 },
-  { at: 0.56, pos: [-30, 34, 54], look: [4, 7, -3], fov: 30, fit: 1.6 },
-  { at: 0.6, pos: [-20, 56, 42], look: [4, 1, 0], fov: 30, fit: 1.6 },
-  { at: 0.63, pos: [-20, 56, 42], look: [4, 1, 0], fov: 30, fit: 1.6 },
-  { at: 0.68, pos: [-28, 30, 56], look: [4, 9, -2], fov: 30, fit: 1.6 },
-  { at: 0.72, pos: [-28, 30, 56], look: [4, 9, -2], fov: 30, fit: 1.6 },
+  { at: 0.0, pos: [-20, 58, 38], look: [11, 0, 0], fov: 30, fit: 1.6 },
+  { at: 0.16, pos: [-16, 50, 34], look: [11, 1, 0], fov: 30, fit: 1.6 },
+  { at: 0.33, pos: [-18, 48, 36], look: [11, 1, 0], fov: 30, fit: 1.6 },
+  { at: 0.36, pos: [-26, 40, 52], look: [11, 4, 0], fov: 30, fit: 1.6 },
+  { at: 0.41, pos: [-22, 42, 44], look: [11, 1, 2], fov: 30, fit: 1.6 },
+  { at: 0.5, pos: [-22, 40, 44], look: [11, 1, 2], fov: 30, fit: 1.6 },
+  { at: 0.55, pos: [-28, 32, 56], look: [11, 8, -3], fov: 30, fit: 1.6 },
+  { at: 0.61, pos: [-28, 32, 56], look: [11, 8, -3], fov: 30, fit: 1.6 },
+  { at: 0.635, pos: [-18, 56, 42], look: [11, 1, 0], fov: 30, fit: 1.6 },
+  { at: 0.655, pos: [-18, 56, 42], look: [11, 1, 0], fov: 30, fit: 1.6 },
+  { at: 0.685, pos: [-26, 30, 56], look: [11, 9, -2], fov: 30, fit: 1.6 },
+  { at: 0.72, pos: [-26, 30, 56], look: [11, 9, -2], fov: 30, fit: 1.6 },
   { at: 0.8, pos: [-6, 42, 72], look: [22, 6, 4], fov: 30, fit: 1.7 },
   { at: 0.88, pos: [10, 40, 62], look: [34, 4, 8], fov: 30, fit: 1.6 },
   { at: 1.0, pos: [12, 40, 60], look: [34, 4, 8], fov: 30, fit: 1.6 },
@@ -79,16 +110,14 @@ const PHONE_SHOTS: readonly Shot[] = SHOTS.map((s) => ({
   look: [s.look[0], s.look[1] + 8, s.look[2]] as const,
   fit: (s.fit ?? 1.6) * 0.85,
 }));
-/** Taken apart: from above the front, the layers spread up the frame. */
-const APART_SHOT: readonly Shot[] = [{ at: 0, pos: [-6, 52, 64], look: [4, 10, -4], fov: 30, fit: 1.6 }];
-const PHONE_APART_SHOT: readonly Shot[] = [{ at: 0, pos: [-4, 58, 66], look: [4, 16, -4], fov: 30, fit: 1.3 }];
+/** Taken apart: upside down with the bottom cover off, the layers lifted above it, seen from the front. */
+const APART_SHOT: readonly Shot[] = [{ at: 0, pos: [-4, 50, 66], look: [11, 11, -2], fov: 30, fit: 1.6 }];
+const PHONE_APART_SHOT: readonly Shot[] = [{ at: 0, pos: [-2, 56, 70], look: [11, 17, -2], fov: 30, fit: 1.3 }];
 
 /** The laptop stands left of the desk's middle; the drawer to its right, turned to the camera. */
 const LAPTOP_AT: [number, number, number] = [11, 0, 0];
 const DRAWER_AT: [number, number, number] = [42, 0, 10];
 const DRAWER_YAW = Math.PI - 0.55;
-/** The lid's angle when the laptop is apart. */
-const OPEN_APART = THREE.MathUtils.degToRad(-100);
 
 const span = (p: number, [a, b]: readonly [number, number]) => Math.min(1, Math.max(0, (p - a) / (b - a)));
 const ease = (x: number) => x * x * (3 - 2 * x);
@@ -119,13 +148,14 @@ export default function HomeLaptopScene(props: Props) {
 type Prepared = ReturnType<typeof prepare>;
 
 type Flyer = {
+  id: string;
   o: THREE.Object3D;
   home: THREE.Vector3;
   homeQ: THREE.Quaternion;
-  /** Where it starts, as an offset from home (its parent's space). */
+  /** Where it starts, as an offset from home in the model's own space. */
   from: THREE.Vector3;
   spin: THREE.Euler;
-  /** Where it goes when the laptop is taken apart, as an offset from home. */
+  /** Where it goes when the laptop is taken apart (upside down), as an offset from home in the model's space. */
   apart: THREE.Vector3;
   win: readonly [number, number];
   /** Fans turn as they land and while apart. */
@@ -146,83 +176,138 @@ function remember(o: THREE.Object3D) {
   return { home: o.userData.home as THREE.Vector3, homeQ: o.userData.homeQ as THREE.Quaternion };
 }
 
-/** How each part comes in and where it goes apart. The model: x right, y up, z toward the front; cm. */
+/** How high the model reaches (y, cm) with the given groups shown, the lid shut: for standing it upside down. */
+function heightOf(scene: THREE.Object3D, hinge: THREE.Object3D, withLid: boolean) {
+  const keep = hinge.rotation.x;
+  hinge.rotation.x = 0;
+  scene.updateWorldMatrix(true, true);
+  const box = new THREE.Box3();
+  for (const name of ["BottomGroup", "InsideGroup", "TopGroup", ...(withLid ? ["LidHinge"] : [])]) {
+    const o = scene.getObjectByName(name);
+    if (o) box.expandByObject(o);
+  }
+  hinge.rotation.x = keep;
+  return box.isEmpty() ? 2 : box.max.y - Math.min(0, box.min.y);
+}
+
+/**
+ * How each part comes in and where it goes apart. The model: x right, y up, z toward the user; cm. While the tray
+ * parts land the whole laptop is upside down, so "from above" is -y in the model's space.
+ */
 function plan(scene: THREE.Object3D, parts: Prepared) {
   const r = seeded(1403);
+  const has = (id: string) => !!scene.getObjectByName(`Part_${id}`);
+  const win = windows(has);
   const flyers: Flyer[] = [];
   const add = (id: string, from: THREE.Vector3, apart: THREE.Vector3, spin = 0.5) => {
     const o = scene.getObjectByName(`Part_${id}`);
     if (!o) return;
     const { home, homeQ } = remember(o);
-    flyers.push({ o, home, homeQ, from, spin: new THREE.Euler(r() * spin, r() * spin * 2, r() * spin), apart, win: WINDOW[id], fan: id.startsWith("Fan") });
+    flyers.push({ id, o, home, homeQ, from, spin: new THREE.Euler(r() * spin, r() * spin * 2, r() * spin), apart, win: win[id], fan: id.startsWith("Fan") });
   };
-  add("BottomCover", new THREE.Vector3(0, 22, 0), new THREE.Vector3(0, 0, 0), 0.15);
-  // The inside drops in from above, each part from a little outside its place.
-  INSIDE.forEach((id, i) => {
+  /** Layers of the opened laptop, from the top case up (the model's -y once it is upside down). */
+  const LIFT: Record<string, number> = {
+    TopCase: 0,
+    KeyboardModule: -2.5,
+    Touchpad: -2.5,
+    Tweeters: -2.5,
+    Board: -5.5,
+    Cooling: -9,
+    FanL: -9,
+    FanR: -9,
+    Wifi: -9,
+    Speakers: -9,
+    Battery: -9,
+    Ssd: -9,
+    BottomCover: -14,
+  };
+  TRAY.forEach((id, i) => {
     const o = scene.getObjectByName(`Part_${id}`);
     if (!o) return;
     const h = remember(o).home;
-    const out = new THREE.Vector3(h.x, 0, h.z).multiplyScalar(0.35);
-    add(id, new THREE.Vector3(out.x + r() * 4, 15 + (i % 3) * 2, out.z + r() * 3), new THREE.Vector3(out.x * 0.25, 5.5, out.z * 0.2));
+    const out = new THREE.Vector3(h.x, 0, h.z).multiplyScalar(0.3);
+    const drop = id === "TopCase" || id === "BottomCover" ? -20 : -(14 + (i % 3) * 2);
+    add(id, new THREE.Vector3(out.x + r() * 4, drop, out.z + r() * 3), new THREE.Vector3(out.x * 0.15, LIFT[id] ?? -9, out.z * 0.1), id === "TopCase" || id === "BottomCover" ? 0.12 : 0.5);
   });
-  add("TopCase", new THREE.Vector3(0, 20, 0), new THREE.Vector3(0, 12, 0), 0.12);
-  add("Touchpad", new THREE.Vector3(0, 6, 18), new THREE.Vector3(0, 13.5, 3), 0.2);
-  add("Hinge", new THREE.Vector3(0, 8, -16), new THREE.Vector3(0, 12, -1.5), 0.2);
+  add("Hinge", new THREE.Vector3(0, 8, -16), new THREE.Vector3(0, 0, 0), 0.2);
   // The lid's parts, in the hinge's own space (the lid stands open while they land): the cover from behind it, the
-  // panel and the bezel from in front of the screen.
-  add("LidCover", new THREE.Vector3(0, 16, -2), new THREE.Vector3(0, 5, 0), 0.25);
-  add("Panel", new THREE.Vector3(0, -14, 2), new THREE.Vector3(0, -1, 0), 0.15);
-  add("Bezel", new THREE.Vector3(0, -10, 1), new THREE.Vector3(0, -6, 0), 0.1);
+  // panel and the bezel from in front of the screen. Apart, the lid stays shut on the desk under the laptop.
+  add("LidCover", new THREE.Vector3(0, 16, -2), new THREE.Vector3(0, 0, 0), 0.25);
+  add("Panel", new THREE.Vector3(0, -14, 2), new THREE.Vector3(0, 0, 0), 0.15);
+  add("Bezel", new THREE.Vector3(0, -10, 1), new THREE.Vector3(0, 0, 0), 0.1);
 
-  // Every key: from all over, tumbling, landing row by row from the back.
+  // Every keycap: from all over, tumbling, landing row by row from the back, once the laptop is right side up.
   const keys = [...parts.keys.values()].map((o) => ({ o, ...remember(o) }));
   const zs = keys.map((k) => k.home.z);
   const z0 = Math.min(...zs);
   const z1 = Math.max(...zs);
-  const [ka, kb] = WINDOW.Keyboard;
+  const [ka, kb] = win.Keyboard;
   for (const k of keys) {
     const row = (k.home.z - z0) / Math.max(1e-6, z1 - z0);
     const at = ka + (row * 0.62 + (r() + 0.5) * 0.12) * (kb - ka);
     flyers.push({
+      id: "Key",
       o: k.o,
       home: k.home,
       homeQ: k.homeQ,
       from: new THREE.Vector3(r() * 46 + k.home.x * 0.4, 10 + (r() + 0.5) * 14, r() * 20 + 8),
       spin: new THREE.Euler(r() * 6, r() * 6, r() * 6),
-      apart: new THREE.Vector3(0, 14.5, 0),
+      apart: new THREE.Vector3(0, 0, 0),
       win: [at, Math.min(kb, at + 0.26 * (kb - ka))],
       fan: false,
     });
   }
   const hinge = parts.hinge;
   remember(hinge);
-  return { flyers, hinge, hingeHome: hinge.userData.home as THREE.Vector3 };
+  return {
+    flyers,
+    win,
+    hinge,
+    hingeHome: hinge.userData.home as THREE.Vector3,
+    /** Heights for standing it upside down: the base alone, and with the lid shut. */
+    baseH: heightOf(scene, hinge, false),
+    fullH: heightOf(scene, hinge, true),
+  };
 }
 
 type Plan = ReturnType<typeof plan>;
 
 const tq = new THREE.Quaternion();
 const te = new THREE.Euler();
-const tmpV = new THREE.Vector3();
 
-/** Pose every part for build progress b (0 to 1) and apart amount e (0 to 1); t spins the fans. */
-function pose(pl: Plan, parts: Prepared, b: number, e: number, t: number) {
+/**
+ * Pose every part for build progress b (0 to 1) and apart amount e (0 to 1); t spins the fans. The rig is the group
+ * that holds the whole laptop: it turns it over and lifts it so the upside-down laptop sits on the desk.
+ */
+function pose(pl: Plan, parts: Prepared, rig: THREE.Object3D, b: number, e: number, t: number) {
+  // Apart: the lid shuts, the laptop turns over, then the layers lift.
+  const eShut = ease(span(e, [0, 0.25]));
+  const eTurn = ease(span(e, [0.2, 0.55]));
+  const eLift = ease(span(e, [0.5, 1]));
   for (const f of pl.flyers) {
     const k = settle(span(b, f.win));
     f.o.visible = k > 0 || e > 0;
     const back = 1 - k;
-    f.o.position.copy(f.home).addScaledVector(f.from, back).addScaledVector(f.apart, e);
-    te.set(f.spin.x * back, f.spin.y * back + (f.fan ? t * 2.4 * Math.max(back, e) : 0), f.spin.z * back);
+    f.o.position.copy(f.home).addScaledVector(f.from, back).addScaledVector(f.apart, eLift);
+    te.set(f.spin.x * back, f.spin.y * back + (f.fan ? t * 2.4 * Math.max(back, eLift) : 0), f.spin.z * back);
     f.o.quaternion.copy(f.homeQ).multiply(tq.setFromEuler(te));
   }
-  // The lid stands open as its parts land, shuts to show the Slash, then opens; apart, it lifts away and leans back.
+  // The laptop turns right side up over FLIP, rising as it turns; taking it apart turns it back over.
+  const turn = ease(span(b, FLIP));
+  const upright = Math.max(0, turn - eTurn);
+  rig.rotation.set(0, 0, Math.PI * (1 - upright));
+  const arc = Math.sin(Math.PI * turn) * (1 - eTurn) + Math.sin(Math.PI * eTurn);
+  const stand = (1 - upright) * (e > 0 ? pl.fullH : pl.baseH);
+  rig.position.set(0, stand + 9 * arc, 0);
+
+  // The lid stands open as its parts land, shuts to show the Slash, then opens; apart, it is shut.
   const shut = ease(span(b, LID.close)) * (1 - ease(span(b, LID.open)));
   const angle = OPEN * (1 - shut);
-  pl.hinge.rotation.x = angle + (OPEN_APART - angle) * e;
-  pl.hinge.position.copy(pl.hingeHome).add(tmpV.set(0, 13 * e, -5 * e));
+  pl.hinge.rotation.x = angle * (1 - eShut);
+  pl.hinge.position.copy(pl.hingeHome);
   parts.setSlashLevel(ease(span(b, LID.slash)));
-  parts.setScreenLevel(Math.max(ease(span(b, LID.screen)), e));
-  const kb = WINDOW.Keyboard[1];
+  parts.setScreenLevel(ease(span(b, LID.screen)) * (1 - eShut));
+  const kb = pl.win.Keyboard[1];
   parts.setBacklight(ease(span(b, [kb - 0.04, kb + 0.02])));
 }
 
@@ -242,10 +327,10 @@ function restore(pl: Plan, parts: Prepared) {
 
 /* ---------------------------------------------------------------- labels */
 
-type LabelSlot = { el: HTMLElement; anchor: THREE.Object3D | null; box: THREE.Vector3 | null; win: readonly [number, number] };
+type LabelSlot = { el: HTMLElement; target: THREE.Object3D | null; local: THREE.Vector3 | null; win: readonly [number, number] };
 
-/** The labels the chapter rendered, each tied to its anchor (or the top of its part's middle). */
-function bindLabels(stage: HTMLElement, scene: THREE.Object3D) {
+/** The labels the chapter rendered, each tied to its anchor (or to its part's middle, in the part's own space). */
+function bindLabels(stage: HTMLElement, scene: THREE.Object3D, win: Record<string, readonly [number, number]>) {
   const slots: LabelSlot[] = [];
   scene.updateWorldMatrix(true, true);
   for (const l of PART_LABELS) {
@@ -254,34 +339,34 @@ function bindLabels(stage: HTMLElement, scene: THREE.Object3D) {
     const anchor = l.anchor ? (scene.getObjectByName(`Anchor_${l.anchor}`) ?? null) : null;
     const name = l.part === "Keyboard" ? "Part_Keyboard" : l.part === "Slash" ? "Slash" : `Part_${l.part}`;
     const target = scene.getObjectByName(name) ?? null;
-    let box: THREE.Vector3 | null = null;
-    if (!anchor && target) {
-      const b = new THREE.Box3().setFromObject(target);
-      const c = b.getCenter(new THREE.Vector3());
-      c.y = b.max.y + 0.4;
-      box = target.worldToLocal(c);
+    const w = win[l.part];
+    if (!w || (!anchor && !target)) {
+      el.hidden = true;
+      continue;
     }
-    const w = WINDOW[l.part] ?? [0, 0];
-    slots.push({ el, anchor: anchor ?? target, box, win: l.sub ? [w[1] - 0.01, w[1] + 0.1] : w });
+    let local: THREE.Vector3 | null = null;
+    if (!anchor && target) local = target.worldToLocal(new THREE.Box3().setFromObject(target).getCenter(new THREE.Vector3()));
+    slots.push({ el, target: anchor ?? target, local, win: l.sub ? [w[1] - 0.01, w[1] + 0.06] : w });
   }
   return slots;
 }
 
 const lv = new THREE.Vector3();
 
-/** Place each label on its part, in while its part lands and for a while after; all of them while it is apart. */
+/** Place each label just above its part, in while it lands and briefly after; all of them while it is apart. */
 function placeLabels(slots: LabelSlot[], camera: THREE.Camera, w: number, h: number, b: number, e: number) {
   for (const s of slots) {
-    if (!s.anchor) continue;
-    if (s.box) lv.copy(s.box).applyMatrix4(s.anchor.matrixWorld);
-    else s.anchor.getWorldPosition(lv);
+    if (!s.target) continue;
+    if (s.local) lv.copy(s.local).applyMatrix4(s.target.matrixWorld);
+    else s.target.getWorldPosition(lv);
+    lv.y += 0.6;
     lv.project(camera);
     const x = (lv.x * 0.5 + 0.5) * w;
     const y = (-lv.y * 0.5 + 0.5) * h;
     const [a, z] = s.win;
     const len = z - a;
-    const build = Math.min(span(b, [a + len * 0.25, a + len * 0.55]), 1 - span(b, [z + 0.03, z + 0.06]));
-    const o = Math.max(build * (1 - e), e > 0.6 ? (e - 0.6) / 0.4 : 0);
+    const build = Math.min(span(b, [a + len * 0.25, a + len * 0.55]), 1 - span(b, [z + 0.02, z + 0.05]));
+    const o = Math.max(build * (1 - e), e > 0.7 ? (e - 0.7) / 0.3 : 0);
     writeStyle(s.el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
     writeStyle(s.el, "opacity", o.toFixed(2), "0");
   }
@@ -383,6 +468,7 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
   const art = useRef<HTMLImageElement | null>(null);
   const screenLook = useRef<ScreenLook>({ hover: -1, painted: -1 });
   const labels = useRef<LabelSlot[]>([]);
+  const rig = useRef<THREE.Group>(null);
   const [artReady, setArtReady] = useState(0);
 
   useEffect(() => store.subscribe(() => invalidate()), [store, invalidate]);
@@ -397,14 +483,14 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    labels.current = bindLabels(el, laptop.scene);
+    labels.current = bindLabels(el, laptop.scene, pl.win);
     const io = new IntersectionObserver((entries) => {
       onScreen.current = entries.some((e) => e.isIntersecting);
       if (onScreen.current) invalidate();
     });
     io.observe(el);
     return () => io.disconnect();
-  }, [stage, invalidate, laptop.scene]);
+  }, [stage, invalidate, laptop.scene, pl]);
 
   // The album art, loaded when the track changes (it comes through the site, so the canvas can draw it).
   const artUrl = now?.spotify?.art ?? "";
@@ -494,7 +580,7 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     if (Math.abs(wantApart - apartK.current) > 1e-3) moving = true;
     else apartK.current = wantApart;
     const e = ease(apartK.current);
-    pose(pl, parts, b, e, t.current);
+    if (rig.current) pose(pl, parts, rig.current, b, e, t.current);
     if (e > 0) moving = true;
 
     // The drawer: cards fly in from the screen, then it flips through its kinds.
@@ -548,7 +634,7 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     placeLabels(labels.current, camera, state.size.width, state.size.height, b, e);
 
     parts.tickSlash(reduced ? 0.6 : t.current);
-    if (!reduced && onScreen.current && b > WINDOW.Keyboard[1] - 0.05) moving = true;
+    if (!reduced && onScreen.current && b > pl.win.Keyboard[1] - 0.05) moving = true;
     if (moving) invalidate();
   });
 
@@ -556,7 +642,9 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     <>
       <DeskLights dark={dark} pointer={pointer} areaW={90} areaH={64} lampRest={() => [look.x, look.z]} sun={[-70, 60]} />
       <group position={LAPTOP_AT}>
-        <primitive object={laptop.scene} />
+        <group ref={rig}>
+          <primitive object={laptop.scene} />
+        </group>
       </group>
       <Suspense fallback={null}>
         <ProjectDrawer fonts={fonts} ctlRef={ctl} pickRef={pick} position={DRAWER_AT} rotationY={DRAWER_YAW} />

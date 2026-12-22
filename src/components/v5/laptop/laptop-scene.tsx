@@ -447,14 +447,16 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
       .replace("#include <common>", "#include <common>\nuniform float uTime;\nuniform float uLevel;\nvarying float vS;")
       .replace(
         "vec4 diffuseColor = vec4( diffuse, opacity );",
-        // uLevel lights the strip along its length as it powers on; once on, a soft band of light runs along it.
+        // The strip's 28 white LEDs light in 7 zones (about ten dashes each). uLevel powers it on zone by zone along its
+        // length; once on, a short train of lit zones runs along it and pauses, as Slash Lighting's flowing modes do.
         [
-          "float lit = smoothstep(vS - 0.06, vS, uLevel * 1.06);",
-          "float head = fract(uTime * 0.38);",
-          "float d = abs(vS - head); d = min(d, 1.0 - d);",
-          "float band = exp(-d * d * 70.0);",
-          "float on = 0.5 + 0.5 * band;",
-          "vec4 diffuseColor = vec4(mix(vec3(0.36), vec3(on), lit), opacity);",
+          "float zone = floor(clamp(vS, 0.0, 0.9999) * 7.0);",
+          "float lit = step(zone + 0.5, uLevel * 7.0 + 0.001);",
+          "float head = mod(uTime * 2.4, 10.0);",
+          "float dz = head - zone;",
+          "float trail = (dz >= 0.0 && dz < 3.0) ? 1.0 - dz / 3.0 : 0.0;",
+          "float on = 0.42 + 0.58 * trail;",
+          "vec4 diffuseColor = vec4(mix(vec3(0.34), vec3(on), lit), opacity);",
         ].join("\n"),
       );
   };

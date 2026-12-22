@@ -6,24 +6,30 @@
  *   Ryzen AI 9 HX 370, 12 cores and 24 threads; NVIDIA GeForce RTX 5080 Laptop GPU with 16 GB; 32 GB of LPDDR5X at
  *   8000 MT/s in four 8 GB packages; a 2 TB WD PC SN740 SSD; MediaTek Wi-Fi 7 MT7925; a Samsung 14-inch OLED
  *   (ATNA40CU05) at 2880 x 1800 and 120 Hz; an FHD webcam with an IR camera; a 73 Wh battery.
- * - ASUS's G14 (2025) spec page: Slash Lighting on the lid, and the Platinum White finish.
- * Part names (top case, bottom cover, hinge) are plain words for what the part is.
+ * - ASUS's GA403 spec page, user manual and upgrade guide: the CNC aluminium chassis in Platinum White, the four-cell
+ *   battery, the single-zone RGB keyboard backlight, the 11 bottom screws, Slash Lighting and its 68 dashes.
+ * - Notebookcheck's GA403WW review: two fans with 84 blades each, liquid metal on the processor, the hinge's 135
+ *   degree limit, Slash Lighting's 28 white LEDs in 7 zones.
+ * Part names (top case, bottom cover, hinges) are plain words for what the part is.
  */
 
 export type LaptopPart = {
-  /** The model's object: `Part_<id>`, "Keyboard" for the keys, "Slash" for the lid's light strip. */
+  /** The model's object: `Part_<id>`, "Keyboard" for the keycaps, "Slash" for the lid's light strip. */
   id: string;
   label: string;
   detail?: string;
   /** Labels for things on this part (the chips on the board), at `Anchor_<anchor>`. */
   sub?: readonly { anchor: string; label: string; detail?: string }[];
-  /** The part's own label sits at `Anchor_<anchor>` when given, else above the part's middle. */
+  /** The part's own label sits at `Anchor_<anchor>` when given, else just above the part's middle. */
   anchor?: string;
 };
 
+/** In build order: the top case upside down and the inside into it, then the cover, then the outside. */
 export const BUILD: readonly LaptopPart[] = [
-  { id: "BottomCover", label: "Bottom cover", detail: "Platinum White" },
-  { id: "Battery", label: "Battery", detail: "73 Wh", anchor: "Battery" },
+  { id: "TopCase", label: "Top case", detail: "CNC aluminium, Platinum White" },
+  { id: "KeyboardModule", label: "Keyboard module", detail: "Single-zone RGB backlight" },
+  { id: "Touchpad", label: "Touchpad", detail: "12.7 x 8 cm" },
+  { id: "Tweeters", label: "Tweeters" },
   {
     id: "Board",
     label: "Mainboard",
@@ -34,20 +40,20 @@ export const BUILD: readonly LaptopPart[] = [
       { anchor: "Ram", label: "32 GB LPDDR5X", detail: "8000 MT/s, four packages" },
     ],
   },
-  { id: "Ssd", label: "2 TB SSD", detail: "WD PC SN740", anchor: "Ssd" },
-  { id: "Wifi", label: "Wi-Fi 7 card", detail: "MediaTek MT7925", anchor: "Wifi" },
-  { id: "Cooling", label: "Cooling", anchor: "Cooling" },
-  { id: "FanL", label: "Fans", detail: "One each side", anchor: "Fans" },
+  { id: "Cooling", label: "Heat pipes and fins", detail: "Liquid metal on the processor", anchor: "Cooling" },
+  { id: "FanL", label: "Two fans", detail: "84 blades each", anchor: "Fans" },
   { id: "FanR", label: "" },
-  { id: "Speakers", label: "Speakers", anchor: "Speakers" },
-  { id: "TopCase", label: "Top case", detail: "Platinum White" },
-  { id: "Keyboard", label: "Keyboard" },
-  { id: "Touchpad", label: "Touchpad" },
-  { id: "Hinge", label: "Hinge" },
-  { id: "LidCover", label: "Lid" },
+  { id: "Wifi", label: "Wi-Fi 7 card", detail: "MediaTek MT7925", anchor: "Wifi" },
+  { id: "Speakers", label: "Woofers", detail: "One each side of the battery", anchor: "Speakers" },
+  { id: "Battery", label: "Battery", detail: "73 Wh, four cells", anchor: "Battery" },
+  { id: "Ssd", label: "2 TB SSD", detail: "WD PC SN740", anchor: "Ssd" },
+  { id: "BottomCover", label: "Bottom cover", detail: "11 screws" },
+  { id: "Keyboard", label: "Keycaps", detail: "82 keys" },
+  { id: "Hinge", label: "Hinges", detail: "Open to 135 degrees" },
+  { id: "LidCover", label: "Lid", detail: "CNC aluminium" },
   { id: "Panel", label: "14-inch OLED", detail: "2880 x 1800, 120 Hz" },
   { id: "Bezel", label: "Bezel", detail: "FHD webcam with IR" },
-  { id: "Slash", label: "Slash Lighting" },
+  { id: "Slash", label: "Slash Lighting", detail: "68 dashes, 7 zones of white light" },
 ];
 
 /** Every label the home page shows, parts and the things on them, in build order. */
