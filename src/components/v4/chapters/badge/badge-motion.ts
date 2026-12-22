@@ -14,11 +14,16 @@
  * end) where each search step happens. Shared by the captions, the step
  * buttons, and the scene, so they always agree.
  */
-export const SCROLL = { sortFrom: 0.1, sortTo: 0.48, invitesFrom: 0.6, invitesTo: 0.84 } as const;
-/** Where the step buttons land for the pile, sorted, and invites. */
-export const STEP_AT = [0.03, 0.55, 0.94] as const;
+export const SCROLL = { sortFrom: 0.1, sortTo: 0.78, invitesFrom: 0.6, invitesTo: 0.84 } as const;
+/**
+ * The home page keeps the chapter short: the pile, then sorted. The interview invites are not dealt into their own
+ * row any more; the video (the hero's play button) tells the rest of the search.
+ */
+export const DEAL_INVITES = false;
+/** Where the step buttons land for the pile and sorted. */
+export const STEP_AT = [0.03, 0.88] as const;
 /** The caption shown at pinned progress u. */
-export const captionFor = (u: number) => (u < SCROLL.sortFrom ? 0 : u < SCROLL.invitesFrom ? 1 : 2);
+export const captionFor = (u: number) => (u < SCROLL.sortFrom ? 0 : 1);
 
 export type Pose = { x: number; y: number; z: number; yaw: number; rx: number; rz: number };
 

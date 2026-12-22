@@ -433,7 +433,7 @@ function World(props: BadgeSceneProps) {
       const pr = pn.getBoundingClientRect();
       u = M.clamp01(-pr.top / Math.max(1, pr.height - sr.height));
       n1 = Math.ceil(TOTAL * M.clamp01((u - M.SCROLL.sortFrom) / (M.SCROLL.sortTo - M.SCROLL.sortFrom)));
-      n2 = Math.ceil(INVITES * M.clamp01((u - M.SCROLL.invitesFrom) / (M.SCROLL.invitesTo - M.SCROLL.invitesFrom)));
+      n2 = M.DEAL_INVITES ? Math.ceil(INVITES * M.clamp01((u - M.SCROLL.invitesFrom) / (M.SCROLL.invitesTo - M.SCROLL.invitesFrom))) : 0;
       g1 = M.clamp01((vh - yr.top) / (vh * 0.82));
       const coop = Lt.cards[COOP_INDEX] ?? ZERO;
       const slotTop = wr.top + coop.z * S;

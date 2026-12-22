@@ -31,7 +31,7 @@ import { fig, sectionLabel } from "../order";
 const BadgeScene = dynamic(() => import("./badge-scene"), { ssr: false });
 
 const NUMBER_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
-const STEP_NAMES = ["The pile", "Sorted", "Invites", "The yes", "Work"] as const;
+const STEP_NAMES = ["The pile", "Sorted", "The yes", "Work"] as const;
 const NEWEST = ROLES[ROLES.length - 1].id;
 const COUNT = Object.fromEntries(OUTCOMES.map((o) => [o.id, o.count])) as Record<(typeof OUTCOMES)[number]["id"], number>;
 
@@ -136,7 +136,7 @@ export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
   const roles = narrow ? [...ROLES].reverse() : ROLES;
 
   const [cap, setCap] = useState(0);
-  const [manual, setManual] = useState(2);
+  const [manual, setManual] = useState(1);
   const [picked, setPicked] = useState<string>(NEWEST);
   const [hovered, setHovered] = useState<string | null>(null);
   const shown = hovered ?? picked;
@@ -218,23 +218,23 @@ export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
   }, []);
 
   const go = (i: number) => {
-    if (reduced && i <= 2) {
+    if (reduced && i <= 1) {
       setManual(i);
       return;
     }
     const p = pin.current;
     const s = stage.current;
     let top = 0;
-    if (i <= 2 && p && s) {
+    if (i <= 1 && p && s) {
       const r = p.getBoundingClientRect();
       top = scrollY + r.top + STEP_AT[i] * (r.height - s.offsetHeight);
     } else {
-      const el = i === 3 ? yes.current : work.current;
+      const el = i === 2 ? yes.current : work.current;
       if (!el) return;
       top = scrollY + el.getBoundingClientRect().top;
     }
     scrollTo({ top, behavior: reduced ? "instant" : "smooth" });
-    if (i >= 3) (i === 3 ? yesTitle : workTitle).current?.focus({ preventScroll: true });
+    if (i >= 2) (i === 2 ? yesTitle : workTitle).current?.focus({ preventScroll: true });
   };
 
   const watch = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -300,10 +300,6 @@ export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
                 {COUNT.withdrawn} withdrawn, {COUNT.pending} still pending, and {COUNT.yes} yes. Which ticket lands where is
                 illustrative; the counts are real.
               </p>
-              <p className="bdg-cap" data-on={step === 2 || undefined}>
-                {INVITES} of the {TOTAL} led to an interview invite. That is a separate count, so the stamped tickets get
-                their own row instead of a tray.
-              </p>
             </div>
             <dl className="bdg-ledger">
               <div>
@@ -326,10 +322,6 @@ export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
               <p className="bdg-label bdg-label--pile" data-on={step === 0 || undefined}>
                 <span className="bdg-label__n">{TOTAL}</span>
                 <span className="bdg-label__t">applications, unsorted</span>
-              </p>
-              <p className="bdg-label bdg-label--invites" data-on={step === 2 || undefined}>
-                <span className="bdg-label__n">{INVITES}</span>
-                <span className="bdg-label__t">interview invites, counted on their own</span>
               </p>
               <span className="bdg-slot bdg-slot--invites" data-bdg-slot="invites">
                 {Array.from({ length: INVITES }, (_, i) => (
@@ -423,12 +415,8 @@ export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
           </div>
           <div className="bdg-yes__desk">
             <div className="bdg-lanyard" data-bdg-slot="lanyard">
-              <p className="bdg-span" style={{ "--to": offer.day / Math.max(1, STEP_SPAN_DAYS) } as React.CSSProperties}>
-                <span>
-                  {DAYS_TO_OFFER} days, application to offer
-                </span>
-              </p>
-              <ol className="bdg-tl" aria-label={`${COOP_LINE.company}, step by step`}>
+              {/* The step-by-step is the video's now; the lanyard keeps its place for the 3D strap. */}
+              <ol hidden className="bdg-tl" aria-label={`${COOP_LINE.company}, step by step`}>
                 {PLACED.map((g, i) => (
                   <li
                     key={g.iso}
