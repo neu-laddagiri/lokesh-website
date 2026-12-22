@@ -8,20 +8,63 @@ import { useDeskFonts, useReducedMotion, useWebGL } from "@/components/v4/desk/k
 import { usePhoneWake } from "@/components/v4/desk/kit/canvas-still";
 import { fig, sectionLabel } from "@/components/v4/chapters/order";
 import { useNear } from "@/components/v5/kit/use-near";
-import { DECK, numberWord } from "@/components/v4/chapters/deck/deck-data";
+import { DECK } from "@/components/v4/chapters/deck/deck-data";
 import { createLaptopStore } from "./laptop-store";
+import { PART_LABELS } from "./laptop-parts";
+import { PAGE } from "./home-plan";
+import { KRILLION_URL, n, shortDate, useNow, type Now } from "./now/now-data";
 import "./chapter-laptop.css";
 
 const HomeLaptopScene = dynamic(() => import("./home-laptop-scene"), { ssr: false });
 
-const N = DECK.length;
-const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The screen's two halves in words: the song (linked to Spotify, as its rules ask) and the dive. */
+function NowLine({ now }: { now: Now | null }) {
+  const sp = now?.spotify ?? null;
+  const kr = now?.krillion ?? null;
+  if (!sp && !kr) return null;
+  return (
+    <p className="lpc-now" aria-live="polite">
+      {sp ? (
+        <span>
+          {sp.status === "playing" ? "Listening to" : sp.status === "paused" ? "Paused on" : "Last played"}{" "}
+          <a href={sp.trackUrl} target="_blank" rel="noopener noreferrer">
+            {sp.track}
+          </a>{" "}
+          by{" "}
+          {sp.artists.map((a, i) => (
+            <span key={a}>
+              {i > 0 ? ", " : null}
+              {sp.artistUrls[i] ? (
+                <a href={sp.artistUrls[i]} target="_blank" rel="noopener noreferrer">
+                  {a}
+                </a>
+              ) : (
+                a
+              )}
+            </span>
+          ))}
+          , on Spotify.
+        </span>
+      ) : null}{" "}
+      {kr ? (
+        <span>
+          <a href={KRILLION_URL} target="_blank" rel="noopener noreferrer">
+            Krillion
+          </a>{" "}
+          dive #{kr.dive}
+          {kr.isToday ? " today" : `, ${shortDate(kr.date)}`}: {n(kr.depth)} m, {n(kr.points)} points.
+        </span>
+      ) : null}
+    </p>
+  );
+}
 
 /**
- * Chapter 01 on the home page: his laptop, built from its parts as the section scrolls, its Slash lighting in Aura's
- * rainbow, then opening, with the projects coming out of the screen as cards. The same laptop, with his mouse, opens
- * /projects. Under it, every project as a plain list (what a screen reader, a phone before its first touch, and a
- * browser without WebGL get).
+ * Chapter 01 on the home page: his laptop, built from its parts as the section scrolls, its screen showing what he is
+ * playing on Spotify and his Krillion dive of the day, and his projects coming out of it into a card drawer. The same
+ * laptop, with his mouse, opens /projects. Under it, every project as a plain list (what a screen reader, a phone
+ * before its first touch, and a browser without WebGL get).
  */
 export function ChapterLaptop() {
   const section = useRef<HTMLElement>(null);
@@ -34,6 +77,8 @@ export function ChapterLaptop() {
   const near = useNear(section);
   const [awake] = usePhoneWake();
   const [live, setLive] = useState(false);
+  const [built, setBuilt] = useState(false);
+  const [apart, setApart] = useState(false);
   const router = useRouter();
 
   // Scroll through the pinned track drives the build, 0 to 1.
@@ -45,7 +90,15 @@ export function ChapterLaptop() {
       if (!el) return;
       const r = el.getBoundingClientRect();
       const room = Math.max(1, r.height - innerHeight);
-      store.setOut(Math.min(1, Math.max(0, -r.top / room)));
+      const out = Math.min(1, Math.max(0, -r.top / room));
+      store.setOut(out);
+      // Built once the screen is on; scrolling back into the build puts it back together.
+      const done = out >= PAGE.build[1] - 0.002;
+      setBuilt(done);
+      if (!done && store.read().apart) {
+        store.setApart(false);
+        setApart(false);
+      }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(read);
@@ -62,28 +115,55 @@ export function ChapterLaptop() {
 
   const onOpen = useCallback((i: number) => router.push(DECK[i].entry.href), [router]);
   const scene = near && awake && webgl === true && fonts !== null;
+  const now = useNow(near);
 
   return (
     <section ref={section} className="lpc" data-section={sectionLabel("deck")} aria-labelledby="lpc-title">
       <div ref={track} className="lpc-track" data-static={reduced || undefined}>
         <div ref={stage} className="lpc-stage" data-live={live || undefined}>
           <div className="dk-mat" aria-hidden="true" />
-          {scene ? <HomeLaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onReady={() => setLive(true)} /> : null}
+          {scene ? <HomeLaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onReady={() => setLive(true)} now={now} /> : null}
+          <div className="lpc-labels" aria-hidden="true">
+            {PART_LABELS.map((l) => (
+              <span key={l.key} className="lpc-label" data-label={l.key} data-sub={l.sub || undefined}>
+                <i className="lpc-label__dot" />
+                <span className="lpc-label__box">
+                  <b>{l.label}</b>
+                  {l.detail ? <small>{l.detail}</small> : null}
+                </span>
+              </span>
+            ))}
+          </div>
           <div className="lpc-copy">
             <p className="dk-kicker">
               <span className="dk-dot" /> Projects / My laptop
             </p>
             <h2 id="lpc-title" className="lpc-title">
-              {upper(numberWord(N))} projects, out of my laptop
+              Projects, out of my laptop
             </h2>
             <p className="lpc-lede">
-              This is my laptop, a white ROG Zephyrus G14. Scroll and it builds itself, part by part; then my projects come out
-              of the screen. Click a card to open one.
+              This is my laptop, a white ROG Zephyrus G14. Scroll and it builds itself, part by part. Its screen shows what
+              I&apos;m playing on Spotify and my Krillion dive of the day; then my projects come out of it into the drawer.
+              Click a card to open one.
             </p>
+            <NowLine now={now} />
             <p className="lpc-actions">
               <Link href="/projects" className="dk-btn" transitionTypes={["nav-forward"]}>
                 Use the laptop
               </Link>
+              {built && scene ? (
+                <button
+                  type="button"
+                  className="dk-btn"
+                  aria-pressed={apart}
+                  onClick={() => {
+                    store.setApart(!apart);
+                    setApart(!apart);
+                  }}
+                >
+                  {apart ? "Put it back together" : "Take it apart"}
+                </button>
+              ) : null}
             </p>
           </div>
           <p className="lpc-fig" aria-hidden="true">
@@ -92,8 +172,9 @@ export function ChapterLaptop() {
         </div>
       </div>
 
-      <div className="lpc-index">
-        <h3 className="lpc-index__title">The {numberWord(N)} projects, as a list</h3>
+      {/* The drawer's cards in plain links, for screen readers and keyboards; the drawer is what shows. */}
+      <div className="lpc-index sr-only">
+        <h3 className="lpc-index__title">Every project, as a list</h3>
         <ol className="lpc-list">
           {DECK.map((d, i) => (
             <li key={d.entry.id}>

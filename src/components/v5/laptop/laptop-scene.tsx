@@ -119,7 +119,7 @@ function World({ stage, fonts, store, onOpen }: Props) {
   const pointer = usePointer(stage);
   const get = useThree((s) => s.get);
   const invalidate = useThree((s) => s.invalidate);
-  // The Aura rainbow runs only while the laptop is on screen (and holds still for reduced motion).
+  // The lights animate only while the laptop is on screen (and hold still for reduced motion).
   const onScreen = useRef(false);
   useEffect(() => {
     const el = stage.current;
@@ -348,7 +348,7 @@ function World({ stage, fonts, store, onOpen }: Props) {
       }
     }
 
-    // Aura: the rainbow flows across the lid's slash, the backlight and the wheel.
+    // The lights: the Slash pattern runs, and the keys and the wheel turn through the colour cycle together.
     parts.tickSlash(reduced ? 0.6 : s.t);
     if (!reduced && onScreen.current) moving = true;
     if (moving) invalidate();
@@ -404,7 +404,8 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
     shell: new THREE.MeshPhysicalMaterial({ color: "#e9e9e6", metalness: 0.45, roughness: 0.38, clearcoat: 0.25, clearcoatRoughness: 0.4 }),
     keycap: new THREE.MeshStandardMaterial({ map: keysTex, roughness: 0.55, emissive: new THREE.Color("#000000"), emissiveMap: textures.glow }),
     keycapSide: new THREE.MeshStandardMaterial({ color: "#e2e2de", roughness: 0.6 }),
-    well: new THREE.MeshStandardMaterial({ color: "#d6d6d1", roughness: 0.7, emissive: new THREE.Color("#ffffff"), emissiveIntensity: 0.45 }),
+    // The plate under the keys: no light of its own (the backlight shows only through the legends).
+    well: new THREE.MeshStandardMaterial({ color: "#d6d6d1", roughness: 0.7 }),
     trackpad: new THREE.MeshPhysicalMaterial({ color: "#efefec", roughness: 0.25, clearcoat: 0.8, clearcoatRoughness: 0.15 }),
     bezel: new THREE.MeshPhysicalMaterial({ color: "#0c0c0e", roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05 }),
     screen: new THREE.MeshBasicMaterial({ map: textures.screen, toneMapped: false }),
@@ -431,48 +432,48 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
     plaque: metal("#d4d4d1", 0.2),
     mRubber: new THREE.MeshStandardMaterial({ color: "#d9d8d4", roughness: 0.85 }),
   };
-  // Aura Sync, as he runs it: a rainbow that flows across the lid's slash, the keyboard's backlight and the mouse wheel.
+  // The lights, as the hardware has them. Slash Lighting is white LEDs that play patterns; the keyboard's backlight
+  // shows only through the legends, one colour for the whole board; the mouse wheel is one zone too. Aura Sync runs
+  // the keyboard and the wheel through the same colour cycle together.
   const slashUniforms = { uTime: { value: 0 }, uLevel: { value: 1 } };
-  const AURA = "vec3 aura(float h) { return clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); }";
+  const HUE = "vec3 hue(float h) { return clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); }";
+  /** One colour for the whole zone, turning slowly round the colour wheel, softened toward white so legends read. */
+  const CYCLE = "vec3 cycle(float t) { return mix(hue(fract(t * 0.05)), vec3(1.0), 0.18); }";
   m.slash.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = slashUniforms.uTime;
     sh.uniforms.uLevel = slashUniforms.uLevel;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vS;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvS = uv.x;");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", `#include <common>\nuniform float uTime;\nuniform float uLevel;\nvarying float vS;\n${AURA}`)
+      .replace("#include <common>", "#include <common>\nuniform float uTime;\nuniform float uLevel;\nvarying float vS;")
       .replace(
         "vec4 diffuseColor = vec4( diffuse, opacity );",
-        // uLevel lights the strip along its length (0 dark, 1 all lit): the home page switches it on as the lid lands.
-        "float wave = 0.55 + 0.45 * pow(0.5 + 0.5 * sin((vS * 6.2831 * 1.5) - uTime * 2.0), 2.0);\nfloat lit = smoothstep(vS - 0.08, vS, uLevel * 1.08);\nvec4 diffuseColor = vec4( mix(vec3(0.42), aura(vS * 1.2 - uTime * 0.22) * wave, lit), opacity );",
+        // uLevel lights the strip along its length as it powers on; once on, a soft band of light runs along it.
+        [
+          "float lit = smoothstep(vS - 0.06, vS, uLevel * 1.06);",
+          "float head = fract(uTime * 0.38);",
+          "float d = abs(vS - head); d = min(d, 1.0 - d);",
+          "float band = exp(-d * d * 70.0);",
+          "float on = 0.5 + 0.5 * band;",
+          "vec4 diffuseColor = vec4(mix(vec3(0.36), vec3(on), lit), opacity);",
+        ].join("\n"),
       );
   };
   // The slash needs UVs in its shader; make sure the define is on.
   m.slash.defines = { USE_UV: "" };
-  // The legends glow in the rainbow, flowing across the keyboard (the key tops share one UV across it).
+  // The legends glow (the emissive map is the legends, light on black), all in one colour from the cycle.
   m.keycap.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = slashUniforms.uTime;
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", `#include <common>\nuniform float uTime;\n${AURA}`)
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= aura(vMapUv.x * 0.9 - uTime * 0.2);");
+      .replace("#include <common>", `#include <common>\nuniform float uTime;\n${HUE}\n${CYCLE}`)
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= cycle(uTime);");
   };
-  // The light under the keys shows in the gaps between them, the same rainbow by position across the deck.
-  m.well.onBeforeCompile = (sh) => {
-    sh.uniforms.uTime = slashUniforms.uTime;
-    sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying float vWx;")
-      .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvWx = (modelMatrix * vec4(transformed, 1.0)).x;");
-    sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", `#include <common>\nuniform float uTime;\nvarying float vWx;\n${AURA}`)
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance = emissive * aura((vWx + 20.0) / 27.0 * 0.9 - uTime * 0.2);");
-  };
-  // The wheel: frosted, lit from inside, its colour turning.
+  // The wheel: frosted, lit from inside, in the same colour as the keys.
   m.mWheel.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = slashUniforms.uTime;
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", `#include <common>\nuniform float uTime;\n${AURA}`)
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance = emissive * aura(vUv.x * 0.5 - uTime * 0.2);");
+      .replace("#include <common>", `#include <common>\nuniform float uTime;\n${HUE}\n${CYCLE}`)
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance = emissive * cycle(uTime);");
   };
-  m.mWheel.defines = { USE_UV: "" };
 
   const byName: Record<string, THREE.Material> = {
     Shell: m.shell,
@@ -650,17 +651,15 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
       return o ? o.getWorldPosition(anchorPos) : null;
     },
     setNight(dark: boolean) {
-      // White caps either way; the rainbow backlight is on by day too, brighter at night.
+      // White caps either way; the backlight shows by day too, brighter at night.
       night = dark;
       m.keycap.emissive.set("#ffffff");
       m.keycap.emissiveIntensity = (dark ? 1.25 : 0.55) * glow;
-      m.well.emissiveIntensity = (dark ? 0.9 : 0.4) * glow;
     },
     /** The keyboard's backlight, 0 (off) to 1 (the home page switches it on as the last keys land). */
     setBacklight(k: number) {
       glow = k;
       m.keycap.emissiveIntensity = (night ? 1.25 : 0.55) * glow;
-      m.well.emissiveIntensity = (night ? 0.9 : 0.4) * glow;
     },
     tickSlash(t: number) {
       slashUniforms.uTime.value = t;

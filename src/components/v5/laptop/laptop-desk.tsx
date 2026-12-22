@@ -89,7 +89,7 @@ export function LaptopDesk() {
           open it. The function keys are the skills behind them.
         </p>
         <p className="lp-status" aria-live="polite">
-          {skill ? `${skill}: ${count} of ${ROWS.length} projects` : `${ROWS.length} projects`}
+          {skill ? `${skill}: ${count} ${count === 1 ? "project" : "projects"}` : "F1 to F12: the skills behind them"}
         </p>
         <button type="button" className="lp-apart" aria-pressed={apart} onClick={() => store.setApart(!apart)}>
           {apart ? "Put it back together" : "Take it apart"}

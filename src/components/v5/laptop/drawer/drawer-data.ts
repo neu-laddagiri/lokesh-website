@@ -1,5 +1,5 @@
 import { CARD_TAB_SLOTS, guideTabCenter } from "@/components/v4/chapters/index-box/index-data";
-import { DECK, FILTERS, numberWord, type DeckEntry } from "@/components/v4/chapters/deck/deck-data";
+import { DECK, FILTERS, type DeckEntry } from "@/components/v4/chapters/deck/deck-data";
 import type { CaseKind } from "@/lib/project-cases";
 
 /*
@@ -81,13 +81,10 @@ const built = build();
 export const DRAWER_KINDS: readonly DrawerKind[] = built.kinds;
 export const DRAWER_ITEMS: readonly DrawerItem[] = built.items;
 export const DRAWER_COUNT = DRAWER_ITEMS.length;
-export const PROJECT_COUNT = DECK.length;
 
 /** The box's front label. */
-export const DRAWER_LABEL = { title: "Projects", span: `${PROJECT_COUNT} projects / ${DRAWER_KINDS.length} kinds` } as const;
+export const DRAWER_LABEL = { title: "Projects", span: "Every project, by kind" } as const;
 
-/** "Four kinds", for the copy. */
-export const KINDS_WORD = numberWord(DRAWER_KINDS.length);
 
 /*
  * The drawer's continuous state: 0 the box whole, k (1..K) the k-th divider at the front, K + 1 every card upright

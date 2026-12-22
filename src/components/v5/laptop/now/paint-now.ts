@@ -1,5 +1,17 @@
 import type { DeskFonts } from "@/components/v4/desk/paint";
+import { KRILLION_TIERS } from "@/lib/now/krillion";
 import { KRILLION_MAX, clock, n, progressNow, shortDate, type Now, type NowKrillion, type NowSpotify } from "./now-data";
+
+/** Each round's tier as a shade of the sea, light near the surface to gold for one in a krillion. */
+const TIER_SHADE: Record<string, string> = {
+  plankton: "#9fd8ff",
+  tooclever: "#7fb6ea",
+  schooler: "#4f97e0",
+  rare: "#2f74d0",
+  deepcut: "#f0a24a",
+  krillion: "#ffd21f",
+};
+const TIER_POINTS = new Map(KRILLION_TIERS.map((t) => [t.id as string, t.points]));
 
 /*
  * The home page laptop's screen, split in two: on the left what I'm listening to on Spotify, on the right my
@@ -15,9 +27,11 @@ const PAD = 36;
 const GAP = 22;
 const SPOTIFY_GREEN = "#1ed760";
 /** Spotify's icon (Simple Icons, CC0), on a 24 x 24 grid. */
-const SPOTIFY_ICON = new Path2D(
-  "M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z",
-);
+const SPOTIFY_PATH =
+  "M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z";
+let spotifyIcon: Path2D | null = null;
+/** Made on first use: Path2D exists only in the browser. */
+const icon = () => (spotifyIcon ??= new Path2D(SPOTIFY_PATH));
 
 export type NowPaint = {
   now: Now | null;
@@ -102,7 +116,7 @@ function paintSpotify(g: CanvasRenderingContext2D, f: DeskFonts, s: NowSpotify |
   g.translate(ix, iy);
   g.scale(46 / 24, 46 / 24);
   g.fillStyle = SPOTIFY_GREEN;
-  g.fill(SPOTIFY_ICON);
+  g.fill(icon());
   g.restore();
   const label = !s ? "SPOTIFY" : s.status === "playing" ? "LISTENING NOW" : s.status === "paused" ? "PAUSED" : "LAST PLAYED";
   g.font = `600 21px ${f.mono}`;
@@ -272,10 +286,38 @@ function paintKrillion(g: CanvasRenderingContext2D, f: DeskFonts, k: NowKrillion
     g.font = `600 27px ${f.display}`;
     g.fillStyle = "rgba(255,255,255,0.88)";
     g.fillText(`${n(k.points)} of ${n(KRILLION_MAX.points)} points`, x0 + 34, y0 + 318);
+    let textY = y0 + 372;
+    if (k.rounds && k.rounds.length) {
+      // The seven rounds, as the share's row of seven: a bar per answer, as deep as its tier scored.
+      const bw = 30;
+      const gap = 14;
+      const bx = x0 + 34;
+      const base = y0 + 490;
+      const tall = 100;
+      g.font = `600 15px ${f.mono}`;
+      k.rounds.forEach((r, i) => {
+        const pts = r === "miss" ? 0 : (TIER_POINTS.get(r) ?? 0);
+        const hgt = Math.max(4, (tall * pts) / 100);
+        const x = bx + i * (bw + gap);
+        rounded(g, x, base - tall, bw, tall, 6);
+        g.fillStyle = "rgba(255,255,255,0.10)";
+        g.fill();
+        rounded(g, x, base - hgt, bw, hgt, 6);
+        g.fillStyle = r === "miss" ? "rgba(255,255,255,0.25)" : (TIER_SHADE[r] ?? "#ffffff");
+        g.fill();
+        g.fillStyle = "rgba(255,255,255,0.75)";
+        const lbl = String(i + 1);
+        g.fillText(lbl, x + (bw - g.measureText(lbl).width) / 2, base + 24);
+      });
+      g.font = `600 15px ${f.mono}`;
+      g.fillStyle = "rgba(255,255,255,0.75)";
+      tracked(g, "SEVEN ROUNDS", bx, base - tall - 14, 1.5);
+      textY = base + 72;
+    }
     g.font = `500 21px ${f.display}`;
     g.fillStyle = "rgba(255,255,255,0.7)";
     lines(g, "Seven prompts, 25 seconds each. The rarer the answer, the deeper the dive.", w - 150, 3).forEach((ln, i) =>
-      g.fillText(ln, x0 + 34, y0 + 372 + i * 30),
+      g.fillText(ln, x0 + 34, textY + i * 30),
     );
   } else {
     g.fillStyle = "#ffffff";

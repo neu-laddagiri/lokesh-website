@@ -310,7 +310,7 @@ def build():
     part("SpeakerR", 3.0, 1.6, 0.4, 13.2, -8.6, floor, "Fan", r=0.2)
     objs += inside
 
-    # Anchors for the words on the exploded view.
+    # Anchors for the words on the parts (the home page names each part as it lands; /projects when it comes apart).
     anchors = {}
     for key, (ax, ay, az) in {
         "Cpu": (-4.2, 5.0, top + 0.2),
@@ -320,28 +320,73 @@ def build():
         "Wifi": (12.6, 1.0, floor + 0.3),
         "Battery": (0, -5.6, floor + 0.6),
         "Fans": (10.0, 5.6, top + 0.6),
+        "Cooling": (-2.0, 8.4, top + 0.4),
+        "Speakers": (-13.2, -8.6, floor + 0.45),
+        "Board": (8.0, 3.2, top + 0.05),
     }.items():
         e = link(bpy.data.objects.new(f"Anchor_{key}", None))
         e.location = (ax, ay, az)
         anchors[key] = e
+    objs += list(anchors.values())
 
-    # Groups the site moves apart: the bottom cover (with the feet), the inside, and the top case (deck and keys).
     bpy.context.view_layer.update()
+
+    def parent_keep(child, parent):
+        mw = child.matrix_world.copy()
+        child.parent = parent
+        child.matrix_world = mw
+
+    def centre_of(members):
+        lo = Vector((1e9, 1e9, 1e9))
+        hi = Vector((-1e9, -1e9, -1e9))
+        for m in members:
+            if m.type != "MESH":
+                continue
+            for c in m.bound_box:
+                w = m.matrix_world @ Vector(c)
+                lo = Vector((min(lo.x, w.x), min(lo.y, w.y), min(lo.z, w.z)))
+                hi = Vector((max(hi.x, w.x), max(hi.y, w.y), max(hi.z, w.z)))
+        return (lo + hi) / 2
+
+    def part_group(name, members, extra=()):
+        """A part the site flies in on its own: an empty at its centre, its meshes (and anchors) under it."""
+        g = link(bpy.data.objects.new(f"Part_{name}", None))
+        g.location = centre_of(members)
+        bpy.context.view_layer.update()
+        for m in list(members) + list(extra):
+            parent_keep(m, g)
+        objs.append(g)
+        return g
+
     def group(name, members):
         g = link(bpy.data.objects.new(name, None))
         bpy.context.view_layer.update()
         for m in members:
-            mw = m.matrix_world.copy()
-            m.parent = g
-            m.matrix_world = mw
+            parent_keep(m, g)
         objs.append(g)
         return g
-    feet = [o for o in objs if o.name.startswith("Foot")]
-    group("BottomGroup", [cover] + feet)
-    group("InsideGroup", inside + list(anchors.values()))
-    top_parts = [base, well, tp, pw, ring, po] + [o for o in objs if o.name.startswith("Grille")] + keys
-    group("TopGroup", top_parts)
-    objs += list(anchors.values())
+
+    by = {o.name: o for o in objs}
+    named = lambda *ns: [by[n] for n in ns]
+    starts = lambda pre: [o for o in objs if o.name.startswith(pre)]
+    feet = starts("Foot")
+    bottom = part_group("BottomCover", [cover] + feet)
+    inside_parts = [
+        part_group("Battery", named("Battery", "BatteryLabel"), [anchors["Battery"]]),
+        part_group("Board", named("Board", "CpuPkg", "CpuDie", "GpuPkg", "GpuDie") + starts("Ram"), [anchors["Board"], anchors["Cpu"], anchors["Gpu"], anchors["Ram"]]),
+        part_group("Ssd", [by["Ssd"]] + starts("SsdChip"), [anchors["Ssd"]]),
+        part_group("Wifi", named("Wifi", "WifiShield"), [anchors["Wifi"]]),
+        part_group("Cooling", starts("Pipe") + starts("Fins"), [anchors["Cooling"]]),
+        part_group("FanL", [by["FanL"], by["HubL"]] + starts("BladeL")),
+        part_group("FanR", [by["FanR"], by["HubR"]] + starts("BladeR"), [anchors["Fans"]]),
+        part_group("Speakers", named("SpeakerL", "SpeakerR"), [anchors["Speakers"]]),
+    ]
+    top_case = part_group("TopCase", [base, well, pw, ring, po] + starts("Grille"))
+    touchpad = part_group("Touchpad", [tp])
+    keyboard = group("Part_Keyboard", keys)
+    group("BottomGroup", [bottom])
+    group("InsideGroup", inside_parts)
+    group("TopGroup", [top_case, touchpad, keyboard])
 
     # ---------- the lid (modelled closed; origin on the hinge axis) ----------
     lid_d = 21.6
@@ -420,16 +465,25 @@ def build():
     plaque = link(bpy.data.objects.new("Plaque", me))
     assign(plaque, "Plaque", M=M)
 
-    # Parent the lid's parts to an empty on the hinge axis.
+    # The hinge bar along the back of the base, where the lid turns.
+    hb_ob = rounded_box("HingeBar", W - 6.0, 0.9, 0.62, r_plan=0.3, r_top=0.28, r_bottom=0.1, segs=8, z0=DECK - 0.12, y=HINGE_Y + 0.1)
+    assign(hb_ob, "Shell", M=M)
+    objs.append(hb_ob)
+    hinge_part = part_group("Hinge", [hb_ob])
+    # The hinge bar belongs to the top case group, so it moves with the deck when the laptop comes apart.
+    parent_keep(hinge_part, bpy.data.objects["TopGroup"])
+
+    # Parent the lid's parts to an empty on the hinge axis: the cover (shell, slash, plaque), the panel, the bezel.
     hinge = link(bpy.data.objects.new("LidHinge", None))
     hinge.location = (0, HINGE_Y, DECK + LIFT)
     # The hinge's world matrix must be current before parenting, or the lid jumps by the hinge's offset.
     bpy.context.view_layer.update()
-    for part in (lid, bezel, screen, housing, slash, plaque):
-        mw = part.matrix_world.copy()
-        part.parent = hinge
-        part.matrix_world = mw
     objs += [hinge, lid, bezel, screen, housing, slash, plaque]
+    cover_part = part_group("LidCover", [lid, housing, slash, plaque])
+    panel_part = part_group("Panel", [screen])
+    bezel_part = part_group("Bezel", [bezel])
+    for part in (cover_part, panel_part, bezel_part):
+        parent_keep(part, hinge)
     return objs, M
 
 

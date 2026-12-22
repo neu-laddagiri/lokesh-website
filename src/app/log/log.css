@@ -1,0 +1,220 @@
+/* /log: the owner's Krillion log, a sheet on the cutting mat. Uses the .v4 tokens on <body>. */
+
+.klog {
+  --klog-alert: #a51d16;
+  flex: 1;
+  display: grid;
+  place-items: start center;
+  padding: clamp(28px, 6vw, 88px) clamp(14px, 5vw, 48px) clamp(48px, 8vw, 120px);
+  background-color: var(--mat);
+  background-image:
+    linear-gradient(to right, var(--line-strong) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line-strong) 1px, transparent 1px),
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size:
+    calc(5 * var(--cm)) calc(5 * var(--cm)),
+    calc(5 * var(--cm)) calc(5 * var(--cm)),
+    var(--cm) var(--cm),
+    var(--cm) var(--cm);
+}
+
+html.dark .klog {
+  --klog-alert: #ff8077;
+}
+
+.klog-sheet {
+  width: min(100%, 40rem);
+  padding: clamp(22px, 4vw, 40px);
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: var(--mat);
+}
+
+.klog-title {
+  margin: 14px 0 12px;
+  font-size: clamp(44px, 7vw, 76px);
+  font-weight: 900;
+  font-variation-settings: "wdth" 66;
+  line-height: 0.9;
+  letter-spacing: -0.004em;
+  text-transform: uppercase;
+}
+
+.klog-lede {
+  max-width: 34em;
+  margin: 0 0 28px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.klog-form {
+  display: grid;
+  gap: 10px;
+}
+
+.klog-label,
+.klog-facts dt {
+  font: 500 11px/1.3 var(--font-v4-mono), ui-monospace, monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.klog-text,
+.klog-key {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 15px/1.45 var(--font-v4-mono), ui-monospace, monospace;
+}
+
+.klog-text {
+  min-height: 9.5rem;
+  resize: vertical;
+}
+
+.klog-text:focus-visible,
+.klog-key:focus-visible,
+.klog-forget:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.klog-preview {
+  min-height: 3.4rem;
+  margin: 6px 0 18px;
+  padding: 16px 18px;
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 4px;
+}
+
+.klog-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 12px;
+  margin: 0;
+}
+
+.klog-facts dd {
+  margin: 5px 0 0;
+  font-size: clamp(21px, 6vw, 28px);
+  white-space: nowrap;
+  font-weight: 900;
+  font-variation-settings: "wdth" 70;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.klog-facts dd small {
+  font-size: 13px;
+  font-weight: 500;
+  font-variation-settings: normal;
+  color: var(--muted);
+}
+
+.klog-fact-date {
+  grid-column: 1 / -1;
+}
+
+.klog-fact-date dd {
+  font-size: 17px;
+  font-weight: 650;
+  font-variation-settings: normal;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.klog-rounds {
+  margin: 14px 0 0;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.klog-hint {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.klog-error,
+.klog-warning {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.klog-error {
+  font-weight: 650;
+  color: var(--klog-alert);
+}
+
+.klog-warning {
+  margin-top: 10px;
+  padding-left: 14px;
+  border-left: 3px solid var(--yellow);
+}
+
+.klog-keyrow {
+  display: flex;
+  gap: 8px;
+}
+
+.klog-forget {
+  flex: none;
+  padding: 0 14px;
+  border: 1.5px dashed var(--ink);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 11px/1 var(--font-v4-mono), ui-monospace, monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.klog-note {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.klog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  margin-top: 4px;
+}
+
+.klog .dk-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.klog .dk-btn--primary:disabled:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--mat);
+}
+
+.klog-outcome {
+  max-width: 30em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.klog-outcome--saved {
+  font-weight: 650;
+}
+
+.klog-outcome--error {
+  font-weight: 650;
+  color: var(--klog-alert);
+}

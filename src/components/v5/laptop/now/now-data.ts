@@ -8,34 +8,8 @@ import { useEffect, useState } from "react";
  * the request failed); the screen then says so plainly.
  */
 
-export type NowSpotify = {
-  status: "playing" | "paused" | "recent";
-  track: string;
-  artists: string[];
-  album: string;
-  /** A same-origin URL for the album art. */
-  art: string;
-  trackUrl: string;
-  profileUrl: string;
-  progressMs?: number;
-  durationMs?: number;
-  playedAt?: string;
-  /** When the server read it (ms since epoch), to move the progress bar on between reads. */
-  fetchedAt: number;
-};
-
-export type NowKrillion = {
-  dive: number;
-  points: number;
-  /** Metres: ten per point. */
-  depth: number;
-  /** YYYY-MM-DD, Boston time. */
-  date: string;
-  loggedAt: string;
-  isToday: boolean;
-};
-
-export type Now = { spotify: NowSpotify | null; krillion: NowKrillion | null };
+export type { KrillionNow as NowKrillion, NowPayload as Now, SpotifyNow as NowSpotify } from "@/lib/now/types";
+import type { NowPayload as Now, SpotifyNow as NowSpotify } from "@/lib/now/types";
 
 export const KRILLION_URL = "https://krillion.io";
 export const KRILLION_MAX = { points: 700, depth: 7000 } as const;
@@ -89,7 +63,7 @@ export function clock(ms: number) {
 /** How far into the track it is now, moving on from the server's reading while it plays. */
 export function progressNow(s: NowSpotify, at = Date.now()) {
   if (s.progressMs === undefined || !s.durationMs) return null;
-  const moved = s.status === "playing" ? Math.max(0, at - s.fetchedAt) : 0;
+  const moved = s.status === "playing" ? Math.max(0, at - Date.parse(s.fetchedAt)) : 0;
   return Math.min(s.durationMs, s.progressMs + moved);
 }
 

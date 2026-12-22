@@ -2,7 +2,7 @@
 
 .lpc {
   position: relative;
-  --lpc-track: 440svh;
+  --lpc-track: 560svh;
 }
 
 .lpc-track {
@@ -186,5 +186,91 @@
 @media (prefers-reduced-motion: reduce) {
   .lpc-canvas {
     transition: none;
+  }
+}
+
+/* What the screen shows, in words. */
+.v4 .lpc-now {
+  margin: 0.6rem 0 0;
+  max-width: 34rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--muted, #55534d);
+}
+.v4 .lpc-now a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* The parts' names, pinned to the model by the scene (it writes each one's transform and opacity). */
+.lpc-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.lpc-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.lpc-label__dot {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--yellow, #ffd21f);
+  box-shadow: 0 0 0 2px var(--ink, #161616);
+}
+
+.lpc-label__box {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  display: grid;
+  gap: 2px;
+  padding: 6px 9px 7px;
+  white-space: nowrap;
+  background: var(--ink, #161616);
+  color: var(--paper, #f3f0e8);
+  border-radius: 6px;
+  font: 650 13px/1.15 var(--font-v4-display), sans-serif;
+}
+
+.lpc-label__box small {
+  font: 500 10.5px/1.2 var(--font-v4-mono), monospace;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--paper, #f3f0e8) 72%, transparent);
+}
+
+.lpc-label[data-sub] .lpc-label__box {
+  background: var(--yellow, #ffd21f);
+  color: #161616;
+}
+
+.lpc-label[data-sub] .lpc-label__box small {
+  color: #3d3a33;
+}
+
+.lpc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 760px) {
+  .lpc-label__box {
+    font-size: 11.5px;
+    padding: 5px 7px 6px;
+  }
+  .lpc-label__box small {
+    font-size: 9.5px;
   }
 }

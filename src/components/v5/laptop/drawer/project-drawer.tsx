@@ -9,7 +9,7 @@ import { printTexture } from "@/components/v4/desk/kit/materials";
 import { useStepped } from "@/components/v4/desk/kit/stepped";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DECK } from "@/components/v4/chapters/deck/deck-data";
-import { DRAWER_ALL, DRAWER_COUNT, DRAWER_ITEMS, DRAWER_KINDS, DRAWER_LABEL, PROJECT_COUNT, tabOf } from "./drawer-data";
+import { DRAWER_ALL, DRAWER_COUNT, DRAWER_ITEMS, DRAWER_KINDS, DRAWER_LABEL, tabOf } from "./drawer-data";
 import { paintKindGuide, paintProjectCard } from "./drawer-paint";
 
 /*
@@ -206,7 +206,7 @@ function useDrawerFaces(fonts: DeskFonts) {
         await step(() => itemGeometry(GUIDE, kind.tabX));
       } else {
         const kind = DRAWER_KINDS[it.k];
-        out.push(await step(() => paintProjectCard(fonts, DECK[it.deck], it.deck, PROJECT_COUNT, kind, it.tabX, it.tab)));
+        out.push(await step(() => paintProjectCard(fonts, DECK[it.deck], it.deck, kind, it.tabX, it.tab)));
         await step(() => itemGeometry(CARD, it.tabX));
       }
     }

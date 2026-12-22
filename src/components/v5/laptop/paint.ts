@@ -157,7 +157,7 @@ export function paintScreen(g: CanvasRenderingContext2D, fonts: DeskFonts, s: Sc
   g.font = `500 19px ${fonts.mono}`;
   g.fillStyle = muted(s.dark);
   const used = s.skill ? ROWS.filter((r) => usesSkill(r.entry.id, s.skill!)).length : ROWS.length;
-  const note = s.skill ? `${s.skill}: ${used} of ${ROWS.length} projects` : `${ROWS.length} projects. F1 to F12 filter by skill`;
+  const note = s.skill ? `${s.skill}: ${used} ${used === 1 ? "project" : "projects"}` : "F1 to F12 filter by skill";
   const nw = g.measureText(note).width;
   if (s.skill) {
     g.fillStyle = "#ffd21f";

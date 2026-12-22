@@ -42,7 +42,7 @@ function fitLines(g: CanvasRenderingContext2D, text: string, weight: number, fam
   return { lines, px: min };
 }
 
-export function paintProjectCard(f: DeskFonts, d: DeckEntry, n: number, total: number, kind: DrawerKind, tabX: number, tab: string) {
+export function paintProjectCard(f: DeskFonts, d: DeckEntry, n: number, kind: DrawerKind, tabX: number, tab: string) {
   const W = cm(CARD.w);
   const tabH = cm(CARD.tab.h);
   const H = cm(CARD.h + CARD.tab.h);
@@ -77,9 +77,9 @@ export function paintProjectCard(f: DeskFonts, d: DeckEntry, n: number, total: n
   name.lines.forEach((line, i) => g.fillText(line, margin - cm(0.03), nameTop + name.px * (0.86 + i * 0.94)));
   const nameBottom = nameTop + name.px * (0.86 + (name.lines.length - 1) * 0.94);
 
-  // Top right: the project's number, and the kind's colour as a filing sticker.
+  // Top right: the card's file number, and the kind's colour as a filing sticker.
   setFont(g, 600, cm(0.3), f.mono);
-  const num = `${String(n + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+  const num = `NO. ${String(n + 1).padStart(2, "0")}`;
   spaced(g, num, W - margin - spacedWidth(g, num, cm(0.03)), y0 + cm(0.66), cm(0.03));
   g.fillStyle = kind.color;
   g.fillRect(W - margin - cm(1.3), y0 + cm(0.9), cm(1.3), cm(0.24));
