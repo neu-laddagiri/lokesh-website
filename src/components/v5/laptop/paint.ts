@@ -213,8 +213,9 @@ type Key = { code: string; label: string; x: number; w: number; h?: number; dy?:
 type Row = { y: number; h: number; keys: Key[] };
 const ROWS_KB = keyboard.rows as Row[];
 const PITCH = keyboard.pitch;
-const KB_W = 14.5;
-const KB_D = 6.32;
+/** The keyboard block's size in key units (keyboard.json carries it; older layouts did not). */
+const KB_W: number = (keyboard as { width?: number }).width ?? 14.5;
+const KB_D: number = (keyboard as { depth?: number }).depth ?? 6.32;
 
 /** Canvas size for the keyboard's legends (its aspect matches the keyboard). */
 export const KEYS = { w: 2048, h: Math.round((2048 * KB_D) / KB_W) } as const;
