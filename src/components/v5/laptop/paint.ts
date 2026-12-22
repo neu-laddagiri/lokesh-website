@@ -4,14 +4,19 @@ import { FKEYS, ROWS, SKILL_USE, usesSkill, type ScreenRow } from "./laptop-data
 
 /* ---------------------------------------------------------------- the screen */
 
+/** The screen's layout, in units; the canvas behind it is SCREEN_PX, 1.6 times sharper. */
 export const SCREEN = { w: 1280, h: 800 } as const;
-const PAD_X = 64;
-const LIST_Y = 150;
-const FOOTER = 64;
-/** Rows share the height between the heading and the footer: 54 px for ten projects, less for more. */
-const ROW_H = Math.min(54, Math.floor((SCREEN.h - LIST_Y - FOOTER) / ROWS.length));
-/** Type scales with the row (the sizes were set for 54 px rows). */
-const ROW_K = ROW_H / 54;
+export const SCREEN_PX = { w: 2048, h: 1280 } as const;
+const PAD_X = 60;
+const LIST_Y = 136;
+const FOOTER = 50;
+const COLS = 2;
+const COL_GAP = 36;
+const COL_W = (SCREEN.w - 2 * PAD_X - COL_GAP * (COLS - 1)) / COLS;
+/** Projects per column, top to bottom, then the next column. */
+const PER_COL = Math.ceil(ROWS.length / COLS);
+const ROW_H = Math.min(64, Math.floor((SCREEN.h - LIST_Y - FOOTER) / PER_COL));
+const ICON = Math.round(ROW_H * 0.66);
 
 export type ScreenState = {
   hover: number;
@@ -20,31 +25,111 @@ export type ScreenState = {
   dark: boolean;
 };
 
-/** Each row's centre, as v (up the screen, 0 to 1). */
-export const ROW_V: readonly number[] = ROWS.map((_, i) => 1 - (LIST_Y + (i + 0.5) * ROW_H) / SCREEN.h);
+const colX = (c: number) => PAD_X + c * (COL_W + COL_GAP);
 
-/** Which project row is under a point of the screen (u right, v up, both 0 to 1), or -1. */
+/** Each project's place on the screen, as u (right) and v (up), 0 to 1: the middle of its title. */
+export const ROW_UV: readonly { u: number; v: number }[] = ROWS.map((_, i) => {
+  const c = Math.floor(i / PER_COL);
+  const r = i % PER_COL;
+  return { u: (colX(c) + COL_W * 0.45) / SCREEN.w, v: 1 - (LIST_Y + (r + 0.5) * ROW_H) / SCREEN.h };
+});
+
+/** Which project is under a point of the screen (u right, v up, both 0 to 1), or -1. */
 export function rowAt(u: number, v: number): number {
   const x = u * SCREEN.w;
   const y = (1 - v) * SCREEN.h;
-  if (x < PAD_X - 16 || x > SCREEN.w - PAD_X + 16) return -1;
-  const i = Math.floor((y - LIST_Y) / ROW_H);
-  return i >= 0 && i < ROWS.length ? i : -1;
+  const c = Math.floor((x - PAD_X + COL_GAP / 2) / (COL_W + COL_GAP));
+  if (c < 0 || c >= COLS || x < PAD_X - 14 || x > SCREEN.w - PAD_X + 14) return -1;
+  const r = Math.floor((y - LIST_Y) / ROW_H);
+  if (r < 0 || r >= PER_COL) return -1;
+  const i = c * PER_COL + r;
+  return i < ROWS.length ? i : -1;
 }
 
 const ink = (dark: boolean) => (dark ? "#efece5" : "#131313");
 const muted = (dark: boolean) => (dark ? "#a3a19b" : "#55534d");
 
-function fit(g: CanvasRenderingContext2D, text: string, max: number) {
-  if (g.measureText(text).width <= max) return text;
-  let s = text;
-  while (s.length > 4 && g.measureText(`${s}...`).width > max) s = s.slice(0, -1);
-  return `${s.trimEnd()}...`;
+/** The kinds' colours, the same as the drawer's dividers. */
+const KIND_TILE: Record<string, { fill: string; glyph: string }> = {
+  analysis: { fill: "#ffd21f", glyph: "#161616" },
+  consulting: { fill: "#e2302a", glyph: "#fbf8f0" },
+  research: { fill: "#2f6fe4", glyph: "#fbf8f0" },
+  apps: { fill: "#1f9d6b", glyph: "#fbf8f0" },
+};
+
+/** A kind's icon in a rounded tile: bars for analysis, a target for strategy, a page for research, a window for apps. */
+function kindIcon(g: CanvasRenderingContext2D, kind: string, x: number, y: number, s: number) {
+  const t = KIND_TILE[kind] ?? KIND_TILE.analysis;
+  g.beginPath();
+  g.roundRect(x, y, s, s, s * 0.24);
+  g.fillStyle = t.fill;
+  g.fill();
+  g.fillStyle = t.glyph;
+  g.strokeStyle = t.glyph;
+  g.lineWidth = Math.max(2, s * 0.075);
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  const u = s / 10;
+  if (kind === "analysis") {
+    const bars = [0.42, 0.7, 0.55];
+    bars.forEach((hgt, i) => g.fillRect(x + u * (2.1 + i * 2.2), y + u * (8 - 5.8 * hgt), u * 1.5, u * 5.8 * hgt));
+    g.fillRect(x + u * 1.6, y + u * 8, u * 6.8, Math.max(1.5, u * 0.45));
+  } else if (kind === "consulting") {
+    for (const r of [3.3, 1.9]) {
+      g.beginPath();
+      g.arc(x + s / 2, y + s / 2, u * r, 0, Math.PI * 2);
+      g.stroke();
+    }
+    g.beginPath();
+    g.arc(x + s / 2, y + s / 2, u * 0.6, 0, Math.PI * 2);
+    g.fill();
+  } else if (kind === "research") {
+    g.beginPath();
+    g.moveTo(x + u * 2.6, y + u * 1.8);
+    g.lineTo(x + u * 5.9, y + u * 1.8);
+    g.lineTo(x + u * 7.4, y + u * 3.3);
+    g.lineTo(x + u * 7.4, y + u * 8.2);
+    g.lineTo(x + u * 2.6, y + u * 8.2);
+    g.closePath();
+    g.stroke();
+    for (const ly of [4.4, 5.6, 6.8]) {
+      g.beginPath();
+      g.moveTo(x + u * 3.7, y + u * ly);
+      g.lineTo(x + u * 6.3, y + u * ly);
+      g.stroke();
+    }
+  } else {
+    g.beginPath();
+    g.roundRect(x + u * 1.8, y + u * 2.2, u * 6.4, u * 5.6, u * 0.8);
+    g.stroke();
+    g.beginPath();
+    g.moveTo(x + u * 1.8, y + u * 3.9);
+    g.lineTo(x + u * 8.2, y + u * 3.9);
+    g.stroke();
+    for (const dx of [2.9, 3.9]) {
+      g.beginPath();
+      g.arc(x + u * dx, y + u * 3.05, u * 0.32, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
 }
 
-/** The laptop's screen: his projects, as a window in the site's own style. */
+/** The largest size from `start` down to `min` that fits; past that, cut with "...". */
+function fitSized(g: CanvasRenderingContext2D, text: string, weight: number, family: string, start: number, min: number, max: number) {
+  let px = start;
+  g.font = `${weight} ${px}px ${family}`;
+  while (px > min && g.measureText(text).width > max) g.font = `${weight} ${--px}px ${family}`;
+  if (g.measureText(text).width <= max) return text;
+  let t = text;
+  while (t.length > 4 && g.measureText(`${t}...`).width > max) t = t.slice(0, -1);
+  return `${t.trimEnd()}...`;
+}
+
+/** The laptop's screen: his projects in two columns, each with its kind's icon, in the site's own style. */
 export function paintScreen(g: CanvasRenderingContext2D, fonts: DeskFonts, s: ScreenState) {
   const { w, h } = SCREEN;
+  const k = g.canvas.width / w;
+  g.setTransform(k, 0, 0, k, 0, 0);
   const bg = s.dark ? "#141517" : "#ebe9e2";
   g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
@@ -67,8 +152,8 @@ export function paintScreen(g: CanvasRenderingContext2D, fonts: DeskFonts, s: Sc
   // Heading.
   g.fillStyle = ink(s.dark);
   g.textBaseline = "alphabetic";
-  g.font = `900 60px ${fonts.display}`;
-  g.fillText("Projects", PAD_X, 100);
+  g.font = `900 56px ${fonts.display}`;
+  g.fillText("Projects", PAD_X, 92);
   g.font = `500 19px ${fonts.mono}`;
   g.fillStyle = muted(s.dark);
   const used = s.skill ? ROWS.filter((r) => usesSkill(r.entry.id, s.skill!)).length : ROWS.length;
@@ -76,41 +161,50 @@ export function paintScreen(g: CanvasRenderingContext2D, fonts: DeskFonts, s: Sc
   const nw = g.measureText(note).width;
   if (s.skill) {
     g.fillStyle = "#ffd21f";
-    g.fillRect(w - PAD_X - nw - 16, 74, nw + 32, 36);
+    g.fillRect(w - PAD_X - nw - 16, 66, nw + 32, 36);
     g.fillStyle = "#131313";
   }
-  g.fillText(note, w - PAD_X - nw, 98);
+  g.fillText(note, w - PAD_X - nw, 90);
 
-  // Rows.
+  // Projects, in two columns.
   ROWS.forEach((r: ScreenRow, i) => {
-    const y = LIST_Y + i * ROW_H;
+    const c = Math.floor(i / PER_COL);
+    const x = colX(c);
+    const y = LIST_Y + (i % PER_COL) * ROW_H;
     const on = !s.skill || usesSkill(r.entry.id, s.skill);
-    g.globalAlpha = on ? 1 : 0.28;
-    if (i === s.hover || i === s.selected) {
-      g.fillStyle = i === s.selected ? "#ffd21f" : s.dark ? "rgba(255,210,31,0.16)" : "rgba(255,210,31,0.3)";
-      g.fillRect(PAD_X - 16, y + 2, w - 2 * PAD_X + 32, ROW_H - 4);
-    }
     const sel = i === s.selected;
-    const base = y + ROW_H * 0.66;
-    g.fillStyle = sel ? "#131313" : muted(s.dark);
-    g.font = `500 ${Math.max(11, Math.round(15 * ROW_K))}px ${fonts.mono}`;
-    g.fillText(fit(g, r.print.kicker, 300), PAD_X, base - 1);
+    g.globalAlpha = on ? 1 : 0.28;
+    if (i === s.hover || sel) {
+      g.beginPath();
+      g.roundRect(x - 10, y + 3, COL_W + 20, ROW_H - 6, 12);
+      g.fillStyle = sel ? "#ffd21f" : s.dark ? "rgba(255,210,31,0.16)" : "rgba(255,210,31,0.32)";
+      g.fill();
+    }
+    const iy = y + (ROW_H - ICON) / 2;
+    kindIcon(g, r.entry.kind, x, iy, ICON);
+    const tx = x + ICON + 16;
+    // The stat on the right (only a real number: the icon already says what kind it is), the name and kicker to its left.
+    const stat = r.entry.stat ? r.print.value : "";
+    g.font = `850 22px ${fonts.display}`;
+    const sw = stat ? g.measureText(stat).width : 0;
     g.fillStyle = sel ? "#131313" : ink(s.dark);
-    g.font = `750 ${Math.max(15, Math.round(25 * ROW_K))}px ${fonts.display}`;
-    g.fillText(fit(g, r.print.title, 640), PAD_X + 330, base);
-    g.font = `850 ${Math.max(15, Math.round(25 * ROW_K))}px ${fonts.display}`;
-    const stat = r.print.value ? `${r.print.value}` : "";
-    const sw = g.measureText(stat).width;
-    g.fillText(stat, w - PAD_X - sw, base);
+    if (stat) g.fillText(stat, x + COL_W - sw, y + ROW_H * 0.5 + 8);
+    const room = COL_W - (tx - x) - (stat ? sw + 18 : 0);
+    const name = fitSized(g, r.print.title, 760, fonts.display, 23, 18, room);
+    g.fillText(name, tx, y + ROW_H * 0.5 - 2);
+    g.fillStyle = sel ? "#131313" : muted(s.dark);
+    const kicker = fitSized(g, r.print.kicker, 500, fonts.mono, 14, 12, room);
+    g.fillText(kicker, tx, y + ROW_H * 0.5 + 19);
     g.globalAlpha = 1;
     g.fillStyle = s.dark ? "rgba(255,255,255,0.07)" : "rgba(19,19,19,0.09)";
-    g.fillRect(PAD_X - 16, y + ROW_H - 1, w - 2 * PAD_X + 32, 1);
+    g.fillRect(x - 10, y + ROW_H - 1, COL_W + 20, 1);
   });
 
   // Footer.
   g.font = `500 17px ${fonts.mono}`;
   g.fillStyle = muted(s.dark);
-  g.fillText("Click a project to open it. Arrow keys move, Enter opens.", PAD_X, h - 26);
+  g.fillText("Click a project to open it. Arrow keys move, Enter opens.", PAD_X, h - 20);
+  g.setTransform(1, 0, 0, 1, 0, 0);
 }
 
 /* ---------------------------------------------------------------- the keycaps */

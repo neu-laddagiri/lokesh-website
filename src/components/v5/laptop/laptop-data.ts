@@ -2,10 +2,11 @@ import { DECK, type DeckEntry } from "@/components/v4/chapters/deck/deck-data";
 import { cs3200 } from "@/lib/courses/cs3200";
 import { ds3000 } from "@/lib/courses/ds3000";
 import { projects } from "@/lib/projects";
+import { CLASS_PROJECTS, courseOf } from "@/lib/course-projects";
 import { skillGroups } from "@/lib/site-facts";
 
 /**
- * What the laptop shows: the ten projects of /projects (the deck's list, so nothing drifts), and his twelve data
+ * What the laptop shows: every project on /projects (the deck's list, so nothing drifts), and his twelve data
  * skills (site-facts, the same list as his resume and LinkedIn) on the function keys F1 to F12. A skill lights the
  * projects whose tools include it: projects.ts stacks, and the course pages' tags and skills for the two course
  * studies.
@@ -18,6 +19,13 @@ export const FKEYS = DATA_SKILLS.map((skill, i) => ({ code: `F${i + 1}`, skill }
 
 const TOOLS: Record<string, readonly string[]> = {
   ...Object.fromEntries(projects.map((p) => [p.id, p.stack])),
+  // A class project's tools are its course's tags and skills.
+  ...Object.fromEntries(
+    CLASS_PROJECTS.map((p) => {
+      const c = courseOf(p);
+      return [p.id, [...(c.tags ?? []), ...(c.skills ?? [])]];
+    }),
+  ),
   referee: [...(ds3000.tags ?? []), ...(ds3000.skills ?? [])],
   "rate-shifts": [...(cs3200.tags ?? []), ...(cs3200.skills ?? [])],
 };

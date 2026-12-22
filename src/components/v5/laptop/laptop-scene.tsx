@@ -12,7 +12,7 @@ import { placeCamera, type Shot } from "@/components/v5/story/camera";
 import { useCardObjects } from "@/components/v4/chapters/deck/deck-objects";
 import { FKEYS, ROWS } from "./laptop-data";
 import type { LaptopStore } from "./laptop-store";
-import { KEYS, ROW_V, SCREEN, paintKeys, paintScreen, rowAt } from "./paint";
+import { KEYS, ROW_UV, SCREEN, SCREEN_PX, paintKeys, paintScreen, rowAt } from "./paint";
 
 export const LAPTOP = "/v5/models/laptop.glb";
 const MOUSE = "/v5/models/mouse.glb";
@@ -231,7 +231,7 @@ function World({ stage, fonts, store, onOpen }: Props) {
       pressed.current.set(e.code, Infinity);
       const s = store.read();
       if (e.code === "ArrowDown" || e.code === "ArrowUp") {
-        store.select(Math.max(0, Math.min(9, (s.selected < 0 ? -1 : s.selected) + (e.code === "ArrowDown" ? 1 : -1))));
+        store.select(Math.max(0, Math.min(ROWS.length - 1, (s.selected < 0 ? -1 : s.selected) + (e.code === "ArrowDown" ? 1 : -1))));
       } else if (e.code === "Enter" && s.selected >= 0 && document.activeElement === document.body) {
         onOpen(s.selected);
       }
@@ -391,7 +391,7 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
     c.height = h;
     return c;
   };
-  const canvases = { screen: canvas(SCREEN.w, SCREEN.h), keys: canvas(KEYS.w, KEYS.h), glow: canvas(KEYS.w, KEYS.h) };
+  const canvases = { screen: canvas(SCREEN_PX.w, SCREEN_PX.h), keys: canvas(KEYS.w, KEYS.h), glow: canvas(KEYS.w, KEYS.h) };
   // glTF UVs run top-down: canvases painted for them must not be flipped.
   const unflipped = (c: HTMLCanvasElement) => {
     const t = printTexture(c, gl);
@@ -809,8 +809,8 @@ export function Cards({
       const start = 0.2 + (i / n) * 0.5;
       const kRaw = Math.min(1, Math.max(0, (out - start) / 0.3));
       const k = kRaw * kRaw * (3 - 2 * kRaw);
-      // On the screen: a small card at the left of its row, facing out of the screen, its top toward the screen's top.
-      tmp.a.copy(f.origin).addScaledVector(f.right, 0.42).addScaledVector(f.up, ROW_V[i]).addScaledVector(f.normal, 0.08);
+      // On the screen: a small card on its row, facing out of the screen, its top toward the screen's top.
+      tmp.a.copy(f.origin).addScaledVector(f.right, ROW_UV[i].u).addScaledVector(f.up, ROW_UV[i].v).addScaledVector(f.normal, 0.08);
       tmp.neg.copy(f.up).normalize().negate();
       tmp.m.makeBasis(tmp.p.copy(f.right).normalize(), f.normal, tmp.neg);
       tmp.qs.setFromRotationMatrix(tmp.m);
