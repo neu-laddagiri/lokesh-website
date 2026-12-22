@@ -1,0 +1,281 @@
+/* The CardEdge card table's stage: canvas, words on the model, the run's readout, and the "Deal more" button. */
+
+.ce-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.ce-canvas {
+  position: absolute !important;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.ce-stage[data-live] .ce-canvas {
+  opacity: 1;
+}
+
+/* ---------- words on the model ---------- */
+
+.ce-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ce-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% calc(-100% - 6px);
+  opacity: 0;
+  padding: 4px 8px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+  font: 650 13px/1.1 var(--font-v4-display), sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--mat);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.14);
+  will-change: transform, opacity;
+}
+
+.ce-label[data-below] {
+  translate: -50% 6px;
+}
+
+.ce-label[data-align="start"] {
+  translate: -10px calc(-100% - 6px);
+}
+
+.ce-label[data-align="end"] {
+  translate: calc(-100% + 10px) calc(-100% - 6px);
+}
+
+.ce-label[data-below][data-align="start"] {
+  translate: -10px 6px;
+}
+
+/* Counts and the call: the site's yellow. */
+.ce-label[data-kind="count"] {
+  background: var(--yellow);
+  color: #131313;
+  font-weight: 750;
+}
+
+.ce-label[data-label="deal"][data-hit="false"] {
+  background: var(--mat);
+  color: var(--ink);
+}
+
+/* Marks printed on the felt: no box, cream on the cloth in both themes. */
+.ce-label[data-kind="mark"] {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: #ece4c6;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* The gauge's markers: tags the colour of the flags they name (black for break-even, white for exact), in both
+   themes. */
+.ce-label[data-kind="pin"] {
+  background: #17171a;
+  color: #f4f2ec;
+}
+
+.ce-label[data-label="exact"] {
+  background: #f4f2ec;
+  color: #131313;
+}
+
+/* ---------- the run's readout ---------- */
+
+/* Top left: the shoe and its stream of deals are top right, and the far left of the table is empty cloth. */
+.ce-readout {
+  position: absolute;
+  left: clamp(10px, 2vw, 24px);
+  top: clamp(10px, 2.5vh, 24px);
+  z-index: 2;
+  width: min(300px, 42%);
+  margin: 0;
+  padding: 12px 14px 12px;
+  background: color-mix(in srgb, var(--mat) 82%, #fff);
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.06),
+    0 6px 18px rgba(0, 0, 0, 0.08);
+  font: 450 13px/1.3 var(--font-v4-display), sans-serif;
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 0.45s ease,
+    translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+
+html.dark .ce-readout {
+  background: color-mix(in srgb, var(--mat) 88%, #fff);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.ce-readout[data-shown] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.ce-readout figcaption {
+  margin-bottom: 8px;
+  font-weight: 650;
+}
+
+.ce-readout dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 3px 12px;
+  margin: 0;
+}
+
+.ce-readout dl > div {
+  display: contents;
+}
+
+.ce-readout dt {
+  color: var(--muted);
+}
+
+.ce-readout dd {
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.ce-readout .ce-readout__move dt,
+.ce-readout .ce-readout__move dd {
+  grid-column: 1 / -1;
+  text-align: left;
+  white-space: normal;
+}
+
+.ce-readout .ce-readout__move dt {
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1.5px solid var(--ink);
+}
+
+.ce-readout__move dd {
+  font-weight: 700;
+}
+
+.ce-readout[data-move="call"] .ce-readout__move dd {
+  box-shadow: inset 0 -0.42em 0 color-mix(in srgb, var(--yellow) 70%, transparent);
+  justify-self: start;
+}
+
+html.dark .ce-readout[data-move="call"] .ce-readout__move dd {
+  box-shadow: inset 0 -0.42em 0 color-mix(in srgb, var(--yellow) 45%, transparent);
+}
+
+/* ---------- deal more ---------- */
+
+.ce-more {
+  margin: 4px 0 14px;
+}
+
+.ce-more__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--yellow);
+  color: #131313;
+  font: 700 15px/1 var(--font-v4-display), sans-serif;
+  cursor: pointer;
+  transition:
+    translate 0.15s ease,
+    box-shadow 0.15s ease;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.ce-more__btn:hover:not(:disabled) {
+  translate: 0 -1px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.ce-more__btn:active:not(:disabled) {
+  translate: 0 2px;
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.ce-more__btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.ce-more__btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+.ce-more__status {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Without scripts the button would do nothing. */
+html:not(.js) .ce-more {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .ce-readout {
+    left: 10px;
+    right: 10px;
+    top: 8px;
+    width: auto;
+    padding: 7px 10px;
+  }
+  .ce-readout figcaption {
+    display: none;
+  }
+  .ce-readout dl {
+    grid-template-columns: repeat(4, auto);
+    gap: 2px 10px;
+  }
+  .ce-readout dl > div {
+    display: grid;
+    gap: 1px;
+  }
+  .ce-readout dd {
+    text-align: left;
+  }
+  .ce-readout .ce-readout__move {
+    display: none;
+  }
+  .ce-label {
+    font-size: 11.5px;
+    padding: 3px 6px 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ce-canvas,
+  .ce-readout,
+  .ce-more__btn {
+    transition: none;
+  }
+}
