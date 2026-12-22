@@ -1,0 +1,19 @@
+/* CS 1200's bead frame: the finished model for the course page (the story itself uses the shared stage styles). */
+
+.cs12-final {
+  position: relative;
+  width: 100%;
+  height: clamp(340px, 56vw, 640px);
+}
+
+/* Not beside a column of copy: no fade at its left edge. */
+.cs12-final .sty-canvas {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+@media (max-width: 760px) {
+  .cs12-final {
+    height: clamp(300px, 92vw, 460px);
+  }
+}

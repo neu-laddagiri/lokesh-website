@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
+import { useCallback, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
 import { useWebGL } from "@/components/v4/desk/kit/hooks";
 import { useNear } from "@/components/v5/kit/use-near";
 import type { StoryClock } from "./clock";
@@ -28,9 +28,11 @@ export function ModelStage({
   const near = useNear(stage);
   const webgl = useWebGL();
   const [live, setLive] = useState(false);
+  // One function for the scene's whole life: scenes run their setup again when it changes.
+  const onReady = useCallback(() => setLive(true), []);
   return (
     <div ref={stage} className="mdl-stage" data-live={live || undefined}>
-      {near && webgl !== false ? <Scene stage={stage} clock={clock} onReady={() => setLive(true)} /> : null}
+      {near && webgl !== false ? <Scene stage={stage} clock={clock} onReady={onReady} /> : null}
       <div className="mdl-labels" aria-hidden="true">
         {labels.map((l) => (
           <span key={l.id} className="mdl-label" data-label={l.id} data-kind={l.kind}>

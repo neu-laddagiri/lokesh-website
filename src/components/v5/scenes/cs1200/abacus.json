@@ -1,0 +1,95 @@
+{
+  "note": "CS 1200's desk model, in centimetres, three.js axes: x to the right, y up from the desk, z toward the viewer (Blender: x, -z, y). A birch frame on a ply base holds three steel rods; beads move from the left to the right as they are counted: 14 week beads (bottom), 7 glass drops (middle), and the repository rod (top), which splits into a hinged branch and joins again, with one yellow bead. In front of the frame: a cork pad with three pinned slips, and the title plate. Read by tools/blender/v5/build_cs1200.py (geometry) and the site (placement and motion).",
+  "base": {
+    "w": 62,
+    "d": 20,
+    "t": 2.4,
+    "r": 1.0,
+    "plies": 12
+  },
+  "frame": {
+    "inner": 50,
+    "upright": 3.6,
+    "z0": -6.2,
+    "z1": -1.8,
+    "top": 36.4,
+    "bar": 3.0,
+    "r": 0.4
+  },
+  "rods": {
+    "r": 0.45,
+    "z": -4.0,
+    "weeks": 8.5,
+    "drops": 18.5,
+    "repo": 27.5,
+    "ferrule": 0.78
+  },
+  "weekBead": {
+    "r": 1.35,
+    "len": 2.7,
+    "hole": 0.5,
+    "count": 14
+  },
+  "drop": {
+    "ring": 0.56,
+    "wire": 0.06,
+    "top": 1.05,
+    "h": 3.4,
+    "r": 1.2,
+    "pitch": 2.75,
+    "count": 7,
+    "edge": 1.3
+  },
+  "branch": {
+    "s": -11.0,
+    "m": 11.0,
+    "rise": 4.0,
+    "bend": 3.6,
+    "r": 0.42,
+    "open": 9,
+    "lump": [
+      0.88,
+      0.7,
+      0.74
+    ]
+  },
+  "bead": {
+    "r": 1.45,
+    "len": 2.6,
+    "hole": 0.5,
+    "start": -23.45,
+    "end": 23.45
+  },
+  "cork": {
+    "x0": -26.0,
+    "x1": -9.0,
+    "z0": 1.5,
+    "z1": 8.5,
+    "t": 0.9
+  },
+  "slip": {
+    "w": 4.7,
+    "d": 2.9,
+    "t": 0.03,
+    "x": [
+      -22.65,
+      -17.5,
+      -12.35
+    ],
+    "z": 5.3,
+    "pinZ": 4.35
+  },
+  "pin": {
+    "h": 2.6,
+    "head": 0.45,
+    "needle": 0.03,
+    "sink": 0.85
+  },
+  "plate": {
+    "x0": 8.5,
+    "x1": 25.5,
+    "z0": 2.8,
+    "z1": 7.6,
+    "t": 0.15
+  }
+}

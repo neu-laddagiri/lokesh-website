@@ -8,6 +8,15 @@ import { yieldToMain } from "@/components/v4/desk/kit/hooks";
  * exists. Without this, each part compiles its shaders the first time it appears, a long stall in the middle of the
  * scroll. Call it once the world has mounted, and again when late parts arrive (fonts, a second model).
  */
+/**
+ * A placeholder image a few pixels wide, waiting for its real print. Uploading it would fix the texture's size on the
+ * GPU (three allocates immutable storage), and the real print painted into it later would never show.
+ */
+function isStandIn(t: THREE.Texture) {
+  const img = t.image as { width?: number; height?: number } | null;
+  return !!img && typeof img.width === "number" && typeof img.height === "number" && (img.width <= 4 || img.height <= 4);
+}
+
 export async function warmUp(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
   const shown: THREE.Object3D[] = [];
   scene.traverse((o) => {
@@ -27,7 +36,7 @@ export async function warmUp(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera
     }
   });
   for (const t of textures) {
-    if (!t.image || t.version === 0) continue;
+    if (!t.image || t.version === 0 || isStandIn(t)) continue;
     await yieldToMain();
     gl.initTexture(t);
   }

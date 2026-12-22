@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { FEATURED_MODEL_SLUGS } from "./featured-slugs";
 
 /**
  * A course page's own model, for a featured item that is not a project (a class project's story lives on its project
@@ -9,7 +10,12 @@ import dynamic from "next/dynamic";
  */
 const STORIES = {
   fina2201: dynamic(() => import("./fina/fina-story").then((m) => m.FinaStory)),
+  cs1200: dynamic(() => import("./cs1200/cs1200-story").then((m) => m.Cs1200Story)),
 } as const;
+
+if (process.env.NODE_ENV !== "production" && Object.keys(STORIES).some((k) => !FEATURED_MODEL_SLUGS.has(k))) {
+  console.warn("featured-model: every story's course must be listed in featured-slugs.ts");
+}
 
 export function FeaturedModel({ slug }: { slug: string }) {
   const Story = STORIES[slug as keyof typeof STORIES];

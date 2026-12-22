@@ -24,6 +24,7 @@ import { CourseCard } from "@/components/v4/chapters/index-box/course-card";
 import { FrameEmbed } from "./frame-embed";
 import { CourseProjectModel } from "@/components/v5/scenes/course-model";
 import { FeaturedModel } from "@/components/v5/scenes/featured-model";
+import { FEATURED_MODEL_SLUGS } from "@/components/v5/scenes/featured-slugs";
 import { PROJECT_FOR_COURSE, lead } from "@/lib/course-projects";
 import { FeaturedBody, KeyNumbers } from "./featured-body";
 import "./course.css";
@@ -364,6 +365,18 @@ export function CoursePage({ course }: { course: CourseData }) {
               <FeaturedBody course={course} f={f} />
             </>
           )}
+        </section>
+      ) : null}
+
+      {/* v5: a course with no featured project can still have a model of its own. */}
+      {!f && FEATURED_MODEL_SLUGS.has(course.slug) ? (
+        <section className="section-pad wrap" aria-labelledby="crs-model">
+          <header className="section-head">
+            <h2 id="crs-model" className="section-title">
+              {course.code}, as a model
+            </h2>
+          </header>
+          <FeaturedModel slug={course.slug} />
         </section>
       ) : null}
 
