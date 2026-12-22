@@ -1,10 +1,18 @@
 /* /projects opener: his laptop on the desk. */
 
+/* Pinned while it scrolls: the cards come out of the screen over the first screen and a half. */
 .lp {
   position: relative;
+  height: 240svh;
+}
+
+.lp-pin {
+  position: sticky;
+  top: 0;
   display: grid;
   grid-template-columns: minmax(280px, 0.62fr) minmax(0, 1.6fr);
-  min-height: min(92svh, 980px);
+  height: 100svh;
+  min-height: 600px;
   padding-top: 64px;
   overflow: clip;
 }
@@ -115,15 +123,15 @@ html.dark .lp-skill {
 }
 
 @media (max-width: 760px) {
-  .lp {
+  .lp-pin {
     grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
   }
   .lp-copy {
     padding: 24px 16px 0;
   }
   .lp-stage {
-    min-height: 62svh;
+    min-height: 0;
   }
   .lp-skills {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -135,4 +143,14 @@ html.dark .lp-skill {
   .lp-skill {
     transition: none;
   }
+}
+
+/* Without scripts nothing comes out of the screen: no need to pin. */
+html:not(.js) .lp {
+  height: auto;
+}
+
+html:not(.js) .lp-pin {
+  position: relative;
+  height: auto;
 }

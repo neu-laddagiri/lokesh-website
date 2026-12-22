@@ -9,9 +9,10 @@ import { metal, printTexture } from "@/components/v4/desk/kit/materials";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
-import { FKEYS } from "./laptop-data";
+import { useCardObjects } from "@/components/v4/chapters/deck/deck-objects";
+import { FKEYS, ROWS } from "./laptop-data";
 import type { LaptopStore } from "./laptop-store";
-import { KEYS, SCREEN, paintKeys, paintScreen, rowAt } from "./paint";
+import { KEYS, ROW_V, SCREEN, paintKeys, paintScreen, rowAt } from "./paint";
 
 const LAPTOP = "/v5/models/laptop.glb";
 const MOUSE = "/v5/models/mouse.glb";
@@ -22,7 +23,14 @@ const MOUSE_HOME = new THREE.Vector3(20, 0, 6);
 const PAD = { minX: 14, maxX: 27, minZ: -3, maxZ: 13 } as const;
 const OPEN = THREE.MathUtils.degToRad(-112);
 
-const SHOT: readonly Shot[] = [{ at: 0, pos: [5, 32, 66], look: [3, 6, -1], fov: 30, fit: 1.5 }];
+const SHOT: readonly Shot[] = [
+  { at: 0, pos: [5, 32, 66], look: [3, 6, -1], fov: 30, fit: 1.5 },
+  { at: 0.2, pos: [5, 32, 66], look: [3, 6, -1], fov: 30, fit: 1.5 },
+  { at: 1, pos: [4, 70, 88], look: [3, 0, 12], fov: 30, fit: 1.5 },
+];
+
+/** Where the cards land: a fanned hand on the desk in front of the laptop. */
+const FAN = { x: 3, z: 22, r: 36, step: 0.105 } as const;
 
 
 
@@ -193,7 +201,8 @@ function World({ stage, fonts, store, onOpen }: Props) {
     let moving = repaint();
     s.t += dt;
 
-    placeCamera(camera as THREE.PerspectiveCamera, SHOT, 0, { yaw: pointer.current.active ? pointer.current.x * 0.04 : 0, pitch: 0 }, look);
+    const out = store.read().out;
+    placeCamera(camera as THREE.PerspectiveCamera, SHOT, out, { yaw: pointer.current.active ? pointer.current.x * 0.04 : 0, pitch: 0 }, look);
 
     // The lid opens once, as the scene first shows.
     const lidWant = 1;
@@ -274,6 +283,7 @@ function World({ stage, fonts, store, onOpen }: Props) {
         <primitive object={mouse.scene} />
       </group>
       <primitive object={parts.cursor} />
+      <Cards fonts={fonts} store={store} frame={parts.screenFrame} onOpen={onOpen} stage={stage} />
     </>
   );
 }
@@ -444,19 +454,22 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group, gl: THRE
   const c00 = corner(0, 1);
   const c10 = corner(1, 1);
   const c01 = corner(0, 0);
-  const w00 = new THREE.Vector3();
-  const right = new THREE.Vector3();
-  const up = new THREE.Vector3();
-  const normal = new THREE.Vector3();
-  const basis = new THREE.Matrix4();
-  const placeCursor = (u: number, v: number) => {
+  // The screen's frame in world space, refreshed each frame: its bottom-left corner, its edges and its normal.
+  const frame = { origin: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3(), normal: new THREE.Vector3() };
+  const screenFrame = () => {
     scr.updateWorldMatrix(true, false);
-    w00.copy(c00).applyMatrix4(scr.matrixWorld);
-    right.copy(c10).applyMatrix4(scr.matrixWorld).sub(w00);
-    up.copy(c01).applyMatrix4(scr.matrixWorld).sub(w00);
-    normal.crossVectors(right, up).normalize();
-    cursor.position.copy(w00).addScaledVector(right, u).addScaledVector(up, v).addScaledVector(normal, 0.05);
-    basis.makeBasis(right.normalize(), up.normalize(), normal);
+    frame.origin.copy(c00).applyMatrix4(scr.matrixWorld);
+    frame.right.copy(c10).applyMatrix4(scr.matrixWorld).sub(frame.origin);
+    frame.up.copy(c01).applyMatrix4(scr.matrixWorld).sub(frame.origin);
+    frame.normal.crossVectors(frame.right, frame.up).normalize();
+    return frame;
+  };
+  const basis = new THREE.Matrix4();
+  const dir = { r: new THREE.Vector3(), u: new THREE.Vector3() };
+  const placeCursor = (u: number, v: number) => {
+    const f = screenFrame();
+    cursor.position.copy(f.origin).addScaledVector(f.right, u).addScaledVector(f.up, v).addScaledVector(f.normal, 0.05);
+    basis.makeBasis(dir.r.copy(f.right).normalize(), dir.u.copy(f.up).normalize(), f.normal);
     cursor.quaternion.setFromRotationMatrix(basis);
   };
 
@@ -470,6 +483,7 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group, gl: THRE
     hinge: hinge as THREE.Object3D,
     cursor,
     placeCursor,
+    screenFrame,
     setNight(dark: boolean) {
       // White caps either way; by night the legends glow.
       m.keycap.emissive.set(dark ? "#bcd8ff" : "#000000");
@@ -492,3 +506,165 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group, gl: THRE
 
 useGLTF.preload(LAPTOP, false, true);
 useGLTF.preload(MOUSE, false, true);
+
+/* ---------------------------------------------------------------- the cards that come out of the screen */
+
+type Frame = { origin: THREE.Vector3; right: THREE.Vector3; up: THREE.Vector3; normal: THREE.Vector3 };
+
+const CARD_D = 8.8;
+
+function poseCard(g: THREE.Object3D, p: THREE.Vector3, q: THREE.Quaternion, s: number, visible: boolean) {
+  g.position.copy(p);
+  g.quaternion.copy(q);
+  g.scale.setScalar(s);
+  g.visible = visible;
+}
+
+/**
+ * The deck's own cards (the same prints as the home page), one per project. Each starts as a small card on its row of
+ * the screen, flies out over the keyboard and lands, face up, in a fanned hand on the desk as the opener scrolls.
+ * A card on the desk opens its project; the pointer lifts it.
+ */
+function Cards({
+  fonts,
+  store,
+  frame,
+  onOpen,
+  stage,
+}: {
+  fonts: DeskFonts;
+  store: LaptopStore;
+  frame: () => Frame;
+  onOpen: (row: number) => void;
+  stage: RefObject<HTMLElement | null>;
+}) {
+  const prints = useMemo(() => ROWS.map((r) => r.print), []);
+  const deck = useCardObjects(fonts, prints);
+  const groups = useRef<(THREE.Group | null)[]>([]);
+  const get = useThree((s) => s.get);
+  const invalidate = useThree((s) => s.invalidate);
+  const lifted = useRef(-1);
+  const lift = useRef<number[]>(ROWS.map(() => 0));
+  const tmp = useMemo(
+    () => ({
+      p: new THREE.Vector3(),
+      a: new THREE.Vector3(),
+      b: new THREE.Vector3(),
+      c: new THREE.Vector3(),
+      d: new THREE.Vector3(),
+      qs: new THREE.Quaternion(),
+      qe: new THREE.Quaternion(),
+      q: new THREE.Quaternion(),
+      m: new THREE.Matrix4(),
+      neg: new THREE.Vector3(),
+      ray: new THREE.Raycaster(),
+      ndc: new THREE.Vector2(),
+    }),
+    [],
+  );
+  const fan = useMemo(
+    () =>
+      ROWS.map((_, i) => {
+        const a = (i - (ROWS.length - 1) / 2) * FAN.step;
+        return { x: FAN.x + FAN.r * Math.sin(a), z: FAN.z + FAN.r * (1 - Math.cos(a)), yaw: -a, y: 0.05 + i * 0.012 };
+      }),
+    [],
+  );
+
+  // Clicking a card on the desk opens its project.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const down = (e: PointerEvent) => {
+      if (store.read().out < 0.75) return;
+      const { camera, gl } = get();
+      const r = gl.domElement.getBoundingClientRect();
+      tmp.ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      tmp.ray.setFromCamera(tmp.ndc, camera);
+      const hits = tmp.ray.intersectObjects(groups.current.filter(Boolean) as THREE.Object3D[], true);
+      const g = hits[0]?.object;
+      if (!g) return;
+      const i = groups.current.findIndex((x) => x && (x === g || x.getObjectById(g.id)));
+      if (i >= 0) {
+        e.stopPropagation();
+        onOpen(i);
+      }
+    };
+    const move = (e: PointerEvent) => {
+      const { camera, gl } = get();
+      const r = gl.domElement.getBoundingClientRect();
+      tmp.ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      tmp.ray.setFromCamera(tmp.ndc, camera);
+      const hits = store.read().out > 0.75 ? tmp.ray.intersectObjects(groups.current.filter(Boolean) as THREE.Object3D[], true) : [];
+      const g = hits[0]?.object;
+      const i = g ? groups.current.findIndex((x) => x && (x === g || x.getObjectById(g.id))) : -1;
+      if (i !== lifted.current) {
+        lifted.current = i;
+        invalidate();
+      }
+    };
+    el.addEventListener("pointerdown", down, { capture: true });
+    el.addEventListener("pointermove", move);
+    return () => {
+      el.removeEventListener("pointerdown", down, { capture: true });
+      el.removeEventListener("pointermove", move);
+    };
+  }, [stage, store, get, tmp, onOpen, invalidate]);
+
+  useFrame(() => {
+    const out = store.read().out;
+    const f = frame();
+    const n = ROWS.length;
+    let moving = false;
+    for (let i = 0; i < n; i++) {
+      const g = groups.current[i];
+      if (!g) continue;
+      // Staggered: the first card leaves at 0.2, the last lands at 1.
+      const start = 0.2 + (i / n) * 0.5;
+      const kRaw = Math.min(1, Math.max(0, (out - start) / 0.3));
+      const k = kRaw * kRaw * (3 - 2 * kRaw);
+      // On the screen: a small card at the left of its row, facing out of the screen, its top toward the screen's top.
+      tmp.a.copy(f.origin).addScaledVector(f.right, 0.42).addScaledVector(f.up, ROW_V[i]).addScaledVector(f.normal, 0.08);
+      tmp.neg.copy(f.up).normalize().negate();
+      tmp.m.makeBasis(tmp.p.copy(f.right).normalize(), f.normal, tmp.neg);
+      tmp.qs.setFromRotationMatrix(tmp.m);
+      const s0 = (f.up.length() * (54 / SCREEN.h)) / CARD_D;
+      // On the desk: face up in the fan.
+      const end = fan[i];
+      const l = (lift.current[i] += ((lifted.current === i ? 1 : 0) - lift.current[i]) * 0.2);
+      if (Math.abs((lifted.current === i ? 1 : 0) - l) > 0.002) moving = true;
+      tmp.d.set(end.x, end.y + l * 1.2, end.z);
+      tmp.qe.setFromAxisAngle(new THREE.Vector3(0, 1, 0), end.yaw);
+      // A curve: out of the screen, over the keyboard, down onto the desk.
+      tmp.b.copy(tmp.a).addScaledVector(f.normal, 14).addScaledVector(f.up, -2);
+      tmp.c.copy(tmp.d).add(new THREE.Vector3(0, 16, -4));
+      const u = 1 - k;
+      tmp.p
+        .copy(tmp.a)
+        .multiplyScalar(u * u * u)
+        .addScaledVector(tmp.b, 3 * u * u * k)
+        .addScaledVector(tmp.c, 3 * u * k * k)
+        .addScaledVector(tmp.d, k * k * k);
+      tmp.q.slerpQuaternions(tmp.qs, tmp.qe, k);
+      poseCard(g, tmp.p, tmp.q, s0 + (1 - s0) * k, kRaw > 0);
+    }
+    if (moving) invalidate();
+  });
+
+  return (
+    <>
+      {deck.bodies.map((body, i) => (
+        <group
+          key={i}
+          ref={(el) => {
+            groups.current[i] = el;
+          }}
+          visible={false}
+        >
+          <primitive object={body} />
+          <primitive object={deck.sheens[i]} />
+        </group>
+      ))}
+    </>
+  );
+}

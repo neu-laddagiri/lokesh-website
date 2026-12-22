@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useDeskFonts, useWebGL } from "@/components/v4/desk/kit/hooks";
 import { DATA_SKILLS, ROWS, usesSkill } from "./laptop-data";
 import { createLaptopStore } from "./laptop-store";
@@ -34,8 +34,33 @@ export function LaptopDesk() {
   const pick = (s: string) => store.setSkill(skill === s ? null : s);
   const count = skill ? ROWS.filter((r) => usesSkill(r.entry.id, skill)).length : ROWS.length;
 
+  // The opener is pinned while it scrolls: 0 at the top, 1 when the cards are all out on the desk.
+  useEffect(() => {
+    const el = section.current;
+    if (!el) return;
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const span = r.height - innerHeight;
+      store.setOut(span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0);
+    };
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    read();
+    addEventListener("scroll", on, { passive: true });
+    addEventListener("resize", on);
+    return () => {
+      removeEventListener("scroll", on);
+      removeEventListener("resize", on);
+      cancelAnimationFrame(raf);
+    };
+  }, [store]);
+
   return (
     <section ref={section} className="lp" aria-labelledby="lp-title" data-live={live || undefined}>
+      <div className="lp-pin">
       <div className="lp-copy">
         <h1 id="lp-title" className="lp-title">
           Projects
@@ -62,6 +87,7 @@ export function LaptopDesk() {
         {webgl !== false && fonts ? (
           <LaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onReady={() => setLive(true)} />
         ) : null}
+      </div>
       </div>
     </section>
   );

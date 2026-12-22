@@ -16,6 +16,9 @@ export type ScreenState = {
   dark: boolean;
 };
 
+/** Each row's centre, as v (up the screen, 0 to 1). */
+export const ROW_V: readonly number[] = ROWS.map((_, i) => 1 - (LIST_Y + (i + 0.5) * ROW_H) / SCREEN.h);
+
 /** Which project row is under a point of the screen (u right, v up, both 0 to 1), or -1. */
 export function rowAt(u: number, v: number): number {
   const x = u * SCREEN.w;

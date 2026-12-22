@@ -51,3 +51,6 @@ next-env.d.ts
 
 # v5 tool caches (downloaded map data, intermediate meshes)
 /.cache/
+
+# Python caches from the Blender scripts
+__pycache__/
