@@ -86,7 +86,7 @@ function itemShape(spec: ItemSpec, tabCentre: number) {
 const geometryCache = new Map<string, THREE.BufferGeometry>();
 
 /** A card or divider body: a thin extrusion of its outline with separate front and back faces. */
-function itemGeometry(spec: ItemSpec, tabCentre: number) {
+export function itemGeometry(spec: ItemSpec, tabCentre: number) {
   const key = `${spec.t}:${tabCentre}`;
   const hit = geometryCache.get(key);
   if (hit) return hit;
@@ -172,7 +172,7 @@ function makeItem(item: IxItem, face: HTMLCanvasElement, gl: THREE.WebGLRenderer
 }
 
 /** The plain back of a card. */
-function backMapFor(gl: THREE.WebGLRenderer) {
+export function backMapFor(gl: THREE.WebGLRenderer) {
   const backCanvas = document.createElement("canvas");
   backCanvas.width = 256;
   backCanvas.height = 160;
@@ -290,8 +290,20 @@ function rod(a: THREE.Vector3, b: THREE.Vector3, r: number) {
 const NOTCH = { half: 1.55, depth: 0.78 } as const;
 const RIM = 0.15;
 
-/** The box's parts; with the shell, `shellCount` of them (first) are the shell. */
-function buildBox(fonts: DeskFonts, gl: THREE.WebGLRenderer, withShell = true): { parts: Part[]; shellCount: number } {
+/** What the box's front label says. */
+export type BoxLabel = { title: string; span: string };
+
+/**
+ * The box's parts; with the shell, `shellCount` of them (first) are the shell. `count` is how many cards and dividers
+ * stand in it (the follower stands behind the last).
+ */
+function buildBox(
+  fonts: DeskFonts,
+  gl: THREE.WebGLRenderer,
+  withShell = true,
+  boxLabel: BoxLabel = LABEL,
+  count: number = IX_ITEMS.length,
+): { parts: Part[]; shellCount: number } {
   const peel = printTexture(paintPeel(), gl, false);
   peel.wrapS = peel.wrapT = THREE.RepeatWrapping;
   const coat = new THREE.MeshPhysicalMaterial({ ...COAT, bumpMap: peel, bumpScale: 0.35 });
@@ -381,7 +393,7 @@ function buildBox(fonts: DeskFonts, gl: THREE.WebGLRenderer, withShell = true): 
   const frame = roundedRect(LW, LH, 0.16);
   frame.holes.push(roundedRect(LW - 0.56, LH - 0.5, 0.08));
   parts.push({ geometry: plate(frame, 0.05, 0.015), material: nickel, position: [0, ly, -L / 2 - 0.06], cast: true });
-  const labelTex = printTexture(paintLabel(fonts, LABEL.title, LABEL.span, LW - 0.5, LH - 0.44), gl);
+  const labelTex = printTexture(paintLabel(fonts, boxLabel.title, boxLabel.span, LW - 0.5, LH - 0.44), gl);
   const label = new THREE.MeshStandardMaterial({ map: labelTex, roughness: 0.8 });
   parts.push({
     geometry: new THREE.PlaneGeometry(LW - 0.5, LH - 0.44),
@@ -396,7 +408,7 @@ function buildBox(fonts: DeskFonts, gl: THREE.WebGLRenderer, withShell = true): 
 
   // The follower: an L of the same steel that keeps the last card upright.
   const fw = BOX.innerW - 0.5;
-  const fz = itemZ(IX_ITEMS.length - 1) + 0.78;
+  const fz = itemZ(count - 1) + 0.78;
   // Leans back, away from the cards.
   const lean = THREE.MathUtils.degToRad(10);
   const upright = plate(roundedRect(fw, 4.9, 0.25), 0.12, 0.03).translate(0, 4.9 / 2, 0);
@@ -453,10 +465,10 @@ function ProceduralShell({ fonts }: { fonts: DeskFonts }) {
   );
 }
 
-export function CardFileBox({ fonts }: { fonts: DeskFonts }) {
+export function CardFileBox({ fonts, label = LABEL, count = IX_ITEMS.length }: { fonts: DeskFonts; label?: BoxLabel; count?: number }) {
   const gl = useThree((s) => s.gl);
   // The label holder, rivets, and follower stay procedural; the shell comes from Blender.
-  const parts = useMemo(() => buildBox(fonts, gl, false).parts, [fonts, gl]);
+  const parts = useMemo(() => buildBox(fonts, gl, false, label, count).parts, [fonts, gl, label, count]);
   return (
     <group>
       <Suspense fallback={<ProceduralShell fonts={fonts} />}>

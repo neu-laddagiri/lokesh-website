@@ -16,7 +16,7 @@ const STOCK = "#fbf8f1";
 const RED_RULE = "rgba(206, 62, 58, 0.62)";
 const BLUE_RULE = "rgba(64, 112, 196, 0.30)";
 
-function make(w: number, h: number) {
+export function make(w: number, h: number) {
   const c = document.createElement("canvas");
   c.width = Math.round(w);
   c.height = Math.round(h);
@@ -34,13 +34,13 @@ function rng(seed: number) {
 }
 
 /** Set a face; condensed widths come from Archivo's width axis where the browser supports it. */
-function setFont(g: CanvasRenderingContext2D, weight: number, px: number, family: string, stretch: CanvasFontStretch = "normal") {
+export function setFont(g: CanvasRenderingContext2D, weight: number, px: number, family: string, stretch: CanvasFontStretch = "normal") {
   g.font = `${weight} ${px}px ${family}`;
   if ("fontStretch" in g) g.fontStretch = stretch;
 }
 
 /** Shrink the size until the text fits. Returns the size used. */
-function fitFont(
+export function fitFont(
   g: CanvasRenderingContext2D,
   weight: number,
   text: string,
@@ -52,7 +52,7 @@ function fitFont(
   return fitText(g, text, (px) => setFont(g, weight, px, family, stretch), start, maxW, 1);
 }
 
-function spaced(g: CanvasRenderingContext2D, text: string, x: number, y: number, tracking: number) {
+export function spaced(g: CanvasRenderingContext2D, text: string, x: number, y: number, tracking: number) {
   let cx = x;
   for (const ch of text) {
     g.fillText(ch, cx, y);
@@ -61,7 +61,7 @@ function spaced(g: CanvasRenderingContext2D, text: string, x: number, y: number,
   return cx;
 }
 
-function spacedWidth(g: CanvasRenderingContext2D, text: string, tracking: number) {
+export function spacedWidth(g: CanvasRenderingContext2D, text: string, tracking: number) {
   let w = 0;
   for (const ch of text) w += g.measureText(ch).width + tracking;
   return w - tracking;
@@ -87,7 +87,7 @@ function grain() {
   return c;
 }
 
-function speckle(g: CanvasRenderingContext2D, w: number, h: number, seed: number, strength = 1) {
+export function speckle(g: CanvasRenderingContext2D, w: number, h: number, seed: number, strength = 1) {
   const r = rng(seed);
   g.save();
   g.globalAlpha = strength;
@@ -113,7 +113,7 @@ function speckle(g: CanvasRenderingContext2D, w: number, h: number, seed: number
 }
 
 /** Words to lines within a width. */
-function wrap(g: CanvasRenderingContext2D, text: string, maxW: number) {
+export function wrap(g: CanvasRenderingContext2D, text: string, maxW: number) {
   const lines: string[] = [];
   let line = "";
   for (const word of text.split(" ")) {

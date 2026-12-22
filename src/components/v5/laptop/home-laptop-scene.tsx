@@ -3,14 +3,16 @@
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useDarkTheme, useReducedMotion } from "@/components/v4/desk/kit/hooks";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { warmUp } from "@/components/v5/kit/warm-up";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
-import { createLaptopStore, type LaptopStore } from "./laptop-store";
-import { Cards, LAPTOP, OPEN, prepare, type FanSpec } from "./laptop-scene";
+import type { LaptopStore } from "./laptop-store";
+import { LAPTOP, OPEN, prepare } from "./laptop-scene";
+import { ProjectDrawer, createDrawerControl, type DrawerControl, type DrawerPick } from "./drawer/project-drawer";
+import { DRAWER_ALL, DRAWER_ITEMS } from "./drawer/drawer-data";
 import { paintKeys, paintScreen } from "./paint";
 
 /*
@@ -27,8 +29,11 @@ const PHASE = {
   lid: [0.55, 0.67],
   slash: [0.64, 0.74],
   open: [0.7, 0.82],
-  screen: [0.77, 0.85],
-  cards: [0.83, 1.0],
+  screen: [0.77, 0.83],
+  /** The cards leave the screen and file into the drawer. */
+  cards: [0.8, 0.9],
+  /** Then the drawer flips through its dividers, one kind at a time. */
+  drawer: [0.9, 1.0],
 } as const;
 
 /** Three-quarter views from the front left: tall for the exploded stack, then down to the finished laptop. */
@@ -52,8 +57,9 @@ const PHONE_SHOTS: readonly Shot[] = [
   { at: 1, pos: [-12, 68, 80], look: [11, 15, 10], fov: 30, fit: 1.45 },
 ];
 
-/** The cards land in a fanned hand in front of the laptop and to its right. */
-const HOME_FAN: FanSpec = { x: 13, z: 23, r: 34, step: 0.068 };
+/** The drawer stands on the desk to the laptop's right, its front turned to the camera. */
+const DRAWER_AT: [number, number, number] = [40, 0, 4];
+const DRAWER_YAW = Math.PI - 0.5;
 
 const span = (p: number, [a, b]: readonly [number, number]) => Math.min(1, Math.max(0, (p - a) / (b - a)));
 const ease = (x: number) => x * x * (3 - 2 * x);
@@ -149,6 +155,30 @@ function build(x: Exploded, parts: ReturnType<typeof prepare>, p: number) {
   parts.setScreenLevel(ease(span(p, PHASE.screen)));
 }
 
+/** The screen's centre and facing, for the cards that come out of it: face out of the screen, upright on it. */
+function screenPose(parts: ReturnType<typeof prepare>, out: { pos: THREE.Vector3; quat: THREE.Quaternion }) {
+  const f = parts.screenFrame();
+  out.pos.copy(f.origin).addScaledVector(f.right, 0.5).addScaledVector(f.up, 0.5).addScaledVector(f.normal, 0.4);
+  basisTmp.x.copy(f.right).normalize().negate();
+  basisTmp.y.copy(f.up).normalize();
+  basisTmp.z.copy(f.normal).negate();
+  basisTmp.m.makeBasis(basisTmp.x, basisTmp.y, basisTmp.z);
+  out.quat.setFromRotationMatrix(basisTmp.m);
+  return out;
+}
+const basisTmp = { x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3(), m: new THREE.Matrix4() };
+
+/** Which drawer item the pointer is on, or null. */
+function pickItem(pick: DrawerPick | null, ray: THREE.Raycaster) {
+  if (!pick) return null;
+  const hit = ray.intersectObjects(pick.meshes, false)[0];
+  return hit ? (pick.itemOf.get(hit.object) ?? null) : null;
+}
+
+function setCursor(el: HTMLElement, v: string) {
+  if (el.style.cursor !== v) el.style.cursor = v;
+}
+
 /** Put every part back where the model has it, for the projects page (which shares this loaded model). */
 function restore(x: Exploded, parts: ReturnType<typeof prepare>) {
   for (const piece of x.inside) {
@@ -181,7 +211,12 @@ function World({ stage, fonts, store, onOpen }: Props) {
   const laptop = useGLTF(LAPTOP, false, true);
   const parts = useMemo(() => prepare(laptop.scene, null, gl), [laptop.scene, gl]);
   const exploded = useMemo(() => explode(parts), [parts]);
-  const cards = useMemo(() => createLaptopStore(), []);
+  const [drawerCtl] = useState(createDrawerControl);
+  const ctl = useRef<DrawerControl>(drawerCtl);
+  const pick = useRef<DrawerPick | null>(null);
+  const fromPose = useMemo(() => ({ pos: new THREE.Vector3(), quat: new THREE.Quaternion() }), []);
+  const ray = useMemo(() => new THREE.Raycaster(), []);
+  const ndc = useMemo(() => new THREE.Vector2(), []);
   const shown = useRef(-1);
   const t = useRef(0);
   const onScreen = useRef(false);
@@ -217,6 +252,24 @@ function World({ stage, fonts, store, onOpen }: Props) {
     invalidate();
   }, [parts, fonts, dark, invalidate]);
 
+  // A click on a card in the drawer opens its project.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const down = (e: PointerEvent) => {
+      if (e.button !== 0 || (e.target as Element | null)?.closest("a, button")) return;
+      const { camera: cam, gl: renderer } = get();
+      const r = renderer.domElement.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, cam);
+      const i = pickItem(pick.current, ray);
+      const it = i === null ? null : DRAWER_ITEMS[i];
+      if (it?.kind === "card") onOpen(it.deck);
+    };
+    el.addEventListener("pointerdown", down);
+    return () => el.removeEventListener("pointerdown", down);
+  }, [stage, get, ndc, ray, onOpen]);
+
   // Compile everything (hidden parts included) once it is here, so nothing compiles mid-scroll.
   useEffect(() => {
     let live = true;
@@ -241,11 +294,29 @@ function World({ stage, fonts, store, onOpen }: Props) {
     const p = shown.current;
 
     build(exploded, parts, p);
-    cards.setOut(0.2 + 0.8 * span(p, PHASE.cards));
+    const c = ctl.current;
+    c.reduced = reduced;
+    c.fly = reduced ? 1 : span(p, PHASE.cards);
+    c.from = screenPose(parts, fromPose);
+    c.t = reduced ? 0 : span(p, PHASE.drawer) * DRAWER_ALL;
+    if (c.moving) moving = true;
 
     const orbit = { yaw: pointer.current.active ? pointer.current.x * 0.05 : 0, pitch: pointer.current.active ? -pointer.current.y * 0.03 : 0 };
     placeCamera(camera, camera.aspect < 0.9 ? PHONE_SHOTS : SHOTS, p, orbit, look);
     if (pointer.current.active) moving = true;
+
+    // The card under the pointer lifts out of the drawer.
+    let hovered: number | null = null;
+    if (pointer.current.active && c.fly >= 1) {
+      ndc.set(pointer.current.x, pointer.current.y);
+      ray.setFromCamera(ndc, camera);
+      hovered = pickItem(pick.current, ray);
+    }
+    if (hovered !== c.hovered) {
+      c.hovered = hovered;
+      setCursor(gl.domElement, hovered !== null && DRAWER_ITEMS[hovered].kind === "card" ? "pointer" : "");
+      moving = true;
+    }
 
     t.current += dt;
     parts.tickSlash(reduced ? 0.6 : t.current);
@@ -260,7 +331,9 @@ function World({ stage, fonts, store, onOpen }: Props) {
       <group position={[9, 0, -2]}>
         <primitive object={laptop.scene} />
       </group>
-      <Cards fonts={fonts} store={cards} frame={parts.screenFrame} onOpen={onOpen} stage={stage} fanAt={HOME_FAN} />
+      <Suspense fallback={null}>
+        <ProjectDrawer fonts={fonts} ctlRef={ctl} pickRef={pick} position={DRAWER_AT} rotationY={DRAWER_YAW} />
+      </Suspense>
     </>
   );
 }
