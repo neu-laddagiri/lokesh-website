@@ -5,7 +5,7 @@
  */
 export const CHAPTERS = {
   hero: { n: "00", name: "The desk" },
-  deck: { n: "01", name: "The deck" },
+  deck: { n: "01", name: "My laptop" },
   call: { n: "02", name: "The call" },
   funnel: { n: "03", name: "The funnel" },
   badge: { n: "04", name: "The badge" },

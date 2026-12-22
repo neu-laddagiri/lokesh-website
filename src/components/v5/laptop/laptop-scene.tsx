@@ -14,14 +14,14 @@ import { FKEYS, ROWS } from "./laptop-data";
 import type { LaptopStore } from "./laptop-store";
 import { KEYS, ROW_V, SCREEN, paintKeys, paintScreen, rowAt } from "./paint";
 
-const LAPTOP = "/v5/models/laptop.glb";
+export const LAPTOP = "/v5/models/laptop.glb";
 const MOUSE = "/v5/models/mouse.glb";
 
 /** Desk layout (cm): the laptop a little left of centre, the mouse on its pad to the right. */
 const LAPTOP_AT = new THREE.Vector3(-7, 0, 0);
 const MOUSE_HOME = new THREE.Vector3(20, 0, 6);
 const PAD = { minX: 14, maxX: 27, minZ: -3, maxZ: 13 } as const;
-const OPEN = THREE.MathUtils.degToRad(-112);
+export const OPEN = THREE.MathUtils.degToRad(-112);
 const OPEN_APART = THREE.MathUtils.degToRad(-96);
 
 const SHOT: readonly Shot[] = [
@@ -35,6 +35,7 @@ const APART_SHOT: readonly Shot[] = [{ at: 0, pos: [-2, 72, 46], look: [-6, 4, -
 
 /** Where the cards land: a fanned hand on the desk in front of the laptop. */
 const FAN = { x: 3, z: 22, r: 36, step: 0.105 } as const;
+export type FanSpec = { x: number; z: number; r: number; step: number };
 
 
 
@@ -374,7 +375,7 @@ function World({ stage, fonts, store, onOpen }: Props) {
 /** One preparation per loaded laptop: a rerun (React's dev double-render) must not add a second cursor. */
 const preparedFor = new WeakMap<THREE.Group, ReturnType<typeof prepareOnce>>();
 
-function prepare(laptopScene: THREE.Group, mouseScene: THREE.Group, gl: THREE.WebGLRenderer) {
+export function prepare(laptopScene: THREE.Group, mouseScene: THREE.Group | null, gl: THREE.WebGLRenderer) {
   const cached = preparedFor.get(laptopScene);
   if (cached) return cached;
   const made = prepareOnce(laptopScene, mouseScene, gl);
@@ -382,7 +383,7 @@ function prepare(laptopScene: THREE.Group, mouseScene: THREE.Group, gl: THREE.We
   return made;
 }
 
-function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group, gl: THREE.WebGLRenderer) {
+function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, gl: THREE.WebGLRenderer) {
   // Canvases for the screen, the keycaps' legends, and the backlight (the legends, light on black).
   const canvas = (w: number, h: number) => {
     const c = document.createElement("canvas");
@@ -431,16 +432,18 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group, gl: THRE
     mRubber: new THREE.MeshStandardMaterial({ color: "#d9d8d4", roughness: 0.85 }),
   };
   // Aura Sync, as he runs it: a rainbow that flows across the lid's slash, the keyboard's backlight and the mouse wheel.
-  const slashUniforms = { uTime: { value: 0 } };
+  const slashUniforms = { uTime: { value: 0 }, uLevel: { value: 1 } };
   const AURA = "vec3 aura(float h) { return clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); }";
   m.slash.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = slashUniforms.uTime;
+    sh.uniforms.uLevel = slashUniforms.uLevel;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vS;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvS = uv.x;");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", `#include <common>\nuniform float uTime;\nvarying float vS;\n${AURA}`)
+      .replace("#include <common>", `#include <common>\nuniform float uTime;\nuniform float uLevel;\nvarying float vS;\n${AURA}`)
       .replace(
         "vec4 diffuseColor = vec4( diffuse, opacity );",
-        "float wave = 0.55 + 0.45 * pow(0.5 + 0.5 * sin((vS * 6.2831 * 1.5) - uTime * 2.0), 2.0);\nvec4 diffuseColor = vec4( aura(vS * 1.2 - uTime * 0.22) * wave, opacity );",
+        // uLevel lights the strip along its length (0 dark, 1 all lit): the home page switches it on as the lid lands.
+        "float wave = 0.55 + 0.45 * pow(0.5 + 0.5 * sin((vS * 6.2831 * 1.5) - uTime * 2.0), 2.0);\nfloat lit = smoothstep(vS - 0.08, vS, uLevel * 1.08);\nvec4 diffuseColor = vec4( mix(vec3(0.42), aura(vS * 1.2 - uTime * 0.22) * wave, lit), opacity );",
       );
   };
   // The slash needs UVs in its shader; make sure the define is on.
@@ -535,7 +538,7 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group, gl: THRE
       if (role === "Screen") screen = o;
     }
   });
-  mouseScene.traverse((o) => {
+  mouseScene?.traverse((o) => {
     if (o instanceof THREE.Mesh) {
       const role: string = (o.userData.role ??= (o.material as THREE.Material).name);
       o.material = mouseByName[role] ?? m.mShell;
@@ -557,6 +560,8 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group, gl: THRE
     if (o.name.startsWith("Anchor_")) anchorObjs.set(o.name.slice(7), o);
   });
   const anchorPos = new THREE.Vector3();
+  let night = false;
+  let glow = 1;
 
   // The cursor: a small arrow just in front of the screen, placed by screen UV.
   const cursorCanvas = document.createElement("canvas");
@@ -646,13 +651,30 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group, gl: THRE
     },
     setNight(dark: boolean) {
       // White caps either way; the rainbow backlight is on by day too, brighter at night.
+      night = dark;
       m.keycap.emissive.set("#ffffff");
-      m.keycap.emissiveIntensity = dark ? 1.25 : 0.55;
-      m.well.emissiveIntensity = dark ? 0.9 : 0.4;
+      m.keycap.emissiveIntensity = (dark ? 1.25 : 0.55) * glow;
+      m.well.emissiveIntensity = (dark ? 0.9 : 0.4) * glow;
+    },
+    /** The keyboard's backlight, 0 (off) to 1 (the home page switches it on as the last keys land). */
+    setBacklight(k: number) {
+      glow = k;
+      m.keycap.emissiveIntensity = (night ? 1.25 : 0.55) * glow;
+      m.well.emissiveIntensity = (night ? 0.9 : 0.4) * glow;
     },
     tickSlash(t: number) {
       slashUniforms.uTime.value = t;
     },
+    /** How much of the slash is lit, 0 to 1 (the home page lights it as the lid lands). */
+    setSlashLevel(k: number) {
+      slashUniforms.uLevel.value = k;
+    },
+    /** Screen brightness, 0 (off) to 1. */
+    setScreenLevel(k: number) {
+      m.screen.color.setScalar(k);
+    },
+    /** The bottom cover and its feet, for the home page's build. */
+    bottom: laptopScene.getObjectByName("BottomGroup") ?? null,
     dispose() {
       for (const mat of Object.values(m)) mat.dispose();
       for (const t of Object.values(textures)) t.dispose();
@@ -686,18 +708,21 @@ function poseCard(g: THREE.Object3D, p: THREE.Vector3, q: THREE.Quaternion, s: n
  * the screen, flies out over the keyboard and lands, face up, in a fanned hand on the desk as the opener scrolls.
  * A card on the desk opens its project; the pointer lifts it.
  */
-function Cards({
+export function Cards({
   fonts,
   store,
   frame,
   onOpen,
   stage,
+  fanAt = FAN,
 }: {
   fonts: DeskFonts;
   store: LaptopStore;
   frame: () => Frame;
   onOpen: (row: number) => void;
   stage: RefObject<HTMLElement | null>;
+  /** Where the cards land (default: a fanned hand in front of the laptop). */
+  fanAt?: FanSpec;
 }) {
   const prints = useMemo(() => ROWS.map((r) => r.print), []);
   const deck = useCardObjects(fonts, prints);
@@ -726,10 +751,10 @@ function Cards({
   const fan = useMemo(
     () =>
       ROWS.map((_, i) => {
-        const a = (i - (ROWS.length - 1) / 2) * FAN.step;
-        return { x: FAN.x + FAN.r * Math.sin(a), z: FAN.z + FAN.r * (1 - Math.cos(a)), yaw: -a, y: 0.05 + i * 0.012 };
+        const a = (i - (ROWS.length - 1) / 2) * fanAt.step;
+        return { x: fanAt.x + fanAt.r * Math.sin(a), z: fanAt.z + fanAt.r * (1 - Math.cos(a)), yaw: -a, y: 0.05 + i * 0.012 };
       }),
-    [],
+    [fanAt],
   );
 
   // Clicking a card on the desk opens its project.
