@@ -47,7 +47,7 @@ const WINDOW: Record<string, readonly [number, number]> = {
   LidCover: [0.65, 0.71],
   Panel: [0.7, 0.76],
   Bezel: [0.75, 0.8],
-  Slash: [0.84, 0.9],
+  Slash: [0.83, 0.87],
 };
 /** The lid: open while its cover, panel and bezel land, shut to light the Slash, open again for the screen. */
 const LID = { close: [0.8, 0.85], slash: [0.84, 0.9], open: [0.9, 0.96], screen: [0.95, 1.0] } as const;
@@ -500,6 +500,7 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     // The drawer: cards fly in from the screen, then it flips through its kinds.
     const c = ctl.current;
     c.reduced = reduced;
+    c.enter = reduced ? 1 : span(p, [PAGE.cards[0] - 0.06, PAGE.cards[0] + 0.02]);
     c.fly = reduced ? 1 : span(p, PAGE.cards);
     c.from = screenPose(parts, fromPose);
     c.t = reduced ? 0 : span(p, PAGE.drawer) * DRAWER_ALL;

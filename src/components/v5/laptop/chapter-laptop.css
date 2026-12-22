@@ -41,13 +41,13 @@
   opacity: 1;
 }
 
+/* The words sit high on the left, small enough to leave the laptop the stage. */
 .lpc-copy {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   left: clamp(20px, 4.5vw, 72px);
-  top: 50%;
-  translate: 0 -50%;
-  width: min(440px, 36vw);
+  top: clamp(84px, 13vh, 132px);
+  width: min(360px, 30vw);
   pointer-events: none;
 }
 
@@ -57,7 +57,7 @@
 
 .lpc-title {
   margin: 14px 0 16px;
-  font: 860 clamp(38px, 4.6vw, 72px) / 0.92 var(--font-v4-display), sans-serif;
+  font: 860 clamp(32px, 3.4vw, 54px) / 0.92 var(--font-v4-display), sans-serif;
   letter-spacing: -0.005em;
   text-transform: uppercase;
   font-variation-settings: "wdth" 66;
@@ -67,7 +67,7 @@
 .lpc-lede {
   margin: 0 0 22px;
   max-width: 34em;
-  font: 450 16.5px/1.5 var(--font-v4-display), sans-serif;
+  font: 450 15px/1.5 var(--font-v4-display), sans-serif;
   color: color-mix(in srgb, var(--ink) 84%, transparent);
   text-wrap: pretty;
 }
@@ -273,4 +273,24 @@
   .lpc-label__box small {
     font-size: 9.5px;
   }
+}
+
+/* Once the cards come out, the title and the words fade, leaving the kicker and the buttons. */
+.lpc-title,
+.lpc-lede,
+.lpc-now {
+  transition:
+    opacity 0.45s ease,
+    translate 0.45s ease;
+}
+
+.lpc-stage[data-late] .lpc-title,
+.lpc-stage[data-late] .lpc-lede,
+.lpc-stage[data-late] .lpc-now {
+  opacity: 0;
+  translate: 0 -10px;
+}
+
+.lpc-stage[data-late] .lpc-actions {
+  translate: 0 calc(-1 * var(--lpc-collapse, 0px));
 }

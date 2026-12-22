@@ -28,12 +28,14 @@ export type DrawerControl = {
   /** Where the cards come from (the screen's centre and facing, world space), or null to drop them from above. */
   from: { pos: THREE.Vector3; quat: THREE.Quaternion } | null;
   reduced: boolean;
+  /** 0 the drawer is off the desk (it slides in from the right), 1 in its place. */
+  enter: number;
   /** Set by the drawer when something is still moving. */
   moving: boolean;
 };
 
 export function createDrawerControl(): DrawerControl {
-  return { t: 0, hovered: null, fly: 1, from: null, reduced: false, moving: false };
+  return { t: 0, hovered: null, fly: 1, from: null, reduced: false, enter: 1, moving: false };
 }
 
 export type DrawerPick = { meshes: THREE.Object3D[]; itemOf: Map<THREE.Object3D, number> };
@@ -195,6 +197,13 @@ function poseItems(groups: (THREE.Group | null)[], springs: Spring[], box: THREE
   return moving;
 }
 
+/** The box slides in from the right along the desk, and is hidden until it starts to. */
+function placeBox(g: THREE.Object3D, at: readonly [number, number, number], enter: number) {
+  const k = 1 - (1 - Math.min(1, Math.max(0, enter))) ** 3;
+  g.visible = enter > 0.001;
+  g.position.set(at[0] + 46 * (1 - k), at[1], at[2] - 6 * (1 - k));
+}
+
 /** Faces are painted one per task, as the index box does, so the page never stalls on them. */
 function useDrawerFaces(fonts: DeskFonts) {
   return useStepped(`drawer:${fonts.display}|${fonts.mono}`, async (step) => {
@@ -278,6 +287,8 @@ export function ProjectDrawer({
   useFrame((_, dt) => {
     const c = ctlRef.current;
     if (!c || !box.current) return;
+    placeBox(box.current, position, c.enter);
+    if (!box.current.visible) return;
     c.moving = poseItems(groups.current, springs.current, box.current, c, Math.min(dt, 1 / 20));
     if (c.moving) invalidate();
   });

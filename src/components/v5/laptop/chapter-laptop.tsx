@@ -78,6 +78,7 @@ export function ChapterLaptop() {
   const [awake] = usePhoneWake();
   const [live, setLive] = useState(false);
   const [built, setBuilt] = useState(false);
+  const [late, setLate] = useState(false);
   const [apart, setApart] = useState(false);
   const router = useRouter();
 
@@ -95,6 +96,8 @@ export function ChapterLaptop() {
       // Built once the screen is on; scrolling back into the build puts it back together.
       const done = out >= PAGE.build[1] - 0.002;
       setBuilt(done);
+      // Once the cards come out, the words step back and leave the drawer the stage.
+      setLate(out >= PAGE.cards[0] - 0.01);
       if (!done && store.read().apart) {
         store.setApart(false);
         setApart(false);
@@ -120,7 +123,7 @@ export function ChapterLaptop() {
   return (
     <section ref={section} className="lpc" data-section={sectionLabel("deck")} aria-labelledby="lpc-title">
       <div ref={track} className="lpc-track" data-static={reduced || undefined}>
-        <div ref={stage} className="lpc-stage" data-live={live || undefined}>
+        <div ref={stage} className="lpc-stage" data-live={live || undefined} data-late={late || undefined}>
           <div className="dk-mat" aria-hidden="true" />
           {scene ? <HomeLaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onReady={() => setLive(true)} now={now} /> : null}
           <div className="lpc-labels" aria-hidden="true">
