@@ -6,10 +6,12 @@ export type LaptopSnapshot = {
   version: number;
   /** Scroll through the opener, 0 to 1: the cards come out of the screen as it rises. */
   out: number;
+  /** Taken apart: the top case lifts away from the inside, which lifts off the bottom cover. */
+  apart: boolean;
 };
 
 export function createLaptopStore() {
-  const s: LaptopSnapshot = { hover: -1, selected: -1, skill: null, version: 0, out: 0 };
+  const s: LaptopSnapshot = { hover: -1, selected: -1, skill: null, version: 0, out: 0, apart: false };
   const listeners = new Set<() => void>();
   const emit = () => listeners.forEach((f) => f());
   return {
@@ -25,6 +27,10 @@ export function createLaptopStore() {
     setOut(v: number) {
       if (Math.abs(v - s.out) < 1e-4) return;
       s.out = v;
+      emit();
+    },
+    setApart(v: boolean) {
+      s.apart = v;
       emit();
     },
     setSkill(k: string | null) {

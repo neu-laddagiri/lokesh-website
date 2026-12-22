@@ -11,6 +11,21 @@ import "./laptop.css";
 const LaptopScene = dynamic(() => import("./laptop-scene"), { ssr: false });
 
 /**
+ * What is inside, read from the machine itself (processor, graphics, memory, drive, wireless) and from
+ * Notebookcheck's review of this model, the GA403WW (73 Wh battery, one M.2 2280 slot, soldered memory, the panel).
+ */
+const PARTS = [
+  { id: "Cpu", text: "AMD Ryzen AI 9 HX 370", side: "l" },
+  { id: "Gpu", text: "NVIDIA GeForce RTX 5080 Laptop GPU", side: "r" },
+  { id: "Ram", text: "32 GB LPDDR5X-8000, soldered", side: "t" },
+  { id: "Ssd", text: "2 TB WD SN740 SSD, M.2 2280", side: "l" },
+  { id: "Wifi", text: "MediaTek Wi-Fi 7 (MT7925)", side: "r" },
+  { id: "Battery", text: "73 Wh battery", side: "t" },
+  { id: "Fans", text: "Fans and copper heat pipes", side: "t" },
+  { id: "Display", text: "14-inch OLED, 2880 x 1800, 120 Hz", side: "t" },
+] as const;
+
+/**
  * /projects opens on his laptop: the projects are on its screen. Push the mouse (or point at the screen) and click
  * one to open it; type and the keys move; the function keys carry his twelve data skills and filter the list. The
  * same controls are real buttons and links for keyboards and screen readers.
@@ -24,6 +39,7 @@ export function LaptopDesk() {
   const [live, setLive] = useState(false);
   const [store] = useState(createLaptopStore);
   const skill = useSyncExternalStore(store.subscribe, () => store.read().skill, () => null);
+  const apart = useSyncExternalStore(store.subscribe, () => store.read().apart, () => false);
   const onOpen = useCallback(
     (row: number) => {
       const r = ROWS[row];
@@ -72,6 +88,9 @@ export function LaptopDesk() {
         <p className="lp-status" aria-live="polite">
           {skill ? `${skill}: ${count} of ${ROWS.length} projects` : `${ROWS.length} projects`}
         </p>
+        <button type="button" className="lp-apart" aria-pressed={apart} onClick={() => store.setApart(!apart)}>
+          {apart ? "Put it back together" : "Take it apart"}
+        </button>
         <div className="lp-skills" role="group" aria-label="Filter the projects by skill">
           {DATA_SKILLS.map((s, i) => (
             <button key={s} type="button" aria-pressed={skill === s} onClick={() => pick(s)} className="lp-skill">
@@ -84,6 +103,13 @@ export function LaptopDesk() {
         </div>
       </div>
       <div ref={stage} className="lp-stage">
+        <div className="lp-parts" aria-hidden={!apart}>
+          {PARTS.map((p) => (
+            <span key={p.id} className="lp-part" data-part={p.id} data-side={p.side}>
+              <span className="lp-part__text">{p.text}</span>
+            </span>
+          ))}
+        </div>
         {webgl !== false && fonts ? (
           <LaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onReady={() => setLive(true)} />
         ) : null}

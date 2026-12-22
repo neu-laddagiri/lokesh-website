@@ -154,3 +154,91 @@ html:not(.js) .lp-pin {
   position: relative;
   height: auto;
 }
+
+/* Taking it apart. */
+.lp-apart {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin: 0 0 14px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: 700 14px/1 var(--font-v4-display), sans-serif;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    scale 0.1s ease;
+}
+
+.lp-apart[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--mat);
+}
+
+.lp-apart:active {
+  scale: 0.97;
+}
+
+.lp-apart:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.lp-parts {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* A dot on the part, the words beside it on the side that keeps neighbours apart. */
+.lp-part {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.lp-part::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.lp-part__text {
+  position: absolute;
+  top: 0;
+  padding: 4px 8px 5px;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--mat);
+  font: 650 12.5px/1.1 var(--font-v4-display), sans-serif;
+  white-space: nowrap;
+}
+
+.lp-part[data-side="l"] .lp-part__text {
+  right: 12px;
+  translate: 0 -50%;
+}
+
+.lp-part[data-side="r"] .lp-part__text {
+  left: 12px;
+  translate: 0 -50%;
+}
+
+.lp-part[data-side="t"] .lp-part__text {
+  left: 0;
+  translate: -50% calc(-100% - 12px);
+}

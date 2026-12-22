@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
-import { useDarkTheme } from "@/components/v4/desk/kit/hooks";
+import { useDarkTheme, writeStyle } from "@/components/v4/desk/kit/hooks";
 import { metal, printTexture } from "@/components/v4/desk/kit/materials";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
@@ -22,12 +22,16 @@ const LAPTOP_AT = new THREE.Vector3(-7, 0, 0);
 const MOUSE_HOME = new THREE.Vector3(20, 0, 6);
 const PAD = { minX: 14, maxX: 27, minZ: -3, maxZ: 13 } as const;
 const OPEN = THREE.MathUtils.degToRad(-112);
+const OPEN_APART = THREE.MathUtils.degToRad(-96);
 
 const SHOT: readonly Shot[] = [
   { at: 0, pos: [5, 32, 66], look: [3, 6, -1], fov: 30, fit: 1.5 },
   { at: 0.2, pos: [5, 32, 66], look: [3, 6, -1], fov: 30, fit: 1.5 },
   { at: 1, pos: [4, 70, 88], look: [3, 0, 12], fov: 30, fit: 1.5 },
 ];
+
+/** Taken apart: looking down into it from above and in front. */
+const APART_SHOT: readonly Shot[] = [{ at: 0, pos: [-2, 72, 46], look: [-6, 4, -9], fov: 30, fit: 1.4 }];
 
 /** Where the cards land: a fanned hand on the desk in front of the laptop. */
 const FAN = { x: 3, z: 22, r: 36, step: 0.105 } as const;
@@ -70,6 +74,34 @@ function setRotY(o: THREE.Object3D, a: number) {
   o.rotation.y = a;
 }
 
+function offset(o: THREE.Object3D, base: THREE.Vector3, y: number, z: number) {
+  o.position.set(base.x, base.y + y, base.z + z);
+}
+
+function syncAspect(c: THREE.PerspectiveCamera, from: THREE.PerspectiveCamera) {
+  c.aspect = from.aspect;
+}
+
+/** The camera between two placed cameras (the opener and the taken-apart view). */
+function blendCamera(
+  camera: THREE.PerspectiveCamera,
+  a: THREE.PerspectiveCamera,
+  b: THREE.PerspectiveCamera,
+  la: THREE.Vector3,
+  lb: THREE.Vector3,
+  e: number,
+  look: THREE.Vector3,
+) {
+  camera.position.lerpVectors(a.position, b.position, e);
+  look.lerpVectors(la, lb, e);
+  camera.lookAt(look);
+  const fov = a.fov + (b.fov - a.fov) * e;
+  if (Math.abs(camera.fov - fov) > 1e-3) {
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  }
+}
+
 function setCursorStyle(el: HTMLElement, v: string) {
   if (el.style.cursor !== v) el.style.cursor = v;
 }
@@ -89,6 +121,8 @@ function World({ stage, fonts, store, onOpen }: Props) {
   const mouse = useGLTF(MOUSE, false, true);
 
   const parts = useMemo(() => prepare(laptop.scene, mouse.scene, get().gl), [laptop.scene, mouse.scene, get]);
+  // Frames are on demand: anything the page changes (scroll, a skill, taking it apart) asks for one.
+  useEffect(() => store.subscribe(() => invalidate()), [store, invalidate]);
   useEffect(() => {
     // The scene is 40 to 100 cm away: a near plane of 2 cm keeps the depth precise enough for the lid's thin layers.
     const cam = get().camera as THREE.PerspectiveCamera;
@@ -126,7 +160,13 @@ function World({ stage, fonts, store, onOpen }: Props) {
   const desk = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), []);
   const hit = useMemo(() => new THREE.Vector3(), []);
   const look = useMemo(() => new THREE.Vector3(), []);
-  const sim = useRef({ mx: MOUSE_HOME.x, mz: MOUSE_HOME.z, tx: MOUSE_HOME.x, tz: MOUSE_HOME.z, u: 0.5, v: 0.5, press: 0, lid: 0, t: 0 });
+  const sim = useRef({ mx: MOUSE_HOME.x, mz: MOUSE_HOME.z, tx: MOUSE_HOME.x, tz: MOUSE_HOME.z, u: 0.5, v: 0.5, press: 0, lid: 0, t: 0, apart: 0 });
+  const cams = useMemo(() => ({ a: new THREE.PerspectiveCamera(), b: new THREE.PerspectiveCamera(), la: new THREE.Vector3(), lb: new THREE.Vector3() }), []);
+  const { a: camA, b: camB, la: lookA, lb: lookB } = cams;
+  const labelEls = useRef<HTMLElement[]>([]);
+  useEffect(() => {
+    labelEls.current = [...(stage.current?.querySelectorAll<HTMLElement>("[data-part]") ?? [])];
+  }, [stage]);
   const pressed = useRef(new Map<string, number>());
   const mouseGroup = useRef<THREE.Group>(null);
 
@@ -202,13 +242,26 @@ function World({ stage, fonts, store, onOpen }: Props) {
     s.t += dt;
 
     const out = store.read().out;
-    placeCamera(camera as THREE.PerspectiveCamera, SHOT, out, { yaw: pointer.current.active ? pointer.current.x * 0.04 : 0, pitch: 0 }, look);
+    const orbit = { yaw: pointer.current.active ? pointer.current.x * 0.04 : 0, pitch: 0 };
+    // Taking it apart: eased toward the button's state.
+    const wantApart = store.read().apart ? 1 : 0;
+    s.apart += (wantApart - s.apart) * Math.min(1, dt * 3.2);
+    if (Math.abs(wantApart - s.apart) > 1e-3) moving = true;
+    const e = s.apart * s.apart * (3 - 2 * s.apart);
+    syncAspect(camA, camera as THREE.PerspectiveCamera);
+    syncAspect(camB, camera as THREE.PerspectiveCamera);
+    placeCamera(camA, SHOT, out, orbit, lookA);
+    placeCamera(camB, APART_SHOT, 0, orbit, lookB);
+    blendCamera(camera as THREE.PerspectiveCamera, camA, camB, lookA, lookB, e, look);
+    offset(parts.inside, parts.base.inside, 2.6 * e, 0);
+    offset(parts.top, parts.base.top, 7 * e, -15 * e);
+    offset(parts.hinge, parts.base.hinge, 7 * e, -15 * e);
 
     // The lid opens once, as the scene first shows.
     const lidWant = 1;
     s.lid += (lidWant - s.lid) * Math.min(1, dt * 2.2);
     if (Math.abs(lidWant - s.lid) > 1e-3) moving = true;
-    setRotX(parts.hinge, OPEN * (1 - (1 - s.lid) ** 3));
+    setRotX(parts.hinge, (OPEN + (OPEN_APART - OPEN) * e) * (1 - (1 - s.lid) ** 3));
 
     // Where is the pointer: on the screen (point straight at it), or on the desk (push the mouse)?
     const p = pointer.current;
@@ -265,6 +318,20 @@ function World({ stage, fonts, store, onOpen }: Props) {
       setY(key, y);
       if (Math.abs(want - y) > 1e-3) moving = true;
       else if (!down) pressed.current.delete(code);
+    }
+
+    // Words on the parts while it is apart.
+    if (e > 0.01 || labelEls.current.some((el) => el.style.opacity && el.style.opacity !== "0")) {
+      const { size } = get();
+      for (const el of labelEls.current) {
+        const at = parts.anchorOf(el.dataset.part ?? "");
+        if (!at) continue;
+        at.project(camera);
+        const x = (at.x * 0.5 + 0.5) * size.width;
+        const y = (-at.y * 0.5 + 0.5) * size.height;
+        writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
+        writeStyle(el, "opacity", Math.max(0, (e - 0.55) / 0.45).toFixed(2), "0");
+      }
     }
 
     // The lid's light strip chases slowly.
@@ -332,6 +399,14 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group, gl: THRE
     feet: new THREE.MeshStandardMaterial({ color: "#cfcfcb", roughness: 0.85 }),
     port: new THREE.MeshStandardMaterial({ color: "#19191b", roughness: 0.5 }),
     power: metal("#dcdcd8", 0.3),
+    board: new THREE.MeshStandardMaterial({ color: "#1c2420", roughness: 0.55 }),
+    silicon: new THREE.MeshPhysicalMaterial({ color: "#3b4048", metalness: 0.6, roughness: 0.16, clearcoat: 0.6 }),
+    chip: new THREE.MeshStandardMaterial({ color: "#141416", roughness: 0.45 }),
+    copper: new THREE.MeshStandardMaterial({ color: "#c47a4a", metalness: 1, roughness: 0.3 }),
+    fan: new THREE.MeshStandardMaterial({ color: "#2b2c2f", roughness: 0.5 }),
+    battery: new THREE.MeshStandardMaterial({ color: "#2d2f34", roughness: 0.6 }),
+    label: new THREE.MeshStandardMaterial({ color: "#e9e9e4", roughness: 0.7 }),
+    pcb: new THREE.MeshStandardMaterial({ color: "#1f3a2a", roughness: 0.5 }),
     mShell: new THREE.MeshPhysicalMaterial({ color: "#f3f2ef", roughness: 0.6, clearcoat: 0.15 }),
     mSeam: new THREE.MeshStandardMaterial({ color: "#b4b3ae", roughness: 0.7 }),
     mWheel: new THREE.MeshStandardMaterial({ color: "#ffd21f", emissive: new THREE.Color("#ffb800"), emissiveIntensity: 0.7, roughness: 0.35 }),
@@ -362,6 +437,14 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group, gl: THRE
     Feet: m.feet,
     Port: m.port,
     Power: m.power,
+    Board: m.board,
+    Silicon: m.silicon,
+    Chip: m.chip,
+    Copper: m.copper,
+    Fan: m.fan,
+    Battery: m.battery,
+    Label: m.label,
+    Pcb: m.pcb,
   };
   const mouseByName: Record<string, THREE.Material> = {
     Shell: m.mShell,
@@ -409,6 +492,19 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group, gl: THRE
     }
   });
   if (!screen || !hinge) throw new Error("Laptop model is missing its screen or hinge");
+  const named = (n: string) => {
+    const o = laptopScene.getObjectByName(n);
+    if (!o) throw new Error(`Laptop model is missing ${n}`);
+    return o;
+  };
+  const inside = named("InsideGroup");
+  const top = named("TopGroup");
+  const base = { inside: inside.position.clone(), top: top.position.clone(), hinge: (hinge as THREE.Object3D).position.clone() };
+  const anchorObjs = new Map<string, THREE.Object3D>();
+  laptopScene.traverse((o) => {
+    if (o.name.startsWith("Anchor_")) anchorObjs.set(o.name.slice(7), o);
+  });
+  const anchorPos = new THREE.Vector3();
 
   // The cursor: a small arrow just in front of the screen, placed by screen UV.
   const cursorCanvas = document.createElement("canvas");
@@ -484,6 +580,18 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group, gl: THRE
     cursor,
     placeCursor,
     screenFrame,
+    inside,
+    top,
+    base,
+    /** A part's anchor in world space (a shared vector: use it before asking for another). */
+    anchorOf(id: string) {
+      if (id === "Display") {
+        const f = screenFrame();
+        return anchorPos.copy(f.origin).addScaledVector(f.right, 0.5).addScaledVector(f.up, 0.62).addScaledVector(f.normal, 0.5);
+      }
+      const o = anchorObjs.get(id);
+      return o ? o.getWorldPosition(anchorPos) : null;
+    },
     setNight(dark: boolean) {
       // White caps either way; by night the legends glow.
       m.keycap.emissive.set(dark ? "#bcd8ff" : "#000000");

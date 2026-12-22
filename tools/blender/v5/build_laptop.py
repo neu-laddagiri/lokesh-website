@@ -56,6 +56,14 @@ def mats():
         "Feet": material("Feet", srgb("#cfcfcb"), roughness=0.8),
         "Port": material("Port", srgb("#1a1a1c"), roughness=0.5),
         "Power": material("Power", srgb("#dcdcd8"), metallic=0.5, roughness=0.3),
+        "Board": material("Board", srgb("#1d2420"), roughness=0.55),
+        "Silicon": material("Silicon", srgb("#3a3f46"), metallic=0.6, roughness=0.18),
+        "Chip": material("Chip", srgb("#141416"), roughness=0.45),
+        "Copper": material("Copper", srgb("#c47a4a"), metallic=1.0, roughness=0.3),
+        "Fan": material("Fan", srgb("#2a2b2e"), roughness=0.5),
+        "Battery": material("Battery", srgb("#2c2e33"), roughness=0.6),
+        "Label": material("Label", srgb("#e9e9e4"), roughness=0.7),
+        "Pcb": material("Pcb", srgb("#1f3a2a"), roughness=0.5),
     }
 
 
@@ -111,9 +119,14 @@ def build():
     objs = []
 
     # ---------- the base ----------
-    base = rounded_box("Base", W, D, DECK - FEET, r_plan=0.95, r_top=0.12, r_bottom=0.32, segs=12, z0=FEET)
+    # The base in two shells that meet at a seam: the top case (deck) and the bottom cover, so it comes apart.
+    SEAM = 0.42
+    base = rounded_box("Base", W, D, DECK - SEAM, r_plan=0.95, r_top=0.12, r_bottom=0.0, segs=12, z0=SEAM)
     assign(base, "Shell", M=M)
     objs.append(base)
+    cover = rounded_box("BottomCover", W, D, SEAM - FEET, r_plan=0.95, r_top=0.0, r_bottom=0.32, segs=12, z0=FEET)
+    assign(cover, "Shell", M=M)
+    objs.append(cover)
 
     # Two long rubber feet, front and back.
     for i, yy in enumerate((-D / 2 + 1.6, D / 2 - 1.6)):
@@ -193,6 +206,126 @@ def build():
             ob.location = (cx, cy, DECK)
             keys.append(ob)
     objs += keys
+
+    # ---------- inside: between the bottom cover and the top case ----------
+    inside = []
+
+    def part(name, w, d, h, x, y, z0, mat, r=0.05, rt=0.02):
+        ob = rounded_box(name, w, d, h, r_plan=r, r_top=rt, segs=4, z0=z0, x=x, y=y)
+        assign(ob, mat, M=M)
+        inside.append(ob)
+        return ob
+
+    floor = FEET + 0.12
+    # The battery across the front half (73 Wh).
+    part("Battery", 24.0, 8.6, 0.55, 0, -5.6, floor, "Battery", r=0.3)
+    part("BatteryLabel", 9.0, 3.2, 0.01, -5.0, -5.6, floor + 0.55, "Label", r=0.1, rt=0.0)
+    # The main board across the back half.
+    board_z = floor + 0.05
+    part("Board", 22.5, 8.2, 0.12, 0, 5.3, board_z, "Board", r=0.25)
+    top = board_z + 0.12
+    # CPU and GPU packages with their dies.
+    part("CpuPkg", 2.6, 2.2, 0.08, -4.2, 5.0, top, "Pcb")
+    part("CpuDie", 1.5, 1.1, 0.05, -4.2, 5.0, top + 0.08, "Silicon")
+    part("GpuPkg", 3.2, 3.2, 0.08, 3.6, 5.2, top, "Pcb")
+    part("GpuDie", 2.0, 2.0, 0.05, 3.6, 5.2, top + 0.08, "Silicon")
+    # Soldered memory: four packages beside the CPU.
+    for i, (mx, my) in enumerate(((-7.6, 6.6), (-7.6, 4.6), (-1.2, 7.4), (-1.2, 2.6))):
+        part(f"Ram{i}", 1.4, 1.2, 0.09, mx, my, top, "Chip")
+    # Two fans at the back corners, with copper fin stacks behind them and heat pipes from the chips.
+    for side, fx in (("L", -9.6), ("R", 10.0)):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=2.9, depth=0.5, location=(fx, 5.6, top + 0.25))
+        housing_f = bpy.context.active_object
+        housing_f.name = f"Fan{side}"
+        assign(housing_f, "Fan", M=M)
+        inside.append(housing_f)
+        # Blades: thin curved slats around a hub.
+        hub_r = 0.9
+        for k in range(17):
+            ang = k / 17 * math.tau
+            bpy.ops.mesh.primitive_cube_add(size=1, location=(fx + math.cos(ang) * 1.85, 5.6 + math.sin(ang) * 1.85, top + 0.53))
+            blade = bpy.context.active_object
+            blade.scale = (1.85, 0.07, 0.05)
+            blade.rotation_euler = (0, 0, ang + 0.55)
+            bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+            blade.name = f"Blade{side}{k}"
+            assign(blade, "Fan", M=M)
+            inside.append(blade)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=hub_r, depth=0.12, location=(fx, 5.6, top + 0.56))
+        hub = bpy.context.active_object
+        hub.name = f"Hub{side}"
+        assign(hub, "Fan", M=M)
+        inside.append(hub)
+        part(f"Fins{side}", 5.6, 0.9, 0.55, fx, 9.6, top, "Copper", r=0.05, rt=0.0)
+    # Heat pipes: flattened copper tubes from the dies to the fin stacks.
+    def pipe(name, pts, z):
+        cu = bpy.data.curves.new(name, "CURVE")
+        cu.dimensions = "3D"
+        cu.bevel_depth = 0.16
+        cu.bevel_resolution = 3
+        sp = cu.splines.new("POLY")
+        sp.points.add(len(pts) - 1)
+        for i, (px, py) in enumerate(pts):
+            sp.points[i].co = (px, py, z, 1)
+        ob = link(bpy.data.objects.new(name, cu))
+        ob.scale = (1, 1, 0.45)
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+        bpy.data.objects.remove(ob)
+        out = link(bpy.data.objects.new(name, me))
+        out.scale = (1, 1, 0.45)
+        out.location.z = z * (1 - 0.45)
+        assign(out, "Copper", M=M)
+        inside.append(out)
+    pz = top + 0.2
+    pipe("PipeA", [(-4.2, 5.0), (-6.5, 7.2), (-9.6, 9.3)], pz)
+    pipe("PipeB", [(3.6, 5.2), (0.0, 6.8), (-6.0, 8.6), (-9.0, 9.4)], pz)
+    pipe("PipeC", [(3.6, 5.2), (7.0, 7.6), (10.0, 9.3)], pz)
+    pipe("PipeD", [(-4.2, 5.0), (1.5, 8.2), (9.4, 9.5)], pz)
+    # The SSD (M.2 2280) and the Wi-Fi card (M.2 2230).
+    part("Ssd", 2.2, 8.0, 0.1, -12.6, 2.2, floor + 0.05, "Pcb", r=0.08)
+    for i in range(3):
+        part(f"SsdChip{i}", 1.6, 1.4 if i else 2.0, 0.12, -12.6, 4.6 - i * 2.4, floor + 0.15, "Chip")
+    part("Wifi", 2.2, 3.0, 0.1, 12.6, 1.0, floor + 0.05, "Pcb", r=0.08)
+    part("WifiShield", 1.8, 1.9, 0.08, 12.6, 1.2, floor + 0.15, "Power")
+    # Speakers by the front corners.
+    part("SpeakerL", 3.0, 1.6, 0.4, -13.2, -8.6, floor, "Fan", r=0.2)
+    part("SpeakerR", 3.0, 1.6, 0.4, 13.2, -8.6, floor, "Fan", r=0.2)
+    objs += inside
+
+    # Anchors for the words on the exploded view.
+    anchors = {}
+    for key, (ax, ay, az) in {
+        "Cpu": (-4.2, 5.0, top + 0.2),
+        "Gpu": (3.6, 5.2, top + 0.2),
+        "Ram": (-7.6, 6.6, top + 0.15),
+        "Ssd": (-12.6, 2.2, floor + 0.3),
+        "Wifi": (12.6, 1.0, floor + 0.3),
+        "Battery": (0, -5.6, floor + 0.6),
+        "Fans": (10.0, 5.6, top + 0.6),
+    }.items():
+        e = link(bpy.data.objects.new(f"Anchor_{key}", None))
+        e.location = (ax, ay, az)
+        anchors[key] = e
+
+    # Groups the site moves apart: the bottom cover (with the feet), the inside, and the top case (deck and keys).
+    bpy.context.view_layer.update()
+    def group(name, members):
+        g = link(bpy.data.objects.new(name, None))
+        bpy.context.view_layer.update()
+        for m in members:
+            mw = m.matrix_world.copy()
+            m.parent = g
+            m.matrix_world = mw
+        objs.append(g)
+        return g
+    feet = [o for o in objs if o.name.startswith("Foot")]
+    group("BottomGroup", [cover] + feet)
+    group("InsideGroup", inside + list(anchors.values()))
+    top_parts = [base, well, tp, pw, po] + [o for o in objs if o.name.startswith("Grille")] + keys
+    group("TopGroup", top_parts)
+    objs += list(anchors.values())
 
     # ---------- the lid (modelled closed; origin on the hinge axis) ----------
     lid_d = 21.6
@@ -289,7 +422,14 @@ print("faces", tris, "keys", sum(1 for o in objs if o.name.startswith("Key_")))
 if "--preview" in sys.argv:
     meshes = [o for o in objs if o.type == "MESH"]
     hinge = bpy.data.objects["LidHinge"]
-    if "--closed" in sys.argv:
+    if "--exploded" in sys.argv:
+        bpy.data.objects["TopGroup"].location.z = 7.0
+        bpy.data.objects["InsideGroup"].location.z = 3.2
+        hinge.location.z += 12.0
+        hinge.rotation_euler.x = math.radians(-100)
+        bpy.context.view_layer.update()
+        studio_preview(os.path.join(REPO, ".cache", "v5", "laptop-exploded.png"), meshes, size=(1400, 1000), samples=48, zoom=1.2)
+    elif "--closed" in sys.argv:
         studio_preview(os.path.join(REPO, ".cache", "v5", "laptop-closed.png"), meshes, size=(1400, 1000), samples=48, top=True, zoom=0.55)
     else:
         # Open the lid for the look.
