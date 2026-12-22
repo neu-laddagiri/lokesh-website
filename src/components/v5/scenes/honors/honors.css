@@ -1,0 +1,113 @@
+/* The Honors map table's stage: placement for words that would crowd, and the key to the two pin colours. */
+
+.hn-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Under their pins (each sits next to another pin whose word stands above it). */
+.hn-stage .mdl-label:is([data-label="northeastern"], [data-label="dwl"]) {
+  translate: -50% 10px;
+}
+
+/* Beside their pins, left and right. */
+.hn-stage .mdl-label:is([data-label="mym"], [data-label="jed"], [data-label="jed-end"], [data-label="dwl-end"]) {
+  translate: calc(-100% - 10px) -50%;
+}
+
+.hn-stage .mdl-label:is([data-label="ctl"], [data-label="ctl-end"]) {
+  translate: 10px -50%;
+}
+
+/* On the frame, under the two pins beyond the map. */
+.hn-stage .mdl-label[data-label="beyond"] {
+  translate: -50% 6px;
+}
+
+/* Words printed on the land: no card behind them. */
+.hn-stage .mdl-label:is([data-label="massachusetts"], [data-label="boston"]) {
+  background: color-mix(in srgb, var(--mat) 70%, transparent);
+  box-shadow: none;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.hn-stage .mdl-label[data-kind="pin"] {
+  background: #2a2c6e;
+  color: #f6f4ee;
+}
+
+html.dark .hn-stage .mdl-label[data-kind="pin"] {
+  background: #3d42a3;
+}
+
+/* ---------- the key ---------- */
+
+.hn-key {
+  position: absolute;
+  right: clamp(10px, 2vw, 24px);
+  top: clamp(10px, 2.5vh, 24px);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 7px 12px 8px;
+  background: color-mix(in srgb, var(--mat) 82%, #fff);
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.06),
+    0 6px 18px rgba(0, 0, 0, 0.08);
+  font: 600 13px/1.25 var(--font-v4-display), sans-serif;
+  color: var(--ink);
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity 0.4s ease,
+    translate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html.dark .hn-key {
+  background: color-mix(in srgb, var(--mat) 88%, #fff);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.hn-key[data-shown] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.hn-key__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* A pin's head from above. */
+.hn-key__dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: inset 0 -2px 2px rgba(0, 0, 0, 0.18);
+}
+
+.hn-key__dot[data-kind="org"] {
+  background: #4b50b8;
+}
+
+@media (max-width: 760px) {
+  .hn-key {
+    left: 10px;
+    right: auto;
+    top: 10px;
+    padding: 6px 10px 7px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hn-key {
+    transition: none;
+  }
+}

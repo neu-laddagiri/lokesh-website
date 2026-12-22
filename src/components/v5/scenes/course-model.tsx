@@ -12,6 +12,8 @@ const FINALS = {
   ds2500: dynamic(() => import("./banking/banking-story").then((m) => m.BankingFinal)),
   mg4057: dynamic(() => import("./shms/shms-story").then((m) => m.ShmsFinal)),
   ds3000: dynamic(() => import("./referee/referee-story").then((m) => m.RefereeFinal)),
+  honr1102: dynamic(() => import("./honors/honors-story").then((m) => m.HonorsFinal)),
+  acct1201: dynamic(() => import("./teslaford/teslaford-story").then((m) => m.TeslafordFinal)),
 } as const;
 
 export function CourseProjectModel({ slug }: { slug: string }) {

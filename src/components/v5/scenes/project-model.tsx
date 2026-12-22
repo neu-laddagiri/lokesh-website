@@ -31,6 +31,8 @@ const MODELS = {
   "ig-wrapped": dynamic(() => import("./igw/igw-story").then((m) => m.IgwStory)),
   "nfl-salary": dynamic(() => import("./nfl/nfl-story").then((m) => m.NflStory)),
   portfolio: dynamic(() => import("./portfolio/portfolio-story").then((m) => m.PortfolioStory)),
+  "honors-storymap": dynamic(() => import("./honors/honors-story").then((m) => m.HonorsStory)),
+  "tesla-vs-ford": dynamic(() => import("./teslaford/teslaford-story").then((m) => m.TeslafordStory)),
 } as const;
 
 export function ProjectModel({ id }: { id: string }) {
