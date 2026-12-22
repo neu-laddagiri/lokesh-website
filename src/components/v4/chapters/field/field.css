@@ -63,14 +63,18 @@ html.dark .v4 .fd {
   overflow: visible;
 }
 
+/* Still a flexbox, turned to a column. Changing display would rebuild every box inside when scripts
+   switch to the track, and the browser would then count /greece-2026's title as painted only after
+   the switch, holding that page's LCP on its scripts. Changing direction only lays the boxes out again. */
 .v4 .fd[data-mode="stack"] .fd-track {
-  display: block;
+  flex-direction: column;
   width: auto;
   height: auto;
   transform: none !important;
 }
 
 .v4 .fd[data-mode="stack"] .fd-panel {
+  flex: none;
   width: auto;
   height: 100svh;
   min-height: 680px;

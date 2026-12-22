@@ -80,6 +80,7 @@ If an effect does none of these, it doesn't ship.
 - **No per-pixel loops in script.** Paper grain is two noise tiles drawn with "lighter" and "difference" (`kit/grain.ts`), not a read-back loop over every pixel (the Greece map alone was 3.6 million). It needs an opaque print.
 - **Nothing runs every frame at rest.** Lenis is loaded only for mouse wheels, with `autoRaf` (its loop runs only while a scroll animates); phones never fetch it. Count-ups take their position from the observer entry, not from a layout read.
 - **Below-the-fold images wait for their section,** not for the browser's lazy distance: on a slow connection it starts them at the top of the page (the Greece gallery loads within a screen of view).
+- **A layout that scripts switch on load keeps its `display`.** A `display` change rebuilds every box inside, and a title rebuilt that way counts as painted only after the switch, so the page's LCP waits on its scripts (about 4 s on /greece-2026 in phone Lighthouse). The field's stacked layout is its track's flexbox turned to a column.
 - **No style writes that change nothing.** Scroll handlers set their properties with `writeStyle`, which skips a value already in place (or the stylesheet default). On load every chapter reads the layout in the same frame, and a write between two reads lays the whole page out again.
 - Repeated objects with the same geometry and materials are one `InstancedMesh`.
 - Don't preload models at module scope unless every scene that imports the module draws them.
