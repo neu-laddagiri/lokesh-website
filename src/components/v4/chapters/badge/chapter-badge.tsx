@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
 import {
   COMPANIES,
@@ -21,10 +21,10 @@ import {
   TOTAL,
   WATCH,
   YES_DATE,
-  type Role,
 } from "./badge-data";
 import { STEP_AT, captionFor } from "./badge-motion";
 import "./badge.css";
+import { RoleDetail, useNarrow } from "./role-detail";
 import { useCoop } from "@/components/coop/coop-provider";
 import { fig, sectionLabel } from "../order";
 
@@ -43,20 +43,7 @@ export type ChapterBadgeProps = {
   onWatch?: (trigger: HTMLElement) => void;
 };
 
-const NARROW = "(max-width: 760px)";
 
-/** Phones lay the rule down the page, newest at the top, the way the resume reads. */
-export function useNarrow() {
-  return useSyncExternalStore(
-    (cb) => {
-      const q = matchMedia(NARROW);
-      q.addEventListener("change", cb);
-      return () => q.removeEventListener("change", cb);
-    },
-    () => matchMedia(NARROW).matches,
-    () => false,
-  );
-}
 
 /** Mount the 3D desk only while the section is near the viewport. */
 function useNear(ref: React.RefObject<HTMLElement | null>) {
@@ -92,29 +79,6 @@ function placeSteps(gap: number) {
 }
 const PLACED = placeSteps(0.17);
 
-export function RoleDetail({ role, id }: { role: Role; id?: string }) {
-  return (
-    <div className="bdg-detail" id={id}>
-      <p className="bdg-detail__kicker">
-        {role.band} / {role.period}
-      </p>
-      <p className="bdg-detail__role">{role.role}</p>
-      <p className="bdg-detail__org">
-        {role.org}, {role.location}
-      </p>
-      <ul className="bdg-detail__points">
-        {role.points.map((p) => (
-          <li key={p}>{p}</li>
-        ))}
-      </ul>
-      {role.href ? (
-        <a className="bdg-detail__link" href={role.href}>
-          {role.linkLabel ?? "Read more"} <span aria-hidden="true">↗</span>
-        </a>
-      ) : null}
-    </div>
-  );
-}
 
 export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
   const { playIntro } = useCoop();

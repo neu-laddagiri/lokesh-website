@@ -6,7 +6,7 @@ import { useCoop } from "@/components/coop/coop-provider";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
 import { useNear } from "@/components/v5/kit/use-near";
 import { COMPANIES, COOP_LINE, DAYS_TO_OFFER, FIRST_ROLE_YEAR, FIRST_YEAR, ROLES, TOTAL, WATCH } from "./badge-data";
-import { RoleDetail, useNarrow } from "./chapter-badge";
+import { RoleDetail, useNarrow } from "./role-detail";
 import { fig, sectionLabel } from "../order";
 import "./badge.css";
 
