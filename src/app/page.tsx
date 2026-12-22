@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { DeskHero } from "@/components/v4/hero/desk-hero";
 import { ChapterLaptop } from "@/components/v5/laptop/chapter-laptop";
-import { ChapterCall } from "@/components/v4/chapters/call/chapter-call";
-import { ChapterFunnel } from "@/components/v4/chapters/funnel/chapter-funnel";
 import { ChapterIndex } from "@/components/v4/chapters/index-box/chapter-index";
 import { ChapterField } from "@/components/v4/chapters/field/chapter-field";
 import { ChapterBadge } from "@/components/v4/chapters/badge/chapter-badge";
@@ -45,8 +43,6 @@ export default function Home() {
     <>
       <DeskHero />
       <ChapterLaptop />
-      <ChapterCall />
-      <ChapterFunnel />
       <ChapterBadge />
       <ChapterIndex />
       <ChapterField />

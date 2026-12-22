@@ -2,16 +2,35 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { preload } from "react-dom";
 import { useMounted } from "@/lib/use-mounted";
-import { useAfterIdle, useDarkTheme, useDeskFonts, useReducedMotion, useWebGL, writeStyle } from "../../desk/kit/hooks";
+import {
+  useAfterIdle,
+  useDarkTheme,
+  useDeskFonts,
+  useReducedMotion,
+  useWebGL,
+  writeStyle,
+} from "../../desk/kit/hooks";
 import { LEGS, pencilAt, progressAfterLeg } from "./field-geo";
 import * as D from "./field-data";
 import type { CourtApi, FieldLayout, TripState } from "./field-scene";
 import type { KitText, CourtText } from "./field-objects";
 import type { MapText } from "./field-paint";
-import { CanvasStill, PHONE, usePhoneWake, type StillSources } from "../../desk/kit/canvas-still";
+import {
+  CanvasStill,
+  PHONE,
+  usePhoneWake,
+  type StillSources,
+} from "../../desk/kit/canvas-still";
 import "./field.css";
 import { CHAPTERS, fig, sectionLabel } from "../order";
 
@@ -61,28 +80,19 @@ const TRIP_STILL: StillSources = {
   smallUpTo: 760,
 };
 
-/* ---------- the scroll: three desks on one pinned track ---------- */
+/* ---------- the scroll: two desks on one pinned track ---------- */
 
-/** Lengths in screen heights: look at the kit, slide to the court, look, slide to the trip, draw, hold. */
-const SEG = { kit: 0.45, pan1: 0.85, court: 0.55, pan2: 0.85, draw: 2.4, hold: 0.35 } as const;
-const TOTAL = SEG.kit + SEG.pan1 + SEG.court + SEG.pan2 + SEG.draw + SEG.hold;
-const DRAW_AT = SEG.kit + SEG.pan1 + SEG.court + SEG.pan2;
+/** Lengths in screen heights: look at the kit, slide to the court, look. (The trip has its own page.) */
+const SEG = { kit: 0.45, pan: 0.85, court: 0.55, hold: 0.35 } as const;
+const TOTAL = SEG.kit + SEG.pan + SEG.court + SEG.hold;
 /** Where each desk's step button lands, in screens. */
-const PANEL_AT = [0, SEG.kit + SEG.pan1 + SEG.court * 0.3, DRAW_AT] as const;
+const PANEL_AT = [0, SEG.kit + SEG.pan + SEG.court * 0.3] as const;
 
 const easePan = (t: number) => t * t * (3 - 2 * t);
 
 function timeline(s: number) {
-  let t = s;
-  if (t < SEG.kit) return { pos: 0, draw: 0 };
-  t -= SEG.kit;
-  if (t < SEG.pan1) return { pos: easePan(t / SEG.pan1), draw: 0 };
-  t -= SEG.pan1;
-  if (t < SEG.court) return { pos: 1, draw: 0 };
-  t -= SEG.court;
-  if (t < SEG.pan2) return { pos: 1 + easePan(t / SEG.pan2), draw: 0 };
-  t -= SEG.pan2;
-  return { pos: 2, draw: Math.min(1, t / SEG.draw) };
+  if (s < SEG.kit) return { pos: 0, draw: 0 };
+  return { pos: easePan(Math.min(1, (s - SEG.kit) / SEG.pan)), draw: 0 };
 }
 
 /** How a variant spends its scroll: total screens, the state at each point, and where the drawing runs. */
@@ -93,13 +103,16 @@ type Plan = {
   drawLen: number;
 };
 
-const HOME_PLAN: Plan = { total: TOTAL, timeline, drawAt: DRAW_AT, drawLen: SEG.draw };
+const HOME_PLAN: Plan = { total: TOTAL, timeline, drawAt: TOTAL, drawLen: 0 };
 
 /** The trip alone (it opens /greece-2026): a breath at rest, the ten flights, a short hold. */
 const TRIP_SEG = { lead: 0.15, draw: 1.8, hold: 0.3 } as const;
 const TRIP_PLAN: Plan = {
   total: TRIP_SEG.lead + TRIP_SEG.draw + TRIP_SEG.hold,
-  timeline: (s) => ({ pos: 0, draw: Math.min(1, Math.max(0, (s - TRIP_SEG.lead) / TRIP_SEG.draw)) }),
+  timeline: (s) => ({
+    pos: 0,
+    draw: Math.min(1, Math.max(0, (s - TRIP_SEG.lead) / TRIP_SEG.draw)),
+  }),
   drawAt: TRIP_SEG.lead,
   drawLen: TRIP_SEG.draw,
 };
@@ -107,7 +120,8 @@ const TRIP_PLAN: Plan = {
 /** The scene spends its first and last 5% picking the pencil up and putting it down. */
 const PICK = 0.05;
 const DOWN = 0.95;
-const planOf = (draw: number) => Math.min(1, Math.max(0, (draw - PICK) / (DOWN - PICK)));
+const planOf = (draw: number) =>
+  Math.min(1, Math.max(0, (draw - PICK) / (DOWN - PICK)));
 const drawFor = (plan: number) => PICK + plan * (DOWN - PICK);
 
 /** Flights finished at a draw position, and the one in hand. */
@@ -154,7 +168,10 @@ function readDesk(
     };
   }
   const b = bar?.getBoundingClientRect();
-  const top = b && b.bottom > sr.top && b.bottom < sr.top + sr.height * 0.5 ? b.bottom - sr.top : 72;
+  const top =
+    b && b.bottom > sr.top && b.bottom < sr.top + sr.height * 0.5
+      ? b.bottom - sr.top
+      : 72;
   return { scale, width: sr.width, height: sr.height, top, slots };
 }
 
@@ -192,7 +209,12 @@ function Kinetic({
             {Array.from(word).map((ch) => {
               const k = i++;
               return (
-                <span key={k} className="fd-letter" style={{ "--i": k } as CSSProperties} aria-hidden="true">
+                <span
+                  key={k}
+                  className="fd-letter"
+                  style={{ "--i": k } as CSSProperties}
+                  aria-hidden="true"
+                >
                   {ch}
                 </span>
               );
@@ -207,7 +229,6 @@ function Kinetic({
 }
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
-const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ---------- printed text, every word from field-data ---------- */
 
@@ -235,8 +256,14 @@ const COURT_TEXT: CourtText = {
 
 const MAP_TEXT: MapText = {
   title: "GREECE 2026",
-  lines: [`${D.flightsWord.toUpperCase()} FLIGHTS, ${D.airportsTotal} AIRPORTS`, D.termDates.toUpperCase()],
-  note: ["NOT TO SCALE. THE ATLANTIC IS SHORTENED;", "THE AEGEAN IS ENLARGED THREE TIMES."],
+  lines: [
+    `${D.flightsWord.toUpperCase()} FLIGHTS, ${D.airportsTotal} AIRPORTS`,
+    D.termDates.toUpperCase(),
+  ],
+  note: [
+    "NOT TO SCALE. THE ATLANTIC IS SHORTENED;",
+    "THE AEGEAN IS ENLARGED THREE TIMES.",
+  ],
   band: "ATLANTIC, SHORTENED",
   detail: "THE AEGEAN, ENLARGED 3X",
 };
@@ -248,43 +275,22 @@ const [COACH_CORE, COACH_MORE] = (() => {
   return cut > 0 ? [line.slice(0, cut), line.slice(cut + 2)] : [line, ""];
 })();
 
-function TripSummary() {
-  return (
-    <>
-      <p className="fd-lede fd-lede--trip">
-        {upperFirst(D.weeksWord)} weeks based in Athens on Northeastern&apos;s summer program at {D.campus},{" "}
-        {D.termDates}: {D.coursesWord} courses, trips to Santorini and Crete, and one same-day run to Rome.
-      </p>
-      <ul className="fd-stats">
-        <li>
-          <b>{D.flightsTotal}</b> flights
-        </li>
-        <li>
-          <b>{D.airportsTotal}</b> airports
-        </li>
-        <li>
-          <b>{D.inTheAir}</b> in the air
-        </li>
-      </ul>
-    </>
-  );
-}
-
 const PANELS = [
-  { id: "kit", step: "Referee", fig: "06A" },
-  { id: "court", step: "Court", fig: "06B" },
-  { id: "trip", step: "Trip", fig: "06C" },
+  { id: "kit", step: "Referee" },
+  { id: "court", step: "Court" },
 ] as const;
 
 /* ---------- the chapter ---------- */
 
 /**
- * "Off the field". On the home page (variant "home") three desks share one
- * pinned track. variant "trip" is the trip desk alone, the opener of
+ * "Off the field". On the home page (variant "home") two desks, the referee's kit and the court, share
+ * one pinned track. variant "trip" is the trip desk alone, the opener of
  * /greece-2026: the page's own title, a shorter scroll, and the same map,
  * pencil, counter, and flight log.
  */
-export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" } = {}) {
+export function ChapterField({
+  variant = "home",
+}: { variant?: "home" | "trip" } = {}) {
   const tripOnly = variant === "trip";
   // Opening /greece-2026, the trip desk waits for the first idle moment before it loads three.js
   // and builds its scene, so the page paints and hydrates first (as the home hero does).
@@ -299,13 +305,16 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
   }, []);
   if (tripOnly) {
     for (const theme of ["light", "dark"] as const) {
-      preload(TRIP_STILL[theme], { as: "image", media: `${PHONE} and (prefers-color-scheme: ${theme})` });
+      preload(TRIP_STILL[theme], {
+        as: "image",
+        media: `${PHONE} and (prefers-color-scheme: ${theme})`,
+      });
     }
   }
   const plan = tripOnly ? TRIP_PLAN : HOME_PLAN;
-  /** How many desks are on the track, and where the trip sits among them. */
-  const n = tripOnly ? 1 : 3;
-  const T = tripOnly ? 0 : 2;
+  /** How many desks are on the track, and where the trip sits among them (it is only on its own page). */
+  const n = tripOnly ? 1 : 2;
+  const T = tripOnly ? 0 : -1;
   const section = useRef<HTMLElement>(null);
   const pin = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -319,7 +328,11 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
   const tripRegion = useRef<HTMLDivElement>(null);
   const handle = useRef<HTMLDivElement>(null);
   const courtApi = useRef<CourtApi | null>(null);
-  const trip = useRef<TripState>({ draw: 0, shown: LEGS.length, scrolled: false });
+  const trip = useRef<TripState>({
+    draw: 0,
+    shown: LEGS.length,
+    scrolled: false,
+  });
   const posRef = useRef(0);
   const bus = useMemo(() => createBus(), []);
 
@@ -330,8 +343,12 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
   const fonts = useDeskFonts(section);
   const mode: "track" | "stack" = mounted && !reduced ? "track" : "stack";
 
-  const [live, setLive] = useState<readonly boolean[]>(() => Array<boolean>(n).fill(false));
-  const [seen, setSeen] = useState<readonly boolean[]>(() => Array<boolean>(n).fill(false));
+  const [live, setLive] = useState<readonly boolean[]>(() =>
+    Array<boolean>(n).fill(false),
+  );
+  const [seen, setSeen] = useState<readonly boolean[]>(() =>
+    Array<boolean>(n).fill(false),
+  );
   const [active, setActive] = useState(0);
   const [flight, setFlight] = useState({ done: 0, current: 0 });
   const [flipChoice, setFlipChoice] = useState<boolean | null>(null);
@@ -340,10 +357,22 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
   // The record is the real state: reduced motion shows it from the start.
   const flipped = flipChoice ?? reduced;
 
-  const panels = useMemo(() => (tripOnly ? [tripPanel] : [kitPanel, courtPanel, tripPanel]), [tripOnly]);
-  const readKit = useCallback(() => readDesk(kitPanel.current, kitRegion.current, bar.current, KIT), []);
-  const readCourt = useCallback(() => readDesk(courtPanel.current, courtRegion.current, bar.current, COURT), []);
-  const readTrip = useCallback(() => readDesk(tripPanel.current, tripRegion.current, bar.current, TRIP), []);
+  const panels = useMemo(
+    () => (tripOnly ? [tripPanel] : [kitPanel, courtPanel]),
+    [tripOnly],
+  );
+  const readKit = useCallback(
+    () => readDesk(kitPanel.current, kitRegion.current, bar.current, KIT),
+    [],
+  );
+  const readCourt = useCallback(
+    () => readDesk(courtPanel.current, courtRegion.current, bar.current, COURT),
+    [],
+  );
+  const readTrip = useCallback(
+    () => readDesk(tripPanel.current, tripRegion.current, bar.current, TRIP),
+    [],
+  );
 
   // In the stack (reduced motion, or before scripts run) the trip shows the flights chosen with the buttons.
   useEffect(() => {
@@ -368,7 +397,12 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       const raw = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
       const { pos, draw } = plan.timeline(raw * plan.total);
       posRef.current = pos;
-      writeStyle(tr, "transform", `translate3d(${((-pos * 100) / n).toFixed(4)}%, 0, 0)`, "translate3d(0.0000%, 0, 0)");
+      writeStyle(
+        tr,
+        "transform",
+        `translate3d(${((-pos * 100) / n).toFixed(4)}%, 0, 0)`,
+        "translate3d(0.0000%, 0, 0)",
+      );
       if (trip.current.draw !== draw || !trip.current.scrolled) {
         trip.current.draw = draw;
         trip.current.scrolled = true;
@@ -376,7 +410,8 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       }
       const sr = sec.getBoundingClientRect();
       const near = sr.bottom > -innerHeight * 0.5 && sr.top < innerHeight * 1.5;
-      const inView = sr.top < innerHeight * 0.6 && sr.bottom > innerHeight * 0.4;
+      const inView =
+        sr.top < innerHeight * 0.6 && sr.bottom > innerHeight * 0.4;
       const idx = Math.round(pos);
       setActive(idx);
       setLive((prev) => {
@@ -390,9 +425,14 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
         });
         return next.every((v, i) => v === prev[i]) ? prev : next;
       });
-      if (inView) setSeen((prev) => (prev[idx] ? prev : prev.map((v, i) => v || i === idx)));
+      if (inView)
+        setSeen((prev) =>
+          prev[idx] ? prev : prev.map((v, i) => v || i === idx),
+        );
       const f = flightAt(draw);
-      setFlight((prev) => (prev.done === f.done && prev.current === f.current ? prev : f));
+      setFlight((prev) =>
+        prev.done === f.done && prev.current === f.current ? prev : f,
+      );
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(read);
@@ -416,9 +456,14 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
           const i = panels.findIndex((p) => p.current === e.target);
           if (i < 0) continue;
           setLive((prev) =>
-            prev[i] === e.isIntersecting ? prev : prev.map((v, k) => (k === i ? e.isIntersecting : v)),
+            prev[i] === e.isIntersecting
+              ? prev
+              : prev.map((v, k) => (k === i ? e.isIntersecting : v)),
           );
-          if (e.isIntersecting) setSeen((prev) => (prev[i] ? prev : prev.map((v, k) => v || k === i)));
+          if (e.isIntersecting)
+            setSeen((prev) =>
+              prev[i] ? prev : prev.map((v, k) => v || k === i),
+            );
         }
       },
       { rootMargin: "50% 0px" },
@@ -436,7 +481,11 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
     const io = new IntersectionObserver(
       ([e]) => {
         window.clearTimeout(timer);
-        if (e.isIntersecting) timer = window.setTimeout(() => setFlipChoice((v) => (v === null ? true : v)), 1100);
+        if (e.isIntersecting)
+          timer = window.setTimeout(
+            () => setFlipChoice((v) => (v === null ? true : v)),
+            1100,
+          );
       },
       { threshold: 0.6 },
     );
@@ -455,7 +504,10 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       if (!p || !st) return;
       const top = p.getBoundingClientRect().top + scrollY;
       const span = p.offsetHeight - st.offsetHeight;
-      window.scrollTo({ top: top + (s / plan.total) * span + 1, behavior: smooth ? "smooth" : "auto" });
+      window.scrollTo({
+        top: top + (s / plan.total) * span + 1,
+        behavior: smooth ? "smooth" : "auto",
+      });
     },
     [plan],
   );
@@ -491,7 +543,10 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
   const ready = webgl && fonts;
   // Without WebGL there are no objects: the controls that only move them go, and the count is the plain total.
   const noGL = webgl === false;
-  const counterRow = flight.current > 0 ? D.LOG[Math.min(D.LOG.length, flight.current) - 1] : null;
+  const counterRow =
+    flight.current > 0
+      ? D.LOG[Math.min(D.LOG.length, flight.current) - 1]
+      : null;
   const stackRow = shown > 0 ? D.LOG[shown - 1] : null;
   const row = mode === "track" ? counterRow : stackRow;
   const count = noGL ? D.flightsTotal : mode === "track" ? flight.done : shown;
@@ -502,16 +557,24 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       className={tripOnly ? "fd fd--trip" : "fd"}
       id={tripOnly ? "route" : "off-the-field"}
       data-mode={mode}
-      data-section={tripOnly ? `${CHAPTERS.field.n} / ${D.greeceTitle}` : sectionLabel("field")}
+      data-section={
+        tripOnly
+          ? `${CHAPTERS.field.n} / ${D.greeceTitle}`
+          : sectionLabel("field")
+      }
       aria-labelledby={tripOnly ? "greece-title" : "fd-title"}
     >
-      <div ref={pin} className="fd-pin" style={{ "--fd-screens": plan.total } as CSSProperties}>
+      <div
+        ref={pin}
+        className="fd-pin"
+        style={{ "--fd-screens": plan.total, "--fd-n": n } as CSSProperties}
+      >
         <div ref={stage} className="fd-stage">
           {!tripOnly && (
             <div ref={bar} className="fd-bar">
               <h2 id="fd-title" className="fd-bar__title">
                 <span className="fd-dot" aria-hidden="true" />
-                <span className="fd-bar__long">06 / Off the field</span>
+                <span className="fd-bar__long">{sectionLabel("field")}</span>
               </h2>
               <nav className="fd-steps" aria-label="Off the field">
                 {PANELS.map((p, i) => (
@@ -546,10 +609,17 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                 >
                   <div className="fd-mat" aria-hidden="true" />
                   <div className="fd-copy">
-                    <p className="fd-kicker">{fig("field")}A / The referee&apos;s kit</p>
-                    <Kinetic id="fd-kit-title" className="fd-title" text="Six years as a referee" />
+                    <p className="fd-kicker">
+                      {fig("field")}A / The referee&apos;s kit
+                    </p>
+                    <Kinetic
+                      id="fd-kit-title"
+                      className="fd-title"
+                      text="Six years as a referee"
+                    />
                     <p className="fd-lede">
-                      I {lowerFirst(D.referee.points[0])} I {lowerFirst(D.referee.points[1])}
+                      I {lowerFirst(D.referee.points[0])} I{" "}
+                      {lowerFirst(D.referee.points[1])}
                     </p>
                     <dl className="fd-facts">
                       <div>
@@ -568,7 +638,8 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                       </div>
                     </dl>
                     <p className="fd-aside">
-                      I refereed for six years before I <Link href={D.DS3000.href}>{D.DS3000.label}</Link>.
+                      I refereed for six years before I{" "}
+                      <Link href={D.DS3000.href}>{D.DS3000.label}</Link>.
                     </p>
                     {!noGL && (
                       <div className="fd-actions">
@@ -580,21 +651,40 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                         >
                           Turn the card over
                         </button>
-                        <button type="button" className="fd-btn" onClick={() => setBlowKey((k) => k + 1)}>
+                        <button
+                          type="button"
+                          className="fd-btn"
+                          onClick={() => setBlowKey((k) => k + 1)}
+                        >
                           Blow the whistle
                         </button>
                       </div>
                     )}
                     <p className="sr-only">
-                      The back of the yellow card reads: six years, several hundred matches, usually the only official.
+                      The back of the yellow card reads: six years, several
+                      hundred matches, usually the only official.
                     </p>
                   </div>
-                  <div ref={kitRegion} className="fd-region" style={regionStyle(KIT)} aria-hidden="true">
+                  <div
+                    ref={kitRegion}
+                    className="fd-region"
+                    style={regionStyle(KIT)}
+                    aria-hidden="true"
+                  >
                     {Object.entries(KIT.slots).map(([id, s]) => (
-                      <span key={id} className="fd-slot" data-id={id} style={slotStyle(s)} />
+                      <span
+                        key={id}
+                        className="fd-slot"
+                        data-id={id}
+                        style={slotStyle(s)}
+                      />
                     ))}
                   </div>
-                  <div className="fd-region fd-region--over" style={regionStyle(KIT)} aria-hidden="true">
+                  <div
+                    className="fd-region fd-region--over"
+                    style={regionStyle(KIT)}
+                    aria-hidden="true"
+                  >
                     <span
                       key={blowKey}
                       className="fd-blast"
@@ -610,7 +700,8 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                     </span>
                   </div>
                   <p className="fd-fig" aria-hidden="true">
-                    {fig("field")}A / The kit, to scale.{noGL ? null : " Tap the card or the whistle."}
+                    {fig("field")}A / The kit, to scale.
+                    {noGL ? null : " Tap the card or the whistle."}
                   </p>
                   {ready && live[0] && (
                     <div className="fd-canvas" aria-hidden="true">
@@ -644,7 +735,11 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                   <div className="fd-copy">
                     <p className="fd-kicker">{fig("field")}B / The court</p>
                     <p className="fd-eyebrow">Tennis</p>
-                    <Kinetic id="fd-court-title" className="fd-title" text={D.TENNIS} />
+                    <Kinetic
+                      id="fd-court-title"
+                      className="fd-title"
+                      text={D.TENNIS}
+                    />
                     {!noGL && (
                       <div className="fd-actions">
                         <button
@@ -658,21 +753,39 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                       </div>
                     )}
                     <div className="fd-coach">
-                      <h4 className="fd-subtitle">Youth basketball coach, 7th and 8th grade</h4>
+                      <h4 className="fd-subtitle">
+                        Youth basketball coach, 7th and 8th grade
+                      </h4>
                       <p className="fd-lede">
-                        {D.coach.org}, {D.coachPeriod.long}. I {lowerFirst(COACH_CORE)}
-                        {COACH_MORE ? <span className="fd-coach__more">, {COACH_MORE}</span> : null}.
+                        {D.coach.org}, {D.coachPeriod.long}. I{" "}
+                        {lowerFirst(COACH_CORE)}
+                        {COACH_MORE ? (
+                          <span className="fd-coach__more">, {COACH_MORE}</span>
+                        ) : null}
+                        .
                       </p>
                     </div>
                   </div>
-                  <div ref={courtRegion} className="fd-region" style={regionStyle(COURT)} aria-hidden="true">
+                  <div
+                    ref={courtRegion}
+                    className="fd-region"
+                    style={regionStyle(COURT)}
+                    aria-hidden="true"
+                  >
                     {Object.entries(COURT.slots).map(([id, s]) => (
-                      <span key={id} className="fd-slot" data-id={id} style={slotStyle(s)} />
+                      <span
+                        key={id}
+                        className="fd-slot"
+                        data-id={id}
+                        style={slotStyle(s)}
+                      />
                     ))}
                   </div>
                   <p className="fd-fig" aria-hidden="true">
                     {fig("field")}B / The court, to scale.
-                    {noGL ? null : " Drag the ball and let go. The play on the clipboard is illustrative."}
+                    {noGL
+                      ? null
+                      : " Drag the ball and let go. The play on the clipboard is illustrative."}
                   </p>
                   {ready && live[1] && (
                     <>
@@ -705,19 +818,19 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
               </>
             )}
 
-            {/* ---------- 3. the trip ---------- */}
-            <article
-              ref={tripPanel}
-              className="fd-panel fd-trip"
-              aria-labelledby={tripOnly ? "greece-title" : "fd-trip-title"}
-              data-seen={seen[T] || undefined}
-              data-live={(tripOnly && tripLive) || undefined}
-              onFocus={() => onPanelFocus(T)}
-              onPointerMove={trackLamp}
-            >
-              <div className="fd-mat" aria-hidden="true" />
-              <div className="fd-copy">
-                {tripOnly ? (
+            {/* ---------- the trip (its own page only) ---------- */}
+            {tripOnly && (
+              <article
+                ref={tripPanel}
+                className="fd-panel fd-trip"
+                aria-labelledby="greece-title"
+                data-seen={seen[T] || undefined}
+                data-live={tripLive || undefined}
+                onFocus={() => onPanelFocus(T)}
+                onPointerMove={trackLamp}
+              >
+                <div className="fd-mat" aria-hidden="true" />
+                <div className="fd-copy">
                   <>
                     <p className="fd-kicker">
                       {fig("field")}C / {D.greeceEyebrow}
@@ -744,136 +857,146 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                       </li>
                     </ul>
                   </>
-                ) : (
-                  <>
-                    <p className="fd-kicker">{fig("field")}C / Greece 2026</p>
-                    <Kinetic
-                      id="fd-trip-title"
-                      className="fd-title"
-                      text={`${upperFirst(D.flightsWord)} flights in ${D.weeksWord} weeks`}
-                    />
-                  </>
-                )}
-                <div className="fd-counter" aria-hidden="true">
-                  <span key={count} className="fd-counter__n">
-                    {D.pad2(count)}
-                  </span>
-                  <span className="fd-counter__side">
-                    <span className="fd-counter__of">/{D.pad2(D.flightsTotal)}</span>
-                    <span className="fd-counter__label">{noGL ? "flights" : "flights drawn"}</span>
-                  </span>
-                </div>
-                <p className="fd-now" aria-hidden="true">
-                  {noGL ? (
-                    <>{D.termDates}</>
-                  ) : row ? (
-                    <>
-                      <span className="fd-now__n">{D.pad2(row.n)}</span> {row.fromCity} to {row.toCity}, {row.day},{" "}
-                      {row.air} in the air
-                    </>
-                  ) : (
-                    <>Scroll, and the pencil draws each flight in order.</>
-                  )}
-                </p>
-                {!tripOnly && <TripSummary />}
-                <div className="fd-actions">
-                  {!noGL && (
-                    <>
-                      <button
-                        type="button"
-                        className="fd-btn fd-btn--icon"
-                        onClick={() => stepFlight(-1)}
-                        disabled={shownFlights <= 0}
-                      >
-                        <span aria-hidden="true">←</span>
-                        <span className="sr-only">Previous flight</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="fd-btn fd-btn--icon"
-                        onClick={() => stepFlight(1)}
-                        disabled={shownFlights >= D.flightsTotal}
-                      >
-                        <span aria-hidden="true">→</span>
-                        <span className="sr-only">Next flight</span>
-                      </button>
-                    </>
-                  )}
-                  {tripOnly ? (
+                  <div className="fd-counter" aria-hidden="true">
+                    <span key={count} className="fd-counter__n">
+                      {D.pad2(count)}
+                    </span>
+                    <span className="fd-counter__side">
+                      <span className="fd-counter__of">
+                        /{D.pad2(D.flightsTotal)}
+                      </span>
+                      <span className="fd-counter__label">
+                        {noGL ? "flights" : "flights drawn"}
+                      </span>
+                    </span>
+                  </div>
+                  <p className="fd-now" aria-hidden="true">
+                    {noGL ? (
+                      <>{D.termDates}</>
+                    ) : row ? (
+                      <>
+                        <span className="fd-now__n">{D.pad2(row.n)}</span>{" "}
+                        {row.fromCity} to {row.toCity}, {row.day}, {row.air} in
+                        the air
+                      </>
+                    ) : (
+                      <>Scroll, and the pencil draws each flight in order.</>
+                    )}
+                  </p>
+                  <div className="fd-actions">
+                    {!noGL && (
+                      <>
+                        <button
+                          type="button"
+                          className="fd-btn fd-btn--icon"
+                          onClick={() => stepFlight(-1)}
+                          disabled={shownFlights <= 0}
+                        >
+                          <span aria-hidden="true">←</span>
+                          <span className="sr-only">Previous flight</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="fd-btn fd-btn--icon"
+                          onClick={() => stepFlight(1)}
+                          disabled={shownFlights >= D.flightsTotal}
+                        >
+                          <span aria-hidden="true">→</span>
+                          <span className="sr-only">Next flight</span>
+                        </button>
+                      </>
+                    )}
                     <a className="fd-btn fd-btn--primary" href="#flight-log">
                       The flight log <span aria-hidden="true">↓</span>
                     </a>
-                  ) : (
-                    <Link className="fd-btn fd-btn--primary" href="/greece-2026">
-                      Greece 2026 <span aria-hidden="true">↗</span>
-                    </Link>
+                  </div>
+                  {!noGL && (
+                    <p className="sr-only" aria-live="polite">
+                      {count} of {D.flightsTotal} flights drawn on the map.
+                    </p>
                   )}
                 </div>
-                {!noGL && (
-                  <p className="sr-only" aria-live="polite">
-                    {count} of {D.flightsTotal} flights drawn on the map.
-                  </p>
-                )}
-              </div>
-              <div ref={tripRegion} className="fd-region" style={regionStyle(TRIP)} aria-hidden="true">
-                {tripOnly && !noGL && !stillGone && (
-                  <CanvasStill sources={TRIP_STILL} width={1200} height={834} className="fd-trip-still" />
-                )}
-                {Object.entries(TRIP.slots).map(([id, s]) => (
-                  <span key={id} className="fd-slot" data-id={id} style={slotStyle(s)}>
-                    {id === "map" && tripOnly && noGL && fonts && <FieldStill fonts={fonts} text={MAP_TEXT} />}
-                  </span>
-                ))}
-              </div>
-              <p className="fd-fig" aria-hidden="true">
-                {fig("field")}C / The trip. Not to scale: the Atlantic is shortened and the Aegean enlarged.
-              </p>
-              {ready && live[T] && (!tripOnly || (idle && wake)) && (
-                <div className="fd-canvas" aria-hidden="true">
-                  <FieldScene
-                    onReady={tripOnly ? onTripReady : undefined}
-                    panel="trip"
-                    stage={tripPanel}
-                    readLayout={readTrip}
-                    fonts={fonts}
-                    dark={dark}
-                    reduced={reduced}
-                    text={MAP_TEXT}
-                    state={trip}
-                    subscribe={bus.on}
-                  />
+                <div
+                  ref={tripRegion}
+                  className="fd-region"
+                  style={regionStyle(TRIP)}
+                  aria-hidden="true"
+                >
+                  {!noGL && !stillGone && (
+                    <CanvasStill
+                      sources={TRIP_STILL}
+                      width={1200}
+                      height={834}
+                      className="fd-trip-still"
+                    />
+                  )}
+                  {Object.entries(TRIP.slots).map(([id, s]) => (
+                    <span
+                      key={id}
+                      className="fd-slot"
+                      data-id={id}
+                      style={slotStyle(s)}
+                    >
+                      {id === "map" && noGL && fonts && (
+                        <FieldStill fonts={fonts} text={MAP_TEXT} />
+                      )}
+                    </span>
+                  ))}
                 </div>
-              )}
-            </article>
+                <p className="fd-fig" aria-hidden="true">
+                  {fig("field")}C / The trip. Not to scale: the Atlantic is
+                  shortened and the Aegean enlarged.
+                </p>
+                {ready && live[T] && idle && wake && (
+                  <div className="fd-canvas" aria-hidden="true">
+                    <FieldScene
+                      onReady={onTripReady}
+                      panel="trip"
+                      stage={tripPanel}
+                      readLayout={readTrip}
+                      fonts={fonts}
+                      dark={dark}
+                      reduced={reduced}
+                      text={MAP_TEXT}
+                      state={trip}
+                      subscribe={bus.on}
+                    />
+                  </div>
+                )}
+              </article>
+            )}
           </div>
         </div>
       </div>
 
       {/* ---------- the flight log, every flight in text ---------- */}
-      <div className="fd-log" id={tripOnly ? "flight-log" : undefined}>
-        {tripOnly ? (
+      {tripOnly && (
+        <div className="fd-log" id="flight-log">
           <h2 className="fd-log__title">The flight log</h2>
-        ) : (
-          <h3 className="fd-log__title">The flight log</h3>
-        )}
-        <p className="fd-log__note">
-          {D.flightsTotal} flights, {D.termDates}, with {D.inTheAir} in the air. Departure times are local.
-        </p>
-        <ol className="fd-log__list">
-          {D.LOG.map((r) => (
-            <li key={r.n} className="fd-log__row" data-on={mode === "stack" && r.n <= shown ? "" : undefined}>
-              <span className="fd-log__n">{D.pad2(r.n)}</span>
-              <span className="fd-log__day">{r.day}</span>
-              <span className="fd-log__route">
-                {r.fromCity} ({r.from}) to {r.toCity} ({r.to})
-              </span>
-              <span className="fd-log__meta">
-                {r.number}, {r.departs}, {r.air}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
+          <p className="fd-log__note">
+            {D.flightsTotal} flights, {D.termDates}, with {D.inTheAir} in the
+            air. Departure times are local.
+          </p>
+          <ol className="fd-log__list">
+            {D.LOG.map((r) => (
+              <li
+                key={r.n}
+                className="fd-log__row"
+                data-on={mode === "stack" && r.n <= shown ? "" : undefined}
+              >
+                <span className="fd-log__n">{D.pad2(r.n)}</span>
+                <span className="fd-log__day">{r.day}</span>
+                <span className="fd-log__route">
+                  {r.fromCity} ({r.from}) to {r.toCity} ({r.to})
+                </span>
+                <span className="fd-log__meta">
+                  {r.number}, {r.departs}, {r.air}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
     </section>
   );
 }

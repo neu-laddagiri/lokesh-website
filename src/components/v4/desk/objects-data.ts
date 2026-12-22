@@ -110,7 +110,7 @@ export const DESK_OBJECTS: readonly DeskObject[] = [
   {
     id: "deck",
     label: "Project cards",
-    note: "Ten projects, each with its numbers and where they come from.",
+    note: "Every project, each with its numbers and where they come from.",
     href: "/projects",
     size: [8.9, 8.8],
     height: 0.3,

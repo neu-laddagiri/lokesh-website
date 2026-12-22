@@ -6,12 +6,14 @@
 export const CHAPTERS = {
   hero: { n: "00", name: "The desk" },
   deck: { n: "01", name: "My laptop" },
-  call: { n: "02", name: "The call" },
-  funnel: { n: "03", name: "The funnel" },
-  badge: { n: "04", name: "The badge" },
-  index: { n: "05", name: "The index box" },
-  field: { n: "06", name: "Off the field" },
-  move: { n: "07", name: "Your move" },
+  badge: { n: "02", name: "The badge" },
+  index: { n: "03", name: "The index box" },
+  field: { n: "04", name: "Off the field" },
+  move: { n: "05", name: "Your move" },
+  // Not on the home page: the funnel opens /fbc and the Rifflect project page, and the call is kept for reuse.
+  // They number past the home sequence so no two figures share a number.
+  funnel: { n: "06", name: "The funnel" },
+  call: { n: "07", name: "The call" },
 } as const;
 
 export type ChapterId = keyof typeof CHAPTERS;
