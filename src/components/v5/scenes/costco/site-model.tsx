@@ -45,24 +45,49 @@ type Roles = ReturnType<typeof useRoles>;
 
 type Part = { geometry: THREE.BufferGeometry; role: string }[];
 
+/**
+ * A copy of a geometry with plain float attributes. The compressed kit stores positions as normalized 16-bit
+ * integers (range -1 to 1); baking its node transform into those would clamp every part larger than a metre.
+ */
+function floatCopy(src: THREE.BufferGeometry) {
+  const g = new THREE.BufferGeometry();
+  for (const [name, attr] of Object.entries(src.attributes)) {
+    const a = attr as THREE.BufferAttribute;
+    const out = new Float32Array(a.count * a.itemSize);
+    for (let i = 0; i < a.count; i++) for (let c = 0; c < a.itemSize; c++) out[i * a.itemSize + c] = a.getComponent(i, c);
+    g.setAttribute(name, new THREE.BufferAttribute(out, a.itemSize));
+  }
+  if (src.index) g.setIndex(src.index.clone());
+  for (const grp of src.groups) g.addGroup(grp.start, grp.count, grp.materialIndex);
+  return g;
+}
+
 function useKit() {
   const { scene } = useGLTF(KIT, false, true);
-  return useMemo(() => {
-    const parts = new Map<string, Part>();
+  const parts = useMemo(() => {
+    const out = new Map<string, Part>();
+    scene.updateWorldMatrix(true, true);
     scene.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
-      // A multi-material part loads as a group of meshes under the Proto_ node.
-      const proto = o.name.startsWith("Proto_") ? o : o.parent?.name.startsWith("Proto_") ? o.parent : null;
+      // A multi-material part loads as a group named Proto_X with child meshes Proto_X_1, Proto_X_2...: walk up to
+      // the node whose name is exactly Proto_ and a part name.
+      let proto: THREE.Object3D | null = o;
+      while (proto && !/^Proto_[A-Za-z]+$/.test(proto.name)) proto = proto.parent;
       if (!proto) return;
-      const g = o.geometry as THREE.BufferGeometry;
+      // The compressed kit dequantizes through each node's transform: bake it into a copy of the geometry, so an
+      // instance placed at the origin is the part at its true size and position (metres).
+      const g = floatCopy(o.geometry as THREE.BufferGeometry);
+      g.applyMatrix4(o.matrixWorld);
       if (!g.attributes.normal) g.computeVertexNormals();
       const role: string = (o.userData.role ??= (o.material as THREE.Material).name || "White");
-      const list = parts.get(proto.name) ?? [];
+      const list = out.get(proto.name) ?? [];
       list.push({ geometry: g, role });
-      parts.set(proto.name, list);
+      out.set(proto.name, list);
     });
-    return parts;
+    return out;
   }, [scene]);
+  useEffect(() => () => parts.forEach((part) => part.forEach((p) => p.geometry.dispose())), [parts]);
+  return parts;
 }
 
 type Pose = (p: L.Place, local: number, m: THREE.Matrix4) => boolean;
@@ -99,13 +124,13 @@ const drop =
     return true;
   };
 
-/** Tilt-up: the panel lies flat inside the footprint and swings up about its bottom edge. */
+/** Tilt-up: the panel lies flat inside the footprint and swings up about its bottom edge, to a parapet height. */
 const tiltUp: Pose = (p, local, m) => {
   if (local <= 0) return false;
   const k = ease(local, 0, 1);
   // Lying flat means rotated 90 degrees about its own x axis, top toward the inside (-z in its own frame).
   q.setFromEuler(e.set(-(1 - k) * (Math.PI / 2), p.ry, 0, "YXZ"));
-  m.compose(pos.set(p.x, p.y, p.z), q, scl.set(p.sx, 1, 1));
+  m.compose(pos.set(p.x, p.y, p.z), q, scl.set(p.sx, L.LEVELS.wallScale, 1));
   return true;
 };
 
@@ -432,7 +457,7 @@ function Crane({ clock, kit, roles }: { clock: StoryClock; kit: Map<string, Part
           <mesh key={`j${i}`} geometry={p.geometry} material={roles[p.role as keyof Roles] ?? roles.Accent} castShadow />
         ))}
         {hook?.map((p, i) => (
-          <mesh key={`h${i}`} geometry={p.geometry} material={roles[p.role as keyof Roles] ?? roles.Graphite} position={[30, -2, 0]} castShadow />
+          <mesh key={`h${i}`} geometry={p.geometry} material={roles[p.role as keyof Roles] ?? roles.Graphite} position={[30, 0.5, 0]} castShadow />
         ))}
       </group>
     </group>

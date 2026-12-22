@@ -83,6 +83,10 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
 
   useEffect(() => clock.subscribe(() => invalidate()), [clock, invalidate]);
   useEffect(() => {
+    // Dev only: lets a test script look inside the scene.
+    if (process.env.NODE_ENV !== "production") (window as unknown as { __costco?: unknown }).__costco = get();
+  }, [get]);
+  useEffect(() => {
     // Deep enough for the scale step's pull-back.
     const cam = get().camera as THREE.PerspectiveCamera;
     cam.near = 0.5;
@@ -174,7 +178,7 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
         <Region clock={clock} anchors={anchors} />
       </group>
       <group ref={site} visible={false}>
-        <SiteModel clock={clock} anchors={anchors} standIn />
+        <SiteModel clock={clock} anchors={anchors} />
       </group>
     </>
   );
@@ -318,11 +322,25 @@ function Region({ clock, anchors }: { clock: StoryClock; anchors: Map<string, TH
   );
 }
 
-/** A drafting pin that drops in with a small bounce. A stand-in until the modelled pin is in. */
+const PIN = "/v5/models/map-pin.glb";
+
+/** The modelled drafting pin (tip at its origin), dropping in with a small bounce. */
 function Pin({ at, clock, from }: { at: THREE.Vector3; clock: StoryClock; from: number }) {
   const ref = useRef<THREE.Group>(null);
-  const mats = useMemo(() => ({ head: plastic("#ffd21f"), needle: metal("#c9ccd0", 0.25) }), []);
-  useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats]);
+  const { scene } = useGLTF(PIN, false, true);
+  const pin = useMemo(() => {
+    const c = scene.clone(true);
+    const mats = { head: plastic("#ffd21f"), needle: metal("#c9ccd0", 0.25) };
+    c.traverse((o) => {
+      if (o instanceof THREE.Mesh) {
+        const role: string = (o.userData.role ??= (o.material as THREE.Material).name);
+        o.material = role === "Metal" ? mats.needle : mats.head;
+        o.castShadow = true;
+      }
+    });
+    return { c, mats };
+  }, [scene]);
+  useEffect(() => () => Object.values(pin.mats).forEach((m) => m.dispose()), [pin]);
   useFrame(() => {
     const g = ref.current;
     if (!g) return;
@@ -330,23 +348,20 @@ function Pin({ at, clock, from }: { at: THREE.Vector3; clock: StoryClock; from: 
     const s = span(t, from, from + 0.22);
     const fall = 1 - s;
     const bounce = Math.sin(span(t, from + 0.22, from + 0.34) * Math.PI) * 0.5 * (s >= 1 ? 1 : 0);
-    g.visible = t >= from - 0.01 || t >= STEP.next;
-    g.position.set(at.x, at.y + (t >= STEP.next ? 0 : 22 * fall * fall + bounce), at.z);
+    dropPin(g, at, t >= from - 0.01 || t >= STEP.next, t >= STEP.next ? 0 : 22 * fall * fall + bounce);
   });
   return (
     <group ref={ref}>
-      <mesh material={mats.needle} position={[0, 0.85, 0]} castShadow>
-        <cylinderGeometry args={[0.03, 0.006, 1.7, 12]} />
-      </mesh>
-      <mesh material={mats.head} position={[0, 1.85, 0]} castShadow>
-        <cylinderGeometry args={[0.16, 0.22, 0.35, 24]} />
-      </mesh>
-      <mesh material={mats.head} position={[0, 2.25, 0]} castShadow>
-        <sphereGeometry args={[0.45, 32, 24]} />
-      </mesh>
+      <primitive object={pin.c} />
     </group>
   );
 }
 
+function dropPin(g: THREE.Object3D, at: THREE.Vector3, visible: boolean, lift: number) {
+  g.visible = visible;
+  g.position.set(at.x, at.y + lift, at.z);
+}
+
+useGLTF.preload(PIN, false, true);
 useGLTF.preload(TERRAIN, false, true);
 useGLTF.preload(ROUTE, false, true);

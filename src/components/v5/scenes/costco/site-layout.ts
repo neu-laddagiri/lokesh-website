@@ -12,6 +12,12 @@ export type Place = { x: number; y: number; z: number; ry: number; sx: number; o
 
 export const LOT = { minX: -150, maxX: 150, minZ: -100, maxZ: 100 } as const;
 export const BUILDING = { minX: -72.5, maxX: 72.5, minZ: -62, maxZ: 38, eave: 10.5 } as const;
+/**
+ * Heights from the kit (tools/blender/v5/build_costco_kit.py): girders sit on the column caps at 10.5, the joists'
+ * seats put them at 10.527, the roof deck rests on the joists at 11.427 and is 0.3 thick; the walls rise past it
+ * as a parapet.
+ */
+export const LEVELS = { girder: 10.5, joist: 10.527, roof: 11.427, roofTop: 11.73, wallScale: 1.16 } as const;
 export const STALL = { w: 2.6, d: 5.4 } as const;
 export const PARKING_TARGET = 800;
 export const STAFF = 300;
@@ -58,7 +64,7 @@ export function columns(): Place[] {
 export function girders(): Place[] {
   const out: Place[] = [];
   for (let j = 1; j < 8; j++)
-    for (let i = 0; i < 10; i++) out.push(place(BUILDING.minX + (i + 0.5) * BAY_X, BUILDING.minZ + j * BAY_Z, 0, 0, BUILDING.eave - 0.8));
+    for (let i = 0; i < 10; i++) out.push(place(BUILDING.minX + (i + 0.5) * BAY_X, BUILDING.minZ + j * BAY_Z, 0, 0, LEVELS.girder));
   out.sort((a, b) => a.x - b.x || a.z - b.z);
   return sequence(out);
 }
@@ -69,7 +75,7 @@ export function joists(): Place[] {
   const n = Math.floor(bw / 1.8);
   for (let j = 0; j < 8; j++)
     for (let k = 0; k <= n; k++)
-      out.push(place(BUILDING.minX + 0.6 + (k * (bw - 1.2)) / n, BUILDING.minZ + (j + 0.5) * BAY_Z, Math.PI / 2, 0, BUILDING.eave - 0.9));
+      out.push(place(BUILDING.minX + 0.6 + (k * (bw - 1.2)) / n, BUILDING.minZ + (j + 0.5) * BAY_Z, Math.PI / 2, 0, LEVELS.joist));
   out.sort((a, b) => a.x - b.x || a.z - b.z);
   return sequence(out);
 }
@@ -102,7 +108,7 @@ export function wallPanels(): Place[] {
 export function roofStrips(): Place[] {
   const out: Place[] = [];
   for (let i = 0; i < 10; i++)
-    for (let j = 0; j < 8; j++) out.push(place(BUILDING.minX + (i + 0.5) * BAY_X, BUILDING.minZ + (j + 0.5) * BAY_Z, 0, 0, BUILDING.eave));
+    for (let j = 0; j < 8; j++) out.push(place(BUILDING.minX + (i + 0.5) * BAY_X, BUILDING.minZ + (j + 0.5) * BAY_Z, 0, 0, LEVELS.roof));
   out.sort((a, b) => a.x - b.x || a.z - b.z);
   return sequence(out);
 }
@@ -110,7 +116,7 @@ export function roofStrips(): Place[] {
 export function hvac(): Place[] {
   const out: Place[] = [];
   for (const [i, j] of [[1, 1], [3, 2], [5, 1], [7, 2], [9, 1], [2, 5], [4, 6], [6, 5], [8, 6], [1, 4], [5, 4], [9, 4]])
-    out.push(place(BUILDING.minX + (i + 0.5) * BAY_X, BUILDING.minZ + (j + 0.5) * BAY_Z, 0, 0, BUILDING.eave + 0.3));
+    out.push(place(BUILDING.minX + (i + 0.5) * BAY_X, BUILDING.minZ + (j + 0.5) * BAY_Z, 0, 0, LEVELS.roofTop));
   return sequence(out);
 }
 
@@ -125,7 +131,7 @@ export function solarPanels(): Place[] {
       if (keepOut.some((h) => Math.abs(h.x - x) < 4.2 && Math.abs(h.z - z) < 2.8)) continue;
       // Two maintenance walkways across the roof.
       if (Math.abs(x - BUILDING.minX - bw / 3) < 1.6 || Math.abs(x - BUILDING.minX - (2 * bw) / 3) < 1.6) continue;
-      out.push(place(x, z, 0, 0, BUILDING.eave + 0.3));
+      out.push(place(x, z, 0, 0, LEVELS.roofTop));
     }
   }
   out.sort((a, b) => a.x - b.x || a.z - b.z);
