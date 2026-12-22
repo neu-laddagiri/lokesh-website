@@ -6,6 +6,7 @@ import { preload } from "react-dom";
 import { DESK_BY_ID, DESK_OBJECTS, type DeskObjectId } from "../desk/objects-data";
 import type { DeskApi, DeskLayout, Slot } from "../desk/desk-scene";
 import { useDarkTheme, useDeskFonts, useNarrow, useReducedMotion, useWebGL } from "../desk/kit/hooks";
+import { CanvasStill, type StillSources } from "../desk/kit/canvas-still";
 import { PROFILE_LINKS } from "@/lib/profile-links";
 import { CoopPlayButton } from "@/components/coop/coop-play-button";
 import { useWidthWave } from "../shell/width-wave";
@@ -79,15 +80,22 @@ const STILL = (theme: "light" | "dark") => ({
   srcSet: `/v4/desk-still-phone-${theme}.webp 800w, /v4/desk-still-${theme}.webp 1288w`,
   sizes: "102vw",
 });
+const DESK_STILL: StillSources = {
+  light: STILL("light").src,
+  dark: STILL("dark").src,
+  lightSmall: "/v4/desk-still-phone-light.webp",
+  darkSmall: "/v4/desk-still-phone-dark.webp",
+  smallUpTo: 800,
+};
 
 export function DeskHero() {
-  // The phone still is the biggest thing on a phone's first screen, so it is fetched early, in
-  // the scheme the site will open in (it follows the system until someone picks a theme).
+  // The phone still is fetched from the top of the page, in the scheme the site will open in (it
+  // follows the system until someone picks a theme), at normal priority: it is drawn into a canvas
+  // and must not hold up the page's own text and styles.
   for (const theme of ["light", "dark"] as const) {
     const still = STILL(theme);
     preload(still.src, {
       as: "image",
-      fetchPriority: "high",
       imageSrcSet: still.srcSet,
       imageSizes: still.sizes,
       media: `${PHONE} and (prefers-color-scheme: ${theme})`,
@@ -108,12 +116,14 @@ export function DeskHero() {
   const fonts = useDeskFonts(stage);
   const narrow = useNarrow();
   const [wake, requestWake] = useDeskWake();
-  // The live desk has drawn its first frame (the phone still fades out then).
+  // The live desk has drawn its first frame (the phone still fades out then, and goes).
   const [live, setLive] = useState(false);
+  const [stillGone, setStillGone] = useState(false);
   // A tap on Make a mess before the phone's desk is live: done once it is.
   const pending = useRef<"mess" | "tidy" | null>(null);
   const onReady = useCallback(() => {
     setLive(true);
+    window.setTimeout(() => setStillGone(true), 800);
     const act = pending.current;
     pending.current = null;
     if (act) api.current?.[act]();
@@ -284,13 +294,9 @@ export function DeskHero() {
             />
           );
         })}
-        {/* Phones: the tidy desk as a still from the first paint, in the theme's colours, until the
-            live desk has drawn (it stays without WebGL). CSS shows one of the two on phones only;
-            lazy loading means the hidden ones are never fetched. */}
-        {/* eslint-disable-next-line @next/next/no-img-element -- a still in place of the canvas, not content */}
-        <img className="dk-still dk-still--phone dk-still--light" {...STILL("light")} alt="" width={1288} height={1644} loading="lazy" decoding="async" />
-        {/* eslint-disable-next-line @next/next/no-img-element -- as above, for the dark theme */}
-        <img className="dk-still dk-still--phone dk-still--dark" {...STILL("dark")} alt="" width={1288} height={1644} loading="lazy" decoding="async" />
+        {/* Phones: the tidy desk as a still from the first paint until the live desk has drawn (for
+            good without WebGL). Drawn into a canvas, as a stand-in for the scene's canvas. */}
+        {!stillGone && <CanvasStill sources={DESK_STILL} width={1288} height={1644} className="dk-still dk-still--phone" />}
         {webgl === false && !narrow && (
           // eslint-disable-next-line @next/next/no-img-element -- a fallback still, fetched only when WebGL is missing
           <img

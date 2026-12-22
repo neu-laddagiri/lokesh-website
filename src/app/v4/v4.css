@@ -178,21 +178,16 @@
   max-width: none;
 }
 
-/* Phones show the still from the first paint, in the theme's colours, until the live desk has
-   drawn its first frame (DeskHero sets data-live), then cross-fade to it. */
+/* Phones show the still (a canvas the theme's copy is drawn into) from the first paint until the
+   live desk has drawn its first frame (DeskHero sets data-live), then cross-fade to it. */
 .dk-still--phone {
   display: none;
 }
 
 @media (max-width: 760px) {
-  .dk-still--phone.dk-still--light {
+  .dk-still--phone {
     display: block;
-  }
-  html.dark .dk-still--phone.dk-still--light {
-    display: none;
-  }
-  html.dark .dk-still--phone.dk-still--dark {
-    display: block;
+    height: auto;
   }
   .dk-stage[data-live] .dk-still--phone {
     opacity: 0;

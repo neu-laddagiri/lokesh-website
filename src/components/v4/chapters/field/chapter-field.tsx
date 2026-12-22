@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { preload } from "react-dom";
 import { useMounted } from "@/lib/use-mounted";
 import { useAfterIdle, useDarkTheme, useDeskFonts, useReducedMotion, useWebGL, writeStyle } from "../../desk/kit/hooks";
 import { LEGS, pencilAt, progressAfterLeg } from "./field-geo";
@@ -10,6 +11,7 @@ import * as D from "./field-data";
 import type { CourtApi, FieldLayout, TripState } from "./field-scene";
 import type { KitText, CourtText } from "./field-objects";
 import type { MapText } from "./field-paint";
+import { CanvasStill, PHONE, usePhoneWake, type StillSources } from "../../desk/kit/canvas-still";
 import "./field.css";
 import { CHAPTERS, fig, sectionLabel } from "../order";
 
@@ -44,6 +46,19 @@ const TRIP: Desk = {
   w: 44,
   h: 29.4,
   slots: { map: { x: 0, y: 0, w: 44, h: 26 } },
+};
+
+/**
+ * The trip desk at its opening state (no flight drawn, the pencil at rest), captured from the live
+ * scene at 48 x 33.4 cm (the region and 2 cm of margin): phones show it on /greece-2026 until the
+ * live desk has drawn.
+ */
+const TRIP_STILL: StillSources = {
+  light: "/v4/trip-still-light.webp",
+  dark: "/v4/trip-still-dark.webp",
+  lightSmall: "/v4/trip-still-phone-light.webp",
+  darkSmall: "/v4/trip-still-phone-dark.webp",
+  smallUpTo: 760,
 };
 
 /* ---------- the scroll: three desks on one pinned track ---------- */
@@ -274,6 +289,19 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
   // Opening /greece-2026, the trip desk waits for the first idle moment before it loads three.js
   // and builds its scene, so the page paints and hydrates first (as the home hero does).
   const idle = useAfterIdle();
+  // Opening /greece-2026 on a phone, the desk is a still until the first scroll or touch.
+  const [wake] = usePhoneWake();
+  const [tripLive, setTripLive] = useState(false);
+  const [stillGone, setStillGone] = useState(false);
+  const onTripReady = useCallback(() => {
+    setTripLive(true);
+    window.setTimeout(() => setStillGone(true), 800);
+  }, []);
+  if (tripOnly) {
+    for (const theme of ["light", "dark"] as const) {
+      preload(TRIP_STILL[theme], { as: "image", media: `${PHONE} and (prefers-color-scheme: ${theme})` });
+    }
+  }
   const plan = tripOnly ? TRIP_PLAN : HOME_PLAN;
   /** How many desks are on the track, and where the trip sits among them. */
   const n = tripOnly ? 1 : 3;
@@ -683,6 +711,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
               className="fd-panel fd-trip"
               aria-labelledby={tripOnly ? "greece-title" : "fd-trip-title"}
               data-seen={seen[T] || undefined}
+              data-live={(tripOnly && tripLive) || undefined}
               onFocus={() => onPanelFocus(T)}
               onPointerMove={trackLamp}
             >
@@ -787,6 +816,9 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                 )}
               </div>
               <div ref={tripRegion} className="fd-region" style={regionStyle(TRIP)} aria-hidden="true">
+                {tripOnly && !noGL && !stillGone && (
+                  <CanvasStill sources={TRIP_STILL} width={1200} height={834} className="fd-trip-still" />
+                )}
                 {Object.entries(TRIP.slots).map(([id, s]) => (
                   <span key={id} className="fd-slot" data-id={id} style={slotStyle(s)}>
                     {id === "map" && tripOnly && noGL && fonts && <FieldStill fonts={fonts} text={MAP_TEXT} />}
@@ -796,9 +828,10 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
               <p className="fd-fig" aria-hidden="true">
                 {fig("field")}C / The trip. Not to scale: the Atlantic is shortened and the Aegean enlarged.
               </p>
-              {ready && live[T] && (!tripOnly || idle) && (
+              {ready && live[T] && (!tripOnly || (idle && wake)) && (
                 <div className="fd-canvas" aria-hidden="true">
                   <FieldScene
+                    onReady={tripOnly ? onTripReady : undefined}
                     panel="trip"
                     stage={tripPanel}
                     readLayout={readTrip}

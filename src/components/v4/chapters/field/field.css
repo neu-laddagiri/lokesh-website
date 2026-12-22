@@ -973,3 +973,28 @@ html.dark .v4 .fd-still {
     height: 44px;
   }
 }
+
+/* Phones opening /greece-2026: the desk as a still (drawn into a canvas, see CanvasStill) until the
+   live desk has drawn its first frame, then a cross-fade. The capture is the region and 2 cm round. */
+.v4 .fd-trip-still {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .v4 .fd--trip .fd-trip-still {
+    display: block;
+    position: absolute;
+    left: calc(-2 * var(--fd-cm));
+    top: calc(-2 * var(--fd-cm));
+    width: calc(48 * var(--fd-cm));
+    height: auto;
+    max-width: none;
+  }
+  .v4 .fd--trip .fd-trip[data-live] .fd-trip-still {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.35s ease,
+      visibility 0s linear 0.35s;
+  }
+}

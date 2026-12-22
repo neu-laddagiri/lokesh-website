@@ -685,9 +685,9 @@ function TripWorld(props: TripSceneProps) {
   );
 }
 
-export default function FieldScene(props: FieldSceneProps) {
+export default function FieldScene(props: FieldSceneProps & { onReady?: () => void }) {
   return (
-    <DeskCanvas stage={props.stage}>
+    <DeskCanvas stage={props.stage} onFirstFrame={props.onReady}>
       {props.panel === "kit" ? (
         <KitWorld {...props} />
       ) : props.panel === "court" ? (

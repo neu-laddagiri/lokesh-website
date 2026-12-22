@@ -802,3 +802,36 @@ html.dark .v4 .ix-tip__kicker {
     transition: none;
   }
 }
+
+/* Phones: the box as a still (a canvas, see CanvasStill) until the live box has drawn, scaled and
+   centred by the camera's own opening fit (17 x 25 cm into the slot; the still is 22.7 cm of
+   view across at that fit) and masked like the canvas. */
+.v4 .ix-still {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .v4 .ix-slot {
+    position: relative;
+    container-type: size;
+    -webkit-mask-image: linear-gradient(to bottom, transparent -6px, #000 22px, #000 calc(100% - 22px), transparent calc(100% + 6px));
+    mask-image: linear-gradient(to bottom, transparent -6px, #000 22px, #000 calc(100% - 22px), transparent calc(100% + 6px));
+  }
+  .v4 .ix-still {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(22.705 * min(100cqh / 25, 100cqw / 17));
+    height: auto;
+    max-width: none;
+    translate: -50% -50%;
+  }
+  .v4 .ix-stage[data-live] .ix-still {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.7s ease,
+      visibility 0s linear 0.7s;
+  }
+}

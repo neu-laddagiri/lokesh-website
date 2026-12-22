@@ -1,6 +1,7 @@
 "use client";
 
 import "./deck.css";
+import { usePhoneWake } from "../../desk/kit/canvas-still";
 import "./flat-card.css";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -42,6 +43,10 @@ export function ChapterDeck({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) 
   const wrap = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const api = useRef<DeckSceneApi | null>(null);
+  // Under the home page's hero, a phone builds the deck after the first scroll or touch: it is
+  // near enough to load at once, and it is below the first screen. Opening /projects it loads as before.
+  const [awake] = usePhoneWake();
+  const ok3d = heading === "h1" || awake;
   const gate = useRef<DeckGate>({ deckSeen: false, revealed: 0 });
   const filterNow = useRef<FilterId>("all");
   const [filter, setFilter] = useState<FilterId>("all");
@@ -275,7 +280,7 @@ export function ChapterDeck({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) 
               </div>
             )}
             <div ref={wrap} className="dck-canvas">
-              {webgl && fonts && near && (
+              {webgl && fonts && near && ok3d && (
                 <DeckScene
                   section={section}
                   wrap={wrap}

@@ -2,6 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { preload } from "react-dom";
+import { CanvasStill, PHONE, usePhoneWake, type StillSources } from "../../desk/kit/canvas-still";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
 import {
   ALL_STATE,
@@ -21,6 +23,19 @@ import {
 import type { HoverTarget } from "./index-scene";
 import "./index-box.css";
 import { fig, sectionLabel } from "../order";
+
+/**
+ * The box at its opening state, box and shadow only (the mat is the page's), captured on a 390 px
+ * phone where the camera fits 17 x 25 cm into the slot: 22.7 x 25 cm of view. Phones show it until
+ * the live box has drawn; CSS scales it by the same fit (index-box.css, .ix-still).
+ */
+const IX_STILL: StillSources = {
+  light: "/v4/index-still-light.webp",
+  dark: "/v4/index-still-dark.webp",
+  lightSmall: "/v4/index-still-phone-light.webp",
+  darkSmall: "/v4/index-still-phone-dark.webp",
+  smallUpTo: 720,
+};
 
 const IndexScene = dynamic(() => import("./index-scene"), { ssr: false });
 
@@ -98,6 +113,17 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
   const [armed, setArmed] = useState(false);
   const [entered, setEntered] = useState(false);
   const [ready, setReady] = useState(false);
+  // On a phone the box is a still until the first scroll or touch (see usePhoneWake).
+  const [awake] = usePhoneWake();
+  const [stillGone, setStillGone] = useState(false);
+  // Only where the box opens the page (/coursework): further down the home page it is built long
+  // before anyone scrolls to it.
+  const opener = heading === "h1";
+  if (opener) {
+    for (const theme of ["light", "dark"] as const) {
+      preload(IX_STILL[theme], { as: "image", media: `${PHONE} and (prefers-color-scheme: ${theme})` });
+    }
+  }
   const [stageW, setStageW] = useState(0);
 
   // Scroll position to a continuous state; the page shows the nearest whole one.
@@ -226,7 +252,10 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
     window.location.assign(IX_COURSES[course].href);
   }, []);
   const onPickTerm = useCallback((term: number) => goTo(termState(term)), [goTo]);
-  const onReady = useCallback(() => setReady(true), []);
+  const onReady = useCallback(() => {
+    setReady(true);
+    window.setTimeout(() => setStillGone(true), 900);
+  }, []);
 
   const read = readoutFor(state);
   const courses = useTicker(read.courses, reduced);
@@ -244,7 +273,7 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
         ? `${howTo} Several documents are team projects; the course pages name the teams.`
         : read.caption;
   const raised = filter ? IX_COURSES.filter((c) => c.group === filter).length : 0;
-  const has3d = webgl === true && fonts !== null && near;
+  const has3d = webgl === true && fonts !== null && near && awake;
 
   let tipBody: ReactNode = null;
   if (tip) {
@@ -303,7 +332,13 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
       aria-labelledby="ix-title"
       style={{ "--ix-units": SCROLL_UNITS } as CSSProperties}
     >
-      <div ref={stage} className="ix-stage" data-armed={(armed && !reduced) || undefined} data-in={entered || undefined}>
+      <div
+        ref={stage}
+        className="ix-stage"
+        data-armed={(armed && !reduced) || undefined}
+        data-in={entered || undefined}
+        data-live={ready || undefined}
+      >
         <div className="ix-mat" data-grid={!(has3d && ready) || undefined} aria-hidden="true" />
 
         <div className="ix-head">
@@ -354,7 +389,11 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
           </p>
         </div>
 
-        <div ref={slot} className="ix-slot" aria-hidden="true" />
+        <div ref={slot} className="ix-slot" aria-hidden="true">
+          {opener && webgl !== false && !stillGone && (
+            <CanvasStill sources={IX_STILL} width={1170} height={1287} className="ix-still" />
+          )}
+        </div>
 
         <div className="ix-controls">
           <nav className="ix-index" aria-label="Courses by term">

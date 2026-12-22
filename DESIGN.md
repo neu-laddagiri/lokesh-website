@@ -67,14 +67,14 @@ If an effect does none of these, it doesn't ship.
 
 | Metric | Target |
 |---|---|
-| LCP | Equal to FCP on inner pages (text, at first paint); on a phone's home, the desk still |
+| LCP | Equal to FCP: the page's title, at first paint (phone stills are canvases, so they never take it) |
 | CLS | Under 0.01 |
 | TBT (desktop) | Under 200 ms |
 | Frames | Zero while nothing moves (on-demand rendering) |
 
 - Never probe WebGL by creating a throwaway context; the first context costs about 300 ms of main thread. `useWebGL()` assumes support and `DeskCanvas` reports failure.
 - A scene that opens a page mounts after `useAfterIdle()`; other scenes mount when near the viewport and unmount when far.
-- **On phones the hero is a still until the first scroll, touch or key** (`useDeskWake` in `desk-hero.tsx`). The still (`public/v4/desk-still-phone-*.webp`, 800 px, with the 1288 px one for dense screens) is preloaded in the system's scheme and fades out on the live desk's first frame (`DeskCanvas onFirstFrame`); the live desk starts tidy so the two match. three.js is not fetched before that.
+- **On phones a page's opening scene is a still until the first scroll, touch or key**: the hero (`useDeskWake` in `desk-hero.tsx`), the index box on /coursework and the trip desk on /greece-2026 (`usePhoneWake` in `kit/canvas-still.tsx`); the deck under the home hero waits too. Each still is a capture of the scene's opening state (`public/v4/*-still*.webp`, a small copy for ordinary screens), drawn into a canvas by `CanvasStill` (an inline script draws it before the page's scripts run; a canvas, so the title stays the largest paint), preloaded in the system's scheme, and faded out on the live scene's first frame. The index box still is scaled by the camera's own fit with container units (`.ix-still`). three.js is not fetched before the first touch. Re-capture a still when its scene's opening state changes: a transparent screenshot of the scene's area in its opening state with the page's own text and mat hidden (for the index box, also its 3D mat grid), at 2x or 3x, saved as WebP with alpha.
 - **Long builds run in steps.** Every scene makes its prints and shapes one per task and suspends until they are ready: `useStepped(key, build)` in `kit/stepped.ts` (the deck and case cards, the index box and course cards, the field's three desks), `prepareDesk` for the hero. Every scene also uploads its textures one per task before its first frame (`useCompiled`). On a phone at 4x CPU these were single tasks of half a second to a second.
 - **Prints at the density the screen needs.** Painters draw in their full-size coordinates; `make(w, h, k)` stores them at density `k`. The hero and the Greece map use 0.5 on phones (a quarter of the pixels, still more than the screen shows); desktop, the deck and the case and course cards stay at 1.
 - **No per-pixel loops in script.** Paper grain is two noise tiles drawn with "lighter" and "difference" (`kit/grain.ts`), not a read-back loop over every pixel (the Greece map alone was 3.6 million). It needs an opaque print.
