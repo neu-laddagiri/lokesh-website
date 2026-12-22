@@ -1,0 +1,275 @@
+/* v5 scroll stories: steps of plain text beside (phones: under) a pinned stage. Scoped to .v4 tokens. */
+
+.sty {
+  --sty-top: 64px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1.6fr);
+  column-gap: clamp(20px, 3.5vw, 56px);
+  margin-block: clamp(24px, 6vh, 72px);
+  /* The stage runs on to the window's right edge; the copy stays in the page's column. */
+  margin-right: min(0px, calc(50% - 50vw));
+}
+
+.sty-stage {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  position: sticky;
+  top: var(--sty-top);
+  height: calc(100svh - var(--sty-top));
+  min-height: 520px;
+}
+
+.sty-steps {
+  grid-column: 1;
+  grid-row: 1;
+  list-style: none;
+  margin: 0;
+  padding: 22svh 0 38svh;
+}
+
+.sty-step {
+  min-height: 82svh;
+  display: flex;
+  align-items: center;
+}
+
+.sty-step:first-child {
+  min-height: 60svh;
+}
+
+.sty-card {
+  max-width: 38ch;
+  opacity: 0.32;
+  transition: opacity 0.35s ease;
+}
+
+.sty-step[data-on] .sty-card {
+  opacity: 1;
+}
+
+.sty-card__label {
+  margin: 0 0 10px;
+  font: 600 14px/1.2 var(--font-v4-display), sans-serif;
+  color: var(--muted);
+}
+
+.sty-card__title {
+  margin: 0 0 14px;
+  font: 800 clamp(24px, 2.3vw, 34px) / 1.04 var(--font-v4-display), sans-serif;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+  outline-offset: 6px;
+}
+
+.sty-card__body {
+  font: 450 16px/1.55 var(--font-v4-display), sans-serif;
+  color: var(--ink);
+}
+
+.sty-card__body p {
+  margin: 0 0 0.8em;
+}
+
+.sty-card__body p:last-child {
+  margin-bottom: 0;
+}
+
+/* Numbers in copy line up and never jump as they roll. */
+.sty-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sty-note {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---------- the step rail ---------- */
+
+/* In the gap left of the stage: ticks only; a step's name shows beside its tick on hover or focus. */
+.sty-rail {
+  position: absolute;
+  left: calc(-1 * clamp(20px, 3.5vw, 56px) + 4px);
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 2;
+}
+
+.sty-rail ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.sty-rail__btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  padding: 2px 8px 2px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 550 13px/1 var(--font-v4-display), sans-serif;
+  cursor: pointer;
+}
+
+.sty-rail__tick {
+  width: 14px;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.45;
+  transition:
+    width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.25s ease;
+}
+
+.sty-rail__label {
+  opacity: 0;
+  translate: -4px 0;
+  text-shadow:
+    0 0 3px var(--mat),
+    0 0 8px var(--mat);
+  transition:
+    opacity 0.2s ease,
+    translate 0.2s ease;
+}
+
+.sty-rail__btn:hover .sty-rail__label,
+.sty-rail__btn:focus-visible .sty-rail__label {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.sty-rail__btn[data-done] .sty-rail__tick {
+  opacity: 0.8;
+}
+
+.sty-rail__btn[aria-current] {
+  color: var(--ink);
+}
+
+.sty-rail__btn[aria-current] .sty-rail__tick {
+  width: 26px;
+  opacity: 1;
+}
+
+.sty-rail__btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .sty-rail__btn:hover {
+    color: var(--ink);
+  }
+}
+
+/* ---------- phones: the stage on top, the steps scroll under it ---------- */
+
+@media (max-width: 760px) {
+  .sty {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: min(0px, calc(50% - 50vw));
+  }
+  .sty-steps {
+    padding-inline: 16px;
+  }
+  .sty-stage {
+    grid-column: 1;
+    height: 54svh;
+    min-height: 300px;
+    z-index: 1;
+  }
+  .sty-steps {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 4svh 0 30svh;
+  }
+  .sty-step {
+    min-height: 62svh;
+    align-items: flex-start;
+  }
+  .sty-step:first-child {
+    min-height: 40svh;
+  }
+  .sty-card {
+    opacity: 1;
+    padding: 16px 18px;
+    background: var(--mat);
+    border-top: 1px solid var(--line-strong);
+  }
+  .sty-rail {
+    top: auto;
+    bottom: 8px;
+    translate: none;
+    left: 0;
+    right: 0;
+  }
+  .sty-rail ol {
+    grid-auto-flow: column;
+    justify-content: center;
+    gap: 0;
+  }
+  .sty-rail__btn {
+    min-height: 32px;
+    min-width: 24px;
+    justify-content: center;
+    padding: 0;
+  }
+  .sty-rail__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .sty-rail__tick,
+  .sty-rail__btn[aria-current] .sty-rail__tick {
+    width: 10px;
+  }
+  .sty-rail__btn[aria-current] .sty-rail__tick {
+    height: 4px;
+  }
+}
+
+/* Without scripts: the steps are an ordinary list; no stage. */
+html:not(.js) .sty {
+  display: block;
+}
+
+html:not(.js) .sty-stage {
+  display: none;
+}
+
+html:not(.js) .sty-card {
+  opacity: 1;
+}
+
+html:not(.js) .sty-step,
+html:not(.js) .sty-step:first-child {
+  min-height: 0;
+  margin-bottom: 28px;
+}
+
+html:not(.js) .sty-steps {
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sty-card,
+  .sty-rail__tick,
+  .sty-rail__label {
+    transition: none;
+  }
+}
+
+/* The stage runs to the window's edge (100vw counts the scrollbar): never let that scroll the page sideways. */
+html:has(.sty) body {
+  overflow-x: clip;
+}

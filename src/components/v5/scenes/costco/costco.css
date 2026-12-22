@@ -1,0 +1,252 @@
+/* The Costco model's stage: canvas, words on the model, the dive, and Figure 9 as a slip on the mat. */
+
+.cc-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.cc-canvas {
+  position: absolute !important;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.cc-stage[data-live] .cc-canvas {
+  opacity: 1;
+}
+
+/* ---------- words on the model ---------- */
+
+.cc-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cc-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -100%;
+  opacity: 0;
+  white-space: nowrap;
+  font: 650 13px/1.1 var(--font-v4-display), sans-serif;
+  color: var(--ink);
+  text-shadow:
+    0 0 3px var(--mat),
+    0 0 6px var(--mat);
+  will-change: transform, opacity;
+}
+
+.cc-label[data-kind="sea"] {
+  color: #3d5866;
+  font-weight: 550;
+  letter-spacing: 0.04em;
+}
+
+.cc-label[data-kind="range"] {
+  color: #6b5131;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.cc-label[data-kind="road"] {
+  color: #a52a1c;
+}
+
+.cc-label[data-kind="part"],
+.cc-label[data-kind="count"] {
+  translate: -50% calc(-100% - 6px);
+  padding: 4px 8px 5px;
+  border-radius: 3px;
+  background: var(--mat);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+  text-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-label[data-kind="count"] {
+  background: var(--yellow);
+  color: #131313;
+  font-weight: 750;
+}
+
+.cc-label[data-kind="pin"] {
+  translate: -50% calc(-100% - 8px);
+  padding: 4px 7px 5px;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--mat);
+  text-shadow: none;
+}
+
+html.dark .cc-label[data-kind="sea"] {
+  color: #9db7c4;
+}
+
+html.dark .cc-label[data-kind="range"] {
+  color: #cdb08b;
+}
+
+html.dark .cc-label[data-kind="road"] {
+  color: #ff7a66;
+}
+
+/* ---------- the dive into the pin ---------- */
+
+.cc-iris {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--yellow);
+  clip-path: circle(0px at 50% 50%);
+  pointer-events: none;
+}
+
+/* ---------- Figure 9 ---------- */
+
+/* Top right: the models stand on the lower part of the stage, so the upper right is free mat. */
+.cc-ledger {
+  position: absolute;
+  right: clamp(10px, 2vw, 24px);
+  top: clamp(10px, 2.5vh, 24px);
+  z-index: 2;
+  width: min(372px, 44%);
+  margin: 0;
+  padding: 14px 16px 12px;
+  background: color-mix(in srgb, var(--mat) 82%, #fff);
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.06),
+    0 6px 18px rgba(0, 0, 0, 0.08);
+  font: 450 13px/1.3 var(--font-v4-display), sans-serif;
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 0.45s ease,
+    translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+
+html.dark .cc-ledger {
+  background: color-mix(in srgb, var(--mat) 88%, #fff);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.cc-ledger[data-shown] {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+.cc-ledger figcaption {
+  margin-bottom: 8px;
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+.cc-ledger__fig {
+  margin-right: 4px;
+  color: var(--muted);
+}
+
+.cc-ledger table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cc-ledger th,
+.cc-ledger td {
+  padding: 3px 0;
+  color: var(--muted);
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.cc-ledger th {
+  text-align: left;
+  font-weight: 450;
+}
+
+.cc-ledger td {
+  padding-left: 12px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-ledger tbody tr[data-on] th,
+.cc-ledger tbody tr[data-on] td {
+  color: var(--ink);
+}
+
+.cc-ledger tbody tr[data-now] th,
+.cc-ledger tbody tr[data-now] td {
+  background: color-mix(in srgb, var(--yellow) 55%, transparent);
+}
+
+.cc-ledger tbody tr[data-now] th {
+  box-shadow: -6px 0 0 color-mix(in srgb, var(--yellow) 55%, transparent);
+}
+
+.cc-ledger tbody tr[data-now] td {
+  box-shadow: 6px 0 0 color-mix(in srgb, var(--yellow) 55%, transparent);
+}
+
+html.dark .cc-ledger tbody tr[data-now] th,
+html.dark .cc-ledger tbody tr[data-now] td {
+  color: #131313;
+}
+
+.cc-ledger tfoot th,
+.cc-ledger tfoot td {
+  padding-top: 8px;
+  border-top: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-weight: 750;
+  font-size: 15px;
+}
+
+/* The scale step needs the stage: only the total stays. */
+.cc-ledger[data-compact] figcaption,
+.cc-ledger[data-compact] tbody {
+  display: none;
+}
+
+.cc-ledger[data-compact] tfoot th,
+.cc-ledger[data-compact] tfoot td {
+  border-top: 0;
+  padding-top: 0;
+}
+
+@media (max-width: 760px) {
+  .cc-ledger {
+    left: 10px;
+    right: 10px;
+    top: auto;
+    bottom: 46px;
+    width: auto;
+    padding: 10px 12px;
+  }
+  .cc-ledger figcaption {
+    display: none;
+  }
+  .cc-ledger tbody tr:not([data-now]) {
+    display: none;
+  }
+  .cc-label {
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-canvas,
+  .cc-ledger {
+    transition: none;
+  }
+}

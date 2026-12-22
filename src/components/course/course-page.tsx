@@ -23,6 +23,7 @@ import { courseTeams } from "@/lib/teams";
 import { CourseCard } from "@/components/v4/chapters/index-box/course-card";
 import { ExhibitFigure } from "./exhibits";
 import { FrameEmbed } from "./frame-embed";
+import { FeaturedModel } from "@/components/v5/scenes/featured-model";
 import "./course.css";
 
 /**
@@ -345,6 +346,9 @@ export function CoursePage({ course }: { course: CourseData }) {
           <p className="crs-project">
             {f.title}, {f.badge.toLowerCase()}
           </p>
+
+          {/* v5: the featured project told as a model, where one exists. */}
+          <FeaturedModel slug={course.slug} />
 
           <div className="crs-featured">
             <div className="crs-prose">

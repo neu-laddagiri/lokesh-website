@@ -1,0 +1,351 @@
+"use client";
+
+import * as THREE from "three";
+import { useFrame, useThree } from "@react-three/fiber";
+import { useGLTF } from "@react-three/drei";
+import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
+import { useDarkTheme, writeStyle } from "@/components/v4/desk/kit/hooks";
+import { metal, plastic, withFibres } from "@/components/v4/desk/kit/materials";
+import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
+import { hold, placeCamera, type Shot } from "@/components/v5/story/camera";
+import { ease, settle, span, type StoryClock } from "@/components/v5/story/clock";
+import { LABELS } from "./labels";
+import { SiteModel } from "./site-model";
+import { SITE_FROM, SITE_UNTIL, STEP, WINDOWS, built } from "./steps";
+
+const TERRAIN = "/v5/models/chile-terrain.glb";
+const ROUTE = "/v5/models/chile-route.glb";
+
+/*
+ * Units: centimetres of model on the desk. The region is a 72 x 50 cm contour model (1 cm = 2 km); the site model is
+ * 1:500 (1 cm = 5 m). Three.js is Y-up: north on the map is -Z, so a camera to the south (+Z) reads it the right way up.
+ * Only one model is on stage at a time; the dive into the pin (an iris in the page) hides the cut between them.
+ */
+
+const DIVE = STEP.land; // the cut from the region to the site
+const RISE = STEP.next; // the cut back
+
+/*
+ * Site coordinates on the desk (cm, 1:500): the lot is 60 x 40, the building x -14.5 to 14.5, z -12.4 to 7.6, the
+ * entrance at x -5.4 on the front (z 7.6), the east lot x 17 to 27, the docks along z -12.4. Wide shots fit the
+ * stage's width; close-ups do not.
+ */
+const W = 2.15; // fit for whole-model shots
+const SHOTS: readonly Shot[] = [
+  // The region.
+  ...hold(STEP.brief, { pos: [4, 74, 70], look: [6, -2, 6], fit: W }, { pos: [2, 66, 64], look: [6, -1, 6], fit: W }, 0, 0.86),
+  ...hold(STEP.where, { pos: [-4, 46, 48], look: [-3, 0, 4], fit: 1.6 }, { pos: [2, 36, 40], look: [3, 0, 5], fit: 1.5 }, 0.14, 0.7),
+  { at: DIVE - 0.2, pos: [8, 20, 26], look: [11, 0.6, 9], fov: 30, fit: 1.2 },
+  { at: DIVE - 0.02, pos: [12.1, 6, 13.2], look: [12.1, 0.6, 9.83], fov: 30 },
+  // The site, after the cut. Models sit low and left of centre: Figure 9 takes the stage's top right.
+  { at: DIVE, pos: [-6, 16, 22], look: [-2, 0, 2], cut: true },
+  ...hold(STEP.land, { pos: [-16, 46, 50], look: [5, -3, -2], fit: 1.6 }, { pos: [-8, 44, 50], look: [5, -3, -2], fit: 1.6 }, 0.36, 0.88),
+  ...hold(STEP.building, { pos: [-40, 24, 38], look: [4, 0, -4], fit: 1.35 }, { pos: [-30, 21, 42], look: [5, 0, -4], fit: 1.35 }),
+  ...hold(STEP.site, { pos: [-4, 50, 46], look: [8, -4, 2], fit: 1.6 }, { pos: [4, 48, 48], look: [8, -4, 2], fit: 1.6 }),
+  ...hold(STEP.inside, { pos: [-20, 22, 24], look: [0, -1, -4] }, { pos: [-12, 20, 26], look: [1, -1, -4] }),
+  ...hold(STEP.chile, { pos: [0, 16, 32], look: [9, -2, 5] }, { pos: [6, 15, 32], look: [10, -2, 5] }),
+  ...hold(STEP.green, { pos: [-6, 34, 20], look: [4, 0, -4], fit: 1.25 }, { pos: [2, 34, 22], look: [4, 0, -4], fit: 1.25 }),
+  ...hold(STEP.people, { pos: [-13, 7, 22], look: [-3, 0, 8] }, { pos: [-7, 6.5, 22], look: [-2.5, 0, 8] }),
+  ...hold(STEP.stock, { pos: [24, 20, -26], look: [2, -2, -6] }, { pos: [16, 18, -28], look: [2, -2, -6] }),
+  ...hold(STEP.open, { pos: [-38, 34, 44], look: [6, -4, 0], fit: 1.6 }, { pos: [-26, 32, 48], look: [6, -4, 0], fit: 1.6 }),
+  ...hold(STEP.reserve, { pos: [-40, 28, 20], look: [-6, -2, -12], fit: 1.3 }, { pos: [-36, 26, 26], look: [-6, -2, -12], fit: 1.3 }),
+  ...hold(STEP.scale, { pos: [44, 70, 230], look: [44, 34, -4], fit: 1.6 }, { pos: [38, 76, 240], look: [44, 34, -4], fit: 1.6 }, 0.2, 0.88),
+  { at: RISE, pos: [0, 64, 58], look: [0, 0, 1], fov: 30, cut: true, fit: W },
+  ...hold(STEP.next, { pos: [-2, 60, 56], look: [0, 0, 2], fit: W }, { pos: [-6, 56, 54], look: [0, 0, 2], fit: W }, 0.2, 0.95),
+];
+
+type Props = { stage: RefObject<HTMLDivElement | null>; clock: StoryClock; onReady: () => void };
+
+export default function CostcoScene({ stage, clock, onReady }: Props) {
+  return (
+    <DeskCanvas stage={stage} className="cc-canvas" onFirstFrame={onReady}>
+      <Suspense fallback={null}>
+        <World stage={stage} clock={clock} />
+      </Suspense>
+    </DeskCanvas>
+  );
+}
+
+function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; clock: StoryClock }) {
+  const dark = useDarkTheme();
+  const pointer = usePointer(stage);
+  const invalidate = useThree((s) => s.invalidate);
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const get = useThree((s) => s.get);
+  const size = useThree((s) => s.size);
+  const region = useRef<THREE.Group>(null);
+  const site = useRef<THREE.Group>(null);
+  const anchors = useMemo(() => new Map<string, THREE.Vector3>(), []);
+  const orbit = useRef({ yaw: 0, pitch: 0 });
+  const look = useMemo(() => new THREE.Vector3(), []);
+  const v = useMemo(() => new THREE.Vector3(), []);
+  const els = useRef<{ labels: HTMLElement[]; iris: HTMLElement | null }>({ labels: [], iris: null });
+
+  useEffect(() => clock.subscribe(() => invalidate()), [clock, invalidate]);
+  useEffect(() => {
+    // Deep enough for the scale step's pull-back.
+    const cam = get().camera as THREE.PerspectiveCamera;
+    cam.near = 0.5;
+    cam.far = 5000;
+    cam.updateProjectionMatrix();
+  }, [get]);
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    els.current = { labels: [...el.querySelectorAll<HTMLElement>("[data-label]")], iris: el.querySelector<HTMLElement>(".cc-iris") };
+  }, [stage]);
+
+  useFrame((_, dt) => {
+    const moving = clock.advance(Math.min(dt, 0.05));
+    const t = clock.shown;
+
+    // A little parallax with the pointer: the model turns toward it.
+    const p = pointer.current;
+    const wantYaw = p.active ? p.x * 0.07 : 0;
+    const wantPitch = p.active ? -p.y * 0.035 : 0;
+    orbit.current.yaw += (wantYaw - orbit.current.yaw) * 0.08;
+    orbit.current.pitch += (wantPitch - orbit.current.pitch) * 0.08;
+    const turning = Math.abs(wantYaw - orbit.current.yaw) > 1e-4 || Math.abs(wantPitch - orbit.current.pitch) > 1e-4;
+    placeCamera(camera, SHOTS, t, orbit.current, look);
+    camera.updateMatrixWorld();
+
+    const onSite = t >= SITE_FROM && t < SITE_UNTIL;
+    if (region.current) region.current.visible = !onSite;
+    if (site.current) site.current.visible = onSite;
+
+    // The dive: a yellow iris opens from the pin's head, covers the cut, and closes on the site.
+    const iris = els.current.iris;
+    if (iris) {
+      const cover = Math.hypot(size.width, size.height);
+      let r = 0;
+      let cx = size.width / 2;
+      let cy = size.height / 2;
+      if (t > DIVE - 0.14 && t < DIVE) {
+        r = ease(t, DIVE - 0.14, DIVE) * cover;
+        const pin = anchors.get("warehouse");
+        if (pin) {
+          v.copy(pin).project(camera);
+          cx = (v.x * 0.5 + 0.5) * size.width;
+          cy = (-v.y * 0.5 + 0.5) * size.height;
+        }
+      } else if (t >= DIVE && t < DIVE + 0.16) {
+        r = (1 - ease(t, DIVE, DIVE + 0.16)) * cover;
+      } else if (t > RISE - 0.14 && t < RISE) {
+        r = ease(t, RISE - 0.14, RISE) * cover;
+      } else if (t >= RISE && t < RISE + 0.16) {
+        r = (1 - ease(t, RISE, RISE + 0.16)) * cover;
+      }
+      writeStyle(iris, "clip-path", r > 0.5 ? `circle(${r.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)` : "circle(0px at 50% 50%)", "circle(0px at 50% 50%)");
+    }
+
+    // Words on the model.
+    for (const el of els.current.labels) {
+      const id = el.dataset.label!;
+      const def = LABELS.find((l) => l.id === id);
+      const at = anchors.get(id);
+      if (!def || !at) {
+        writeStyle(el, "opacity", "0", "0");
+        continue;
+      }
+      const o = Math.min(span(t, def.from - 0.05, def.from + 0.2), 1 - span(t, def.until - 0.25, def.until - 0.05));
+      v.copy(at).project(camera);
+      const x = (v.x * 0.5 + 0.5) * size.width;
+      const y = (-v.y * 0.5 + 0.5) * size.height;
+      writeStyle(el, "opacity", o > 0.01 && v.z < 1 ? o.toFixed(2) : "0", "0");
+      writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
+      // Counters: the running count as the step builds.
+      if (def.kind === "count" && o > 0) {
+        const text =
+          id === "stalls"
+            ? `${built(WINDOWS.stalls, t)} of ${WINDOWS.stalls.total} stalls`
+            : `${built(WINDOWS.staff, t)} of about ${WINDOWS.staff.total} staff`;
+        writeText(el, text);
+      }
+    }
+
+    if (moving || turning) invalidate();
+  });
+
+  return (
+    <>
+      <DeskLights dark={dark} pointer={pointer} areaW={74} areaH={52} />
+      <group ref={region}>
+        <Region clock={clock} anchors={anchors} />
+      </group>
+      <group ref={site} visible={false}>
+        <SiteModel clock={clock} anchors={anchors} standIn />
+      </group>
+    </>
+  );
+}
+
+/* ---------------------------------------------------------------- the region */
+
+const lift = (k: number, t: number) => (1 - settle(t, 0.08 + k * 0.03, 0.42 + k * 0.03)) * (k + 1) * 1.15;
+
+/** The layers float apart at the start and settle into the model as the first step plays. */
+function settleLayers(layers: readonly { obj: THREE.Object3D; k: number; y: number }[], t: number) {
+  for (const l of layers) l.obj.position.y = l.y + lift(l.k, t);
+}
+
+function setUniform(u: { value: number }, v: number) {
+  u.value = v;
+}
+
+function writeText(el: HTMLElement, text: string) {
+  if (el.textContent !== text) el.textContent = text;
+}
+
+function Region({ clock, anchors }: { clock: StoryClock; anchors: Map<string, THREE.Vector3> }) {
+  const terrain = useGLTF(TERRAIN, false, true);
+  const route = useGLTF(ROUTE, false, true);
+  const draw = useRef({ value: 0 });
+
+  const { layers, routeMesh, mats } = useMemo(() => {
+    const top = withFibres(new THREE.MeshStandardMaterial({ color: "#efe8da", roughness: 0.86 }), 72, 50, 0.35);
+    const edge = new THREE.MeshStandardMaterial({ color: "#a37f55", roughness: 0.92 });
+    const sea = new THREE.MeshStandardMaterial({ color: "#a8bcc7", roughness: 0.78 });
+    const tape = new THREE.MeshStandardMaterial({ color: "#d63b2a", roughness: 0.55 });
+    tape.onBeforeCompile = (s) => {
+      s.uniforms.uDraw = draw.current;
+      s.vertexShader = s.vertexShader
+        .replace("#include <common>", "#include <common>\nattribute float aRoute;\nvarying float vRoute;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRoute = aRoute;");
+      s.fragmentShader = s.fragmentShader
+        .replace("#include <common>", "#include <common>\nuniform float uDraw;\nvarying float vRoute;")
+        .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (vRoute > uDraw) discard;");
+    };
+
+    const W = 72.1;
+    const H = 49.7;
+    const layers: { obj: THREE.Object3D; k: number; y: number }[] = [];
+    terrain.scene.traverse((o) => {
+      if (o instanceof THREE.Mesh) {
+        const g = o.geometry as THREE.BufferGeometry;
+        if (!g.attributes.normal) g.computeVertexNormals();
+        // The role is the Blender material's name, kept on first sight (the swap below would hide it on a rerun).
+        const name: string = (o.userData.role ??= (o.material as THREE.Material).name);
+        if (name === "Print" || name === "Sea") {
+          // Planar UVs over the whole region (the paper grain keeps one size everywhere).
+          const pos = g.attributes.position;
+          const uv = new Float32Array(pos.count * 2);
+          const w = new THREE.Vector3();
+          for (let i = 0; i < pos.count; i++) {
+            w.fromBufferAttribute(pos, i);
+            o.localToWorld(w);
+            uv[i * 2] = (w.x + W / 2) / W;
+            uv[i * 2 + 1] = (w.z + H / 2) / H;
+          }
+          g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+        }
+        o.material = name === "Print" ? top : name === "Sea" ? sea : edge;
+        o.castShadow = true;
+        o.receiveShadow = true;
+      }
+    });
+    for (const c of terrain.scene.children) {
+      const m = /^Layer_(\d+)/.exec(c.name);
+      if (m) layers.push({ obj: c, k: Number(m[1]), y: (c.userData.baseY ??= c.position.y) });
+    }
+
+    // Assigned inside traverse, which TypeScript cannot follow.
+    let routeMesh = null as THREE.Mesh | null;
+    route.scene.traverse((o) => {
+      if (o instanceof THREE.Mesh) {
+        const g = o.geometry as THREE.BufferGeometry;
+        if (!g.attributes.normal) g.computeVertexNormals();
+        const uv = g.attributes.uv;
+        const a = new Float32Array(uv.count);
+        for (let i = 0; i < uv.count; i++) a[i] = uv.getX(i);
+        g.setAttribute("aRoute", new THREE.BufferAttribute(a, 1));
+        o.material = tape;
+        o.castShadow = true;
+        routeMesh = o;
+      }
+    });
+    return { layers, routeMesh, mats: { top, edge, sea, tape } };
+  }, [terrain, route, draw]);
+
+  // Anchors for pins and words.
+  useEffect(() => {
+    const get = (n: string) => route.scene.getObjectByName(n)?.position.clone();
+    const wh = get("Anchor_Warehouse");
+    const xd = get("Anchor_CrossDock");
+    const port = get("Anchor_Port");
+    const scl = get("Anchor_Santiago");
+    if (wh) anchors.set("warehouse", wh.clone().add(new THREE.Vector3(0, 2.7, 0)));
+    if (xd) anchors.set("crossdock", xd.clone().add(new THREE.Vector3(0, 2.7, 0)));
+    if (port) anchors.set("valparaiso", port.clone().add(new THREE.Vector3(1.2, 0.6, 0)));
+    if (scl) anchors.set("santiago", scl.clone().add(new THREE.Vector3(0, 1.2, 0)));
+    if (scl) anchors.set("greater", scl.clone().add(new THREE.Vector3(0, 1.5, 0)));
+    if (port) anchors.set("region", port.clone().add(new THREE.Vector3(4, 1.5, 5)));
+    anchors.set("pacific", new THREE.Vector3(-33.5, 0.3, 4));
+    anchors.set("pacific2", new THREE.Vector3(-33.5, 0.3, 4));
+    anchors.set("andes", new THREE.Vector3(30, 5.5, -4));
+    if (routeMesh) {
+      const g = routeMesh.geometry as THREE.BufferGeometry;
+      const a = g.attributes.aRoute;
+      let best = 0;
+      for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i) - 0.42) < Math.abs(a.getX(best) - 0.42)) best = i;
+      anchors.set("ruta68", new THREE.Vector3().fromBufferAttribute(g.attributes.position, best).add(new THREE.Vector3(0, 0.9, 0)));
+    }
+  }, [route, routeMesh, anchors]);
+
+  useEffect(
+    () => () => {
+      for (const m of Object.values(mats)) m.dispose();
+    },
+    [mats],
+  );
+
+  const wh = route.scene.getObjectByName("Anchor_Warehouse")?.position;
+  const xd = route.scene.getObjectByName("Anchor_CrossDock")?.position;
+
+  useFrame(() => {
+    const t = clock.shown;
+    settleLayers(layers, t);
+    setUniform(draw.current, t >= STEP.next ? 1 : ease(t, STEP.where + 0.25, STEP.where + 0.8));
+  });
+
+  return (
+    <group>
+      <primitive object={terrain.scene} />
+      <primitive object={route.scene} />
+      {wh ? <Pin at={wh} clock={clock} from={STEP.where + 0.05} /> : null}
+      {xd ? <Pin at={xd} clock={clock} from={STEP.where + 0.55} /> : null}
+    </group>
+  );
+}
+
+/** A drafting pin that drops in with a small bounce. A stand-in until the modelled pin is in. */
+function Pin({ at, clock, from }: { at: THREE.Vector3; clock: StoryClock; from: number }) {
+  const ref = useRef<THREE.Group>(null);
+  const mats = useMemo(() => ({ head: plastic("#ffd21f"), needle: metal("#c9ccd0", 0.25) }), []);
+  useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats]);
+  useFrame(() => {
+    const g = ref.current;
+    if (!g) return;
+    const t = clock.shown;
+    const s = span(t, from, from + 0.22);
+    const fall = 1 - s;
+    const bounce = Math.sin(span(t, from + 0.22, from + 0.34) * Math.PI) * 0.5 * (s >= 1 ? 1 : 0);
+    g.visible = t >= from - 0.01 || t >= STEP.next;
+    g.position.set(at.x, at.y + (t >= STEP.next ? 0 : 22 * fall * fall + bounce), at.z);
+  });
+  return (
+    <group ref={ref}>
+      <mesh material={mats.needle} position={[0, 0.85, 0]} castShadow>
+        <cylinderGeometry args={[0.03, 0.006, 1.7, 12]} />
+      </mesh>
+      <mesh material={mats.head} position={[0, 1.85, 0]} castShadow>
+        <cylinderGeometry args={[0.16, 0.22, 0.35, 24]} />
+      </mesh>
+      <mesh material={mats.head} position={[0, 2.25, 0]} castShadow>
+        <sphereGeometry args={[0.45, 32, 24]} />
+      </mesh>
+    </group>
+  );
+}
+
+useGLTF.preload(TERRAIN, false, true);
+useGLTF.preload(ROUTE, false, true);

@@ -48,3 +48,6 @@ next-env.d.ts
 
 # Screenshot scratch from local checks
 .shots/
+
+# v5 tool caches (downloaded map data, intermediate meshes)
+/.cache/
