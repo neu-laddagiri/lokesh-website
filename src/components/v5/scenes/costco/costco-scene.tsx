@@ -317,9 +317,42 @@ function Region({ clock, anchors }: { clock: StoryClock; anchors: Map<string, TH
       <primitive object={terrain.scene} />
       <primitive object={route.scene} />
       {wh ? <Pin at={wh} clock={clock} from={STEP.where + 0.05} /> : null}
+      {/* From 2032, if it does well: the Valparaíso region and more of Greater Santiago, as zones, not sites. */}
+      {wh ? <Zone clock={clock} at={[-22, 0.62, -9]} radii={[9, 7]} /> : null}
+      {wh ? <Zone clock={clock} at={[15, 0.92, 7.5]} radii={[7, 6]} /> : null}
       {xd ? <Pin at={xd} clock={clock} from={STEP.where + 0.55} /> : null}
     </group>
   );
+}
+
+/** A soft yellow zone laid over the model (a planner's wash), for the expansion step. */
+function Zone({ clock, at, radii }: { clock: StoryClock; at: readonly [number, number, number]; radii: readonly [number, number] }) {
+  const ref = useRef<THREE.Mesh>(null);
+  const mat = useMemo(
+    () => new THREE.MeshBasicMaterial({ color: "#ffd21f", transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
+    [],
+  );
+  const geo = useMemo(() => new THREE.CircleGeometry(1, 64).rotateX(-Math.PI / 2), []);
+  useEffect(
+    () => () => {
+      mat.dispose();
+      geo.dispose();
+    },
+    [mat, geo],
+  );
+  useFrame(() => {
+    const k = ease(clock.shown, STEP.next + 0.25, STEP.next + 0.6);
+    washZone(ref.current, mat, k, radii);
+  });
+  return <mesh ref={ref} geometry={geo} material={mat} position={[at[0], at[1] + 6, at[2]]} renderOrder={2} visible={false} />;
+}
+
+function washZone(m: THREE.Mesh | null, mat: THREE.MeshBasicMaterial, k: number, radii: readonly [number, number]) {
+  if (!m) return;
+  m.visible = k > 0.001;
+  // Laid over the top of the relief: a flat wash a little above the highest card it covers.
+  m.scale.set(radii[0] * (0.6 + 0.4 * k), 1, radii[1] * (0.6 + 0.4 * k));
+  mat.opacity = 0.32 * k;
 }
 
 const PIN = "/v5/models/map-pin.glb";
