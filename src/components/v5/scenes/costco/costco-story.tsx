@@ -61,8 +61,10 @@ const STEPS: readonly StoryStep[] = [
     title: "2028 to 2029: the warehouse",
     body: (
       <p>
-        <span className="sty-num">{n(C.site.warehouseM2)} m²</span> at Santiago&apos;s average construction cost of $1,899 per m²,
-        plus 3% for 2026: {cost("building")}.
+        {/* An entity in a text run right after a closing tag loses the run's leading space, so the space is explicit. */}
+        <span className="sty-num">{n(C.site.warehouseM2)} m²</span>{" "}
+        {"at Santiago's average construction cost of $1,899 per m², plus 3% for 2026: "}
+        {cost("building")}.
       </p>
     ),
   },

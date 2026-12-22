@@ -36,10 +36,10 @@ const LINK_AT = (() => {
 
 const W = 1.9;
 const SHOTS: readonly Shot[] = [
-  ...hold(STEP.link, { pos: [-38, 50, 20], look: [-39, 0, -16], fit: 1.25 }, { pos: [-35, 48, 22], look: [-38, 0, -16], fit: 1.25 }, 0, 0.86),
+  ...hold(STEP.link, { pos: [-38, 50, 20], look: [-39, 0, -16], fit: 1.25 }, { pos: [-35, 48, 22], look: [-38, 0, -16], fit: 1.25 }, 0, 0.97),
   ...hold(STEP.documents, { pos: [0, 104, 92], look: [0, 0, 3], fit: W }, { pos: [6, 100, 96], look: [0, 0, 3], fit: W }),
   ...hold(STEP.source, { pos: [8, 62, 66], look: [2, 0, 3], fit: 1.6 }, { pos: [2, 60, 68], look: [2, 0, 3], fit: 1.6 }),
-  ...hold(STEP.built, { pos: [-8, 100, 96], look: [0, 0, 3], fit: W }, { pos: [-14, 96, 100], look: [0, 0, 3], fit: W }, 0.18, 0.95),
+  ...hold(STEP.built, { pos: [-8, 100, 96], look: [0, 0, 3], fit: W }, { pos: [-14, 96, 100], look: [0, 0, 3], fit: W }, 0.18, 0.97),
 ];
 
 const ANCHORS: ReadonlyMap<string, readonly [number, number, number]> = new Map([

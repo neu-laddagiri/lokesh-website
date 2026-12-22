@@ -7,6 +7,7 @@ import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
 import { useDarkTheme, writeStyle } from "@/components/v4/desk/kit/hooks";
 import { metal, plastic, withFibres } from "@/components/v4/desk/kit/materials";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
+import { warmUp } from "@/components/v5/kit/warm-up";
 import { hold, placeCamera, type Shot } from "@/components/v5/story/camera";
 import { ease, settle, span, type StoryClock } from "@/components/v5/story/clock";
 import { LABELS } from "./labels";
@@ -33,13 +34,13 @@ const RISE = STEP.next; // the cut back
 const W = 2.15; // fit for whole-model shots
 const SHOTS: readonly Shot[] = [
   // The region.
-  ...hold(STEP.brief, { pos: [4, 74, 70], look: [6, -2, 6], fit: W }, { pos: [2, 66, 64], look: [6, -1, 6], fit: W }, 0, 0.86),
+  ...hold(STEP.brief, { pos: [4, 74, 70], look: [6, -2, 6], fit: W }, { pos: [2, 66, 64], look: [6, -1, 6], fit: W }, 0, 0.97),
   ...hold(STEP.where, { pos: [-4, 46, 48], look: [-3, 0, 4], fit: 1.6 }, { pos: [2, 36, 40], look: [3, 0, 5], fit: 1.5 }, 0.14, 0.7),
   { at: DIVE - 0.2, pos: [8, 20, 26], look: [11, 0.6, 9], fov: 30, fit: 1.2 },
   { at: DIVE - 0.02, pos: [12.1, 6, 13.2], look: [12.1, 0.6, 9.83], fov: 30 },
   // The site, after the cut. Models sit low and left of centre: Figure 9 takes the stage's top right.
   { at: DIVE, pos: [-6, 16, 22], look: [-2, 0, 2], cut: true },
-  ...hold(STEP.land, { pos: [-16, 46, 50], look: [5, -3, -2], fit: 1.6 }, { pos: [-8, 44, 50], look: [5, -3, -2], fit: 1.6 }, 0.36, 0.88),
+  ...hold(STEP.land, { pos: [-16, 46, 50], look: [5, -3, -2], fit: 1.6 }, { pos: [-8, 44, 50], look: [5, -3, -2], fit: 1.6 }, 0.36, 0.97),
   ...hold(STEP.building, { pos: [-40, 24, 38], look: [4, 0, -4], fit: 1.35 }, { pos: [-30, 21, 42], look: [5, 0, -4], fit: 1.35 }),
   ...hold(STEP.site, { pos: [-4, 50, 46], look: [8, -4, 2], fit: 1.6 }, { pos: [4, 48, 48], look: [8, -4, 2], fit: 1.6 }),
   ...hold(STEP.inside, { pos: [-20, 22, 24], look: [0, -1, -4] }, { pos: [-12, 20, 26], look: [1, -1, -4] }),
@@ -49,9 +50,9 @@ const SHOTS: readonly Shot[] = [
   ...hold(STEP.stock, { pos: [24, 20, -26], look: [2, -2, -6] }, { pos: [16, 18, -28], look: [2, -2, -6] }),
   ...hold(STEP.open, { pos: [-38, 34, 44], look: [6, -4, 0], fit: 1.6 }, { pos: [-26, 32, 48], look: [6, -4, 0], fit: 1.6 }),
   ...hold(STEP.reserve, { pos: [-40, 28, 20], look: [-6, -2, -12], fit: 1.3 }, { pos: [-36, 26, 26], look: [-6, -2, -12], fit: 1.3 }),
-  ...hold(STEP.scale, { pos: [44, 70, 230], look: [44, 34, -4], fit: 1.6 }, { pos: [38, 76, 240], look: [44, 34, -4], fit: 1.6 }, 0.2, 0.88),
+  ...hold(STEP.scale, { pos: [44, 70, 230], look: [44, 34, -4], fit: 1.6 }, { pos: [38, 76, 240], look: [44, 34, -4], fit: 1.6 }, 0.2, 0.97),
   { at: RISE, pos: [0, 64, 58], look: [0, 0, 1], fov: 30, cut: true, fit: W },
-  ...hold(STEP.next, { pos: [-2, 60, 56], look: [0, 0, 2], fit: W }, { pos: [-6, 56, 54], look: [0, 0, 2], fit: W }, 0.2, 0.95),
+  ...hold(STEP.next, { pos: [-2, 60, 56], look: [0, 0, 2], fit: W }, { pos: [-6, 56, 54], look: [0, 0, 2], fit: W }, 0.2, 0.97),
 ];
 
 type Props = { stage: RefObject<HTMLDivElement | null>; clock: StoryClock; onReady: () => void };
@@ -77,11 +78,27 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
   const site = useRef<THREE.Group>(null);
   const anchors = useMemo(() => new Map<string, THREE.Vector3>(), []);
   const orbit = useRef({ yaw: 0, pitch: 0 });
+  const moving = useRef(false);
   const look = useMemo(() => new THREE.Vector3(), []);
   const v = useMemo(() => new THREE.Vector3(), []);
   const els = useRef<{ labels: HTMLElement[]; iris: HTMLElement | null }>({ labels: [], iris: null });
 
   useEffect(() => clock.subscribe(() => invalidate()), [clock, invalidate]);
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  // Compile everything once the world (and its late parts) is here, so nothing compiles mid-scroll.
+  useEffect(() => {
+    let live = true;
+    const id = setTimeout(() => {
+      warmUp(gl, scene, camera).then(() => {
+        if (live) invalidate();
+      });
+    }, 0);
+    return () => {
+      live = false;
+      clearTimeout(id);
+    };
+  }, [gl, scene, camera, invalidate]);
   useEffect(() => {
     // Dev only: lets a test script look inside the scene.
     if (process.env.NODE_ENV !== "production") (window as unknown as { __costco?: unknown }).__costco = get();
@@ -99,8 +116,12 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
     els.current = { labels: [...el.querySelectorAll<HTMLElement>("[data-label]")], iris: el.querySelector<HTMLElement>(".cc-iris") };
   }, [stage]);
 
+  // The clock moves first (priority -1), so every part reads this frame's story time, not last frame's.
   useFrame((_, dt) => {
-    const moving = clock.advance(Math.min(dt, 0.05));
+    moving.current = clock.advance(Math.min(dt, 0.05));
+  }, -1);
+
+  useFrame(() => {
     const t = clock.shown;
 
     // A little parallax with the pointer: the model turns toward it.
@@ -167,7 +188,7 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
       }
     }
 
-    if (moving || turning) invalidate();
+    if (moving.current || turning) invalidate();
   });
 
   return (

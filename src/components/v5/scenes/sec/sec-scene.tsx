@@ -9,6 +9,7 @@ import { useDarkTheme, useDeskFonts, writeStyle } from "@/components/v4/desk/kit
 import { metal, plastic, printTexture, withFibres } from "@/components/v4/desk/kit/materials";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { bakedParts } from "@/components/v5/kit/gltf";
+import { warmUp } from "@/components/v5/kit/warm-up";
 import { hold, placeCamera, type Shot } from "@/components/v5/story/camera";
 import { ease, settle, span, type StoryClock } from "@/components/v5/story/clock";
 import { SEC_FIT as F } from "@/lib/project-figures";
@@ -44,7 +45,7 @@ const W = 1.66;
 /** Wide shots that leave room for Table 3. */
 const T = 1.78;
 const SHOTS: readonly Shot[] = [
-  ...hold(STEP.question, { pos: [-1.5, 62, 44], look: [-1.5, 0, 1.5], fit: W }, { pos: [1.5, 60, 46], look: [-1, 0, 1.5], fit: W }, 0, 0.86),
+  ...hold(STEP.question, { pos: [-1.5, 62, 44], look: [-1.5, 0, 1.5], fit: W }, { pos: [1.5, 60, 46], look: [-1, 0, 1.5], fit: W }, 0, 0.97),
   ...hold(STEP.places, { pos: [-13, 44, 32], look: [-10, 0, 0.5], fit: 1.2 }, { pos: [-9, 44, 34], look: [-9, 0, 0.5], fit: 1.2 }),
   ...hold(STEP.spending, { pos: [1, 60, 46], look: [0, 0, 1.5], fit: W }, { pos: [4, 58, 48], look: [0, 0, 1.5], fit: W }),
   ...hold(STEP.flat, { pos: [-5, 44, 52], look: [-2, 1, 1], fit: 1.45 }, { pos: [-2, 44, 53], look: [-2, 1, 1], fit: 1.45 }),
@@ -52,7 +53,7 @@ const SHOTS: readonly Shot[] = [
   ...hold(STEP.fit, { pos: [8, 50, 50], look: [4, 1, -2.5], fit: T }, { pos: [11, 49, 50], look: [4, 1, -2.5], fit: T }),
   ...hold(STEP.miss, { pos: [4, 64, 38], look: [4, 1, -2], fit: T }, { pos: [6, 64, 39], look: [4, 1, -2], fit: T }),
   ...hold(STEP.share, { pos: [8, 58, 44], look: [4, 1, -2], fit: T }, { pos: [4, 59, 43], look: [4, 1, -2], fit: T }),
-  ...hold(STEP.verdict, { pos: [1, 56, 52], look: [3.5, 0, -2], fit: T }, { pos: [-3, 54, 54], look: [3.5, 0, -2], fit: T }, 0.2, 0.95),
+  ...hold(STEP.verdict, { pos: [1, 56, 52], look: [3.5, 0, -2], fit: T }, { pos: [-3, 54, 54], look: [3.5, 0, -2], fit: T }, 0.2, 0.97),
 ];
 
 type Props = { stage: RefObject<HTMLDivElement | null>; clock: StoryClock; onReady: () => void };
@@ -77,12 +78,28 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
   const size = useThree((s) => s.size);
   const anchors = useMemo(() => boardAnchors(), []);
   const orbit = useRef({ yaw: 0, pitch: 0 });
+  const moving = useRef(false);
   const look = useMemo(() => new THREE.Vector3(), []);
   const v = useMemo(() => new THREE.Vector3(), []);
   const labels = useRef<HTMLElement[]>([]);
   const halves = useRef(new Map<HTMLElement, number>());
 
   useEffect(() => clock.subscribe(() => invalidate()), [clock, invalidate]);
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  // Compile everything once the world (and its late parts) is here, so nothing compiles mid-scroll.
+  useEffect(() => {
+    let live = true;
+    const id = setTimeout(() => {
+      warmUp(gl, scene, camera).then(() => {
+        if (live) invalidate();
+      });
+    }, 0);
+    return () => {
+      live = false;
+      clearTimeout(id);
+    };
+  }, [gl, scene, camera, invalidate, fonts]);
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") (window as unknown as { __sec?: unknown }).__sec = get();
   }, [get]);
@@ -100,8 +117,12 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
     for (const el of labels.current) halves.current.set(el, el.offsetWidth / 2);
   }, [size.width]);
 
+  // The clock moves first (priority -1), so every part reads this frame's story time, not last frame's.
   useFrame((_, dt) => {
-    const moving = clock.advance(Math.min(dt, 0.05));
+    moving.current = clock.advance(Math.min(dt, 0.05));
+  }, -1);
+
+  useFrame(() => {
     const t = clock.shown;
 
     const p = pointer.current;
@@ -130,7 +151,7 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
       writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
     }
 
-    if (moving || turning) invalidate();
+    if (moving.current || turning) invalidate();
   });
 
   return (

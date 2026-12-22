@@ -19,10 +19,10 @@ type Fonts = { display: string; mono: string };
 
 const W = 2.0;
 const SHOTS: readonly Shot[] = [
-  ...hold(STEP.question, { pos: [2, 46, 58], look: [0, 11, -8], fit: 1.7 }, { pos: [-3, 44, 60], look: [0, 11, -8], fit: 1.7 }, 0, 0.86),
+  ...hold(STEP.question, { pos: [2, 46, 58], look: [0, 11, -8], fit: 1.7 }, { pos: [-3, 44, 60], look: [0, 11, -8], fit: 1.7 }, 0, 0.97),
   ...hold(STEP.merge, { pos: [-8, 62, 82], look: [-4, 9, 2], fit: W }, { pos: [-3, 60, 84], look: [-4, 9, 2], fit: W }),
   ...hold(STEP.midway, { pos: [32, 28, 56], look: [17, 5, 17], fit: 1.3 }, { pos: [28, 27, 58], look: [17, 5, 17], fit: 1.3 }),
-  ...hold(STEP.build, { pos: [4, 60, 88], look: [0, 8, 3], fit: W }, { pos: [-2, 58, 90], look: [0, 8, 3], fit: W }, 0.18, 0.95),
+  ...hold(STEP.build, { pos: [4, 60, 88], look: [0, 8, 3], fit: W }, { pos: [-2, 58, 90], look: [0, 8, 3], fit: W }, 0.18, 0.97),
 ];
 
 const ANCHORS: ReadonlyMap<string, readonly [number, number, number]> = new Map([

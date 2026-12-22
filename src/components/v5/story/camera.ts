@@ -22,10 +22,11 @@ type V3 = readonly [number, number, number];
 export type Pose = { pos: V3; look: V3; fov?: number; fit?: number };
 
 /**
- * A held shot for one step: the camera arrives at `a` a little into the step, drifts to `b` while the step plays,
- * and leaves near its end (the next step's arrival eases it on).
+ * A held shot for one step: the camera arrives at `a` a little into the step, drifts to `b` while the step plays, and
+ * stays until the step's very end, so a step's finished state (what reduced motion shows) is seen from its own shot.
+ * The move to the next shot happens early in the next step.
  */
-export function hold(step: number, a: Pose, b: Pose = a, arrive = 0.14, leave = 0.86): Shot[] {
+export function hold(step: number, a: Pose, b: Pose = a, arrive = 0.3, leave = 0.97): Shot[] {
   return [
     { at: step + arrive, ...a },
     { at: step + leave, ...b },

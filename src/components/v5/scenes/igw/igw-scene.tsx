@@ -8,6 +8,7 @@ import { useDarkTheme, useDeskFonts, writeStyle } from "@/components/v4/desk/kit
 import { metal, printTexture, withFibres } from "@/components/v4/desk/kit/materials";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { paintPhone } from "@/components/v4/desk/paint";
+import { warmUp } from "@/components/v5/kit/warm-up";
 import { hold, placeCamera, type Shot } from "@/components/v5/story/camera";
 import { ease, settle, span, type StoryClock } from "@/components/v5/story/clock";
 import { LABELS } from "./labels";
@@ -20,12 +21,12 @@ type Fonts = { display: string; mono: string };
 /* Wide shots fit the stage's width; close-ups do not. */
 const W = 1.95;
 const SHOTS: readonly Shot[] = [
-  ...hold(STEP.export, { pos: [-8, 42, 44], look: [-7, 0, 6], fit: 1.35 }, { pos: [-4, 40, 46], look: [-6, 0, 6], fit: 1.35 }, 0, 0.86),
+  ...hold(STEP.export, { pos: [-8, 42, 44], look: [-7, 0, 6], fit: 1.35 }, { pos: [-4, 40, 46], look: [-6, 0, 6], fit: 1.35 }, 0, 0.97),
   ...hold(STEP.box, { pos: [6, 56, 66], look: [5, 2, 3], fit: W }, { pos: [2, 54, 68], look: [5, 2, 3], fit: W }),
   ...hold(STEP.read, { pos: [4, 48, 34], look: [3, 1, -6], fit: 1.4 }, { pos: [7, 47, 35], look: [3, 1, -6], fit: 1.4 }),
   ...hold(STEP.stays, { pos: [-6, 46, 58], look: [-2, 2, 4], fit: 1.8 }, { pos: [-2, 45, 59], look: [-2, 2, 4], fit: 1.8 }),
   ...hold(STEP.optin, { pos: [30, 42, 52], look: [24, 1, 3], fit: 1.45 }, { pos: [26, 41, 54], look: [24, 1, 3], fit: 1.45 }),
-  ...hold(STEP.present, { pos: [3, 54, 32], look: [3, 1, -7], fit: 1.4 }, { pos: [0, 53, 34], look: [3, 1, -7], fit: 1.4 }, 0.14, 0.95),
+  ...hold(STEP.present, { pos: [3, 54, 32], look: [3, 1, -7], fit: 1.4 }, { pos: [0, 53, 34], look: [3, 1, -7], fit: 1.4 }, 0.14, 0.97),
 ];
 
 type Props = { stage: RefObject<HTMLDivElement | null>; clock: StoryClock; onReady: () => void };
@@ -57,12 +58,28 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
   const get = useThree((s) => s.get);
   const size = useThree((s) => s.size);
   const orbit = useRef({ yaw: 0, pitch: 0 });
+  const moving = useRef(false);
   const look = useMemo(() => new THREE.Vector3(), []);
   const v = useMemo(() => new THREE.Vector3(), []);
   const labels = useRef<HTMLElement[]>([]);
   const halves = useRef(new Map<HTMLElement, number>());
 
   useEffect(() => clock.subscribe(() => invalidate()), [clock, invalidate]);
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  // Compile everything once the world (and its late parts) is here, so nothing compiles mid-scroll.
+  useEffect(() => {
+    let live = true;
+    const id = setTimeout(() => {
+      warmUp(gl, scene, camera).then(() => {
+        if (live) invalidate();
+      });
+    }, 0);
+    return () => {
+      live = false;
+      clearTimeout(id);
+    };
+  }, [gl, scene, camera, invalidate, fonts]);
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") (window as unknown as { __igw?: unknown }).__igw = get();
   }, [get]);
@@ -79,8 +96,12 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
     for (const el of labels.current) halves.current.set(el, el.offsetWidth / 2);
   }, [size.width]);
 
+  // The clock moves first (priority -1), so every part reads this frame's story time, not last frame's.
   useFrame((_, dt) => {
-    const moving = clock.advance(Math.min(dt, 0.05));
+    moving.current = clock.advance(Math.min(dt, 0.05));
+  }, -1);
+
+  useFrame(() => {
     const t = clock.shown;
     const p = pointer.current;
     const wantYaw = p.active ? p.x * 0.07 : 0;
@@ -110,7 +131,7 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
       writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
     }
 
-    if (moving || turning) invalidate();
+    if (moving.current || turning) invalidate();
   });
 
   return (

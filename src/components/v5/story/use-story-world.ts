@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { writeStyle } from "@/components/v4/desk/kit/hooks";
 import { usePointer } from "@/components/v4/desk/kit/stage";
+import { warmUp } from "@/components/v5/kit/warm-up";
 import { placeCamera, type Shot } from "./camera";
 import { span, type StoryClock } from "./clock";
 import type { ModelLabel } from "./model-stage";
@@ -25,6 +26,7 @@ export function useStoryWorld({
   near = 1,
   far = 900,
   name,
+  warm = [],
 }: {
   stage: RefObject<HTMLDivElement | null>;
   clock: StoryClock;
@@ -36,6 +38,8 @@ export function useStoryWorld({
   far?: number;
   /** Dev only: exposes the R3F state as window.__<name> for test scripts. */
   name?: string;
+  /** Values that bring late parts into the scene (fonts, a second model): the scene warms up again when they change. */
+  warm?: readonly unknown[];
 }) {
   const pointer = usePointer(stage);
   const invalidate = useThree((s) => s.invalidate);
@@ -47,6 +51,10 @@ export function useStoryWorld({
   const v = useMemo(() => new THREE.Vector3(), []);
   const els = useRef<HTMLElement[]>([]);
   const halves = useRef(new Map<HTMLElement, number>());
+  const moving = useRef(false);
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const warmKey = warm.map((w) => (w ? 1 : 0)).join("");
 
   useEffect(() => clock.subscribe(() => invalidate()), [clock, invalidate]);
   useEffect(() => {
@@ -64,9 +72,27 @@ export function useStoryWorld({
   useEffect(() => {
     for (const el of els.current) halves.current.set(el, el.offsetWidth / 2);
   }, [size.width]);
+  // Compile everything now that the world (and any late part) is here, so nothing compiles mid-scroll.
+  useEffect(() => {
+    let live = true;
+    const id = setTimeout(() => {
+      warmUp(gl, scene, camera).then(() => {
+        if (live) invalidate();
+      });
+    }, 0);
+    return () => {
+      live = false;
+      clearTimeout(id);
+    };
+  }, [gl, scene, camera, invalidate, warmKey]);
 
+  // The clock moves first, so every part reads this frame's story time (not last frame's: after a jump, a part that
+  // read the old time would stay one step behind, with nothing left to redraw it).
   useFrame((_, dt) => {
-    const moving = clock.advance(Math.min(dt, 0.05));
+    moving.current = clock.advance(Math.min(dt, 0.05));
+  }, -1);
+
+  useFrame(() => {
     const t = clock.shown;
     const p = pointer.current;
     const wantYaw = p.active ? p.x * 0.07 : 0;
@@ -95,7 +121,7 @@ export function useStoryWorld({
       writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
     }
 
-    if (moving || turning) invalidate();
+    if (moving.current || turning) invalidate();
   });
 
   return { pointer, look };
