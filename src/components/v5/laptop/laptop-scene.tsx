@@ -25,8 +25,8 @@ const OPEN = THREE.MathUtils.degToRad(-112);
 const OPEN_APART = THREE.MathUtils.degToRad(-96);
 
 const SHOT: readonly Shot[] = [
-  { at: 0, pos: [5, 32, 66], look: [3, 6, -1], fov: 30, fit: 1.5 },
-  { at: 0.2, pos: [5, 32, 66], look: [3, 6, -1], fov: 30, fit: 1.5 },
+  { at: 0, pos: [5, 32, 66], look: [3, 6, -1], fov: 30, fit: 1.62 },
+  { at: 0.2, pos: [5, 32, 66], look: [3, 6, -1], fov: 30, fit: 1.62 },
   { at: 1, pos: [4, 70, 88], look: [3, 0, 12], fov: 30, fit: 1.5 },
 ];
 

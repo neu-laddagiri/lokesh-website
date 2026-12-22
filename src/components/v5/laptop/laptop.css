@@ -133,8 +133,33 @@ html.dark .lp-skill {
   .lp-stage {
     min-height: 0;
   }
+  /* One swipeable row on phones (scroll-snap), so the laptop keeps the screen. */
   .lp-skills {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    gap: 6px;
+    max-width: none;
+    margin-inline: -16px;
+    padding: 0 16px 4px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .lp-skills::-webkit-scrollbar {
+    display: none;
+  }
+  .lp-skill {
+    flex: none;
+    min-width: 92px;
+    scroll-snap-align: start;
+  }
+  .lp-lede {
+    font-size: 15.5px;
+    margin-bottom: 12px;
+  }
+  .lp-title {
+    font-size: 52px;
+    margin-bottom: 10px;
   }
 }
 

@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { usePhoneWake } from "@/components/v4/desk/kit/canvas-still";
 import { useDeskFonts, useWebGL } from "@/components/v4/desk/kit/hooks";
 import { DATA_SKILLS, ROWS, usesSkill } from "./laptop-data";
 import { createLaptopStore } from "./laptop-store";
@@ -36,6 +37,8 @@ export function LaptopDesk() {
   const router = useRouter();
   const webgl = useWebGL();
   const fonts = useDeskFonts(section);
+  // Phones wait for the first scroll, touch or key before fetching the 3D (the title stays the first paint).
+  const [awake] = usePhoneWake();
   const [live, setLive] = useState(false);
   const [store] = useState(createLaptopStore);
   const skill = useSyncExternalStore(store.subscribe, () => store.read().skill, () => null);
@@ -110,7 +113,7 @@ export function LaptopDesk() {
             </span>
           ))}
         </div>
-        {webgl !== false && fonts ? (
+        {webgl !== false && fonts && awake ? (
           <LaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onReady={() => setLive(true)} />
         ) : null}
       </div>
