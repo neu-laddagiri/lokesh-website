@@ -1,0 +1,50 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useCallback, useRef, useState } from "react";
+import { useDeskFonts, useWebGL } from "@/components/v4/desk/kit/hooks";
+import { useNear } from "@/components/v5/kit/use-near";
+import type { StoryClock } from "@/components/v5/story/clock";
+import { LABELS } from "./labels";
+import { STEP } from "./steps";
+
+const RefereeScene = dynamic(() => import("./referee-scene"), { ssr: false });
+
+/** The pinned stage: the model, the words on it, and the columns' scale while the cards are on show. */
+export function RefereeStage({ clock, active }: { clock: StoryClock; active: number }) {
+  const stage = useRef<HTMLDivElement>(null);
+  const probe = useRef<HTMLSpanElement>(null);
+  const near = useNear(stage);
+  const webgl = useWebGL();
+  // The rule and the match sheets are printed in the site's faces: the scene waits for them.
+  const fonts = useDeskFonts(probe);
+  const [live, setLive] = useState(false);
+  const onReady = useCallback(() => setLive(true), []);
+  const scale = active === STEP.raw || active === STEP.held;
+
+  return (
+    <div ref={stage} className="rf-stage" data-live={live || undefined}>
+      <span ref={probe} className="rf-probe" aria-hidden="true" />
+      {near && webgl !== false && fonts ? (
+        <RefereeScene stage={stage} clock={clock} fonts={fonts} onReady={onReady} />
+      ) : null}
+      <div className="rf-labels" aria-hidden="true">
+        {LABELS.map((l) => (
+          <span key={l.id} className="rf-label" data-label={l.id} data-kind={l.kind} data-place={l.place ?? "above"}>
+            <span className="rf-label__t">{l.text}</span>
+            {l.value !== undefined ? (
+              <b className="rf-label__v" data-v="">
+                {l.value}
+              </b>
+            ) : null}
+          </span>
+        ))}
+      </div>
+      {/* The steps say this too; here it stays in view while the columns do. */}
+      <p className="rf-key" data-shown={scale || undefined} aria-hidden="true">
+        <span className="rf-key__card" />
+        One card = one yellow card per 100 matches
+      </p>
+    </div>
+  );
+}

@@ -1,0 +1,194 @@
+/* The referee model's stage: canvas, words on the model, and the columns' scale. */
+
+.rf-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overflow: clip;
+  /* Labels adapt to the stage's own width (a phone, or a narrow column on a tablet). */
+  container-type: inline-size;
+}
+
+.rf-probe {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.rf-canvas {
+  position: absolute !important;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.rf-stage[data-live] .rf-canvas {
+  opacity: 1;
+}
+
+/* ---------- words on the model ---------- */
+
+.rf-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.rf-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  translate: -50% calc(-100% - 6px);
+  opacity: 0;
+  white-space: nowrap;
+  font: 600 13px/1.1 var(--font-v4-display), sans-serif;
+  color: var(--ink);
+  will-change: transform, opacity;
+}
+
+.rf-label[data-place="below"] {
+  translate: -50% 6px;
+}
+
+.rf-label__v {
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+}
+
+.rf-label[data-kind] {
+  padding: 4px 8px 5px;
+  border-radius: 3px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+}
+
+/* The two sides of the question, on the felt: a little larger. */
+.rf-label[data-kind="side"] {
+  padding: 5px 10px 6px;
+  font-size: 14px;
+  font-weight: 720;
+}
+
+.rf-label[data-kind="part"],
+.rf-label[data-kind="side"] {
+  background: var(--mat);
+}
+
+.rf-label[data-kind="part"] .rf-label__t {
+  color: var(--muted);
+}
+
+.rf-label[data-kind="count"],
+.rf-label[data-kind="zero"] {
+  background: var(--yellow);
+  color: #131313;
+}
+
+.rf-label[data-kind="count"] .rf-label__t {
+  font-weight: 560;
+}
+
+.rf-label[data-kind="pin"] {
+  background: var(--ink);
+  color: var(--mat);
+}
+
+.rf-label[data-kind="pin"] .rf-label__t {
+  opacity: 0.75;
+}
+
+html.dark .rf-label[data-kind="part"],
+html.dark .rf-label[data-kind="side"] {
+  background: color-mix(in srgb, var(--mat) 86%, #fff);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- the scale of the columns ---------- */
+
+.rf-key {
+  position: absolute;
+  right: clamp(10px, 2vw, 24px);
+  top: clamp(10px, 2.5vh, 24px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 8px 12px 9px;
+  background: color-mix(in srgb, var(--mat) 82%, #fff);
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.06),
+    0 6px 18px rgba(0, 0, 0, 0.08);
+  font: 600 13px/1.25 var(--font-v4-display), sans-serif;
+  color: var(--ink);
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity 0.4s ease,
+    translate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html.dark .rf-key {
+  background: color-mix(in srgb, var(--mat) 88%, #fff);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.rf-key[data-shown] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* A referee's card at a glance: yellow, rounded, upright. */
+.rf-key__card {
+  flex: none;
+  width: 11px;
+  height: 15px;
+  border-radius: 2px;
+  background: var(--yellow);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+@media (max-width: 760px) {
+  .rf-label {
+    font-size: 11.5px;
+    gap: 5px;
+  }
+  .rf-label[data-kind] {
+    padding: 3px 6px 4px;
+  }
+  .rf-label[data-kind="side"] {
+    font-size: 12.5px;
+  }
+  .rf-key {
+    left: 10px;
+    right: auto;
+    top: 10px;
+    padding: 6px 10px 7px;
+    font-size: 12px;
+  }
+}
+
+/* A narrow stage: counts stand in two short lines, so the two columns' labels fit side by side, and the rule's three
+   values keep only their numbers. */
+@container (max-width: 560px) {
+  .rf-label[data-kind="count"] {
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+  }
+  .rf-label:is([data-label="lo"], [data-label="hi"], [data-label="est"]) .rf-label__t {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-canvas,
+  .rf-key {
+    transition: none;
+  }
+}
