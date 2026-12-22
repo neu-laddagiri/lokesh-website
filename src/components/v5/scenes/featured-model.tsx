@@ -11,6 +11,7 @@ import { FEATURED_MODEL_SLUGS } from "./featured-slugs";
 const STORIES = {
   fina2201: dynamic(() => import("./fina/fina-story").then((m) => m.FinaStory)),
   cs1200: dynamic(() => import("./cs1200/cs1200-story").then((m) => m.Cs1200Story)),
+  cs1800: dynamic(() => import("./cs1800/cs1800-story").then((m) => m.Cs1800Story)),
 } as const;
 
 if (process.env.NODE_ENV !== "production" && Object.keys(STORIES).some((k) => !FEATURED_MODEL_SLUGS.has(k))) {

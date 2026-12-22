@@ -1,0 +1,56 @@
+/* CS 1800's pegboard: the keyboard's way in, the hint, the formula in the copy, and the finished model's frame. */
+
+/* Over the whole stage, for focus only: the pointer goes through to the board. */
+.c18-keys {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  outline: none;
+}
+
+.c18-keys:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--focus);
+}
+
+.c18-hint {
+  position: absolute;
+  right: clamp(12px, 2vw, 24px);
+  top: clamp(10px, 2.2vh, 22px);
+  z-index: 2;
+  margin: 0;
+  padding: 4px 9px 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--mat) 88%, transparent);
+  color: var(--muted);
+  font: 550 12.5px/1.2 var(--font-v4-display), sans-serif;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.c18-formula {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+/* The finished board, without the story around it. */
+.c18-final {
+  position: relative;
+  height: min(76svh, 700px);
+  min-height: 420px;
+}
+
+@media (max-width: 760px) {
+  .c18-final {
+    height: 58svh;
+    min-height: 320px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c18-hint {
+    transition: none;
+  }
+}
