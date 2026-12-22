@@ -25,7 +25,10 @@ const STEPS: readonly StoryStep[] = [
           The assignment: pick a publicly traded U.S. firm with no presence in the host country, and write a plan for
           foreign direct investment. Our team of seven chose Costco and Chile.
         </p>
-        <p className="sty-note">This is the plan as a model. The map is real; every figure is the plan&apos;s estimate.</p>
+        <p className="sty-note">
+          This is the plan as a model. The map is real; every figure is the plan&apos;s estimate. Road data: OpenStreetMap
+          contributors.
+        </p>
       </>
     ),
   },
