@@ -1,0 +1,30 @@
+{
+  "$comment": "The SHMS model's dimensions, shared by tools/blender/v5/build_shms.py and layout.ts. Desk centimetres: x right, z toward the viewer, y up (Blender y = -z). The plan model and the board are each centred on their own origin; the scene places them. The floor plan is schematic: ten equal wards on one corridor (the report gives no layout).",
+  "plan": {
+    "base": { "w": 50, "d": 27, "h": 1.0, "skin": 0.08 },
+    "plate": { "h": 0.12 },
+    "bays": 5,
+    "bayW": 8.4,
+    "wardD": 7.4,
+    "corridorW": 2.2,
+    "extT": 0.4,
+    "intT": 0.3,
+    "wallH": 2.0,
+    "sill": 0.8,
+    "doorW": 1.4,
+    "windowW": 2.2,
+    "windowOffset": 2.1,
+    "backZ": -11.9,
+    "title": { "x0": 8.4, "x1": 23.6, "z0": 7.6, "z1": 12.4, "h": 0.2 }
+  },
+  "board": {
+    "w": 54,
+    "d": 18.8,
+    "h": 1.0,
+    "skin": 0.08,
+    "day": 0.2,
+    "timeline": { "x0": -25.2, "x1": 13.8 },
+    "rail": { "z": [-8.95, 8.85], "y": 0.5, "r": 0.1, "overhang": 0.9 },
+    "risk": { "x0": 15.8, "x1": 26.2, "z0": -5.9, "z1": 4.9, "h": 0.08 }
+  }
+}

@@ -1,0 +1,294 @@
+/* The SHMS model's stage: canvas, words on the model, and the risk register as a slip on the mat. */
+
+.sh-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.sh-canvas {
+  position: absolute !important;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.sh-stage[data-live] .sh-canvas {
+  opacity: 1;
+}
+
+/* ---------- words on the model ---------- */
+
+.sh-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sh-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  justify-items: center;
+  translate: -50% calc(-100% - 6px);
+  opacity: 0;
+  white-space: nowrap;
+  font: 650 13px/1.15 var(--font-v4-display), sans-serif;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  will-change: transform, opacity;
+}
+
+.sh-label[data-side="right"] {
+  justify-items: start;
+  translate: 8px -50%;
+}
+
+.sh-label[data-side="left"] {
+  justify-items: end;
+  translate: calc(-100% - 8px) -50%;
+}
+
+.sh-label__sub {
+  font-weight: 500;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* Pills: a part of the model, a count, the wards being fitted, the critical path, the playhead's readout. */
+.sh-label[data-kind="part"],
+.sh-label[data-kind="count"],
+.sh-label[data-kind="ward"],
+.sh-label[data-kind="crit"],
+.sh-label[data-kind="head"] {
+  padding: 4px 8px 5px;
+  border-radius: 3px;
+  background: var(--mat);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+}
+
+.sh-label[data-kind="count"],
+.sh-label[data-kind="head"] {
+  background: var(--yellow);
+  color: #131313;
+  font-weight: 750;
+}
+
+.sh-label[data-kind="head"] .sh-label__sub {
+  color: #3b3a36;
+}
+
+/* The scene sets --hang from where the playhead is on the stage, so the readout stays inside it. */
+.sh-label[data-kind="head"] {
+  justify-items: start;
+  translate: var(--hang, -50%) calc(-100% - 4px);
+}
+
+/* The milestone the playhead has just passed. */
+.sh-label__note {
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 750;
+}
+
+.sh-label__note::before {
+  content: "\25C6";
+  margin-right: 5px;
+  font-size: 9px;
+  vertical-align: 1px;
+}
+
+.sh-label__note:empty {
+  display: none;
+}
+
+.sh-label[data-kind="ward"] {
+  box-shadow:
+    inset 0 0 0 2px var(--yellow),
+    0 1px 6px rgba(0, 0, 0, 0.12);
+}
+
+.sh-label[data-kind="crit"] {
+  background: #c81d17;
+  color: #fff;
+}
+
+/* A phase's name beside its rows, on a slip edged in its bar's colour. */
+.sh-label[data-kind="phase"] {
+  padding: 3px 8px 4px 8px;
+  border-left: 4px solid var(--sw, var(--ink));
+  border-radius: 2px;
+  background: var(--mat);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.1);
+}
+
+.sh-label[data-side="left"][data-kind="phase"] {
+  border-left: 0;
+  border-right: 4px solid var(--sw, var(--ink));
+}
+
+/* The risks' pins: their ids on small tags, the high ones in red. */
+.sh-label[data-kind="risk"],
+.sh-label[data-kind="high"] {
+  translate: -50% calc(-100% - 2px);
+  padding: 1px 4px 2px;
+  border-radius: 2px;
+  background: var(--mat);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  font-size: 11.5px;
+  font-weight: 750;
+}
+
+.sh-label[data-kind="high"] {
+  background: #c81d17;
+  color: #fff;
+}
+
+/* ---------- the risk register ---------- */
+
+/* Top right, where the camera leaves free mat over the risk card. */
+.sh-register {
+  position: absolute;
+  right: clamp(10px, 2vw, 24px);
+  top: clamp(10px, 2.5vh, 24px);
+  z-index: 2;
+  width: min(440px, 52%);
+  margin: 0;
+  padding: 14px 16px 12px;
+  background: color-mix(in srgb, var(--mat) 82%, #fff);
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.06),
+    0 6px 18px rgba(0, 0, 0, 0.08);
+  font: 450 12.5px/1.25 var(--font-v4-display), sans-serif;
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 0.45s ease,
+    translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+
+html.dark .sh-register {
+  background: color-mix(in srgb, var(--mat) 88%, #fff);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.sh-register[data-shown] {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+.sh-register figcaption {
+  margin-bottom: 8px;
+  font-weight: 650;
+}
+
+.sh-register__fig {
+  margin-right: 4px;
+  color: var(--muted);
+}
+
+.sh-register table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.sh-register th,
+.sh-register td {
+  padding: 3px 0;
+  text-align: left;
+  vertical-align: top;
+  color: var(--muted);
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.sh-register thead th {
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--line-strong);
+  font-weight: 600;
+  font-size: 11.5px;
+}
+
+.sh-register th + th,
+.sh-register th + td,
+.sh-register td + td {
+  padding-left: 10px;
+}
+
+.sh-register tbody th {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.sh-register tbody tr[data-on] th,
+.sh-register tbody tr[data-on] td {
+  color: var(--ink);
+}
+
+.sh-register tbody tr[data-on][data-level="High"] th,
+.sh-register tbody tr[data-on][data-level="High"] td:last-child {
+  color: #b3170f;
+  font-weight: 700;
+}
+
+html.dark .sh-register tbody tr[data-on][data-level="High"] th,
+html.dark .sh-register tbody tr[data-on][data-level="High"] td:last-child {
+  color: #ff7a66;
+}
+
+.sh-register tbody tr[data-now] th,
+.sh-register tbody tr[data-now] td {
+  background: color-mix(in srgb, var(--yellow) 55%, transparent);
+}
+
+html.dark .sh-register tbody tr[data-now] th,
+html.dark .sh-register tbody tr[data-now] td {
+  color: #131313;
+}
+
+@media (max-width: 760px) {
+  .sh-register {
+    left: 10px;
+    right: 10px;
+    top: auto;
+    bottom: 46px;
+    width: auto;
+    padding: 10px 12px;
+  }
+  .sh-register figcaption,
+  .sh-register thead {
+    display: none;
+  }
+  /* Phones: only the newest row, as its pin lands (and no empty slip before the first). */
+  .sh-register tbody tr:not([data-now]) {
+    display: none;
+  }
+  .sh-register:not(:has(tr[data-now])) {
+    opacity: 0;
+  }
+  .sh-label {
+    font-size: 11.5px;
+  }
+  .sh-label__sub {
+    font-size: 10.5px;
+  }
+  .sh-label[data-kind="risk"],
+  .sh-label[data-kind="high"] {
+    padding: 0 3px 1px;
+    font-size: 9.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-canvas,
+  .sh-register {
+    transition: none;
+  }
+}
