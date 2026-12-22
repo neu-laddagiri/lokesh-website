@@ -58,7 +58,7 @@ type Props = { stage: RefObject<HTMLDivElement | null>; clock: StoryClock; onRea
 
 export default function CostcoScene({ stage, clock, onReady }: Props) {
   return (
-    <DeskCanvas stage={stage} className="cc-canvas" onFirstFrame={onReady}>
+    <DeskCanvas stage={stage} className="cc-canvas sty-canvas" onFirstFrame={onReady}>
       <Suspense fallback={null}>
         <World stage={stage} clock={clock} />
       </Suspense>

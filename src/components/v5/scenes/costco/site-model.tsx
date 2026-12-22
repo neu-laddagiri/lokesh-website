@@ -1,6 +1,7 @@
 "use client";
 
 import * as THREE from "three";
+import { floatCopy } from "@/components/v5/kit/gltf";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { useEffect, useMemo, useRef } from "react";
@@ -45,23 +46,7 @@ type Roles = ReturnType<typeof useRoles>;
 
 type Part = { geometry: THREE.BufferGeometry; role: string }[];
 
-/**
- * A copy of a geometry with plain float attributes. The compressed kit stores positions as normalized 16-bit
- * integers (range -1 to 1); baking its node transform into those would clamp every part larger than a metre.
- */
-function floatCopy(src: THREE.BufferGeometry) {
-  const g = new THREE.BufferGeometry();
-  for (const [name, attr] of Object.entries(src.attributes)) {
-    const a = attr as THREE.BufferAttribute;
-    const out = new Float32Array(a.count * a.itemSize);
-    for (let i = 0; i < a.count; i++) for (let c = 0; c < a.itemSize; c++) out[i * a.itemSize + c] = a.getComponent(i, c);
-    g.setAttribute(name, new THREE.BufferAttribute(out, a.itemSize));
-  }
-  if (src.index) g.setIndex(src.index.clone());
-  for (const grp of src.groups) g.addGroup(grp.start, grp.count, grp.materialIndex);
-  return g;
-}
-
+/** The kit's parts by name. The compressed kit stores positions as normalized integers: see floatCopy. */
 function useKit() {
   const { scene } = useGLTF(KIT, false, true);
   const parts = useMemo(() => {

@@ -87,6 +87,14 @@
   font-size: 14px;
 }
 
+/* Wide screens: the model runs to the stage's left edge, so fade it out there instead of cutting it off. */
+@media (min-width: 761px) {
+  .sty-canvas {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 72px);
+    mask-image: linear-gradient(90deg, transparent, #000 72px);
+  }
+}
+
 /* ---------- the step rail ---------- */
 
 /* In the gap left of the stage: ticks only; a step's name shows beside its tick on hover or focus. */

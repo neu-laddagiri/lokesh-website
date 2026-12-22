@@ -8,6 +8,7 @@ import dynamic from "next/dynamic";
  */
 const STORIES = {
   intb1203: dynamic(() => import("./costco/costco-story").then((m) => m.CostcoStory)),
+  mgsc2301: dynamic(() => import("./sec/sec-story").then((m) => m.SecStory)),
 } as const;
 
 export function FeaturedModel({ slug }: { slug: string }) {
