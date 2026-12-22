@@ -24,6 +24,7 @@ const MODELS = {
   ),
   "sec-football": dynamic(() => import("./sec/sec-story").then((m) => m.SecStory)),
   "ig-wrapped": dynamic(() => import("./igw/igw-story").then((m) => m.IgwStory)),
+  "nfl-salary": dynamic(() => import("./nfl/nfl-story").then((m) => m.NflStory)),
 } as const;
 
 export function ProjectModel({ id }: { id: string }) {
