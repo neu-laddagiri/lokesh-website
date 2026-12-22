@@ -1,0 +1,136 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useRef, useState } from "react";
+import { useCoop } from "@/components/coop/coop-provider";
+import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { useNear } from "@/components/v5/kit/use-near";
+import { COMPANIES, COOP_LINE, DAYS_TO_OFFER, FIRST_ROLE_YEAR, FIRST_YEAR, ROLES, TOTAL, WATCH } from "./badge-data";
+import { RoleDetail, useNarrow } from "./chapter-badge";
+import { fig, sectionLabel } from "../order";
+import "./badge.css";
+
+const WorkScene = dynamic(() => import("./work-scene"), { ssr: false });
+
+const NUMBER_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+const NEWEST = ROLES[ROLES.length - 1].id;
+
+/**
+ * The home page's work history: every role along a steel rule, the newest the Verisk co-op. The co-op search is a
+ * line here and the video (the hero's play button); the full search chapter (chapter-badge.tsx) is no longer on the
+ * home page.
+ */
+export function ChapterWork() {
+  const { playIntro } = useCoop();
+  const section = useRef<HTMLElement>(null);
+  const work = useRef<HTMLDivElement>(null);
+  const webgl = useWebGL();
+  const reduced = useReducedMotion();
+  const dark = useDarkTheme();
+  const fonts = useDeskFonts(section);
+  const near = useNear(section);
+  const narrow = useNarrow();
+  const roles = narrow ? [...ROLES].reverse() : ROLES;
+  const [picked, setPicked] = useState<string>(NEWEST);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const shown = hovered ?? picked;
+  const shownRole = ROLES.find((r) => r.id === shown) ?? ROLES[ROLES.length - 1];
+  const sceneOn = Boolean(webgl && fonts && near);
+
+  return (
+    <section
+      ref={section}
+      className="bdg bdg--work"
+      id="work"
+      data-section={sectionLabel("badge")}
+      data-motion={reduced ? "reduced" : "scroll"}
+      data-gl={webgl === false ? "off" : "on"}
+      aria-labelledby="bdg-work-title"
+    >
+      <div className="bdg-gl-track" aria-hidden="true">
+        <div className="bdg-gl-wrap">
+          {sceneOn && fonts && (
+            <WorkScene
+              section={section}
+              work={work}
+              fonts={fonts}
+              dark={dark}
+              reduced={reduced}
+              activeRole={shown}
+              onHoverRole={setHovered}
+              onPickRole={setPicked}
+            />
+          )}
+        </div>
+      </div>
+
+      <div className="bdg-after">
+        <div ref={work} className="bdg-work">
+          <div className="bdg-work__copy">
+            <p className="bdg-kicker">
+              <span className="bdg-dot" aria-hidden="true" /> {fig("badge")} / Work, in order
+            </p>
+            <h2 id="bdg-work-title" className="bdg-h">
+              {NUMBER_WORDS[ROLES.length] ?? ROLES.length} roles since {FIRST_ROLE_YEAR}, the newest at {COOP_LINE.company}
+            </h2>
+            <p className="bdg-lede">
+              The {COOP_LINE.company} co-op came out of a fall {FIRST_YEAR} search: {TOTAL} applications to {COMPANIES}{" "}
+              companies, one yes, {DAYS_TO_OFFER} days from application to offer.
+            </p>
+            <button type="button" className="bdg-watch" data-coop-watch-slot onClick={(e) => playIntro(e.currentTarget)}>
+              <span className="bdg-watch__glyph" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 12 12">
+                  <path d="M3.2 1.6v8.8L10.4 6z" fill="currentColor" />
+                </svg>
+              </span>
+              <span>Watch how I landed it</span>
+              <span className="bdg-watch__time bdg-watch__time--wide" aria-hidden="true">
+                ({WATCH.wide})
+              </span>
+              <span className="bdg-watch__time bdg-watch__time--narrow" aria-hidden="true">
+                ({WATCH.narrow})
+              </span>
+            </button>
+            <p className="bdg-note">
+              {narrow
+                ? "Down the rule by start date, newest first. The spacing is even, not to time scale. Tap a role for what I did there."
+                : "Laid along the rule by start date, oldest first. The spacing is even, not to time scale. Hover or focus a role for what I did there."}
+            </p>
+            <div className="bdg-detail-wrap bdg-detail-wrap--side">
+              <RoleDetail role={shownRole} id="bdg-role-detail" />
+            </div>
+          </div>
+          <div className="bdg-work__desk">
+            <span className="bdg-slot bdg-slot--rule" data-bdg-slot="rule" />
+            <ol className="bdg-roles">
+              {roles.map((r) => (
+                <li key={r.id} className="bdg-role" data-on={shown === r.id || undefined} data-coop={r.isCoop || undefined}>
+                  <span className="bdg-slot bdg-slot--card" data-bdg-slot={`card-${r.id}`} />
+                  <button
+                    type="button"
+                    className="bdg-role__btn"
+                    aria-expanded={shown === r.id}
+                    onClick={() => setPicked(r.id)}
+                    onFocus={() => setPicked(r.id)}
+                    onMouseEnter={() => setHovered(r.id)}
+                    onMouseLeave={() => setHovered(null)}
+                  >
+                    <span className="bdg-role__start">{r.start}</span>
+                    <span className="bdg-role__name">{r.role}</span>
+                    <span className="bdg-role__org">{r.org}</span>
+                  </button>
+                  {shown === r.id ? (
+                    <div className="bdg-detail-wrap bdg-detail-wrap--inline">
+                      <RoleDetail role={r} />
+                    </div>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          </div>
+          <span className="bdg-probe" data-bdg-probe aria-hidden="true" />
+        </div>
+      </div>
+    </section>
+  );
+}

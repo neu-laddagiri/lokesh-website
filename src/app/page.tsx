@@ -3,7 +3,7 @@ import { DeskHero } from "@/components/v4/hero/desk-hero";
 import { ChapterLaptop } from "@/components/v5/laptop/chapter-laptop";
 import { ChapterIndex } from "@/components/v4/chapters/index-box/chapter-index";
 import { ChapterField } from "@/components/v4/chapters/field/chapter-field";
-import { ChapterBadge } from "@/components/v4/chapters/badge/chapter-badge";
+import { ChapterWork } from "@/components/v4/chapters/badge/chapter-work";
 import { ChapterMove } from "@/components/v4/chapters/move/chapter-move";
 import { HOME_SHARE } from "@/lib/home-share";
 import "./v4/v4.css";
@@ -43,7 +43,7 @@ export default function Home() {
     <>
       <DeskHero />
       <ChapterLaptop />
-      <ChapterBadge />
+      <ChapterWork />
       <ChapterIndex />
       <ChapterField />
       <ChapterMove />

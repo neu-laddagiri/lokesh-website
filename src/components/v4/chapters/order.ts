@@ -6,7 +6,7 @@
 export const CHAPTERS = {
   hero: { n: "00", name: "The desk" },
   deck: { n: "01", name: "My laptop" },
-  badge: { n: "02", name: "The badge" },
+  badge: { n: "02", name: "Work" },
   index: { n: "03", name: "The index box" },
   field: { n: "04", name: "Off the field" },
   move: { n: "05", name: "Your move" },

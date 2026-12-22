@@ -147,7 +147,7 @@ const COOP_INDEX = ROLES.findIndex((r) => r.isCoop);
 const G = 980;
 
 /** Height of a card dropped from h0, with two small bounces. */
-function dropY(t: number, h0: number) {
+export function dropY(t: number, h0: number) {
   const tFall = Math.sqrt((2 * h0) / G);
   if (t < tFall) return h0 - 0.5 * G * t * t;
   let v = G * tFall * 0.28;
@@ -964,7 +964,7 @@ function StampModel({ kit }: { kit: BadgeKit }) {
   );
 }
 
-function BadgeModel({ kit }: { kit: BadgeKit }) {
+export function BadgeModel({ kit }: { kit: BadgeKit }) {
   return (
     <group>
       <mesh geometry={kit.g.card} material={[kit.m.badgeFace, kit.m.cardEdge]} castShadow receiveShadow />
@@ -1010,7 +1010,7 @@ function Lanyard({ kit, layout }: { kit: BadgeKit; layout: Layout }) {
   );
 }
 
-function Rule({ kit, rect, vertical }: { kit: BadgeKit; rect: M.Rect; vertical: boolean }) {
+export function Rule({ kit, rect, vertical }: { kit: BadgeKit; rect: M.Rect; vertical: boolean }) {
   const L = vertical ? rect.d : rect.w;
   const r = kit.rule(L);
   return (

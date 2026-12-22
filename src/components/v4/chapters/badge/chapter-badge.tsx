@@ -46,7 +46,7 @@ export type ChapterBadgeProps = {
 const NARROW = "(max-width: 760px)";
 
 /** Phones lay the rule down the page, newest at the top, the way the resume reads. */
-function useNarrow() {
+export function useNarrow() {
   return useSyncExternalStore(
     (cb) => {
       const q = matchMedia(NARROW);
@@ -92,7 +92,7 @@ function placeSteps(gap: number) {
 }
 const PLACED = placeSteps(0.17);
 
-function RoleDetail({ role, id }: { role: Role; id?: string }) {
+export function RoleDetail({ role, id }: { role: Role; id?: string }) {
   return (
     <div className="bdg-detail" id={id}>
       <p className="bdg-detail__kicker">

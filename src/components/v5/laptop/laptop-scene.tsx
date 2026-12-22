@@ -447,16 +447,21 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
       .replace("#include <common>", "#include <common>\nuniform float uTime;\nuniform float uLevel;\nvarying float vS;")
       .replace(
         "vec4 diffuseColor = vec4( diffuse, opacity );",
-        // The strip's 28 white LEDs light in 7 zones (about ten dashes each). uLevel powers it on zone by zone along its
-        // length; once on, a short train of lit zones runs along it and pauses, as Slash Lighting's flowing modes do.
+        // ASUS's own Slash animations, decoded frame by frame (handoff/v5/hardware-spec.md 1.6). 68 dashes, index 0 at
+        // the lid's free-edge end. Powering on, the strip fills from that end in ten steps, as ASUS's loop does; once on,
+        // it plays Flow: light gathers from both ends to the middle and runs back out, then a short dark pause (1.37 s).
         [
-          "float zone = floor(clamp(vS, 0.0, 0.9999) * 7.0);",
-          "float lit = step(zone + 0.5, uLevel * 7.0 + 0.001);",
-          "float head = mod(uTime * 2.4, 10.0);",
-          "float dz = head - zone;",
-          "float trail = (dz >= 0.0 && dz < 3.0) ? 1.0 - dz / 3.0 : 0.0;",
-          "float on = 0.42 + 0.58 * trail;",
-          "vec4 diffuseColor = vec4(mix(vec3(0.34), vec3(on), lit), opacity);",
+          "float i = floor(clamp(vS, 0.0, 0.9999) * 68.0);",
+          "float filled = step(i + 0.5, floor(uLevel * 10.0 + 0.0001) * 6.8);",
+          "float t = mod(uTime, 1.37);",
+          "float c = abs(i - 33.5) / 33.5;",
+          "float r = t < 0.45 ? 1.0 - clamp((t - 0.06) / 0.39, 0.0, 1.0) : (t < 0.69 ? 0.0 : clamp((t - 0.69) / 0.19, 0.0, 1.0));",
+          "float w = (t > 0.45 && t < 0.69) ? 0.5 : 0.26;",
+          "float band = 1.0 - smoothstep(0.0, w, abs(c - r));",
+          "float env = smoothstep(0.04, 0.19, t) * (1.0 - smoothstep(0.94, 1.08, t));",
+          "float flow = band * env;",
+          "float level = uLevel < 0.999 ? filled : flow;",
+          "vec4 diffuseColor = vec4(mix(vec3(0.52), vec3(1.0), level), opacity);",
         ].join("\n"),
       );
   };
