@@ -1,0 +1,69 @@
+/* ACCT 2301's balance: the keyboard's way in, the hint, and the examples, formulas and list in the copy. */
+
+/* Over the whole stage, for focus only: the pointer goes through to the balance. */
+.af-keys {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  outline: none;
+}
+
+.af-keys:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--focus);
+}
+
+.af-hint {
+  position: absolute;
+  right: clamp(12px, 2vw, 24px);
+  top: clamp(10px, 2.2vh, 22px);
+  z-index: 2;
+  margin: 0;
+  padding: 4px 9px 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--mat) 88%, transparent);
+  color: var(--muted);
+  font: 550 12.5px/1.2 var(--font-v4-display), sans-serif;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+/* An example's setup, set apart from the explanation. */
+.af-ex {
+  color: var(--muted);
+}
+
+.af-formula {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+.af-carried {
+  margin: 0 0 0.9em;
+  padding-left: 1.5em;
+}
+
+.af-carried li {
+  margin: 0.15em 0;
+}
+
+.af-carried li::marker {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .af-hint {
+    top: 8px;
+    right: 8px;
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .af-hint {
+    transition: none;
+  }
+}
