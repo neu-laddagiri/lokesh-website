@@ -5,6 +5,7 @@ import { ViewTransition } from "react";
 import { CaseExhibits } from "@/components/projects/case-exhibits";
 import { EntryLink } from "@/components/projects/project-index";
 import { CaseCard } from "@/components/v4/chapters/deck/case-card";
+import { ProjectModel } from "@/components/v5/scenes/project-model";
 import { CASE_DETAILS, CASE_ORDER, caseEntry } from "@/lib/project-cases";
 import { projects } from "@/lib/projects";
 import { linkedinUrl } from "@/lib/teams";
@@ -112,6 +113,9 @@ export default async function CasePage({ params }: Props) {
             ))}
           </ul>
         ) : null}
+
+        {/* v5: the project told as a model, where one exists. */}
+        <ProjectModel id={id} />
 
         <div className="pj-case-figs">
           <CaseExhibits id={id} />

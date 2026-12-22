@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { usePhoneWake } from "../../desk/kit/canvas-still";
 import { fig } from "../order";
 import { IX_COURSES } from "./index-data";
 import type { CardLayout } from "./course-card-scene";
@@ -14,9 +15,10 @@ const CourseCardScene = dynamic(() => import("./course-card-scene"), { ssr: fals
 const MAT_W = 16.5;
 
 /** True once the browser is idle after load, so the 3D never competes with first paint. */
-function useIdle() {
+function useIdle(enabled: boolean) {
   const [idle, setIdle] = useState(false);
   useEffect(() => {
+    if (!enabled) return;
     // Fetch the scene code right away; mount it when the page is idle.
     void import("./course-card-scene");
     const w = window as Window & {
@@ -29,7 +31,7 @@ function useIdle() {
     }
     const t = window.setTimeout(() => setIdle(true), 250);
     return () => window.clearTimeout(t);
-  }, []);
+  }, [enabled]);
   return idle;
 }
 
@@ -49,9 +51,12 @@ export function CourseCard({ href, children }: { href: string; children: ReactNo
   const reduced = useReducedMotion();
   const dark = useDarkTheme();
   const fonts = useDeskFonts(wrap);
-  const idle = useIdle();
+  // Phones keep the flat tile until the first scroll, touch or key: the card's three.js was most of a course
+  // page's phone load (v4.5 findings). Wide screens are always awake.
+  const [awake] = usePhoneWake();
+  const idle = useIdle(awake);
   const [ready, setReady] = useState(false);
-  const mode = course && webgl !== false ? "card" : "tile";
+  const mode = course && webgl !== false && awake ? "card" : "tile";
 
   const readLayout = useCallback((): CardLayout | null => {
     const m = mat.current;

@@ -1,0 +1,24 @@
+"use client";
+
+import dynamic from "next/dynamic";
+
+/**
+ * The model for a project's case page, if it has one. Each is its own chunk: a case page loads only its own. Its
+ * text renders on the server; its 3D scene loads on approach. Rifflect's is the v4 funnel chapter, which already
+ * models the selection (195 schools, 11 candidates, 6 launch campuses, nine stability tests).
+ */
+const MODELS = {
+  rifflect: dynamic(() =>
+    import("@/components/v4/chapters/funnel/chapter-funnel").then((m) => {
+      function RifflectFunnel() {
+        return <m.ChapterFunnel head={false} />;
+      }
+      return RifflectFunnel;
+    }),
+  ),
+} as const;
+
+export function ProjectModel({ id }: { id: string }) {
+  const Model = MODELS[id as keyof typeof MODELS];
+  return Model ? <Model /> : null;
+}
