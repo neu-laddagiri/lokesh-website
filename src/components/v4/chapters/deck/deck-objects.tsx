@@ -6,6 +6,7 @@ import { useEffect, useMemo } from "react";
 import { paintProjectCard, type DeskFonts } from "../../desk/paint";
 import { rectSlab, roundedRect } from "../../desk/kit/geometry";
 import { coatedCard, matte, printTexture } from "../../desk/kit/materials";
+import { useStepped } from "../../desk/kit/stepped";
 import { CARD } from "./deck-layout";
 import type { CardPrint } from "./deck-data";
 
@@ -107,17 +108,35 @@ function makeSheen(geometry: THREE.BufferGeometry, gain: { value: number }) {
   return { mesh, material };
 }
 
+type DeckParts = { canvases: HTMLCanvasElement[]; geometry: THREE.BufferGeometry; sheenGeometry: THREE.BufferGeometry };
+
+const cardShape = () => rectSlab(CARD.w, CARD.d, CARD.t, CARD.r, 0.008);
+const sheenShape = () => {
+  const g = new THREE.ShapeGeometry(roundedRect(CARD.w, CARD.d, CARD.r), 6);
+  g.rotateX(-Math.PI / 2);
+  return g;
+};
+
+/** The printed faces and the card shapes, made one per task (see useStepped). */
+function useDeckParts(fonts: DeskFonts, prints: readonly CardPrint[]): DeckParts {
+  const key = `deck:${fonts.display}|${fonts.mono}|${prints.map((p) => [p.kicker, p.title, p.value, p.unit].join("/")).join("|")}`;
+  return useStepped(key, async (step) => {
+    const canvases: HTMLCanvasElement[] = [];
+    for (const p of prints) canvases.push(await step(() => paintProjectCard(fonts, p)));
+    return { canvases, geometry: await step(cardShape), sheenGeometry: await step(sheenShape) };
+  });
+}
+
 /** Builds the deck's objects and the handles the scene drives them by. */
-function buildDeck(gl: THREE.WebGLRenderer, fonts: DeskFonts, prints: readonly CardPrint[]) {
+function buildDeck(gl: THREE.WebGLRenderer, parts: DeckParts, prints: readonly CardPrint[]) {
   const shared: Shared = {
-    geometry: rectSlab(CARD.w, CARD.d, CARD.t, CARD.r, 0.008),
+    geometry: parts.geometry,
     // The white core of a printed card, as on the hero's deck.
     edge: matte("#efece4", 0.7),
   };
-  const sheenGeometry = new THREE.ShapeGeometry(roundedRect(CARD.w, CARD.d, CARD.r), 6);
-  sheenGeometry.rotateX(-Math.PI / 2);
+  const sheenGeometry = parts.sheenGeometry;
   const gain = { value: 1 };
-  const canvases = prints.map((p) => paintProjectCard(fonts, p));
+  const canvases = parts.canvases;
   const faces = canvases.map((c) => printTexture(c, gl));
   const bodies = faces.map((face) => makeCardBody(shared, face));
   const sheens = prints.map(() => makeSheen(sheenGeometry, gain));
@@ -165,10 +184,30 @@ function buildDeck(gl: THREE.WebGLRenderer, fonts: DeskFonts, prints: readonly C
  */
 const pendingDispose = new WeakMap<object, number>();
 
+/** The deck's ten cards, made in steps. */
 export function useDeckObjects(fonts: DeskFonts, prints: readonly CardPrint[]): DeckObjects {
   const gl = useThree((s) => s.gl);
-  const built = useMemo(() => buildDeck(gl, fonts, prints), [gl, fonts, prints]);
+  const parts = useDeckParts(fonts, prints);
+  const built = useMemo(() => buildDeck(gl, parts, prints), [gl, parts, prints]);
+  return useKept(built);
+}
 
+/**
+ * One card (the case pages), made in this render: a single print is a short task, and
+ * suspending the scene to make it in steps cost more than it saved.
+ */
+export function useCardObjects(fonts: DeskFonts, prints: readonly CardPrint[]): DeckObjects {
+  const gl = useThree((s) => s.gl);
+  const parts = useMemo(
+    () => ({ canvases: prints.map((p) => paintProjectCard(fonts, p)), geometry: cardShape(), sheenGeometry: sheenShape() }),
+    [fonts, prints],
+  );
+  const built = useMemo(() => buildDeck(gl, parts, prints), [gl, parts, prints]);
+  return useKept(built);
+}
+
+/** Keeps a build for as long as the component lives (see pendingDispose). */
+function useKept(built: ReturnType<typeof buildDeck>): DeckObjects {
   useEffect(() => {
     const timer = pendingDispose.get(built);
     if (timer !== undefined) {

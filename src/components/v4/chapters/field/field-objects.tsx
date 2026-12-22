@@ -16,6 +16,8 @@ import { useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { useEffect, useMemo } from "react";
 import { rectSlab } from "../../desk/kit/geometry";
+import { useNarrow } from "../../desk/kit/hooks";
+import { useStepped } from "../../desk/kit/stepped";
 import {
   DESK_COLORS,
   matte,
@@ -123,18 +125,24 @@ export type KitText = { back: P.CardBackText; label: Parameters<typeof P.paintNo
 
 export function useKitAssets(fonts: P.Fonts, text: KitText) {
   const gl = useThree((s) => s.gl);
+  const { card, notebook } = SIZES;
+  // The prints and shapes, one per task (see useStepped).
+  const parts = useStepped(`kit:${fonts.display}|${fonts.mono}|${JSON.stringify(text)}`, async (step) => ({
+    back: await step(() => P.paintCardBack(fonts, text.back)),
+    cover: await step(() => P.paintNotebook(fonts, text.label)),
+    g: await step(() => ({
+      /** Half a card; two back to back make one, each face with its own print. */
+      cardHalf: rectSlab(card.w, card.d, card.t / 2, 0.5, 0.012),
+      cardFull: rectSlab(card.w, card.d, card.t, 0.5, 0.02),
+      notebook: rectSlab(notebook.w, notebook.d, notebook.t, 0.42, 0.07),
+      elastic: rectSlab(0.72, notebook.d + 0.16, 0.07, 0.03, 0.02),
+    })),
+  }));
   return useMemo(() => {
-    const { card, notebook } = SIZES;
-    const back = printTexture(P.paintCardBack(fonts, text.back), gl);
-    const cover = printTexture(P.paintNotebook(fonts, text.label), gl);
+    const back = printTexture(parts.back, gl);
+    const cover = printTexture(parts.cover, gl);
     return {
-      g: {
-        /** Half a card; two back to back make one, each face with its own print. */
-        cardHalf: rectSlab(card.w, card.d, card.t / 2, 0.5, 0.012),
-        cardFull: rectSlab(card.w, card.d, card.t, 0.5, 0.02),
-        notebook: rectSlab(notebook.w, notebook.d, notebook.t, 0.42, 0.07),
-        elastic: rectSlab(0.72, notebook.d + 0.16, 0.07, 0.03, 0.02),
-      },
+      g: parts.g,
       m: {
         yellow: withGrain(plastic(DESK_COLORS.yellow), card.w, card.d),
         yellowBack: withGrain(plastic(DESK_COLORS.yellow, back), card.w, card.d),
@@ -154,7 +162,7 @@ export function useKitAssets(fonts: P.Fonts, text: KitText) {
         }),
       },
     };
-  }, [gl, fonts, text]);
+  }, [gl, parts, card, notebook]);
 }
 
 /* ---------- the court: a coach's clipboard ---------- */
@@ -163,21 +171,26 @@ export type CourtText = Parameters<typeof P.paintClipboard>[1];
 
 export function useCourtAssets(fonts: P.Fonts, text: CourtText) {
   const gl = useThree((s) => s.gl);
+  const { clipboard, sheet } = SIZES;
+  // The print and shapes, one per task (see useStepped).
+  const parts = useStepped(`court:${fonts.display}|${fonts.mono}|${JSON.stringify(text)}`, async (step) => ({
+    sheet: await step(() => P.paintClipboard(fonts, text)),
+    g: await step(() => ({
+      board: rectSlab(clipboard.w, clipboard.d, clipboard.t, 1.1, 0.05),
+      sheet: rectSlab(sheet.w, sheet.d, 0.012, 0.05),
+      // A low-profile clip: a riveted plate, a rounded jaw over the paper, the
+      // spring roll behind it, and a flat lever standing up off the roll.
+      plate: rectSlab(11, 3.6, 0.12, 0.7, 0.04),
+      jaw: rectSlab(10.2, 2.3, 0.4, 0.62, 0.15),
+      roll: new THREE.CylinderGeometry(0.34, 0.34, 10.6, 32, 1).rotateZ(Math.PI / 2),
+      lever: rectSlab(7.4, 1.9, 0.1, 0.75, 0.035),
+      rivet: new THREE.SphereGeometry(0.3, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+    })),
+  }));
   return useMemo(() => {
-    const { clipboard, sheet } = SIZES;
-    const sheetTex = printTexture(P.paintClipboard(fonts, text), gl);
+    const sheetTex = printTexture(parts.sheet, gl);
     return {
-      g: {
-        board: rectSlab(clipboard.w, clipboard.d, clipboard.t, 1.1, 0.05),
-        sheet: rectSlab(sheet.w, sheet.d, 0.012, 0.05),
-        // A low-profile clip: a riveted plate, a rounded jaw over the paper, the
-        // spring roll behind it, and a flat lever standing up off the roll.
-        plate: rectSlab(11, 3.6, 0.12, 0.7, 0.04),
-        jaw: rectSlab(10.2, 2.3, 0.4, 0.62, 0.15),
-        roll: new THREE.CylinderGeometry(0.34, 0.34, 10.6, 32, 1).rotateZ(Math.PI / 2),
-        lever: rectSlab(7.4, 1.9, 0.1, 0.75, 0.035),
-        rivet: new THREE.SphereGeometry(0.3, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-      },
+      g: parts.g,
       m: {
         board: withGrain(
           new THREE.MeshStandardMaterial({ color: "#7b5434", roughness: 0.5 }),
@@ -191,7 +204,7 @@ export function useCourtAssets(fonts: P.Fonts, text: CourtText) {
         lever: metal("#c4c8cc", 0.38),
       },
     };
-  }, [gl, fonts, text]);
+  }, [gl, parts, clipboard, sheet]);
 }
 
 /* ---------- the trip: a folded map, the pencil, and its lines ---------- */
@@ -387,19 +400,33 @@ export function useTripAssets(
   labels: readonly Pt[],
 ) {
   const gl = useThree((s) => s.gl);
+  // A phone shows the map at about 20 px per cm, so half of the 56 px print is still plenty.
+  const d = useNarrow() ? 0.5 : 1;
+  // The print, the numerals and the shapes, one per task (see useStepped).
+  const parts = useStepped(
+    `trip:${fonts.display}|${fonts.mono}|${d}|${JSON.stringify(text)}|${lines.length}|${labels.length}`,
+    async (step) => ({
+      print: await step(() => P.paintMap(fonts, text, d)),
+      numerals: await step(() => P.paintNumerals(fonts, labels.length)),
+      map: await step(() => foldedMap()),
+      lines: await step(() => lines.map((pts) => pencilLine(pts))),
+      labels: await step(() => labels.map((at, i) => jotted(at, i, labels.length))),
+      pencil: await step(() => pencilParts()),
+    }),
+  );
   return useMemo(() => {
-    const print = printTexture(P.paintMap(fonts, text), gl);
+    const print = printTexture(parts.print, gl);
     const mapPaper = withFibres(paper(print), SHEET.w, SHEET.h, 0.45);
     // A single sheet: let it cast a shadow from either side.
     mapPaper.shadowSide = THREE.DoubleSide;
     const grain = graphiteGrain();
-    const numerals = printTexture(P.paintNumerals(fonts, labels.length), gl);
+    const numerals = printTexture(parts.numerals, gl);
     return {
       g: {
-        map: foldedMap(),
-        lines: lines.map((pts) => pencilLine(pts)),
-        labels: labels.map((at, i) => jotted(at, i, labels.length)),
-        pencil: pencilParts(),
+        map: parts.map,
+        lines: parts.lines,
+        labels: parts.labels,
+        pencil: parts.pencil,
       },
       m: {
         numerals: new THREE.MeshStandardMaterial({
@@ -437,5 +464,5 @@ export function useTripAssets(
         eraser: matte("#e78c93", 0.9),
       },
     };
-  }, [gl, fonts, text, lines, labels]);
+  }, [gl, parts]);
 }

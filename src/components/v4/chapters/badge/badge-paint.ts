@@ -9,6 +9,7 @@
  * role, or number, because the site has none of that per application.
  */
 import { fitText } from "../../desk/kit/text-fit";
+import { grain } from "../../desk/kit/grain";
 
 import type { Role, Step } from "./badge-data";
 
@@ -36,18 +37,6 @@ function rng(seed: number) {
   };
 }
 
-function grain(g: CanvasRenderingContext2D, w: number, h: number, amount: number, seed: number) {
-  const r = rng(seed);
-  const img = g.getImageData(0, 0, w, h);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const n = (r() - 0.5) * amount;
-    d[i] += n;
-    d[i + 1] += n;
-    d[i + 2] += n;
-  }
-  g.putImageData(img, 0, 0);
-}
 
 function barcode(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, seed: number, unit = 3) {
   const r = rng(seed);

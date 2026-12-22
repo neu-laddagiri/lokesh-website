@@ -14,11 +14,21 @@ export function V4Footer() {
   const [now, setNow] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  // The first time in Eastern Time loads the time zone data, so it waits for an idle moment.
   useEffect(() => {
     const tick = () => setNow(clock.format(new Date()));
-    tick();
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const idle = w.requestIdleCallback?.(tick, { timeout: 2000 });
+    const late = idle === undefined ? window.setTimeout(tick, 200) : undefined;
     const id = window.setInterval(tick, 15_000);
-    return () => window.clearInterval(id);
+    return () => {
+      if (idle !== undefined) w.cancelIdleCallback?.(idle);
+      if (late !== undefined) window.clearTimeout(late);
+      window.clearInterval(id);
+    };
   }, []);
 
   // The name opens up near the pointer without moving layout; far letters narrow to pay for it,

@@ -6,6 +6,7 @@
  * No three.js here.
  */
 import { fitText } from "../../desk/kit/text-fit";
+import { grain } from "../../desk/kit/grain";
 
 import { BAND, BAND_RECT, DETAIL, MAP_RECT, MARKS, SHEET, project, toDetail, type Mark, type Pt } from "./field-geo";
 import { LAND_AEGEAN, LAND_MAIN } from "./field-land";
@@ -15,13 +16,18 @@ export type Fonts = { display: string; mono: string };
 const INK = "#161616";
 export const CARD_YELLOW = "#ffd400";
 
-function make(w: number, h: number) {
+/**
+ * A canvas for a w x h print, stored at density d (1 = as given). Painters draw in the full-size
+ * coordinates (the context is scaled); `s` is that size, `c.width` the stored one.
+ */
+function make(w: number, h: number, d = 1) {
   const c = document.createElement("canvas");
-  c.width = Math.round(w);
-  c.height = Math.round(h);
+  c.width = Math.max(1, Math.round(w * d));
+  c.height = Math.max(1, Math.round(h * d));
   const g = c.getContext("2d")!;
+  g.scale(c.width / w, c.height / h);
   g.textBaseline = "alphabetic";
-  return [c, g] as const;
+  return [c, g, { width: w, height: h }] as const;
 }
 
 /** Deterministic noise so every visit prints the same. */
@@ -31,19 +37,6 @@ function rng(seed: number) {
     s = (s * 1664525 + 1013904223) >>> 0;
     return s / 4294967296;
   };
-}
-
-function grain(g: CanvasRenderingContext2D, w: number, h: number, amount: number, seed: number) {
-  const r = rng(seed);
-  const img = g.getImageData(0, 0, w, h);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const n = (r() - 0.5) * amount;
-    d[i] += n;
-    d[i + 1] += n;
-    d[i + 2] += n;
-  }
-  g.putImageData(img, 0, 0);
 }
 
 function spaced(g: CanvasRenderingContext2D, text: string, x: number, y: number, tracking: number) {
@@ -474,11 +467,12 @@ const PLACE: Record<string, { main: Parameters<typeof mapLabel>[6]; detail: Para
   CHQ: { main: "s", detail: "s" },
 };
 
-export function paintMap(f: Fonts, t: MapText) {
+/** The folded map's print, at MAP_PX per cm times density d (a phone shows it at about 20 px per cm). */
+export function paintMap(f: Fonts, t: MapText, d = 1) {
   const k = MAP_PX;
-  const [c, g] = make(SHEET.w * k, SHEET.h * k);
+  const [c, g, s] = make(SHEET.w * k, SHEET.h * k, d);
   g.fillStyle = "#f3efe4";
-  g.fillRect(0, 0, c.width, c.height);
+  g.fillRect(0, 0, s.width, s.height);
 
   const R = { x: MAP_RECT.u * k, y: MAP_RECT.v * k, w: MAP_RECT.w * k, h: MAP_RECT.h * k };
 
@@ -690,7 +684,7 @@ export function paintMap(f: Fonts, t: MapText) {
     grd.addColorStop(0.5, "rgba(255,255,255,0.42)");
     grd.addColorStop(1, "rgba(255,255,255,0)");
     g.fillStyle = grd;
-    g.fillRect(x - 0.25 * k, 0, 0.5 * k, c.height);
+    g.fillRect(x - 0.25 * k, 0, 0.5 * k, s.height);
   }
   {
     const y = (SHEET.h / 2) * k;
@@ -699,21 +693,21 @@ export function paintMap(f: Fonts, t: MapText) {
     grd.addColorStop(0.5, "rgba(255,255,255,0.4)");
     grd.addColorStop(1, "rgba(255,255,255,0)");
     g.fillStyle = grd;
-    g.fillRect(0, y - 0.25 * k, c.width, 0.5 * k);
+    g.fillRect(0, y - 0.25 * k, s.width, 0.5 * k);
   }
   grain(g, c.width, c.height, 7, 61);
   // Paper ages at the edges.
   const edge = g.createRadialGradient(
-    c.width / 2,
-    c.height / 2,
-    c.height * 0.5,
-    c.width / 2,
-    c.height / 2,
-    c.width * 0.62,
+    s.width / 2,
+    s.height / 2,
+    s.height * 0.5,
+    s.width / 2,
+    s.height / 2,
+    s.width * 0.62,
   );
   edge.addColorStop(0, "rgba(120, 96, 52, 0)");
   edge.addColorStop(1, "rgba(120, 96, 52, 0.16)");
   g.fillStyle = edge;
-  g.fillRect(0, 0, c.width, c.height);
+  g.fillRect(0, 0, s.width, s.height);
   return c;
 }

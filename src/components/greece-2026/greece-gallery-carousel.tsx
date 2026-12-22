@@ -15,6 +15,7 @@ import {
 import Image from "next/image";
 import {
   useCallback,
+  useEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -126,6 +127,8 @@ type RingCardProps = {
   position: MotionValue<number>;
   isFront: boolean;
   isHidden: boolean;
+  /** The ring is within a screen of view: only then do the photos load. */
+  near: boolean;
   onPress: (isFront: boolean, target: number) => void;
 };
 
@@ -141,6 +144,7 @@ function RingCard({
   position,
   isFront,
   isHidden,
+  near,
   onPress,
 }: RingCardProps) {
   const { start, end } = fadeLimits(count);
@@ -170,14 +174,16 @@ function RingCard({
       style={{ width: "var(--card-w)", transform, opacity, zIndex, visibility }}
     >
       {/* Contain, not cover: these are collages, and cropping cuts panels off. */}
-      <Image
-        src={photo.src}
-        alt={photo.alt}
-        fill
-        draggable={false}
-        sizes="(max-width: 640px) 72vw, 350px"
-        className="object-contain"
-      />
+      {near && (
+        <Image
+          src={photo.src}
+          alt={photo.alt}
+          fill
+          draggable={false}
+          sizes="(max-width: 640px) 72vw, 350px"
+          className="object-contain"
+        />
+      )}
       <motion.span
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-background"
@@ -201,6 +207,17 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
   const turnRef = useRef<AnimationPlaybackControls | null>(null);
   const dragRef = useRef({ start: 0, width: 300, moved: false });
   const stageRef = useRef<HTMLDivElement>(null);
+  // Photos load once the ring is within a screen of view. Plain lazy loading started them at
+  // the top of the page on slow connections (the browser widens its distance there), ahead of
+  // everything a visitor sees first.
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "100% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
 
   const mounted = useMounted();
   const reduceMotion = useReducedMotion();
@@ -394,6 +411,7 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
                 position={position}
                 isFront={slot === front}
                 isHidden={Math.abs(wrap(slot - index, count)) >= end}
+                near={near}
                 onPress={pressCard}
               />
             ))}

@@ -5,6 +5,7 @@
  */
 
 import type { DeskFonts } from "../../desk/paint";
+import { grain } from "../../desk/kit/grain";
 import { CANDIDATES, LAUNCH, TESTS } from "./funnel-data";
 import { BOARD_D, BOARD_W, DIMS, ROW_PITCH, holeLocal, pocketLocal } from "./funnel-layout";
 
@@ -25,18 +26,6 @@ function rng(seed: number) {
   };
 }
 
-function grain(g: CanvasRenderingContext2D, w: number, h: number, amount: number, seed: number) {
-  const r = rng(seed);
-  const img = g.getImageData(0, 0, w, h);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const n = (r() - 0.5) * amount;
-    d[i] += n;
-    d[i + 1] += n;
-    d[i + 2] += n;
-  }
-  g.putImageData(img, 0, 0);
-}
 
 function spaced(g: CanvasRenderingContext2D, text: string, x: number, y: number, tracking: number) {
   let cx = x;

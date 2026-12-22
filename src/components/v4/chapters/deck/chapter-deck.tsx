@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
 import { DECK, FILTERS, KIND_COUNT, capitalize, countOf, matches, numberWord, type FilterId } from "./deck-data";
-import { deckFootprint, readSpec, slotCenter, type DeckGeometry } from "./deck-layout";
+import { deckFootprint, readSpec, slotCenter, type DeckGeometry, type Spec } from "./deck-layout";
 import type { DeckGate, DeckSceneApi } from "./deck-scene";
 import { fig, sectionLabel } from "../order";
 
@@ -66,13 +66,17 @@ export function ChapterDeck({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) 
   }, []);
 
   // The first deal waits for the page: the deck on screen, then each slot as it scrolls in.
+  // Only while the deck is near: far away nothing here can change. The arrangement comes from
+  // CSS and changes only with the window, so it is read once and again after a resize.
   useEffect(() => {
+    if (!near) return;
     let raf = 0;
+    let arrangement: Spec | null = null;
     const read = () => {
       raf = 0;
       const rg = region.current;
       if (!rg) return;
-      const spec = readSpec(rg);
+      const spec = (arrangement ??= readSpec(rg));
       const rr = rg.getBoundingClientRect();
       const vh = innerHeight;
       const g = gate.current;
@@ -94,15 +98,19 @@ export function ChapterDeck({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) 
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(read);
     };
+    const onResize = () => {
+      arrangement = null;
+      onScroll();
+    };
     raf = requestAnimationFrame(read);
     addEventListener("scroll", onScroll, { passive: true });
-    addEventListener("resize", onScroll);
+    addEventListener("resize", onResize);
     return () => {
       removeEventListener("scroll", onScroll);
-      removeEventListener("resize", onScroll);
+      removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [near]);
 
   // The night lamp's glow on the mat follows the pointer, as on the hero.
   useEffect(() => {

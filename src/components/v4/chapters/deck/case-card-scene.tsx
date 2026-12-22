@@ -7,7 +7,7 @@ import { DeskCanvas, DeskLights, usePointer, useTopDownCamera } from "../../desk
 import type { DeskFonts } from "../../desk/paint";
 import type { CardPrint } from "./deck-data";
 import { CARD } from "./deck-layout";
-import { useDeckObjects } from "./deck-objects";
+import { useCardObjects } from "./deck-objects";
 import { sheenOf } from "./deck-sheen";
 
 /** Where the card rests on its piece of mat, measured from the page. */
@@ -102,7 +102,7 @@ function onFirstFrame(scene: THREE.Scene, camera: THREE.Camera, done: () => void
 function Card(props: CaseCardSceneProps) {
   const { root, readGeometry, print, fonts, dark, reduced } = props;
   const prints = useMemo(() => [print], [print]);
-  const kit = useDeckObjects(fonts, prints);
+  const kit = useCardObjects(fonts, prints);
   const width = useThree((s) => s.size.width);
   const height = useThree((s) => s.size.height);
   const scene = useThree((s) => s.scene);

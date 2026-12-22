@@ -1,3 +1,4 @@
+import { grain } from "../../desk/kit/grain";
 /**
  * Printed surfaces for "Your move": the envelope (with the stamped role),
  * the business card, and the top of the rubber stamp. 100 px per cm.
@@ -24,17 +25,6 @@ function rng(seed: number) {
   };
 }
 
-function grain(g: CanvasRenderingContext2D, w: number, h: number, amount: number, seed: number) {
-  const r = rng(seed);
-  const img = g.getImageData(0, 0, w, h);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const n = (r() - 0.5) * amount;
-    img.data[i] += n;
-    img.data[i + 1] += n;
-    img.data[i + 2] += n;
-  }
-  g.putImageData(img, 0, 0);
-}
 
 function spaced(g: CanvasRenderingContext2D, text: string, x: number, y: number, tracking: number) {
   let cx = x;

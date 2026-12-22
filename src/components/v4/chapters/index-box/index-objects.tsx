@@ -7,6 +7,7 @@ import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
 import type { DeskFonts } from "../../desk/paint";
 import { rectSlab, roundedRect } from "../../desk/kit/geometry";
 import { DESK_COLORS, metal, printTexture } from "../../desk/kit/materials";
+import { useStepped } from "../../desk/kit/stepped";
 import { BOX, BOX_OUTER, CARD, GUIDE, IX_COURSES, IX_ITEMS, IX_TERMS, LABEL, itemZ, type IxItem } from "./index-data";
 import { paintCard, paintGuide, paintLabel, paintPeel } from "./index-paint";
 
@@ -115,7 +116,21 @@ function itemGeometry(spec: ItemSpec, tabCentre: number) {
   return geo;
 }
 
-function makeItem(item: IxItem, fonts: DeskFonts, gl: THREE.WebGLRenderer, backMap: THREE.Texture, guideFace = true): ItemObject {
+/** An item's printed front: a course card, or a divider (with its face, or only its tab). */
+function paintItem(item: IxItem, fonts: DeskFonts, guideFace = true) {
+  if (item.kind === "card") {
+    const c = IX_COURSES[item.course];
+    return paintCard(fonts, c, IX_TERMS[c.term]);
+  }
+  return paintGuide(fonts, IX_TERMS[item.term], IX_TERMS.length, guideFace);
+}
+
+/** The shared outline an item is extruded from (built once per shape, see itemGeometry). */
+function geometryOf(item: IxItem) {
+  return item.kind === "card" ? itemGeometry(CARD, IX_COURSES[item.course].tab) : itemGeometry(GUIDE, IX_TERMS[item.term].tab);
+}
+
+function makeItem(item: IxItem, face: HTMLCanvasElement, gl: THREE.WebGLRenderer, backMap: THREE.Texture): ItemObject {
   let spec: ItemSpec;
   let tab: number;
   let front: THREE.MeshStandardMaterial;
@@ -125,7 +140,7 @@ function makeItem(item: IxItem, fonts: DeskFonts, gl: THREE.WebGLRenderer, backM
     const c = IX_COURSES[item.course];
     spec = CARD;
     tab = c.tab;
-    front = new THREE.MeshStandardMaterial({ map: printTexture(paintCard(fonts, c, IX_TERMS[c.term]), gl), roughness: 0.86 });
+    front = new THREE.MeshStandardMaterial({ map: printTexture(face, gl), roughness: 0.86 });
     edge = new THREE.MeshStandardMaterial({ color: STOCK_EDGE, roughness: 0.92 });
     back = new THREE.MeshStandardMaterial({ map: backMap, roughness: 0.88 });
   } else {
@@ -133,7 +148,7 @@ function makeItem(item: IxItem, fonts: DeskFonts, gl: THREE.WebGLRenderer, backM
     spec = GUIDE;
     tab = t.tab;
     front = new THREE.MeshStandardMaterial({
-      map: printTexture(paintGuide(fonts, t, IX_TERMS.length, guideFace), gl),
+      map: printTexture(face, gl),
       roughness: 0.7,
     });
     const base = new THREE.Color(t.color);
@@ -167,16 +182,28 @@ function backMapFor(gl: THREE.WebGLRenderer) {
   return printTexture(backCanvas, gl);
 }
 
-/** Cards and dividers, front to back, with their printed faces. */
+/**
+ * Cards and dividers, front to back, with their printed faces. The 24 faces and their shapes are
+ * made one per task (see useStepped): built in one render they were about half a second of
+ * main thread on a phone.
+ */
 export function useItemObjects(fonts: DeskFonts): readonly ItemObject[] {
   const gl = useThree((s) => s.gl);
+  const faces = useStepped(`ix-items:${fonts.display}|${fonts.mono}`, async (step) => {
+    const out: HTMLCanvasElement[] = [];
+    for (const it of IX_ITEMS) {
+      out.push(await step(() => paintItem(it, fonts)));
+      await step(() => geometryOf(it));
+    }
+    return out;
+  });
   return useMemo(() => {
     if (process.env.NODE_ENV !== "production" && DESK_COLORS.tabs.some((c, i) => c !== IX_TERMS[i]?.color)) {
       console.warn("index box: divider colours no longer match DESK_COLORS.tabs");
     }
     const backMap = backMapFor(gl);
-    return IX_ITEMS.map((it) => makeItem(it, fonts, gl, backMap));
-  }, [fonts, gl]);
+    return IX_ITEMS.map((it, i) => makeItem(it, faces[i], gl, backMap));
+  }, [faces, gl]);
 }
 
 /** Free an object's printed textures and materials (geometry is shared and cached). */
@@ -195,14 +222,17 @@ function releaseItem(o: ItemObject) {
  */
 export function useCoursePair(course: number, fonts: DeskFonts): { card: ItemObject; guide: ItemObject } {
   const gl = useThree((s) => s.gl);
+  const c = IX_COURSES[course];
+  const cardItem = IX_ITEMS[c.item];
+  const guideItem = IX_ITEMS[IX_TERMS[c.term].item];
+  // Two prints are a short task: made in this render (steps would suspend the scene for nothing).
   const pair = useMemo(() => {
-    const c = IX_COURSES[course];
     const backMap = backMapFor(gl);
     return {
-      card: makeItem(IX_ITEMS[c.item], fonts, gl, backMap),
-      guide: makeItem(IX_ITEMS[IX_TERMS[c.term].item], fonts, gl, backMap, false),
+      card: makeItem(cardItem, paintItem(cardItem, fonts), gl, backMap),
+      guide: makeItem(guideItem, paintItem(guideItem, fonts, false), gl, backMap),
     };
-  }, [course, fonts, gl]);
+  }, [cardItem, guideItem, fonts, gl]);
   useEffect(() => {
     // A remount straight after an unmount (React's development double run)
     // keeps the pair; only a real unmount frees it.
@@ -260,7 +290,8 @@ function rod(a: THREE.Vector3, b: THREE.Vector3, r: number) {
 const NOTCH = { half: 1.55, depth: 0.78 } as const;
 const RIM = 0.15;
 
-function buildBox(fonts: DeskFonts, gl: THREE.WebGLRenderer, withShell = true): Part[] {
+/** The box's parts; with the shell, `shellCount` of them (first) are the shell. */
+function buildBox(fonts: DeskFonts, gl: THREE.WebGLRenderer, withShell = true): { parts: Part[]; shellCount: number } {
   const peel = printTexture(paintPeel(), gl, false);
   peel.wrapS = peel.wrapT = THREE.RepeatWrapping;
   const coat = new THREE.MeshPhysicalMaterial({ ...COAT, bumpMap: peel, bumpScale: 0.35 });
@@ -341,6 +372,8 @@ function buildBox(fonts: DeskFonts, gl: THREE.WebGLRenderer, withShell = true): 
   }
   }
 
+  const shellCount = parts.length;
+
   // Label holder on the front: a nickel frame, a printed card, two rivets.
   const LW = 5.6;
   const LH = 1.7;
@@ -377,7 +410,7 @@ function buildBox(fonts: DeskFonts, gl: THREE.WebGLRenderer, withShell = true): 
     position: [0, BOX.floor, fz + footD / 2],
     cast: true,
   });
-  return parts;
+  return { parts, shellCount };
 }
 
 /** The card-file box, procedural for now. */
@@ -407,9 +440,10 @@ function ModelShell() {
 /** The procedural shell, shown while the model loads. */
 function ProceduralShell({ fonts }: { fonts: DeskFonts }) {
   const gl = useThree((s) => s.gl);
-  const all = useMemo(() => buildBox(fonts, gl), [fonts, gl]);
-  const accessories = useMemo(() => buildBox(fonts, gl, false).length, [fonts, gl]);
-  const shell = all.slice(0, all.length - accessories);
+  const shell = useMemo(() => {
+    const { parts, shellCount } = buildBox(fonts, gl);
+    return parts.slice(0, shellCount);
+  }, [fonts, gl]);
   return (
     <group>
       {shell.map((p, i) => (
@@ -422,7 +456,7 @@ function ProceduralShell({ fonts }: { fonts: DeskFonts }) {
 export function CardFileBox({ fonts }: { fonts: DeskFonts }) {
   const gl = useThree((s) => s.gl);
   // The label holder, rivets, and follower stay procedural; the shell comes from Blender.
-  const parts = useMemo(() => buildBox(fonts, gl, false), [fonts, gl]);
+  const parts = useMemo(() => buildBox(fonts, gl, false).parts, [fonts, gl]);
   return (
     <group>
       <Suspense fallback={<ProceduralShell fonts={fonts} />}>

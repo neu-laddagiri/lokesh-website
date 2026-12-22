@@ -45,10 +45,10 @@ export function CountUp({
     const show = (n: number) => {
       el.textContent = `${prefix}${format(n, decimals)}${suffix}`;
     };
-    const onScreen = () => {
-      const r = el.getBoundingClientRect();
-      return r.top < window.innerHeight && r.bottom > 0;
-    };
+    // On screen or not, from the observer's own measurement: reading the layout here instead
+    // made each number on a page lay the page out again, right after the last one reset its text.
+    const onScreen = (entry: IntersectionObserverEntry) =>
+      entry.boundingClientRect.top < window.innerHeight && entry.boundingClientRect.bottom > 0;
 
     // Phase 2: count once it is properly in view.
     const run = new IntersectionObserver(
@@ -71,7 +71,7 @@ export function CountUp({
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         arm.disconnect();
-        if (onScreen()) return;
+        if (onScreen(entry)) return;
         armed = true;
         show(0);
         run.observe(el);
@@ -79,7 +79,8 @@ export function CountUp({
       { rootMargin: "0px 0px 100% 0px" },
     );
 
-    if (!onScreen()) arm.observe(el);
+    // Its first report says where the number is now; one already on screen stays still.
+    arm.observe(el);
 
     const restore = () => {
       cancelAnimationFrame(frame);
