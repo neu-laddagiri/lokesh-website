@@ -17,7 +17,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(process.env.TOOL_DEPS ? pathToFileURL(join(process.env.TOOL_DEPS, "deps.js")) : import.meta.url);
 const { chromium } = require("playwright-core");
 
-const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
 await (async () => {
   const [base, out] = process.argv.slice(2);
@@ -25,18 +24,17 @@ await (async () => {
   const html = await (await fetch(base + "/")).text();
   const desc = (html.match(/<meta property="og:description" content="([^"]+)"/) || [])[1];
   if (!desc) throw new Error("no og:description on " + base);
-  const m = desc.match(/^(\w+) projects, (\d+) courses and (\d+) published documents\. .*; looking for (.+)\.$/);
+  // No project total (it only grows, and he would rather not lead with it): courses, documents and the GPA.
+  const m = desc.match(/^Projects with their numbers, (\d+) courses and (\d+) published documents\. .*; looking for (.+)\.$/);
   if (!m) throw new Error("description changed shape: " + desc);
-  const projects = WORDS.indexOf(m[1].toLowerCase());
   const facts = readFileSync(join(repo, "src/lib/site-facts.ts"), "utf8");
   const gpa = (facts.match(/gpa: "(\d\.\d+) \/ 4\.0"/) || [])[1];
-  if (projects < 0 || !gpa) throw new Error("could not read the counts");
-  const looking = m[4];
+  if (!gpa) throw new Error("could not read the GPA");
+  const looking = m[3];
   const still = readFileSync(join(repo, "public/v4/desk-still-light.webp")).toString("base64");
   const stats = [
-    { v: projects, l: "projects", hi: true },
-    { v: m[2], l: "courses" },
-    { v: m[3], l: "documents published" },
+    { v: m[1], l: "courses", hi: true },
+    { v: m[2], l: "documents published" },
     { v: gpa, l: "GPA" },
   ];
   const page = `<!doctype html><html><head>
