@@ -294,3 +294,16 @@
 .lpc-stage[data-late] .lpc-actions {
   translate: 0 calc(-1 * var(--lpc-collapse, 0px));
 }
+
+/* A label near the stage's right edge reads to the left of its dot. */
+.lpc-label[data-flip="1"] .lpc-label__box {
+  left: auto;
+  right: 12px;
+}
+
+/* Phones: the title and the buttons only, so the laptop has the screen. */
+@media (max-width: 760px) {
+  .lpc-lede {
+    display: none;
+  }
+}

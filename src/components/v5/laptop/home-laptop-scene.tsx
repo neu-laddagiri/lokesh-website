@@ -369,6 +369,9 @@ function placeLabels(slots: LabelSlot[], camera: THREE.Camera, w: number, h: num
     const o = Math.max(build * (1 - e), e > 0.7 ? (e - 0.7) / 0.3 : 0);
     writeStyle(s.el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
     writeStyle(s.el, "opacity", o.toFixed(2), "0");
+    // Near the right edge the words sit to the left of their dot, so they never run off the stage.
+    const flip = x > w * 0.58 ? "1" : "";
+    if ((s.el.dataset.flip ?? "") !== flip) s.el.dataset.flip = flip;
   }
 }
 
