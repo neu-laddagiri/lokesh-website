@@ -6,8 +6,8 @@ import "./project-model.css";
 /**
  * The model for a project's case page, if it has one. Each is its own chunk: a case page loads only its own. Its
  * text renders on the server; its 3D scene loads on approach. Rifflect's is the v4 funnel chapter, which already
- * models the selection (195 schools, 11 candidates, 6 launch campuses, nine stability tests). A project shared with a
- * course (SEC football and MGSC 2301) tells the same story in both places.
+ * models the selection (195 schools, 11 candidates, 6 launch campuses, nine stability tests). A class project's story
+ * lives here, on its project page; its course page links to it.
  */
 const MODELS = {
   rifflect: dynamic(() =>
@@ -23,6 +23,11 @@ const MODELS = {
     }),
   ),
   "sec-football": dynamic(() => import("./sec/sec-story").then((m) => m.SecStory)),
+  "costco-chile": dynamic(() => import("./costco/costco-story").then((m) => m.CostcoStory)),
+  "banking-fraud": dynamic(() => import("./banking/banking-story").then((m) => m.BankingStory)),
+  "shms-rollout": dynamic(() => import("./shms/shms-story").then((m) => m.ShmsStory)),
+  cardedge: dynamic(() => import("./cardedge/cardedge-story").then((m) => m.CardedgeStory)),
+  referee: dynamic(() => import("./referee/referee-story").then((m) => m.RefereeStory)),
   "ig-wrapped": dynamic(() => import("./igw/igw-story").then((m) => m.IgwStory)),
   "nfl-salary": dynamic(() => import("./nfl/nfl-story").then((m) => m.NflStory)),
   portfolio: dynamic(() => import("./portfolio/portfolio-story").then((m) => m.PortfolioStory)),

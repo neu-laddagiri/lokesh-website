@@ -1001,3 +1001,21 @@
   line-height: 1.55;
   color: var(--ink-2);
 }
+
+/* A class project's short version on its course page (the full project has its own page). */
+.crs-teaser {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+  margin-top: 8px;
+}
+.crs-teaser-note {
+  color: var(--muted);
+  font-size: 15px;
+}
+@media (max-width: 760px) {
+  .crs-teaser {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

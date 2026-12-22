@@ -2101,3 +2101,53 @@
     max-width: calc(50% - 6px);
   }
 }
+
+/* A class project's mini figure: the course chip, then up to three of the course page's key numbers. */
+.xp-class {
+  display: grid;
+  gap: 10px;
+}
+.xp-class-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  margin: 0;
+  padding: 4px 9px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+  box-shadow: inset 3px 0 0 var(--c);
+  font: 650 12.5px/1.1 var(--font-v4-mono, ui-monospace), monospace;
+  letter-spacing: 0.02em;
+}
+.xp-class-chip span + span {
+  color: var(--muted);
+}
+.xp-class-keys {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.xp-class-keys > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--rule, rgba(0, 0, 0, 0.12));
+}
+.xp-class-keys dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.xp-class-keys dd {
+  margin: 0;
+  font-weight: 750;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.xp-class-badge {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}

@@ -1,3 +1,4 @@
+import { SHMS_TOTAL } from "@/lib/project-figures";
 export type ProjectLink = {
   label: string;
   href: string;
@@ -93,12 +94,10 @@ export const projects: readonly Project[] = [
   {
     id: "shms-rollout",
     name: "Smart Health Monitoring System Rollout Plan",
-    role: "Project Management capstone (MG 4057), American College of Greece, individual project",
+    role: "Individual written project, Project Management (MG 4057), American College of Greece",
     period: "Summer 2026",
-    premise:
-      "Planned a 195-day, 55-task rollout across a healthcare network: scope and governance, a work breakdown structure, a Microsoft Project schedule across five phases with dependencies and milestones, a power-interest stakeholder matrix, and ten ranked risks.",
-    tagline:
-      "A 195-day, 55-task rollout across a healthcare network: five phases in Microsoft Project and ten ranked risks.",
+    premise: `Planned a ${SHMS_TOTAL.workingDays}-working-day, ${SHMS_TOTAL.workTasks}-task rollout of a health monitoring system for a fictional hospital: scope and governance, a work breakdown structure, a Microsoft Project schedule across five phases with dependencies and milestones, a power-interest stakeholder matrix, and ten ranked risks.`,
+    tagline: `A ${SHMS_TOTAL.workingDays}-working-day, ${SHMS_TOTAL.workTasks}-task rollout plan for a fictional hospital: five phases in Microsoft Project and ten ranked risks.`,
     bullets: [],
     stack: ["Microsoft Project", "WBS", "Gantt Scheduling", "Risk Management"],
     links: [

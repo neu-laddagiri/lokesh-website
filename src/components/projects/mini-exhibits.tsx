@@ -7,6 +7,8 @@ import type { CSSProperties } from "react";
 import { useExhibitMotion } from "@/components/scenes/exhibit-motion";
 import { ExhibitPreview } from "@/components/scenes/exhibit-preview";
 import { documentsFor } from "@/lib/course-documents";
+import { courseColors } from "@/lib/course-colors";
+import { classProject, courseOf, termLabel } from "@/lib/course-projects";
 import { academicSemesters } from "@/lib/coursework-archive";
 import { SHMS_PHASES, SHMS_TOTAL } from "@/lib/project-figures";
 import { documentsPublished } from "@/lib/site-facts";
@@ -28,7 +30,7 @@ export function IndexExhibit({ id }: { id: string }) {
     case "portfolio":
       return <TermsMini />;
     default:
-      return <ExhibitPreview id={id} />;
+      return classProject(id) && id !== "referee" && id !== "rate-shifts" ? <ClassMini id={id} /> : <ExhibitPreview id={id} />;
   }
 }
 
@@ -196,6 +198,38 @@ function TermsMini() {
       <figcaption className="xp-cap">
         {`Documents per term, ${documentsPublished} in all, counted from the site’s data files at build time.`}
       </figcaption>
+    </figure>
+  );
+}
+
+/** A class project's figure: its course as a coloured chip, and up to three of the course page's key numbers. */
+function ClassMini({ id }: { id: string }) {
+  const ref = useExhibitMotion<HTMLElement>();
+  const p = classProject(id)!;
+  const c = courseOf(p);
+  const color = courseColors[c.slug]?.accent ?? "var(--ink)";
+  const keys = (c.featured.keyNumbers ?? []).slice(0, 3);
+  return (
+    <figure ref={ref} className="xp" data-xp="ssr">
+      <div className="xp-class" style={{ "--c": color } as Vars}>
+        <p className="xp-class-chip xm-fade">
+          <span>{c.code}</span>
+          <span>{termLabel(c.term)}</span>
+        </p>
+        {keys.length ? (
+          <dl className="xp-class-keys">
+            {keys.map((k, i) => (
+              <div key={k.label} className="xm-fade" style={{ "--d": `${200 + i * 90}ms` } as Vars}>
+                <dt>{k.label}</dt>
+                <dd className="pnum">{k.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="xp-class-badge xm-fade">{c.featured.badge}</p>
+        )}
+      </div>
+      <figcaption className="xp-cap">{`From ${c.code}, ${c.title}.`}</figcaption>
     </figure>
   );
 }

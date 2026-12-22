@@ -4,10 +4,11 @@ import { projects } from "@/lib/projects";
 import { RATE_SHIFTS, REFEREE } from "@/lib/lab/findings";
 import { cs3200 } from "@/lib/courses/cs3200";
 import { ds3000 } from "@/lib/courses/ds3000";
+import { classProject, courseOf, termLabel } from "@/lib/course-projects";
 
 /**
  * What the deck shows, derived from the site's data so nothing here can drift
- * from /projects. The HTML list uses each entry's own title and stat word for
+ * from /projects. Class projects (src/lib/course-projects.ts) print from their course files. The HTML list uses each entry's own title and stat word for
  * word. The printed cards carry the project's name (projects.ts, or the
  * course page for the two course studies), a course or team kicker, and the
  * entry's stat with a short unit. The two apps have no stat in
@@ -71,12 +72,25 @@ const PRINTED: Record<string, { kicker: string; title: string; unit: string; val
     unit: "FUND HOLDINGS",
   },
   "sec-football": { kicker: "MGSC 2301 / 2020 TO 2024", title: name("sec-football"), unit: "PROGRAM-SEASONS" },
-  "shms-rollout": { kicker: "MG 4057 / CAPSTONE", title: name("shms-rollout"), unit: "WORKING DAYS" },
+  "shms-rollout": { kicker: "MG 4057 / WRITTEN PROJECT", title: name("shms-rollout"), unit: "WORKING DAYS" },
   cardedge: { kicker: "SOLO BUILD / NEXT.JS 16", title: name("cardedge"), value: "APP", unit: "POKER AND BLACKJACK" },
   "ig-wrapped": { kicker: "SOLO BUILD / NEXT.JS 16", title: name("ig-wrapped"), value: "APP", unit: "INSTAGRAM EXPORTS" },
   "nfl-salary": { kicker: "DATA CLUB / MIDWAY CHECK", title: name("nfl-salary"), unit: "GAMES, ABOUT" },
   portfolio: { kicker: "SOLO BUILD / NEXT.JS 16", title: name("portfolio"), unit: "DOCUMENTS PUBLISHED" },
 };
+
+/** A class project's card: its course and term as the kicker, its own title, and its stat's unit or its badge. */
+function classPrint(e: CaseEntry) {
+  const p = classProject(e.id);
+  if (!p) return null;
+  const c = courseOf(p);
+  return {
+    kicker: `${c.code} / ${termLabel(c.term)}`.toUpperCase(),
+    title: c.featured.title,
+    unit: (e.stat?.unit ?? c.featured.badge).toUpperCase(),
+    value: e.stat ? undefined : "CLASS",
+  };
+}
 
 function statText(e: CaseEntry) {
   if (!e.stat) return null;
@@ -84,7 +98,7 @@ function statText(e: CaseEntry) {
 }
 
 export const DECK: readonly DeckEntry[] = CASE_ENTRIES.map((entry) => {
-  const p = PRINTED[entry.id];
+  const p = PRINTED[entry.id] ?? classPrint(entry);
   if (!p) throw new Error(`No card print for ${entry.id}`);
   const value = entry.stat ? `${entry.stat.value.toLocaleString("en-US")}${entry.stat.suffix ?? ""}` : (p.value ?? "");
   return {
@@ -108,6 +122,7 @@ export function countOf(filter: FilterId) {
 export const KIND_COUNT = {
   analysis: countOf("analysis"),
   consulting: countOf("consulting"),
+  research: countOf("research"),
   apps: countOf("apps"),
 } as const;
 

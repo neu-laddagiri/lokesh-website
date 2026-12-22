@@ -3,6 +3,7 @@ import { SEC_FIT, SHMS_RISKS, SHMS_TOTAL, CFPB_WINDOW, RIFFLECT_TESTS } from "@/
 import { projects, type Project } from "@/lib/projects";
 import { coursesCompleted, documentsPublished, termsCompleted } from "@/lib/site-facts";
 import { courseTeams, rifflectTeam, type ProjectTeam } from "@/lib/teams";
+import { CLASS_PROJECTS, badgePhrase, courseOf, headingOf, lead, projectDocs, teamSize, teamWords, termLabel } from "@/lib/course-projects";
 
 /**
  * The /projects index and the /projects/[id] case pages, in one place, so an
@@ -13,12 +14,13 @@ import { courseTeams, rifflectTeam, type ProjectTeam } from "@/lib/teams";
  * home page lists the same finding, the title matches it word for word.
  */
 
-export type CaseKind = "analysis" | "consulting" | "apps";
+export type CaseKind = "analysis" | "consulting" | "apps" | "research";
 
 export const CASE_FILTERS: readonly { id: "all" | CaseKind; label: string }[] = [
   { id: "all", label: "All" },
   { id: "analysis", label: "Analysis" },
-  { id: "consulting", label: "Consulting and planning" },
+  { id: "consulting", label: "Strategy and planning" },
+  { id: "research", label: "Research and writing" },
   { id: "apps", label: "Apps" },
 ];
 
@@ -38,7 +40,7 @@ export type CaseEntry = {
   title: string;
   /** The view-transition name on the title (unique per page). */
   vt: string;
-  /** Where the title goes: the case page, or a course page for the two course studies. */
+  /** Where the title goes: the project's own page. */
   href: string;
   /** Role and period, as one sentence. */
   meta: string;
@@ -93,7 +95,28 @@ const nfl = byId("nfl-salary");
 const portfolio = byId("portfolio");
 const sec = byId("sec-football");
 
-/** Index order: the home page's five findings first, then the rest of projects.ts. */
+/** A class project's index entry, from its course file: the course page's own heading, summary and documents. */
+function classEntry(p: (typeof CLASS_PROJECTS)[number]): CaseEntry {
+  const c = courseOf(p);
+  const f = c.featured;
+  const size = teamSize(p.slug);
+  const k = p.stat !== undefined ? f.keyNumbers?.[p.stat] : undefined;
+  const n = k ? Number(k.value.replace(/,/g, "")) : NaN;
+  return {
+    id: p.id,
+    kind: p.kind,
+    title: p.title ?? headingOf(f),
+    vt: `project-${p.id}`,
+    href: `/projects/${p.id}`,
+    meta: `${c.code} ${badgePhrase(f.badge)}, ${size > 1 ? `${teamWords(size)}, ` : ""}${termLabel(c.term)}`,
+    summary: lead(f.situation[0]),
+    ...(k && Number.isFinite(n) ? { stat: { prefix: N_EQ, value: n, unit: k.label.toLowerCase() } } : {}),
+    exhibit: p.id,
+    links: [...projectDocs(p, "title").slice(0, 2), { label: "Course page", href: `/coursework/${c.slug}` }],
+  };
+}
+
+/** Index order: the home page's five findings first, then the rest of projects.ts, then the other class projects. */
 export const CASE_ENTRIES: readonly CaseEntry[] = [
   {
     id: cfpb.id,
@@ -116,7 +139,7 @@ export const CASE_ENTRIES: readonly CaseEntry[] = [
     kind: "analysis",
     title: "One season can\u2019t show Premier League referees favor the home team",
     vt: "finding-referee",
-    href: REFEREE.course,
+    href: "/projects/referee",
     meta: "DS 3000 team project, three-person team, Fall 2026",
     summary: `Home teams got ${Math.abs(REFEREE.estimate).toFixed(2)} fewer yellow cards per match at equal ${REFEREE.heldConstant}, but the interval runs from ${signed(REFEREE.lo)} to ${signed(REFEREE.hi)}. Regression coded by hand.`,
     stat: { prefix: N_EQ, value: REFEREE.n, unit: REFEREE.unit },
@@ -141,9 +164,9 @@ export const CASE_ENTRIES: readonly CaseEntry[] = [
   {
     id: "rate-shifts",
     kind: "analysis",
-    title: `Only ${RATE_SHIFTS.deRisked} of ${RATE_SHIFTS.funds} funds trimmed tech, real estate, and utilities before the 2026 hike`,
+    title: `Only ${RATE_SHIFTS.deRisked} of ${RATE_SHIFTS.funds} funds cut rate-sensitive stocks before the 2026 hike`,
     vt: "finding-rate-shifts",
-    href: RATE_SHIFTS.course,
+    href: "/projects/rate-shifts",
     meta: "CS 3200 group database project, six-person team, Fall 2026",
     summary:
       "A six-person study of ten funds\u2019 13F filings around the September 2026 Fed hike. I built the 11-table MySQL schema and loaded the rate data; the 2-year Treasury yield moved about a quarter before the Fed did.",
@@ -226,6 +249,8 @@ export const CASE_ENTRIES: readonly CaseEntry[] = [
     exhibit: "portfolio",
     links: ownLinks(portfolio),
   },
+  // Every other class final project, built from its course file (src/lib/course-projects.ts).
+  ...CLASS_PROJECTS.filter((p) => p.id !== "referee" && p.id !== "rate-shifts").map(classEntry),
 ];
 
 /** Projects with a case page, in index order (for previous and next links). */

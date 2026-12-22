@@ -1,4 +1,5 @@
 import type { FindingLink } from "@/lib/lab/findings";
+import { SHMS_TOTAL } from "@/lib/project-figures";
 
 /**
  * What Lokesh made in each course, and which published documents belong to it.
@@ -57,7 +58,7 @@ export const COURSE_ROWS: Record<string, CourseRow> = {
   },
   "ACCT 2301": { made: "Cost analysis, budgeting, and variance analysis", docs: [] },
   "MGMT 3530": {
-    made: "A 195-day, 55-task rollout plan for a health monitoring system",
+    made: `A ${SHMS_TOTAL.workingDays}-working-day, ${SHMS_TOTAL.workTasks}-task rollout plan for a health monitoring system`,
     docs: [{ label: "Report", href: doc("mg4057-shms-final-report.pdf") }],
   },
   "CS 1210": {

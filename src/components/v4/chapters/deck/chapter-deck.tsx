@@ -17,18 +17,16 @@ const DeckScene = dynamic(() => import("./deck-scene"), { ssr: false });
 
 const N = DECK.length;
 const HEADLINE = `${capitalize(numberWord(N))} projects, each with its numbers and where they come from.`;
-const NO_STAT = DECK.filter((d) => !d.stat).map((d) => d.print.title);
-const and = (xs: readonly string[]) =>
-  xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")}${xs.length > 2 ? "," : ""} and ${xs[xs.length - 1]}`;
 const LEDE =
-  `${capitalize(numberWord(KIND_COUNT.analysis))} analyses, ${numberWord(KIND_COUNT.consulting)} consulting and planning ` +
-  `projects, and ${numberWord(KIND_COUNT.apps)} apps, in the order of the projects page, not a ranking. Each big yellow ` +
-  `figure is a sample size or a headline result; ${and(NO_STAT)} have neither, so their cards say APP.`;
+  `${capitalize(numberWord(KIND_COUNT.analysis))} analyses, ${numberWord(KIND_COUNT.consulting)} strategy and planning ` +
+  `projects, ${numberWord(KIND_COUNT.research)} research and writing projects, and ${numberWord(KIND_COUNT.apps)} apps, ` +
+  `in the order of the projects page, not a ranking. Each big yellow figure is a sample size or a headline result; a ` +
+  `card with neither says APP or CLASS instead.`;
 
 type Tip = { i: number; x: number; y: number; yb: number; below: boolean };
 
 /**
- * Chapter C, "The deck". The hero's project cards, all ten, dealt across the
+ * Chapter C, "The deck". The hero's project cards, every one, dealt across the
  * desk as the section scrolls in. Hover lifts a card and tilts it toward the
  * pointer; a click opens its case. Filters send the other cards back into the
  * deck and re-spread the rest, the same cards moving. The list under the desk
@@ -339,7 +337,7 @@ export function ChapterDeck({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) 
         <div className="dck-index">
           <div className="dck-index__head">
             <SubHeading className="dck-index__title">The {numberWord(N)} cards, as a list</SubHeading>
-            <p className="dck-index__note">Each opens its case or course page</p>
+            <p className="dck-index__note">Each opens its project page</p>
           </div>
           <p className="sr-only" aria-live="polite">
             {filter === "all" ? `Showing all ${N} projects` : `Showing ${shown} of ${N} projects: ${label}`}

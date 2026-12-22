@@ -21,9 +21,10 @@ import {
 import { academicSemesters } from "@/lib/coursework-archive";
 import { courseTeams } from "@/lib/teams";
 import { CourseCard } from "@/components/v4/chapters/index-box/course-card";
-import { ExhibitFigure } from "./exhibits";
 import { FrameEmbed } from "./frame-embed";
 import { FeaturedModel } from "@/components/v5/scenes/featured-model";
+import { PROJECT_FOR_COURSE, lead } from "@/lib/course-projects";
+import { FeaturedBody, KeyNumbers } from "./featured-body";
 import "./course.css";
 
 /**
@@ -239,6 +240,8 @@ export function CoursePage({ course }: { course: CourseData }) {
   const docs = new Map(course.deliverables.map((d) => [d.id, d]));
   const mine = course.deliverables.filter((d) => d.authorship === "mine");
   const f = course.featured;
+  // A class final project has its own page; the course page shows a short version and links to it.
+  const project = PROJECT_FOR_COURSE[course.slug];
   const { prev, next } = neighbours(course.slug);
   const topWork = (course.work ?? []).filter((w) => !w.parent);
   const children = (parent: string) => (course.work ?? []).filter((w) => w.parent === parent);
@@ -347,91 +350,15 @@ export function CoursePage({ course }: { course: CourseData }) {
             {f.title}, {f.badge.toLowerCase()}
           </p>
 
-          {/* v5: the featured project told as a model, where one exists. */}
-          <FeaturedModel slug={course.slug} />
-
-          <div className="crs-featured">
-            <div className="crs-prose">
-              {f.situation.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-              {f.role.length ? (
-                <>
-                  <h3 className="crs-h3">My part</h3>
-                  <ul className="crs-bullets">
-                    {f.role.map((r) => (
-                      <li key={r}>{r}</li>
-                    ))}
-                  </ul>
-                </>
-              ) : null}
-            </div>
-            {f.keyNumbers?.length ? (
-              <dl className="crs-keynums">
-                {f.keyNumbers.map((k) => {
-                  const n = Number(k.value.replace(/,/g, ""));
-                  return (
-                    <div key={k.label}>
-                      <dt>{k.label}</dt>
-                      <dd>{/^\d[\d,]*$/.test(k.value) && Number.isFinite(n) ? <CountUp value={n} /> : k.value}</dd>
-                    </div>
-                  );
-                })}
-              </dl>
-            ) : null}
-          </div>
-
-          {f.exhibits?.length ? (
-            <div className="crs-exhibits">
-              {f.exhibits.map((e) => (
-                <ExhibitFigure key={e.id} exhibit={e} />
-              ))}
-            </div>
-          ) : null}
-
-          {f.facets?.length ? (
-            <ul className="crs-facets">
-              {f.facets.map((fa) => (
-                <li key={fa.title} data-reveal="">
-                  <h3 className="crs-h3">{fa.title}</h3>
-                  <p>{fa.body}</p>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-
-          {f.findings?.length ? (
-            <ol className="crs-findings">
-              {f.findings.map((fi) => (
-                <li key={fi.body}>
-                  {fi.title ? <h3 className="crs-h3">{fi.title}</h3> : null}
-                  <p>{fi.body}</p>
-                </li>
-              ))}
-            </ol>
-          ) : null}
-
-          {f.result ? (
-            <div className="crs-result" data-reveal="">
-              <h3 className="crs-h3">What it adds up to</h3>
-              <p>{f.result}</p>
-            </div>
-          ) : null}
-
-          {f.links?.length ? (
-            <p className="crs-actions">
-              {f.links.map((l) => {
-                const href = l.deliverable ? docs.get(l.deliverable)?.href : l.href;
-                if (!href) return null;
-                return (
-                  <a key={l.label} href={href} target="_blank" rel="noopener noreferrer" className="btn-primary press crs-btn">
-                    {l.label}
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                );
-              })}
-            </p>
-          ) : null}
+          {project ? (
+            <ProjectTeaser f={f} id={project} />
+          ) : (
+            <>
+              {/* v5: the course's model, where one exists. */}
+              <FeaturedModel slug={course.slug} />
+              <FeaturedBody course={course} f={f} />
+            </>
+          )}
         </section>
       ) : null}
 
@@ -697,5 +624,25 @@ export function CoursePage({ course }: { course: CourseData }) {
         ) : null}
       </nav>
     </main>
+  );
+}
+
+/** A class project's short version on its course page: a few sentences, a few numbers, and the way to the full page. */
+function ProjectTeaser({ f, id }: { f: NonNullable<CourseData["featured"]>; id: string }) {
+  return (
+    <div className="crs-teaser">
+      <div className="crs-prose">
+        <p>{lead(f.situation[0], 340)}</p>
+        <p className="crs-teaser-note">
+          The whole project, with its model, findings and documents, has its own page.
+        </p>
+        <p className="crs-actions">
+          <Link href={`/projects/${id}`} transitionTypes={["nav-forward"]} className="btn-primary press crs-btn">
+            See the whole project
+          </Link>
+        </p>
+      </div>
+      {f.keyNumbers?.length ? <KeyNumbers f={f} limit={3} /> : null}
+    </div>
   );
 }

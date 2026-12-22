@@ -1,4 +1,6 @@
 import type { Metadata, ResolvingMetadata } from "next";
+import type { CSSProperties } from "react";
+import { courseColors } from "@/lib/course-colors";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
@@ -6,17 +8,27 @@ import { CaseExhibits } from "@/components/projects/case-exhibits";
 import { EntryLink } from "@/components/projects/project-index";
 import { CaseCard } from "@/components/v4/chapters/deck/case-card";
 import { ProjectModel } from "@/components/v5/scenes/project-model";
+import { FeaturedBody } from "@/components/course/featured-body";
+import { CLASS_PROJECTS, classProject, courseOf, projectDocs, teamSize, teamWords, termLabel } from "@/lib/course-projects";
 import { CASE_DETAILS, CASE_ORDER, caseEntry } from "@/lib/project-cases";
 import { projects } from "@/lib/projects";
-import { linkedinUrl } from "@/lib/teams";
+import { courseTeams, linkedinUrl, type ProjectTeam } from "@/lib/teams";
 
 type Props = { params: Promise<{ id: string }> };
 
-/** One page per project in src/lib/projects.ts; any other id is a 404. */
+/** One page per project in src/lib/projects.ts and per class project (src/lib/course-projects.ts); any other id is a 404. */
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return projects.map((p) => ({ id: p.id }));
+  return [...projects.map((p) => ({ id: p.id })), ...CLASS_PROJECTS.map((p) => ({ id: p.id }))];
+}
+
+/** A project's name for the pager and the page title: projects.ts, or the class project's own title. */
+function nameOf(id: string) {
+  const p = projects.find((x) => x.id === id);
+  if (p) return p.name;
+  const cp = classProject(id);
+  return cp ? courseOf(cp).featured.title : id;
 }
 
 function load(id: string) {
@@ -30,8 +42,10 @@ function load(id: string) {
 export async function generateMetadata({ params }: Props, parent: ResolvingMetadata): Promise<Metadata> {
   const { id } = await params;
   const found = load(id);
-  if (!found) return {};
-  const { project, entry } = found;
+  const cp = classProject(id);
+  const entry = found?.entry ?? (cp ? caseEntry(id) : undefined);
+  if (!entry) return {};
+  const project = { name: nameOf(id) };
   const description = `${entry.title}. ${entry.summary}`.slice(0, 300);
   const url = `/projects/${id}`;
   // Setting openGraph replaces the parent's wholesale, so carry its image over.
@@ -56,14 +70,11 @@ export async function generateMetadata({ params }: Props, parent: ResolvingMetad
 
 export default async function CasePage({ params }: Props) {
   const { id } = await params;
+  if (classProject(id)) return <ClassCase id={id} />;
   const found = load(id);
   if (!found) notFound();
   const { project, entry, detail } = found;
 
-  const at = CASE_ORDER.indexOf(id);
-  const prevId = at > 0 ? CASE_ORDER[at - 1] : undefined;
-  const nextId = at >= 0 && at < CASE_ORDER.length - 1 ? CASE_ORDER[at + 1] : undefined;
-  const nameOf = (pid: string) => projects.find((p) => p.id === pid)?.name ?? pid;
   const primary = detail.primary ?? project.links.find((l) => l.primary) ?? project.links[0];
 
   return (
@@ -155,54 +166,11 @@ export default async function CasePage({ params }: Props) {
                 ))}
               </ul>
             </section>
-            {detail.team ? (
-              <section aria-labelledby="pj-team">
-                <h2 id="pj-team" className="pj-h2">
-                  Team
-                </h2>
-                <ul className="pj-plain">
-                  {detail.team.members.map((m) => (
-                    <li key={m.name}>
-                      {m.linkedin ? (
-                        <a href={linkedinUrl(m.linkedin)} target="_blank" rel="noopener noreferrer">
-                          {m.name}
-                          <span className="sr-only"> on LinkedIn (opens in a new tab)</span>
-                        </a>
-                      ) : m.link ? (
-                        <a href={m.link.href} target="_blank" rel="noopener noreferrer">
-                          {m.name}
-                          <span className="sr-only">, {m.link.label} (opens in a new tab)</span>
-                        </a>
-                      ) : (
-                        <span className="pj-plain-name">{m.name}</span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
+            {detail.team ? <TeamList team={detail.team} /> : null}
           </div>
         </div>
 
-        <nav className="pj-pager" aria-label="More projects">
-          {prevId ? (
-            <Link href={`/projects/${prevId}`} transitionTypes={["nav-back"]} className="is-prev">
-              <small>Previous project</small>
-              <b>{nameOf(prevId)}</b>
-            </Link>
-          ) : null}
-          {nextId ? (
-            <Link href={`/projects/${nextId}`} transitionTypes={["nav-forward"]} className="is-next">
-              <small>Next project</small>
-              <b>{nameOf(nextId)}</b>
-            </Link>
-          ) : (
-            <Link href="/projects" transitionTypes={["nav-back"]} className="is-next">
-              <small>That was the last one</small>
-              <b>All projects</b>
-            </Link>
-          )}
-        </nav>
+        <Pager id={id} />
       </div>
     </main>
   );
@@ -222,5 +190,171 @@ function PrimaryLink({ label, href }: { label: string; href: string }) {
       {label}
       <span className="sr-only">{pdf ? " (PDF, opens in a new tab)" : " (opens in a new tab)"}</span>
     </a>
+  );
+}
+
+function TeamList({ team }: { team: ProjectTeam }) {
+  return (
+    <section aria-labelledby="pj-team">
+      <h2 id="pj-team" className="pj-h2">
+        Team
+      </h2>
+      <ul className="pj-plain">
+        {team.members.map((m) => (
+          <li key={m.name}>
+            {m.linkedin ? (
+              <a href={linkedinUrl(m.linkedin)} target="_blank" rel="noopener noreferrer">
+                {m.name}
+                <span className="sr-only"> on LinkedIn (opens in a new tab)</span>
+              </a>
+            ) : m.link ? (
+              <a href={m.link.href} target="_blank" rel="noopener noreferrer">
+                {m.name}
+                <span className="sr-only">, {m.link.label} (opens in a new tab)</span>
+              </a>
+            ) : (
+              <span className="pj-plain-name">{m.name}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Pager({ id }: { id: string }) {
+  const at = CASE_ORDER.indexOf(id);
+  const prevId = at > 0 ? CASE_ORDER[at - 1] : undefined;
+  const nextId = at >= 0 && at < CASE_ORDER.length - 1 ? CASE_ORDER[at + 1] : undefined;
+  return (
+    <nav className="pj-pager" aria-label="More projects">
+      {prevId ? (
+        <Link href={`/projects/${prevId}`} transitionTypes={["nav-back"]} className="is-prev">
+          <small>Previous project</small>
+          <b>{nameOf(prevId)}</b>
+        </Link>
+      ) : null}
+      {nextId ? (
+        <Link href={`/projects/${nextId}`} transitionTypes={["nav-forward"]} className="is-next">
+          <small>Next project</small>
+          <b>{nameOf(nextId)}</b>
+        </Link>
+      ) : (
+        <Link href="/projects" transitionTypes={["nav-back"]} className="is-next">
+          <small>That was the last one</small>
+          <b>All projects</b>
+        </Link>
+      )}
+    </nav>
+  );
+}
+
+/**
+ * A class final project's page, read from its course file: the course page's heading, question and numbers, the
+ * model where one exists, the full write-up (situation, Lokesh's part, exhibits, findings), its documents and team.
+ */
+function ClassCase({ id }: { id: string }) {
+  const cp = classProject(id)!;
+  const c = courseOf(cp);
+  const f = c.featured;
+  const entry = caseEntry(id)!;
+  const team = courseTeams[cp.slug];
+  const links = projectDocs(cp);
+  const docs = projectDocs(cp, "title");
+  const size = teamSize(cp.slug);
+  const primary = links[0] ?? { label: "Course page", href: `/coursework/${c.slug}` };
+  const colors = courseColors[c.slug];
+  return (
+    // The course's colour, for its exhibits and accents (the course page sets the same variables).
+    <main className="pj-case" style={{ "--c": colors.accent, "--c-rgb": colors.rgb } as CSSProperties}>
+      <div className="wrap">
+        <header className="pj-case-head">
+          <p className="pj-crumb">
+            <Link href="/projects" transitionTypes={["nav-back"]}>
+              All projects
+            </Link>
+          </p>
+          <CaseCard id={id} />
+          <ViewTransition name={entry.vt} share="morph" default="none">
+            <h1 className="pj-case-title">{entry.title}</h1>
+          </ViewTransition>
+          <p className="pj-case-premise">{f.question ?? entry.summary}</p>
+          <dl className="pj-case-meta">
+            <div>
+              <dt>Project</dt>
+              <dd>{f.title}</dd>
+            </div>
+            <div>
+              <dt>Course</dt>
+              <dd>
+                <Link href={`/coursework/${c.slug}`} transitionTypes={["nav-forward"]}>
+                  {c.code}, {c.title}
+                </Link>
+              </dd>
+            </div>
+            <div>
+              <dt>When</dt>
+              <dd>
+                {termLabel(c.term)}
+                {size > 1 ? `, ${teamWords(size)}` : ""}
+              </dd>
+            </div>
+          </dl>
+          <div className="pj-case-actions">
+            <PrimaryLink label={primary.label} href={primary.href} />
+          </div>
+        </header>
+
+        {f.keyNumbers?.length ? (
+          <ul className="pj-keys" aria-label="Key numbers">
+            {f.keyNumbers.slice(0, 4).map((k) => (
+              <li key={k.label}>
+                <b className="pnum">{k.value}</b>
+                <span>{k.label}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {/* v5: the project told as a model, where one exists. */}
+        <ProjectModel id={id} />
+
+        <div className="pj-class-body">
+          <FeaturedBody course={c} f={f} keyNumbers={false} />
+        </div>
+
+        <div className="pj-case-body">
+          <div className="pj-side">
+            {docs.length ? (
+              <section aria-labelledby="pj-docs">
+                <h2 id="pj-docs" className="pj-h2">
+                  Documents and links
+                </h2>
+                <ul className="pj-plain">
+                  {docs.map((d) => (
+                    <li key={d.href}>
+                      <EntryLink link={d} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            <section aria-labelledby="pj-course">
+              <h2 id="pj-course" className="pj-h2">
+                From the course
+              </h2>
+              <ul className="pj-plain">
+                <li>
+                  <EntryLink link={{ label: `${c.code}, ${c.title}`, href: `/coursework/${c.slug}` }} />
+                </li>
+              </ul>
+            </section>
+            {team ? <TeamList team={team} /> : null}
+          </div>
+        </div>
+
+        <Pager id={id} />
+      </div>
+    </main>
   );
 }
