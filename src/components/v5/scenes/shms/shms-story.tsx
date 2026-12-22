@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { FinalStage } from "@/components/v5/story/final-stage";
 import { ScrollStory, type StoryStep } from "@/components/v5/story/scroll-story";
 import { SHMS, SHMS_PHASES, SHMS_RISKS, SHMS_TOTAL, WARDS, dateText } from "@/lib/v5/shms";
 import { BARS, CRITICAL, INSTALL_SPANS, PHASES, TOTAL_DAYS } from "./layout";
@@ -157,5 +158,14 @@ export function ShmsStory() {
       steps={STEPS}
       stage={(clock, active) => <ShmsStage clock={clock} active={active} />}
     />
+  );
+}
+
+/** The model at its last step, standing still: for the course page, which links here for the whole story. */
+export function ShmsFinal() {
+  return (
+    <FinalStage steps={STEP_COUNT} label="The SHMS rollout plan as a model, finished">
+      {(clock, active) => <ShmsStage clock={clock} active={active} />}
+    </FinalStage>
   );
 }

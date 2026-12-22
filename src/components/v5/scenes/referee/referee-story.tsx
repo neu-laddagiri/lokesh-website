@@ -1,5 +1,6 @@
 "use client";
 
+import { FinalStage } from "@/components/v5/story/final-stage";
 import { ScrollStory, type StoryStep } from "@/components/v5/story/scroll-story";
 import { REFEREE_STUDY as R, RAW_GAP, per100, signed } from "@/lib/v5/referee";
 import { RefereeStage } from "./referee-stage";
@@ -111,5 +112,14 @@ export function RefereeStory() {
       steps={STEPS}
       stage={(clock, active) => <RefereeStage clock={clock} active={active} />}
     />
+  );
+}
+
+/** The model at its last step, standing still: for the course page, which links here for the whole story. */
+export function RefereeFinal() {
+  return (
+    <FinalStage steps={STEP_COUNT} label="The referee study as a model, finished">
+      {(clock, active) => <RefereeStage clock={clock} active={active} />}
+    </FinalStage>
   );
 }

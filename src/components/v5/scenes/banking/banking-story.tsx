@@ -1,5 +1,6 @@
 "use client";
 
+import { FinalStage } from "@/components/v5/story/final-stage";
 import { ScrollStory, type StoryStep } from "@/components/v5/story/scroll-story";
 import { BANKING as B, PER_SLIP, SLIPS_PER_DRAWER, fmt } from "@/lib/v5/banking";
 import { BankingStage } from "./banking-stage";
@@ -131,5 +132,14 @@ export function BankingStory() {
       steps={STEPS}
       stage={(clock, active) => <BankingStage clock={clock} active={active} />}
     />
+  );
+}
+
+/** The model at its last step, standing still: for the course page, which links here for the whole story. */
+export function BankingFinal() {
+  return (
+    <FinalStage steps={STEP_COUNT} label="The complaints study as an archive, finished">
+      {(clock, active) => <BankingStage clock={clock} active={active} />}
+    </FinalStage>
   );
 }

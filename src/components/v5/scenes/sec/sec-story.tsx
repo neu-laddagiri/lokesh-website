@@ -1,5 +1,6 @@
 "use client";
 
+import { FinalStage } from "@/components/v5/story/final-stage";
 import { ScrollStory, type StoryStep } from "@/components/v5/story/scroll-story";
 import { SEC_FIT as F } from "@/lib/project-figures";
 import { SecStage } from "./sec-stage";
@@ -129,5 +130,14 @@ export function SecStory() {
       steps={STEPS}
       stage={(clock, active) => <SecStage clock={clock} active={active} />}
     />
+  );
+}
+
+/** The model at its last step, standing still: for the course page, which links here for the whole story. */
+export function SecFinal() {
+  return (
+    <FinalStage steps={STEP_COUNT} label="The SEC spending study as a pin board, finished">
+      {(clock, active) => <SecStage clock={clock} active={active} />}
+    </FinalStage>
   );
 }

@@ -1,0 +1,20 @@
+"use client";
+
+import dynamic from "next/dynamic";
+
+/**
+ * A course page's view of its class project's model, finished and still (the whole story is on the project page).
+ * Each is its own chunk, loaded only by its course page. Each scene's story file exports its `<Name>Final`.
+ */
+const FINALS = {
+  intb1203: dynamic(() => import("./costco/costco-story").then((m) => m.CostcoFinal)),
+  mgsc2301: dynamic(() => import("./sec/sec-story").then((m) => m.SecFinal)),
+  ds2500: dynamic(() => import("./banking/banking-story").then((m) => m.BankingFinal)),
+  mg4057: dynamic(() => import("./shms/shms-story").then((m) => m.ShmsFinal)),
+  ds3000: dynamic(() => import("./referee/referee-story").then((m) => m.RefereeFinal)),
+} as const;
+
+export function CourseProjectModel({ slug }: { slug: string }) {
+  const Final = FINALS[slug as keyof typeof FINALS];
+  return Final ? <Final /> : null;
+}

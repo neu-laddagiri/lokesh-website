@@ -1,5 +1,6 @@
 "use client";
 
+import { FinalStage } from "@/components/v5/story/final-stage";
 import { ScrollStory, type StoryStep } from "@/components/v5/story/scroll-story";
 import { COSTCO_CHILE as C, money } from "@/lib/v5/costco-chile";
 import { CostcoStage } from "./costco-stage";
@@ -178,5 +179,14 @@ export function CostcoStory() {
       steps={STEPS}
       stage={(clock, active) => <CostcoStage clock={clock} active={active} />}
     />
+  );
+}
+
+/** The model at its last step, standing still: for the course page, which links here for the whole story. */
+export function CostcoFinal() {
+  return (
+    <FinalStage steps={STEP_COUNT} label="The Costco plan as a model, finished">
+      {(clock, active) => <CostcoStage clock={clock} active={active} />}
+    </FinalStage>
   );
 }

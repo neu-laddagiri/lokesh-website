@@ -22,6 +22,7 @@ import { academicSemesters } from "@/lib/coursework-archive";
 import { courseTeams } from "@/lib/teams";
 import { CourseCard } from "@/components/v4/chapters/index-box/course-card";
 import { FrameEmbed } from "./frame-embed";
+import { CourseProjectModel } from "@/components/v5/scenes/course-model";
 import { FeaturedModel } from "@/components/v5/scenes/featured-model";
 import { PROJECT_FOR_COURSE, lead } from "@/lib/course-projects";
 import { FeaturedBody, KeyNumbers } from "./featured-body";
@@ -351,7 +352,11 @@ export function CoursePage({ course }: { course: CourseData }) {
           </p>
 
           {project ? (
-            <ProjectTeaser f={f} id={project} />
+            <>
+              <ProjectTeaser f={f} id={project} />
+              {/* v5: the class project's model, finished; the whole story is on the project page. */}
+              <CourseProjectModel slug={course.slug} />
+            </>
           ) : (
             <>
               {/* v5: the course's model, where one exists. */}

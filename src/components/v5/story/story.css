@@ -167,6 +167,21 @@
   }
 }
 
+/* ---------- a finished model on another page (FinalStage) ---------- */
+
+.mdl-final {
+  position: relative;
+  height: clamp(420px, 68vh, 660px);
+  margin: clamp(20px, 3vw, 36px) min(0px, calc(50% - 50vw)) 0 0;
+}
+
+@media (max-width: 760px) {
+  .mdl-final {
+    height: clamp(340px, 60svh, 520px);
+    margin-inline: min(0px, calc(50% - 50vw));
+  }
+}
+
 /* ---------- the step rail ---------- */
 
 /* In the gap left of the stage: ticks only; a step's name shows beside its tick on hover or focus. */
