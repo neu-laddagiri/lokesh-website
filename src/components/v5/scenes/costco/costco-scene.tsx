@@ -168,7 +168,8 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
 
   return (
     <>
-      <DeskLights dark={dark} pointer={pointer} areaW={74} areaH={52} />
+      {/* By night the lamp rests on whatever the story is looking at. */}
+      <DeskLights dark={dark} pointer={pointer} areaW={74} areaH={52} lampRest={() => [look.x, look.z]} />
       <group ref={region}>
         <Region clock={clock} anchors={anchors} />
       </group>

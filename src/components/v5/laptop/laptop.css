@@ -1,0 +1,138 @@
+/* /projects opener: his laptop on the desk. */
+
+.lp {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(280px, 0.62fr) minmax(0, 1.6fr);
+  min-height: min(92svh, 980px);
+  padding-top: 64px;
+  overflow: clip;
+}
+
+.lp-copy {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  padding: 0 0 0 clamp(20px, 5vw, 72px);
+  max-width: 460px;
+}
+
+.lp-title {
+  margin: 0 0 16px;
+  font: 900 clamp(56px, 7.4vw, 112px) / 0.88 var(--font-v4-display), sans-serif;
+  font-stretch: 66%;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+
+.lp-lede {
+  margin: 0 0 18px;
+  font: 450 17px/1.5 var(--font-v4-display), sans-serif;
+  max-width: 36ch;
+}
+
+.lp-status {
+  margin: 0 0 12px;
+  font: 650 15px/1.3 var(--font-v4-display), sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The function keys as real buttons: a compact grid that mirrors the keyboard's F-row. */
+.lp-skills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 420px;
+}
+
+.lp-skill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--mat) 70%, #fff);
+  color: var(--ink);
+  font: 600 13px/1.15 var(--font-v4-display), sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    scale 0.1s ease;
+}
+
+html.dark .lp-skill {
+  background: color-mix(in srgb, var(--mat) 85%, #fff);
+}
+
+.lp-skill__f {
+  font: 500 10px/1 var(--font-v4-mono), monospace;
+  color: var(--muted);
+}
+
+.lp-skill[aria-pressed="true"] {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #131313;
+}
+
+.lp-skill[aria-pressed="true"] .lp-skill__f {
+  color: #131313;
+}
+
+.lp-skill:active {
+  scale: 0.97;
+}
+
+.lp-skill:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .lp-skill:hover {
+    background: color-mix(in srgb, var(--yellow) 35%, var(--mat));
+  }
+}
+
+.lp-stage {
+  position: relative;
+  min-height: 520px;
+}
+
+.lp-canvas {
+  position: absolute !important;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.lp[data-live] .lp-canvas {
+  opacity: 1;
+}
+
+@media (max-width: 760px) {
+  .lp {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .lp-copy {
+    padding: 24px 16px 0;
+  }
+  .lp-stage {
+    min-height: 62svh;
+  }
+  .lp-skills {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-canvas,
+  .lp-skill {
+    transition: none;
+  }
+}

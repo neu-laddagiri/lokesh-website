@@ -187,6 +187,7 @@ export function DeskLights({
   areaH,
   lampRest,
   fade,
+  sun: sunAt = [-80, -95],
 }: {
   dark: boolean;
   pointer: RefObject<PointerState>;
@@ -197,6 +198,8 @@ export function DeskLights({
   lampRest?: () => readonly [number, number];
   /** 0..1: how far objects have lifted off the desk; their shadows fade as they rise. */
   fade?: RefObject<number>;
+  /** Where the day sun sits (desk cm, x and z; it is always 85 cm up). Default: up and to the left, behind. */
+  sun?: readonly [number, number];
 }) {
   const sun = useRef<THREE.DirectionalLight>(null);
   const lamp = useRef<THREE.SpotLight>(null);
@@ -231,8 +234,8 @@ export function DeskLights({
     const px = p?.active ? p.x : 0;
     const py = p?.active ? p.y : 0;
     if (sun.current) {
-      const tx = -80 + px * 18;
-      const tz = -95 - py * 14;
+      const tx = sunAt[0] + px * 18;
+      const tz = sunAt[1] - py * 14;
       const cur = sun.current.position;
       cur.x += (tx - cur.x) * 0.12;
       cur.z += (tz - cur.z) * 0.12;
@@ -263,7 +266,7 @@ export function DeskLights({
       <directionalLight
         ref={sun}
         castShadow
-        position={[-80, 85, -95]}
+        position={[sunAt[0], 85, sunAt[1]]}
         intensity={dark ? 0.18 : 2.1}
         color="#fff3e2"
         shadow-mapSize={mapSize}

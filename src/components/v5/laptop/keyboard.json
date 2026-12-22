@@ -1,0 +1,131 @@
+{
+  "note": "ROG Zephyrus G14 (2025) keyboard, measured from ASUS's top-view photo. Units: u = key pitch (1.87 cm). Rows run back to front; x is from the keyboard's left edge, in u. h is a key's depth in u (1 = full). Read by tools/blender/v5/build_laptop.py (geometry) and the site (legends, key presses). code is KeyboardEvent.code where one exists.",
+  "pitch": 1.87,
+  "gap": 0.26,
+  "rows": [
+    {
+      "y": 0,
+      "h": 0.42,
+      "keys": [
+        { "code": "VolumeDown", "label": "vol -", "x": 1.46, "w": 1 },
+        { "code": "VolumeUp", "label": "vol +", "x": 2.46, "w": 1 },
+        { "code": "MicMute", "label": "mic", "x": 3.46, "w": 1 },
+        { "code": "Armoury", "label": "AC", "x": 4.46, "w": 1 }
+      ]
+    },
+    {
+      "y": 0.72,
+      "h": 0.48,
+      "keys": [
+        { "code": "Escape", "label": "esc", "x": 0, "w": 1.0357 },
+        { "code": "F1", "label": "F1", "x": 1.0357, "w": 1.0357 },
+        { "code": "F2", "label": "F2", "x": 2.0714, "w": 1.0357 },
+        { "code": "F3", "label": "F3", "x": 3.1071, "w": 1.0357 },
+        { "code": "F4", "label": "F4", "x": 4.1429, "w": 1.0357 },
+        { "code": "F5", "label": "F5", "x": 5.1786, "w": 1.0357 },
+        { "code": "F6", "label": "F6", "x": 6.2143, "w": 1.0357 },
+        { "code": "F7", "label": "F7", "x": 7.25, "w": 1.0357 },
+        { "code": "F8", "label": "F8", "x": 8.2857, "w": 1.0357 },
+        { "code": "F9", "label": "F9", "x": 9.3214, "w": 1.0357 },
+        { "code": "F10", "label": "F10", "x": 10.3571, "w": 1.0357 },
+        { "code": "F11", "label": "F11", "x": 11.3929, "w": 1.0357 },
+        { "code": "F12", "label": "F12", "x": 12.4286, "w": 1.0357 },
+        { "code": "Delete", "label": "del", "x": 13.4643, "w": 1.0357 }
+      ]
+    },
+    {
+      "y": 1.32,
+      "h": 1,
+      "keys": [
+        { "code": "Backquote", "label": "`", "x": 0, "w": 1 },
+        { "code": "Digit1", "label": "1", "x": 1, "w": 1 },
+        { "code": "Digit2", "label": "2", "x": 2, "w": 1 },
+        { "code": "Digit3", "label": "3", "x": 3, "w": 1 },
+        { "code": "Digit4", "label": "4", "x": 4, "w": 1 },
+        { "code": "Digit5", "label": "5", "x": 5, "w": 1 },
+        { "code": "Digit6", "label": "6", "x": 6, "w": 1 },
+        { "code": "Digit7", "label": "7", "x": 7, "w": 1 },
+        { "code": "Digit8", "label": "8", "x": 8, "w": 1 },
+        { "code": "Digit9", "label": "9", "x": 9, "w": 1 },
+        { "code": "Digit0", "label": "0", "x": 10, "w": 1 },
+        { "code": "Minus", "label": "-", "x": 11, "w": 1 },
+        { "code": "Equal", "label": "=", "x": 12, "w": 1 },
+        { "code": "Backspace", "label": "backspace", "x": 13, "w": 1.5 }
+      ]
+    },
+    {
+      "y": 2.32,
+      "h": 1,
+      "keys": [
+        { "code": "Tab", "label": "tab", "x": 0, "w": 1.5 },
+        { "code": "KeyQ", "label": "Q", "x": 1.5, "w": 1 },
+        { "code": "KeyW", "label": "W", "x": 2.5, "w": 1 },
+        { "code": "KeyE", "label": "E", "x": 3.5, "w": 1 },
+        { "code": "KeyR", "label": "R", "x": 4.5, "w": 1 },
+        { "code": "KeyT", "label": "T", "x": 5.5, "w": 1 },
+        { "code": "KeyY", "label": "Y", "x": 6.5, "w": 1 },
+        { "code": "KeyU", "label": "U", "x": 7.5, "w": 1 },
+        { "code": "KeyI", "label": "I", "x": 8.5, "w": 1 },
+        { "code": "KeyO", "label": "O", "x": 9.5, "w": 1 },
+        { "code": "KeyP", "label": "P", "x": 10.5, "w": 1 },
+        { "code": "BracketLeft", "label": "[", "x": 11.5, "w": 1 },
+        { "code": "BracketRight", "label": "]", "x": 12.5, "w": 1 },
+        { "code": "Backslash", "label": "\\", "x": 13.5, "w": 1 }
+      ]
+    },
+    {
+      "y": 3.32,
+      "h": 1,
+      "keys": [
+        { "code": "CapsLock", "label": "caps", "x": 0, "w": 1.75 },
+        { "code": "KeyA", "label": "A", "x": 1.75, "w": 1 },
+        { "code": "KeyS", "label": "S", "x": 2.75, "w": 1 },
+        { "code": "KeyD", "label": "D", "x": 3.75, "w": 1 },
+        { "code": "KeyF", "label": "F", "x": 4.75, "w": 1 },
+        { "code": "KeyG", "label": "G", "x": 5.75, "w": 1 },
+        { "code": "KeyH", "label": "H", "x": 6.75, "w": 1 },
+        { "code": "KeyJ", "label": "J", "x": 7.75, "w": 1 },
+        { "code": "KeyK", "label": "K", "x": 8.75, "w": 1 },
+        { "code": "KeyL", "label": "L", "x": 9.75, "w": 1 },
+        { "code": "Semicolon", "label": ";", "x": 10.75, "w": 1 },
+        { "code": "Quote", "label": "'", "x": 11.75, "w": 1 },
+        { "code": "Enter", "label": "enter", "x": 12.75, "w": 1.75 }
+      ]
+    },
+    {
+      "y": 4.32,
+      "h": 1,
+      "keys": [
+        { "code": "ShiftLeft", "label": "shift", "x": 0, "w": 2.25 },
+        { "code": "KeyZ", "label": "Z", "x": 2.25, "w": 1 },
+        { "code": "KeyX", "label": "X", "x": 3.25, "w": 1 },
+        { "code": "KeyC", "label": "C", "x": 4.25, "w": 1 },
+        { "code": "KeyV", "label": "V", "x": 5.25, "w": 1 },
+        { "code": "KeyB", "label": "B", "x": 6.25, "w": 1 },
+        { "code": "KeyN", "label": "N", "x": 7.25, "w": 1 },
+        { "code": "KeyM", "label": "M", "x": 8.25, "w": 1 },
+        { "code": "Comma", "label": ",", "x": 9.25, "w": 1 },
+        { "code": "Period", "label": ".", "x": 10.25, "w": 1 },
+        { "code": "Slash", "label": "/", "x": 11.25, "w": 1 },
+        { "code": "ShiftRight", "label": "shift", "x": 12.25, "w": 2.25 }
+      ]
+    },
+    {
+      "y": 5.32,
+      "h": 1,
+      "keys": [
+        { "code": "ControlLeft", "label": "ctrl", "x": 0, "w": 1 },
+        { "code": "Fn", "label": "fn", "x": 1, "w": 1 },
+        { "code": "MetaLeft", "label": "win", "x": 2, "w": 1 },
+        { "code": "AltLeft", "label": "alt", "x": 3, "w": 1 },
+        { "code": "Space", "label": "", "x": 4, "w": 5.5 },
+        { "code": "AltRight", "label": "alt", "x": 9.5, "w": 1 },
+        { "code": "Copilot", "label": "copilot", "x": 10.5, "w": 1 },
+        { "code": "ArrowLeft", "label": "home", "x": 11.5, "w": 1 },
+        { "code": "ArrowUp", "label": "pgup", "x": 12.5, "w": 1, "h": 0.48 },
+        { "code": "ArrowDown", "label": "pgdn", "x": 12.5, "w": 1, "h": 0.48, "dy": 0.52 },
+        { "code": "ArrowRight", "label": "end", "x": 13.5, "w": 1 }
+      ]
+    }
+  ]
+}

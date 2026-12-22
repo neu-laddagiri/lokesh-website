@@ -1,0 +1,68 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import { useDeskFonts, useWebGL } from "@/components/v4/desk/kit/hooks";
+import { DATA_SKILLS, ROWS, usesSkill } from "./laptop-data";
+import { createLaptopStore } from "./laptop-store";
+import "./laptop.css";
+
+const LaptopScene = dynamic(() => import("./laptop-scene"), { ssr: false });
+
+/**
+ * /projects opens on his laptop: the projects are on its screen. Push the mouse (or point at the screen) and click
+ * one to open it; type and the keys move; the function keys carry his twelve data skills and filter the list. The
+ * same controls are real buttons and links for keyboards and screen readers.
+ */
+export function LaptopDesk() {
+  const section = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const webgl = useWebGL();
+  const fonts = useDeskFonts(section);
+  const [live, setLive] = useState(false);
+  const [store] = useState(createLaptopStore);
+  const skill = useSyncExternalStore(store.subscribe, () => store.read().skill, () => null);
+  const onOpen = useCallback(
+    (row: number) => {
+      const r = ROWS[row];
+      if (r) router.push(r.entry.href);
+    },
+    [router],
+  );
+  const pick = (s: string) => store.setSkill(skill === s ? null : s);
+  const count = skill ? ROWS.filter((r) => usesSkill(r.entry.id, skill)).length : ROWS.length;
+
+  return (
+    <section ref={section} className="lp" aria-labelledby="lp-title" data-live={live || undefined}>
+      <div className="lp-copy">
+        <h1 id="lp-title" className="lp-title">
+          Projects
+        </h1>
+        <p className="lp-lede">
+          This is my laptop, and my projects are on its screen. Push the mouse or point at the screen, and click one to
+          open it. The function keys are the skills behind them.
+        </p>
+        <p className="lp-status" aria-live="polite">
+          {skill ? `${skill}: ${count} of ${ROWS.length} projects` : `${ROWS.length} projects`}
+        </p>
+        <div className="lp-skills" role="group" aria-label="Filter the projects by skill">
+          {DATA_SKILLS.map((s, i) => (
+            <button key={s} type="button" aria-pressed={skill === s} onClick={() => pick(s)} className="lp-skill">
+              <span className="lp-skill__f" aria-hidden="true">
+                F{i + 1}
+              </span>
+              {s}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div ref={stage} className="lp-stage">
+        {webgl !== false && fonts ? (
+          <LaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onReady={() => setLive(true)} />
+        ) : null}
+      </div>
+    </section>
+  );
+}

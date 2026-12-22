@@ -185,6 +185,8 @@
     height: 54svh;
     min-height: 300px;
     z-index: 1;
+    /* Opaque: the steps scroll up under it. */
+    background: var(--mat);
   }
   .sty-steps {
     grid-column: 1;

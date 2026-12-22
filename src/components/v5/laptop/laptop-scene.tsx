@@ -1,0 +1,494 @@
+"use client";
+
+import * as THREE from "three";
+import { useFrame, useThree } from "@react-three/fiber";
+import { useGLTF } from "@react-three/drei";
+import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
+import { useDarkTheme } from "@/components/v4/desk/kit/hooks";
+import { metal, printTexture } from "@/components/v4/desk/kit/materials";
+import type { DeskFonts } from "@/components/v4/desk/paint";
+import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
+import { placeCamera, type Shot } from "@/components/v5/story/camera";
+import { FKEYS } from "./laptop-data";
+import type { LaptopStore } from "./laptop-store";
+import { KEYS, SCREEN, paintKeys, paintScreen, rowAt } from "./paint";
+
+const LAPTOP = "/v5/models/laptop.glb";
+const MOUSE = "/v5/models/mouse.glb";
+
+/** Desk layout (cm): the laptop a little left of centre, the mouse on its pad to the right. */
+const LAPTOP_AT = new THREE.Vector3(-7, 0, 0);
+const MOUSE_HOME = new THREE.Vector3(20, 0, 6);
+const PAD = { minX: 14, maxX: 27, minZ: -3, maxZ: 13 } as const;
+const OPEN = THREE.MathUtils.degToRad(-112);
+
+const SHOT: readonly Shot[] = [{ at: 0, pos: [5, 32, 66], look: [3, 6, -1], fov: 30, fit: 1.5 }];
+
+
+
+type Props = {
+  stage: RefObject<HTMLElement | null>;
+  fonts: DeskFonts;
+  store: LaptopStore;
+  onOpen: (row: number) => void;
+  onReady: () => void;
+};
+
+export default function LaptopScene(props: Props) {
+  return (
+    <DeskCanvas stage={props.stage} className="lp-canvas" onFirstFrame={props.onReady}>
+      <Suspense fallback={null}>
+        <World {...props} />
+      </Suspense>
+    </DeskCanvas>
+  );
+}
+
+/* ---------------------------------------------------------------- helpers (mutations live here, not in hooks) */
+
+function setPos(o: THREE.Object3D, x: number, y: number, z: number) {
+  o.position.set(x, y, z);
+}
+
+function setRotX(o: THREE.Object3D, a: number) {
+  o.rotation.x = a;
+}
+
+function setY(o: THREE.Object3D, y: number) {
+  o.position.y = y;
+}
+
+function setRotY(o: THREE.Object3D, a: number) {
+  o.rotation.y = a;
+}
+
+function setCursorStyle(el: HTMLElement, v: string) {
+  if (el.style.cursor !== v) el.style.cursor = v;
+}
+
+function markDirty(t: THREE.Texture) {
+  t.needsUpdate = true;
+}
+
+/* ---------------------------------------------------------------- the world */
+
+function World({ stage, fonts, store, onOpen }: Props) {
+  const dark = useDarkTheme();
+  const pointer = usePointer(stage);
+  const get = useThree((s) => s.get);
+  const invalidate = useThree((s) => s.invalidate);
+  const laptop = useGLTF(LAPTOP, false, true);
+  const mouse = useGLTF(MOUSE, false, true);
+
+  const parts = useMemo(() => prepare(laptop.scene, mouse.scene, get().gl), [laptop.scene, mouse.scene, get]);
+  useEffect(() => {
+    // The scene is 40 to 100 cm away: a near plane of 2 cm keeps the depth precise enough for the lid's thin layers.
+    const cam = get().camera as THREE.PerspectiveCamera;
+    cam.near = 2;
+    cam.far = 600;
+    cam.updateProjectionMatrix();
+  }, [get]);
+  const { canvases, textures } = parts;
+  useEffect(() => () => parts.dispose(), [parts]);
+
+  // Repaint the screen and keys when the shared state or the theme changes.
+  const painted = useRef({ version: -1, dark: !dark, hover: -2, selected: -2, skill: "" as string | null });
+  const repaint = () => {
+    const s = store.read();
+    const p = painted.current;
+    if (p.version === s.version && p.dark === dark && p.hover === s.hover && p.selected === s.selected && p.skill === s.skill) return false;
+    const skillChanged = p.skill !== s.skill || p.dark !== dark;
+    painted.current = { version: s.version, dark, hover: s.hover, selected: s.selected, skill: s.skill };
+    const g = canvases.screen.getContext("2d")!;
+    paintScreen(g, fonts, { hover: s.hover, selected: s.selected, skill: s.skill, dark });
+    markDirty(textures.screen);
+    if (skillChanged) {
+      paintKeys(canvases.keys.getContext("2d")!, fonts, s.skill, false);
+      paintKeys(canvases.glow.getContext("2d")!, fonts, s.skill, true);
+      markDirty(textures.keys);
+      markDirty(textures.glow);
+      parts.setNight(dark);
+    }
+    return true;
+  };
+
+  // Pointer, mouse and cursor.
+  const ray = useMemo(() => new THREE.Raycaster(), []);
+  const ndc = useMemo(() => new THREE.Vector2(), []);
+  const desk = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), []);
+  const hit = useMemo(() => new THREE.Vector3(), []);
+  const look = useMemo(() => new THREE.Vector3(), []);
+  const sim = useRef({ mx: MOUSE_HOME.x, mz: MOUSE_HOME.z, tx: MOUSE_HOME.x, tz: MOUSE_HOME.z, u: 0.5, v: 0.5, press: 0, lid: 0, t: 0 });
+  const pressed = useRef(new Map<string, number>());
+  const mouseGroup = useRef<THREE.Group>(null);
+
+  // Clicks: a key under the pointer presses it (function keys toggle a skill); anywhere else the mouse clicks at the
+  // screen's cursor.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const down = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      const { camera, gl } = get();
+      const r = gl.domElement.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const keyHit = ray.intersectObjects(parts.keyMeshes, false)[0];
+      if (keyHit) {
+        const code = parts.codeOf.get(keyHit.object) ?? "";
+        pressed.current.set(code, performance.now() + 160);
+        const f = FKEYS.find((k) => k.code === code);
+        if (f) store.setSkill(store.read().skill === f.skill ? null : f.skill);
+        invalidate();
+        return;
+      }
+      sim.current.press = 1;
+      const row = rowAt(sim.current.u, sim.current.v);
+      if (row >= 0) {
+        store.select(row);
+        onOpen(row);
+      }
+      invalidate();
+    };
+    el.addEventListener("pointerdown", down);
+    return () => el.removeEventListener("pointerdown", down);
+  }, [stage, get, ndc, ray, parts, store, onOpen, invalidate]);
+
+  // Typing presses the same keys on the model; arrows and Enter drive the list.
+  useEffect(() => {
+    const typing = () => {
+      const a = document.activeElement;
+      return a instanceof HTMLInputElement || a instanceof HTMLTextAreaElement || (a as HTMLElement | null)?.isContentEditable;
+    };
+    const onScreen = () => {
+      const r = stage.current?.getBoundingClientRect();
+      return !!r && r.bottom > 0 && r.top < innerHeight;
+    };
+    const down = (e: KeyboardEvent) => {
+      if (typing() || !onScreen()) return;
+      pressed.current.set(e.code, Infinity);
+      const s = store.read();
+      if (e.code === "ArrowDown" || e.code === "ArrowUp") {
+        store.select(Math.max(0, Math.min(9, (s.selected < 0 ? -1 : s.selected) + (e.code === "ArrowDown" ? 1 : -1))));
+      } else if (e.code === "Enter" && s.selected >= 0 && document.activeElement === document.body) {
+        onOpen(s.selected);
+      }
+      invalidate();
+    };
+    const up = (e: KeyboardEvent) => {
+      if (pressed.current.has(e.code)) pressed.current.set(e.code, performance.now() + 60);
+      invalidate();
+    };
+    addEventListener("keydown", down);
+    addEventListener("keyup", up);
+    return () => {
+      removeEventListener("keydown", down);
+      removeEventListener("keyup", up);
+    };
+  }, [stage, store, onOpen, invalidate]);
+
+  useFrame((_, dt) => {
+    const { camera, gl } = get();
+    const s = sim.current;
+    let moving = repaint();
+    s.t += dt;
+
+    placeCamera(camera as THREE.PerspectiveCamera, SHOT, 0, { yaw: pointer.current.active ? pointer.current.x * 0.04 : 0, pitch: 0 }, look);
+
+    // The lid opens once, as the scene first shows.
+    const lidWant = 1;
+    s.lid += (lidWant - s.lid) * Math.min(1, dt * 2.2);
+    if (Math.abs(lidWant - s.lid) > 1e-3) moving = true;
+    setRotX(parts.hinge, OPEN * (1 - (1 - s.lid) ** 3));
+
+    // Where is the pointer: on the screen (point straight at it), or on the desk (push the mouse)?
+    const p = pointer.current;
+    if (p.active) {
+      ndc.set(p.x, p.y);
+      ray.setFromCamera(ndc, camera);
+      const sh = ray.intersectObject(parts.screen, false)[0];
+      if (sh?.uv) {
+        // glTF UVs run top-down; the scene keeps v pointing up the screen.
+        s.u = sh.uv.x;
+        s.v = 1 - sh.uv.y;
+        s.tx = PAD.minX + s.u * (PAD.maxX - PAD.minX);
+        s.tz = PAD.minZ + (1 - s.v) * (PAD.maxZ - PAD.minZ);
+      } else if (ray.ray.intersectPlane(desk, hit)) {
+        s.tx = THREE.MathUtils.clamp(hit.x, PAD.minX, PAD.maxX);
+        s.tz = THREE.MathUtils.clamp(hit.z, PAD.minZ, PAD.maxZ);
+        s.u = (s.tx - PAD.minX) / (PAD.maxX - PAD.minX);
+        s.v = 1 - (s.tz - PAD.minZ) / (PAD.maxZ - PAD.minZ);
+      }
+    }
+    const k = 1 - Math.exp(-dt * 14);
+    const dx = s.tx - s.mx;
+    const dz = s.tz - s.mz;
+    s.mx += dx * k;
+    s.mz += dz * k;
+    if (Math.abs(dx) + Math.abs(dz) > 0.01) moving = true;
+    s.press = Math.max(0, s.press - dt * 6);
+    if (s.press > 0) moving = true;
+    const mg = mouseGroup.current;
+    if (mg) {
+      setPos(mg, s.mx, -0.08 * s.press, s.mz);
+      setRotY(mg, -dx * 0.02);
+    }
+
+    // The cursor on the screen and the row under it.
+    parts.placeCursor(s.u, s.v);
+    const hover = rowAt(s.u, s.v);
+    if (hover !== store.read().hover) {
+      store.setHover(hover);
+      setCursorStyle(gl.domElement, hover >= 0 ? "pointer" : "");
+    }
+
+    // Keys going down and coming back up.
+    const now = performance.now();
+    for (const [code, until] of pressed.current) {
+      const key = parts.keys.get(code);
+      if (!key) {
+        pressed.current.delete(code);
+        continue;
+      }
+      const down = now < until;
+      const want = down ? key.userData.baseY - 0.09 : key.userData.baseY;
+      const y = key.position.y + (want - key.position.y) * Math.min(1, dt * 30);
+      setY(key, y);
+      if (Math.abs(want - y) > 1e-3) moving = true;
+      else if (!down) pressed.current.delete(code);
+    }
+
+    // The lid's light strip chases slowly.
+    parts.tickSlash(s.t);
+    if (moving) invalidate();
+  });
+
+  return (
+    <>
+      {/* Sun from the front left, so the open lid does not shade the keyboard. */}
+      <DeskLights dark={dark} pointer={pointer} areaW={70} areaH={44} lampRest={() => [look.x, look.z]} sun={[-70, 60]} />
+      <group position={LAPTOP_AT} rotation-y={0.05}>
+        <primitive object={laptop.scene} />
+      </group>
+      <group ref={mouseGroup}>
+        <primitive object={mouse.scene} />
+      </group>
+      <primitive object={parts.cursor} />
+    </>
+  );
+}
+
+/* ---------------------------------------------------------------- materials, parts and the cursor */
+
+/** One preparation per loaded laptop: a rerun (React's dev double-render) must not add a second cursor. */
+const preparedFor = new WeakMap<THREE.Group, ReturnType<typeof prepareOnce>>();
+
+function prepare(laptopScene: THREE.Group, mouseScene: THREE.Group, gl: THREE.WebGLRenderer) {
+  const cached = preparedFor.get(laptopScene);
+  if (cached) return cached;
+  const made = prepareOnce(laptopScene, mouseScene, gl);
+  preparedFor.set(laptopScene, made);
+  return made;
+}
+
+function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group, gl: THREE.WebGLRenderer) {
+  // Canvases for the screen, the keycaps' legends, and the backlight (the legends, light on black).
+  const canvas = (w: number, h: number) => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  };
+  const canvases = { screen: canvas(SCREEN.w, SCREEN.h), keys: canvas(KEYS.w, KEYS.h), glow: canvas(KEYS.w, KEYS.h) };
+  // glTF UVs run top-down: canvases painted for them must not be flipped.
+  const unflipped = (c: HTMLCanvasElement) => {
+    const t = printTexture(c, gl);
+    t.flipY = false;
+    return t;
+  };
+  const textures = { screen: unflipped(canvases.screen), keys: unflipped(canvases.keys), glow: unflipped(canvases.glow) };
+  const keysTex = textures.keys;
+  const m = {
+    shell: new THREE.MeshPhysicalMaterial({ color: "#e9e9e6", metalness: 0.45, roughness: 0.38, clearcoat: 0.25, clearcoatRoughness: 0.4 }),
+    keycap: new THREE.MeshStandardMaterial({ map: keysTex, roughness: 0.55, emissive: new THREE.Color("#000000"), emissiveMap: textures.glow }),
+    keycapSide: new THREE.MeshStandardMaterial({ color: "#e2e2de", roughness: 0.6 }),
+    well: new THREE.MeshStandardMaterial({ color: "#d6d6d1", roughness: 0.7 }),
+    trackpad: new THREE.MeshPhysicalMaterial({ color: "#efefec", roughness: 0.25, clearcoat: 0.8, clearcoatRoughness: 0.15 }),
+    bezel: new THREE.MeshPhysicalMaterial({ color: "#0c0c0e", roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05 }),
+    screen: new THREE.MeshBasicMaterial({ map: textures.screen, toneMapped: false }),
+    slash: new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }),
+    housing: new THREE.MeshStandardMaterial({ color: "#a7a7a4", metalness: 0.5, roughness: 0.35 }),
+    grille: new THREE.MeshStandardMaterial({ color: "#d9d9d4", metalness: 0.35, roughness: 0.5 }),
+    feet: new THREE.MeshStandardMaterial({ color: "#cfcfcb", roughness: 0.85 }),
+    port: new THREE.MeshStandardMaterial({ color: "#19191b", roughness: 0.5 }),
+    power: metal("#dcdcd8", 0.3),
+    mShell: new THREE.MeshPhysicalMaterial({ color: "#f3f2ef", roughness: 0.6, clearcoat: 0.15 }),
+    mSeam: new THREE.MeshStandardMaterial({ color: "#b4b3ae", roughness: 0.7 }),
+    mWheel: new THREE.MeshStandardMaterial({ color: "#ffd21f", emissive: new THREE.Color("#ffb800"), emissiveIntensity: 0.7, roughness: 0.35 }),
+    mRubber: new THREE.MeshStandardMaterial({ color: "#d9d8d4", roughness: 0.85 }),
+  };
+  const slashUniforms = { uTime: { value: 0 } };
+  m.slash.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = slashUniforms.uTime;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vS;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvS = uv.x;");
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float uTime;\nvarying float vS;")
+      .replace("vec4 diffuseColor = vec4( diffuse, opacity );", "float wave = 0.35 + 0.65 * pow(0.5 + 0.5 * sin((vS * 6.2831 * 2.0) - uTime * 2.2), 3.0);\nvec4 diffuseColor = vec4( diffuse * wave, opacity );");
+  };
+  // The slash needs UVs in its shader; make sure the define is on.
+  m.slash.defines = { USE_UV: "" };
+
+  const byName: Record<string, THREE.Material> = {
+    Shell: m.shell,
+    Keycap: m.keycap,
+    KeycapSide: m.keycapSide,
+    Well: m.well,
+    Trackpad: m.trackpad,
+    Bezel: m.bezel,
+    Screen: m.screen,
+    Slash: m.slash,
+    SlashHousing: m.housing,
+    Grille: m.grille,
+    Feet: m.feet,
+    Port: m.port,
+    Power: m.power,
+  };
+  const mouseByName: Record<string, THREE.Material> = {
+    Shell: m.mShell,
+    Seam: m.mSeam,
+    Wheel: m.mWheel,
+    Rubber: m.mRubber,
+    Port: m.port,
+    Feet: m.feet,
+  };
+
+  const keys = new Map<string, THREE.Object3D>();
+  const codeOf = new Map<THREE.Object3D, string>();
+  const keyMeshes: THREE.Object3D[] = [];
+  let screen: THREE.Mesh | null = null;
+  let hinge: THREE.Object3D | null = null;
+  laptopScene.traverse((o) => {
+    if (o.name === "LidHinge") hinge = o;
+    if (o.name.startsWith("Key_")) {
+      const code = o.name.slice(4);
+      keys.set(code, o);
+      o.userData.baseY ??= o.position.y;
+      o.traverse((c) => {
+        if (c instanceof THREE.Mesh) {
+          codeOf.set(c, code);
+          keyMeshes.push(c);
+        }
+      });
+    }
+    if (o instanceof THREE.Mesh) {
+      const g = o.geometry as THREE.BufferGeometry;
+      if (!g.attributes.normal) g.computeVertexNormals();
+      const role: string = (o.userData.role ??= (o.material as THREE.Material).name);
+      o.material = byName[role] ?? m.shell;
+      o.castShadow = role !== "Screen" && role !== "Slash";
+      o.receiveShadow = true;
+      if (role === "Screen") screen = o;
+    }
+  });
+  mouseScene.traverse((o) => {
+    if (o instanceof THREE.Mesh) {
+      const role: string = (o.userData.role ??= (o.material as THREE.Material).name);
+      o.material = mouseByName[role] ?? m.mShell;
+      o.castShadow = true;
+      o.receiveShadow = true;
+    }
+  });
+  if (!screen || !hinge) throw new Error("Laptop model is missing its screen or hinge");
+
+  // The cursor: a small arrow just in front of the screen, placed by screen UV.
+  const cursorCanvas = document.createElement("canvas");
+  cursorCanvas.width = cursorCanvas.height = 64;
+  const cg = cursorCanvas.getContext("2d")!;
+  cg.fillStyle = "#131313";
+  cg.strokeStyle = "#ffffff";
+  cg.lineWidth = 4;
+  cg.beginPath();
+  cg.moveTo(8, 6);
+  cg.lineTo(8, 52);
+  cg.lineTo(20, 41);
+  cg.lineTo(29, 58);
+  cg.lineTo(37, 54);
+  cg.lineTo(28, 37);
+  cg.lineTo(44, 37);
+  cg.closePath();
+  cg.stroke();
+  cg.fill();
+  const cursorTex = new THREE.CanvasTexture(cursorCanvas);
+  cursorTex.colorSpace = THREE.SRGBColorSpace;
+  const cursor = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3).translate(0.65, -0.65, 0), new THREE.MeshBasicMaterial({ map: cursorTex, transparent: true, toneMapped: false, depthTest: false, side: THREE.DoubleSide }));
+  cursor.renderOrder = 10;
+  const scr = screen as THREE.Mesh;
+  // In world space, not parented to the screen: compressed models carry a non-uniform dequantization scale.
+  // Bilinear map from the screen quad's UVs to its local positions.
+  const sg = scr.geometry as THREE.BufferGeometry;
+  const pa = sg.attributes.position;
+  const ua = sg.attributes.uv;
+  const corner = (u: number, v: number) => {
+    let best = 0;
+    let bd = Infinity;
+    for (let i = 0; i < ua.count; i++) {
+      const d = (ua.getX(i) - u) ** 2 + (ua.getY(i) - v) ** 2;
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    }
+    return new THREE.Vector3().fromBufferAttribute(pa, best);
+  };
+  // Corners in glTF UVs (v runs down): bottom-left, bottom-right, top-left of the screen as seen.
+  const c00 = corner(0, 1);
+  const c10 = corner(1, 1);
+  const c01 = corner(0, 0);
+  const w00 = new THREE.Vector3();
+  const right = new THREE.Vector3();
+  const up = new THREE.Vector3();
+  const normal = new THREE.Vector3();
+  const basis = new THREE.Matrix4();
+  const placeCursor = (u: number, v: number) => {
+    scr.updateWorldMatrix(true, false);
+    w00.copy(c00).applyMatrix4(scr.matrixWorld);
+    right.copy(c10).applyMatrix4(scr.matrixWorld).sub(w00);
+    up.copy(c01).applyMatrix4(scr.matrixWorld).sub(w00);
+    normal.crossVectors(right, up).normalize();
+    cursor.position.copy(w00).addScaledVector(right, u).addScaledVector(up, v).addScaledVector(normal, 0.05);
+    basis.makeBasis(right.normalize(), up.normalize(), normal);
+    cursor.quaternion.setFromRotationMatrix(basis);
+  };
+
+  return {
+    canvases,
+    textures,
+    keys,
+    codeOf,
+    keyMeshes,
+    screen: scr,
+    hinge: hinge as THREE.Object3D,
+    cursor,
+    placeCursor,
+    setNight(dark: boolean) {
+      // White caps either way; by night the legends glow.
+      m.keycap.emissive.set(dark ? "#bcd8ff" : "#000000");
+      m.keycap.emissiveIntensity = dark ? 0.9 : 0;
+    },
+    tickSlash(t: number) {
+      slashUniforms.uTime.value = t;
+    },
+    dispose() {
+      for (const mat of Object.values(m)) mat.dispose();
+      for (const t of Object.values(textures)) t.dispose();
+      cursorTex.dispose();
+      (cursor.material as THREE.Material).dispose();
+      cursor.geometry.dispose();
+      // No removeFromParent: R3F detaches the cursor itself, and React's dev remount would leave it detached.
+      preparedFor.delete(laptopScene);
+    },
+  };
+}
+
+useGLTF.preload(LAPTOP, false, true);
+useGLTF.preload(MOUSE, false, true);

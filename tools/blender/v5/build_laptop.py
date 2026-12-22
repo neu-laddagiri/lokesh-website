@@ -1,0 +1,298 @@
+"""
+His laptop: ASUS ROG Zephyrus G14 (2025, GA403), Platinum White. No logos or words anywhere.
+
+Sizes: ASUS's spec page (31.1 x 22.0 x 1.59-1.63 cm) and its product photos (keyboard, trackpad, grilles, the lid's
+diagonal light strip). The keyboard comes from src/components/v5/laptop/keyboard.json, shared with the site.
+
+Run from the repo root:
+    blender --background --factory-startup --python tools/blender/v5/build_laptop.py -- [--preview]
+
+1 unit = 1 cm, Z up, resting on Z = 0, the front edge toward -Y, the hinge at +Y. Parts the site moves or paints are
+their own objects:
+  Base, Feet, Well, Trackpad, Power, GrilleL/GrilleR (dot texture painted by the site), Ports
+  Key_<code>   one per key; top faces share a planar UV over the keyboard (the site paints all legends at once)
+  Lid          origin on the hinge axis, modelled closed; rotate about X to open
+    Bezel, Screen (UV 0..1, v up the screen when open), Slash (LED dashes, UV.x = position along the strip)
+"""
+
+import json
+import math
+import os
+import sys
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from desk_common import REPO, link, material, reset, srgb, studio_preview  # noqa: E402
+
+W, D = 31.1, 22.0
+FEET = 0.1
+DECK = 0.98  # top of the base
+LID_T = 0.6
+HINGE_Y = 10.55
+LAYOUT = json.load(open(os.path.join(REPO, "src", "components", "v5", "laptop", "keyboard.json"), encoding="utf8"))
+PITCH = LAYOUT["pitch"]
+GAP = LAYOUT["gap"]
+KB_W = 14.5 * PITCH
+KB_D = 6.32 * PITCH
+KB_X0 = -KB_W / 2
+KB_Y0 = 9.33  # back edge of the media row
+
+
+def mats():
+    return {
+        "Shell": material("Shell", srgb("#e7e7e4"), metallic=0.55, roughness=0.34),
+        "Keycap": material("Keycap", srgb("#f4f4f1"), roughness=0.55),
+        "KeycapSide": material("KeycapSide", srgb("#e4e4e0"), roughness=0.6),
+        "Well": material("Well", srgb("#d9d9d5"), roughness=0.7),
+        "Trackpad": material("Trackpad", srgb("#ecece9"), roughness=0.22, coat=0.6),
+        "Bezel": material("Bezel", srgb("#0d0d0f"), roughness=0.12, coat=1.0),
+        "Screen": material("Screen", srgb("#101418"), roughness=0.08, coat=1.0),
+        "Slash": material("Slash", srgb("#f2f2f2"), roughness=0.3),
+        "SlashHousing": material("SlashHousing", srgb("#9a9a98"), metallic=0.4, roughness=0.4),
+        "Grille": material("Grille", srgb("#dededa"), metallic=0.4, roughness=0.45),
+        "Feet": material("Feet", srgb("#cfcfcb"), roughness=0.8),
+        "Port": material("Port", srgb("#1a1a1c"), roughness=0.5),
+        "Power": material("Power", srgb("#dcdcd8"), metallic=0.5, roughness=0.3),
+    }
+
+
+def rounded_box(name, w, d, h, r_plan, r_top=0.0, r_bottom=0.0, segs=10, z0=0.0, x=0.0, y=0.0):
+    """A box with rounded plan corners (r_plan), then rounded top and bottom edges."""
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=(w, d, h), verts=bm.verts)
+    bmesh.ops.translate(bm, vec=(x, y, z0 + h / 2), verts=bm.verts)
+    bm.edges.ensure_lookup_table()
+    vertical = [e for e in bm.edges if abs((e.verts[0].co - e.verts[1].co).normalized().z) > 0.99]
+    if r_plan > 0:
+        bmesh.ops.bevel(bm, geom=vertical, offset=r_plan, segments=segs, affect="EDGES", profile=0.5)
+    top_z = z0 + h
+    if r_top > 0:
+        top = [e for e in bm.edges if abs(e.verts[0].co.z - top_z) < 1e-4 and abs(e.verts[1].co.z - top_z) < 1e-4]
+        bmesh.ops.bevel(bm, geom=top, offset=r_top, segments=max(3, segs // 2), affect="EDGES", profile=0.5)
+    if r_bottom > 0:
+        bot = [e for e in bm.edges if abs(e.verts[0].co.z - z0) < 1e-4 and abs(e.verts[1].co.z - z0) < 1e-4]
+        bmesh.ops.bevel(bm, geom=bot, offset=r_bottom, segments=max(3, segs // 2), affect="EDGES", profile=0.5)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = link(bpy.data.objects.new(name, me))
+    for p in me.polygons:
+        p.use_smooth = True
+    return ob
+
+
+def assign(ob, *names, M):
+    for n in names:
+        ob.data.materials.append(M[n])
+
+
+def plane(name, w, d, x, y, z, normal_down=False):
+    bm = bmesh.new()
+    s = -1 if normal_down else 1
+    vs = [bm.verts.new((x - w / 2, y - d / 2, z)), bm.verts.new((x + w / 2, y - d / 2, z)), bm.verts.new((x + w / 2, y + d / 2, z)), bm.verts.new((x - w / 2, y + d / 2, z))]
+    f = bm.faces.new(vs if s > 0 else list(reversed(vs)))
+    uv = bm.loops.layers.uv.verify()
+    for lp in f.loops:
+        co = lp.vert.co
+        lp[uv].uv = ((co.x - (x - w / 2)) / w, (co.y - (y - d / 2)) / d)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    return link(bpy.data.objects.new(name, me))
+
+
+def build():
+    reset()
+    M = mats()
+    objs = []
+
+    # ---------- the base ----------
+    base = rounded_box("Base", W, D, DECK - FEET, r_plan=0.95, r_top=0.12, r_bottom=0.32, segs=12, z0=FEET)
+    assign(base, "Shell", M=M)
+    objs.append(base)
+
+    # Two long rubber feet, front and back.
+    for i, yy in enumerate((-D / 2 + 1.6, D / 2 - 1.6)):
+        f = rounded_box(f"Foot{i}", W - 6, 0.7, FEET + 0.05, r_plan=0.34, r_top=0.0, r_bottom=0.04, segs=6, z0=0.0, y=yy)
+        assign(f, "Feet", M=M)
+        objs.append(f)
+
+    # The keyboard well: a slightly darker plate under the keys, showing in the gaps.
+    well = rounded_box("Well", KB_W + 0.35, KB_D + 0.35, 0.02, r_plan=0.25, z0=DECK - 0.005, y=KB_Y0 - KB_D / 2)
+    assign(well, "Well", M=M)
+    objs.append(well)
+
+    # Speaker grilles either side of the keyboard (the site paints the perforations).
+    for side, xx in (("L", -14.6), ("R", 14.6)):
+        g = plane(f"Grille{side}", 1.25, 10.3, xx, 2.95, DECK + 0.003)
+        assign(g, "Grille", M=M)
+        objs.append(g)
+
+    # Trackpad: 12.7 x 7.8 cm, just under the keyboard.
+    tp = rounded_box("Trackpad", 12.7, 7.8, 0.03, r_plan=0.45, z0=DECK - 0.012, y=-2.5 - 3.9)
+    assign(tp, "Trackpad", M=M)
+    objs.append(tp)
+
+    # Power button (round, top right above Delete).
+    pw = rounded_box("Power", 1.25, 1.25, 0.05, r_plan=0.62, r_top=0.02, segs=16, z0=DECK - 0.01, x=11.2, y=9.2)
+    assign(pw, "Power", M=M)
+    objs.append(pw)
+
+    # Ports: left (power, HDMI, USB-C, USB-A, audio) and right (microSD, USB-A, USB-C), as dark inserts.
+    ports = bmesh.new()
+    def port(x, y, w, h, z=0.55):
+        a = 0.02
+        for vs in (
+            [(x - a, y - w / 2, z - h / 2), (x - a, y + w / 2, z - h / 2), (x - a, y + w / 2, z + h / 2), (x - a, y - w / 2, z + h / 2)],
+        ):
+            ports.faces.new([ports.verts.new(v) for v in (vs if x > 0 else list(reversed(vs)))])
+    for y, w, h in ((6.5, 0.7, 0.32), (4.2, 1.5, 0.45), (2.2, 0.85, 0.3), (0.2, 1.25, 0.45), (-2.2, 0.45, 0.45)):
+        port(-W / 2 + 0.0, y, w, h)
+    for y, w, h in ((-1.0, 1.1, 0.2), (1.4, 1.25, 0.45), (3.6, 0.85, 0.3)):
+        port(W / 2 - 0.0, y, w, h)
+    me = bpy.data.meshes.new("Ports")
+    ports.to_mesh(me)
+    ports.free()
+    po = link(bpy.data.objects.new("Ports", me))
+    assign(po, "Port", M=M)
+    objs.append(po)
+
+    # ---------- keys ----------
+    keys = []
+    for row in LAYOUT["rows"]:
+        rh = row["h"]
+        for k in row["keys"]:
+            kh = k.get("h", rh)
+            dy = k.get("dy", 0.0)
+            w = k["w"] * PITCH - GAP
+            d = kh * PITCH - GAP
+            cx = KB_X0 + (k["x"] + k["w"] / 2) * PITCH
+            cy = KB_Y0 - (row["y"] + dy + kh / 2) * PITCH
+            h = 0.12
+            ob = rounded_box(f"Key_{k['code']}", w, d, h, r_plan=min(0.16, w / 4, d / 4), r_top=0.035, segs=6, z0=DECK, x=cx, y=cy)
+            ob.data.materials.append(M["Keycap"])
+            ob.data.materials.append(M["KeycapSide"])
+            # Tops: material 0 and a planar UV over the whole keyboard (u across, v from front to back).
+            bm = bmesh.new()
+            bm.from_mesh(ob.data)
+            uv = bm.loops.layers.uv.verify()
+            for f in bm.faces:
+                top = f.normal.z > 0.6
+                f.material_index = 0 if top else 1
+                for lp in f.loops:
+                    co = lp.vert.co
+                    lp[uv].uv = ((co.x - KB_X0) / KB_W, (co.y - (KB_Y0 - KB_D)) / KB_D)
+            bm.to_mesh(ob.data)
+            bm.free()
+            # Origin at the key's centre bottom, so the site presses it along -Z.
+            ob.data.transform(Matrix.Translation((-cx, -cy, -DECK)))
+            ob.location = (cx, cy, DECK)
+            keys.append(ob)
+    objs += keys
+
+    # ---------- the lid (modelled closed; origin on the hinge axis) ----------
+    lid_d = 21.6
+    lid_y = HINGE_Y + 0.45 - lid_d / 2  # centre of the lid in Y when closed
+    # The lid closes just above the keycaps (0.12 tall), its screen face 0.15 over the deck.
+    LIFT = 0.15
+    lid = rounded_box("Lid", W, lid_d, LID_T, r_plan=0.95, r_top=0.18, r_bottom=0.05, segs=12, z0=DECK + LIFT, y=lid_y)
+    assign(lid, "Shell", M=M)
+
+    # The screen face (underside when closed): black glass bezel, and the panel itself.
+    sw, sh = 30.15, 18.85  # 14-inch 16:10
+    top_bezel = 0.95  # at the lid's free edge (camera)
+    sy = (lid_y - lid_d / 2) + top_bezel + sh / 2  # screen centre in Y (closed)
+    bezel = plane("Bezel", W - 0.5, lid_d - 0.5, 0, lid_y, DECK + LIFT - 0.03, normal_down=True)
+    assign(bezel, "Bezel", M=M)
+    screen = plane("Screen", sw, sh, 0, sy, DECK + LIFT - 0.06, normal_down=True)
+    # UV: u left to right as seen when open, v up the screen (toward the free edge, -Y when closed).
+    bm = bmesh.new()
+    bm.from_mesh(screen.data)
+    uv = bm.loops.layers.uv.verify()
+    for f in bm.faces:
+        for lp in f.loops:
+            co = lp.vert.co
+            lp[uv].uv = ((co.x + sw / 2) / sw, ((sy + sh / 2) - co.y) / sh)
+    bm.to_mesh(screen.data)
+    bm.free()
+    assign(screen, "Screen", M=M)
+
+    # The light strip on the outer face: a dark housing and ~60 LED dashes from the front right to the hinge on
+    # the left (measured from ASUS's lid photo).
+    top_z = DECK + LIFT + LID_T + 0.004
+    a = Vector((12.0, lid_y - 7.9, top_z))
+    b = Vector((-11.5, lid_y + 7.9, top_z))
+    along = (b - a).normalized()
+    across = Vector((-along.y, along.x, 0))
+    length = (b - a).length
+    hb = bmesh.new()
+    hw = 0.3
+    hv = [hb.verts.new(p) for p in (a - across * hw, a + across * hw, b + across * hw, b - across * hw)]
+    hb.faces.new(hv)
+    me = bpy.data.meshes.new("SlashHousing")
+    hb.to_mesh(me)
+    hb.free()
+    housing = link(bpy.data.objects.new("SlashHousing", me))
+    housing.location.z = 0.0005
+    assign(housing, "SlashHousing", M=M)
+
+    sb = bmesh.new()
+    suv = sb.loops.layers.uv.verify()
+    n = 60
+    dash = Vector((1, 0.18, 0)).normalized()  # dashes run nearly across the lid
+    dperp = Vector((-dash.y, dash.x, 0))
+    for i in range(n):
+        c = a + along * (length * (i + 0.5) / n)
+        c.z = top_z + 0.0015
+        half_l, half_w = 0.24, 0.045
+        vs = [sb.verts.new(c + dash * sx * half_l + dperp * sy_ * half_w) for sx, sy_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        f = sb.faces.new(vs)
+        for lp in f.loops:
+            lp[suv].uv = ((i + 0.5) / n, 0.5)
+    me = bpy.data.meshes.new("Slash")
+    sb.to_mesh(me)
+    sb.free()
+    slash = link(bpy.data.objects.new("Slash", me))
+    assign(slash, "Slash", M=M)
+
+    # Parent the lid's parts to an empty on the hinge axis.
+    hinge = link(bpy.data.objects.new("LidHinge", None))
+    hinge.location = (0, HINGE_Y, DECK + LIFT)
+    # The hinge's world matrix must be current before parenting, or the lid jumps by the hinge's offset.
+    bpy.context.view_layer.update()
+    for part in (lid, bezel, screen, housing, slash):
+        mw = part.matrix_world.copy()
+        part.parent = hinge
+        part.matrix_world = mw
+    objs += [hinge, lid, bezel, screen, housing, slash]
+    return objs, M
+
+
+objs, M = build()
+bpy.context.view_layer.update()
+
+out_raw = os.path.join(REPO, ".cache", "v5", "models", "laptop.glb")
+os.makedirs(os.path.dirname(out_raw), exist_ok=True)
+bpy.ops.object.select_all(action="DESELECT")
+for o in objs:
+    o.select_set(True)
+bpy.context.view_layer.objects.active = objs[0]
+bpy.ops.export_scene.gltf(filepath=out_raw, export_format="GLB", use_selection=True, export_apply=True, export_yup=True, export_materials="EXPORT")
+print("EXPORTED", out_raw, os.path.getsize(out_raw))
+tris = sum(len(o.data.polygons) for o in objs if o.type == "MESH")
+print("faces", tris, "keys", sum(1 for o in objs if o.name.startswith("Key_")))
+
+if "--preview" in sys.argv:
+    meshes = [o for o in objs if o.type == "MESH"]
+    hinge = bpy.data.objects["LidHinge"]
+    if "--closed" in sys.argv:
+        studio_preview(os.path.join(REPO, ".cache", "v5", "laptop-closed.png"), meshes, size=(1400, 1000), samples=48, top=True, zoom=0.55)
+    else:
+        # Open the lid for the look.
+        hinge.rotation_euler.x = math.radians(-118)
+        bpy.context.view_layer.update()
+        studio_preview(os.path.join(REPO, ".cache", "v5", "laptop-preview.png"), meshes, size=(1400, 1000), samples=48, zoom=1.25)
