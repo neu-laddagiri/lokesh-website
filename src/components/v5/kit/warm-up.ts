@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { yieldToMain } from "@/components/v4/desk/kit/hooks";
-import { compileShadows, holdFrames } from "@/components/v4/desk/kit/stage";
+import { compileInTurns, compileShadows, holdFrames } from "@/components/v4/desk/kit/stage";
 
 /**
  * Compile a scene's materials off the main thread, hidden parts included, and upload its textures one per task.
@@ -48,16 +48,8 @@ export function warmUp(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THRE
 }
 
 async function warm(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
-  const shown: THREE.Object3D[] = [];
-  scene.traverse((o) => {
-    if (!o.visible) {
-      o.visible = true;
-      shown.push(o);
-    }
-  });
-  // three gathers the materials synchronously, so no frame ever sees the unhidden parts.
-  const compiled = Promise.all([gl.compileAsync(scene, camera), compileShadows(gl, scene, camera)]);
-  for (const o of shown) o.visible = false;
+  // A few programs per task, hidden parts included (compileInTurns).
+  const compiled = Promise.all([compileInTurns(gl, scene, camera), compileShadows(gl, scene, camera)]);
   const textures = new Set<THREE.Texture>();
   scene.traverse((o) => {
     const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;

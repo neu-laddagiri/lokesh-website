@@ -154,19 +154,67 @@ function unready(gl: THREE.WebGLRenderer, scene: THREE.Object3D) {
   return false;
 }
 
+type Drawable = THREE.Object3D & { isMesh?: boolean; isPoints?: boolean; isLine?: boolean; isSprite?: boolean; material?: THREE.Material | THREE.Material[] };
+
+/**
+ * Compiles every material in the scene, a few per task, and waits (without blocking) until every program has linked.
+ * three's compile writes each program's source on the main thread, a few milliseconds a program; called on a whole
+ * scene, a dozen-odd programs made one long task on a phone. Hidden parts count, and so do lights hidden for now (as
+ * they would when shown): each batch shows them for its synchronous call and puts them back as they were.
+ */
+export async function compileInTurns(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+  const hidden: THREE.Object3D[] = [];
+  const firsts: THREE.Object3D[] = [];
+  const seen = new Set<THREE.Material>();
+  scene.traverse((o) => {
+    if (!o.visible) hidden.push(o);
+    const d = o as Drawable;
+    if (!(d.isMesh || d.isPoints || d.isLine || d.isSprite) || !d.material) return;
+    let fresh = false;
+    for (const m of Array.isArray(d.material) ? d.material : [d.material]) {
+      if (m && !seen.has(m)) {
+        seen.add(m);
+        fresh = true;
+      }
+    }
+    if (fresh) firsts.push(o);
+  });
+  const all = new Set<THREE.Material>();
+  const was: boolean[] = [];
+  let since = performance.now();
+  for (let i = 0; i < firsts.length; i++) {
+    if (i > 0 && performance.now() - since > 6) {
+      await yieldToMain();
+      since = performance.now();
+    }
+    for (let k = 0; k < hidden.length; k++) {
+      was[k] = hidden[k].visible;
+      hidden[k].visible = true;
+    }
+    for (const m of gl.compile(firsts[i], camera, scene)) all.add(m);
+    for (let k = 0; k < hidden.length; k++) hidden[k].visible = was[k];
+  }
+  await linked(gl, all);
+}
+
+/** Resolves once every material's program has linked, asking every 10 ms (asking does not wait). */
+function linked(gl: THREE.WebGLRenderer, materials: Set<THREE.Material>) {
+  return new Promise<void>((resolve) => {
+    const check = () => {
+      for (const m of materials) {
+        const program = (gl.properties.get(m) as { currentProgram?: { isReady(): boolean } }).currentProgram;
+        if (!program || program.isReady()) materials.delete(m);
+      }
+      if (materials.size === 0) resolve();
+      else setTimeout(check, 10);
+    };
+    check();
+  });
+}
+
 /** Compiles every material in the scene, hidden parts' too, and the shadow pass's, off the main thread. */
 function compileAll(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
-  const shown: THREE.Object3D[] = [];
-  scene.traverse((o) => {
-    if (!o.visible) {
-      o.visible = true;
-      shown.push(o);
-    }
-  });
-  // three gathers the materials synchronously, so no frame ever sees the unhidden parts.
-  const work = Promise.all([gl.compileAsync(scene, camera), compileShadows(gl, scene, camera)]);
-  for (const o of shown) o.visible = false;
-  return work;
+  return Promise.all([compileInTurns(gl, scene, camera), compileShadows(gl, scene, camera)]);
 }
 
 const SHADOW_SIDE: Record<number, THREE.Side> = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide };
@@ -242,18 +290,10 @@ export function useCompiled() {
   const ready = useRef(false);
   useEffect(() => {
     const { gl, scene, camera } = get();
-    const shown: THREE.Object3D[] = [];
-    scene.traverse((o) => {
-      if (!o.visible) {
-        o.visible = true;
-        shown.push(o);
-      }
-    });
-    // Shaders compile off the main thread; the paper and plastic detail tiles load alongside,
-    // so nothing is shown with a normal map that has not arrived. The printed textures go up to
-    // the GPU one per task meanwhile, instead of all at once inside the first frame.
-    const pending = Promise.all([gl.compileAsync(scene, camera), compileShadows(gl, scene, camera), detailTexturesReady(), uploadTextures(gl, scene)]);
-    for (const o of shown) o.visible = false;
+    // Shaders compile off the main thread, a few per task; the paper and plastic detail tiles
+    // load alongside, so nothing is shown with a normal map that has not arrived. The printed
+    // textures go up to the GPU one per task meanwhile, instead of all at once inside the first frame.
+    const pending = Promise.all([compileInTurns(gl, scene, camera), compileShadows(gl, scene, camera), detailTexturesReady(), uploadTextures(gl, scene)]);
     let live = true;
     const done = () => {
       if (!live) return;

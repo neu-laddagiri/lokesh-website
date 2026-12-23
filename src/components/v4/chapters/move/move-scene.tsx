@@ -2,10 +2,11 @@
 
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
 import { rectSlab } from "../../desk/kit/geometry";
 import { metal, paper, printTexture } from "../../desk/kit/materials";
 import { DeskCanvas, DeskLights, cssToDesk, useCompiled, usePointer, useTopDownCamera } from "../../desk/kit/stage";
+import { useStepped } from "../../desk/kit/stepped";
 import * as P from "./move-paint";
 
 export type MoveSlot = { cx: number; cy: number };
@@ -38,22 +39,34 @@ const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 /** Where the impression sits on the envelope, relative to its centre (cm). */
 const IMPRESSION: readonly [number, number] = [-3.4, -0.1];
 
-function useAssets(fonts: P.Fonts) {
+/** Which role and season an envelope print carries. */
+const inkKey = (role: string, season: string) => `${role}|${season}`;
+
+/**
+ * The prints and shapes, one per task, the scene waiting in Suspense meanwhile (painted inside one render they were a
+ * long task as the section set up mid-scroll). The envelope is printed with the role shown when it is built (`first`);
+ * the key leaves the role out on purpose, as later picks re-ink the same print (inkEnvelope).
+ */
+function useAssets(fonts: P.Fonts, first: { role: string; season: string }) {
   const gl = useThree((s) => s.gl);
-  return useMemo(() => {
-    const envCanvas = P.paintEnvelope(fonts, null);
+  return useStepped(`move:${fonts.display}|${fonts.mono}`, async (step) => {
+    const envCanvas = await step(() => P.paintEnvelope(fonts, first, first.role.length * 7 + 3));
     const envTex = printTexture(envCanvas, gl);
-    const wood = new THREE.MeshStandardMaterial({ map: printTexture(P.paintStampTop(fonts), gl), roughness: 0.7 });
+    const woodPrint = await step(() => printTexture(P.paintStampTop(fonts), gl));
+    const frontPrint = await step(() => printTexture(P.paintCardFront(fonts), gl));
+    const backPrint = await step(() => printTexture(P.paintCardBack(fonts), gl));
+    await step(() => undefined);
+    const wood = new THREE.MeshStandardMaterial({ map: woodPrint, roughness: 0.7 });
     const woodSide = new THREE.MeshStandardMaterial({ color: "#b98f5c", roughness: 0.72 });
     const knob = new THREE.MeshPhysicalMaterial({ color: "#151515", roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 });
     const rubber = new THREE.MeshStandardMaterial({ color: "#5a1410", roughness: 0.9 });
     const cardFront = new THREE.MeshPhysicalMaterial({
-      map: printTexture(P.paintCardFront(fonts), gl),
+      map: frontPrint,
       roughness: 0.55,
       clearcoat: 0.3,
     });
     const cardBack = new THREE.MeshPhysicalMaterial({
-      map: printTexture(P.paintCardBack(fonts), gl),
+      map: backPrint,
       roughness: 0.45,
       clearcoat: 0.5,
     });
@@ -76,6 +89,8 @@ function useAssets(fonts: P.Fonts) {
     return {
       envCanvas,
       envTex,
+      /** What the envelope print carries now. */
+      inked: inkKey(first.role, first.season),
       envFace: paper(envTex),
       envEdge: paper(),
       wood,
@@ -95,7 +110,7 @@ function useAssets(fonts: P.Fonts) {
         dot: new THREE.CylinderGeometry(0.42, 0.42, 0.05, 32),
       },
     };
-  }, [gl, fonts]);
+  });
 }
 
 type StampRun = { start: number; from: [number, number]; to: [number, number]; inked: boolean };
@@ -108,6 +123,7 @@ function inkEnvelope(a: Assets, fonts: P.Fonts, role: string, season: string) {
   g.clearRect(0, 0, a.envCanvas.width, a.envCanvas.height);
   g.drawImage(c, 0, 0);
   a.envTex.needsUpdate = true;
+  a.inked = inkKey(role, season);
 }
 
 function setCursor(el: HTMLElement | null, cursor: string) {
@@ -116,7 +132,7 @@ function setCursor(el: HTMLElement | null, cursor: string) {
 
 function World(props: MoveSceneProps) {
   const { stage, readLayout, fonts, dark, reduced, role, season, stampKey, onEnvelope } = props;
-  const a = useAssets(fonts);
+  const a = useAssets(fonts, { role, season });
   const { size, invalidate } = useThree();
   const pointer = usePointer(stage);
   const scale = useMemo(() => readLayout()?.scale ?? 19, [readLayout, size.width, size.height]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -151,9 +167,10 @@ function World(props: MoveSceneProps) {
     invalidate();
   }, [readLayout, size.width, size.height, invalidate]);
 
-  // First paint shows the current role already stamped.
+  // First paint shows the current role already stamped (the build printed the role of its time; a pick made while
+  // it built is inked here).
   useEffect(() => {
-    repaint();
+    if (a.inked !== inkKey(roleRef.current.role, roleRef.current.season)) repaint();
     invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fonts]);
@@ -346,7 +363,10 @@ function World(props: MoveSceneProps) {
 export default function MoveScene(props: MoveSceneProps) {
   return (
     <DeskCanvas stage={props.stage}>
-      <World {...props} />
+      {/* The prints build one per task; nothing shows until they are done. */}
+      <Suspense fallback={null}>
+        <World {...props} />
+      </Suspense>
     </DeskCanvas>
   );
 }
