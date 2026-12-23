@@ -1,11 +1,13 @@
 "use client";
 
 import * as THREE from "three";
-import { Canvas, invalidate as invalidateAll, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { BakedEnvironment } from "./baked-env";
 import { DeskSoftShadows } from "./soft-shadows";
 import { DeskContactShadows } from "./contact-shadows";
-import { framesHeld, holdFrames, setWake } from "./frame-hold";
+import { contactKit, framesHeld, holdFrames, setWake } from "./frame-hold";
+import { drew, outOfSight, watchView } from "./in-view";
+import { CASTERS, PARTS, moved, staleShadows } from "./moved";
 import { LATE, UNREADY, compileAll, compileContact, compileInTurns, compileLate, compileShadows, releaseRenderer, unready } from "./compile-ahead";
 import { detailTexturesReady } from "./materials";
 import { markWebGLFailed, useNarrow, yieldToMain } from "./hooks";
@@ -27,9 +29,10 @@ export { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "./hooks"
 
 export type PointerState = { x: number; y: number; active: boolean };
 
-/** Pointer over an element in normalised device coordinates, kept in a ref. */
+/** Pointer over an element in normalised device coordinates, kept in a ref. Asks its own canvas for a frame, not the page's others. */
 export function usePointer(stage: RefObject<HTMLElement | null>) {
   const pointer = useRef<PointerState>({ x: 0, y: 0, active: false });
+  const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
@@ -39,11 +42,11 @@ export function usePointer(stage: RefObject<HTMLElement | null>) {
       pointer.current.x = ((e.clientX - r.left) / r.width) * 2 - 1;
       pointer.current.y = -((e.clientY - r.top) / r.height) * 2 + 1;
       pointer.current.active = true;
-      invalidateAll();
+      invalidate();
     };
     const leave = () => {
       pointer.current.active = false;
-      invalidateAll();
+      invalidate();
     };
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", leave);
@@ -51,7 +54,7 @@ export function usePointer(stage: RefObject<HTMLElement | null>) {
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);
     };
-  }, [stage]);
+  }, [stage, invalidate]);
   return pointer;
 }
 
@@ -147,10 +150,11 @@ export function useCompiled() {
 /**
  * Scroll progress of an element through the viewport: 0 when its top meets
  * the bottom of the screen, 1 when its bottom meets the top. Pinned sections
- * usually map a sub-range of this. Kept in a ref; requests a frame on change.
+ * usually map a sub-range of this. Kept in a ref; asks its own canvas for a frame on change.
  */
 export function useScrollProgress(target: RefObject<HTMLElement | null>) {
   const progress = useRef(0);
+  const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
     let raf = 0;
     const read = () => {
@@ -162,7 +166,7 @@ export function useScrollProgress(target: RefObject<HTMLElement | null>) {
       const p = Math.min(1, Math.max(0, (innerHeight - r.top) / total));
       if (Math.abs(p - progress.current) > 1e-4) {
         progress.current = p;
-        invalidateAll();
+        invalidate();
       }
     };
     const onScroll = () => {
@@ -176,7 +180,7 @@ export function useScrollProgress(target: RefObject<HTMLElement | null>) {
       removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);
     };
-  }, [target]);
+  }, [target, invalidate]);
   return progress;
 }
 
@@ -236,7 +240,6 @@ export function DeskLights({
 
   useFrame(() => {
     let moving = false;
-    if (catcher.current) catcher.current.opacity = baseOpacity * (1 - 0.8 * (fade?.current ?? 0));
     const p = pointer.current;
     const px = p?.active ? p.x : 0;
     const py = p?.active ? p.y : 0;
@@ -295,7 +298,14 @@ export function DeskLights({
           shadow-normalBias={0.03}
         />
       )}
-      <mesh rotation-x={-Math.PI / 2} receiveShadow>
+      {/* As it draws, not in a frame callback: the scene works out `fade` in one of its own, which runs after these. */}
+      <mesh
+        rotation-x={-Math.PI / 2}
+        receiveShadow
+        onBeforeRender={() => {
+          if (catcher.current) catcher.current.opacity = baseOpacity * (1 - 0.8 * (fade?.current ?? 0));
+        }}
+      >
         <planeGeometry args={[1200, 1200]} />
         <shadowMaterial ref={catcher} transparent opacity={baseOpacity} />
       </mesh>
@@ -315,11 +325,35 @@ export function DeskLights({
 }
 
 /**
+ * One frame. The scene's places are worked out once for all its passes, and its shadows (the contact shadows on the
+ * desk, the lights' shadow maps) are drawn again only if what casts them has moved: they are the scene drawn over
+ * again, more than half of the draw calls, and mostly only the camera moves. The shadow maps used to be drawn twice a
+ * frame, once inside the contact shadows' own drawing of the scene.
+ */
+function drawFrame(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+  const asked = gl.shadowMap.needsUpdate;
+  gl.shadowMap.needsUpdate = false;
+  scene.updateMatrixWorld();
+  const what = moved(gl, scene);
+  const auto = scene.matrixWorldAutoUpdate;
+  scene.matrixWorldAutoUpdate = false;
+  const contact = contactKit(gl);
+  if (contact && (!contact.drawn || what & PARTS)) {
+    contact.draw();
+    contact.drawn = true;
+  }
+  gl.shadowMap.needsUpdate = asked || (what & CASTERS) !== 0;
+  gl.render(scene, camera);
+  scene.matrixWorldAutoUpdate = auto;
+}
+
+/**
  * Holds every frame until the scene's materials have compiled off the main
- * thread (useCompiled), then renders as R3F would. Without it, a chapter's
- * first frame compiled its shaders synchronously: up to ~100 ms of jank as
- * each chapter scrolled in. A positive priority hands rendering to this
- * callback; the scenes' own frame callbacks still run first, every frame.
+ * thread (useCompiled), then draws it (drawFrame), unless the canvas is off
+ * screen. Without it, a chapter's first frame compiled its shaders
+ * synchronously: up to ~100 ms of jank as each chapter scrolled in. A positive
+ * priority hands rendering to this callback; the scenes' own frame callbacks
+ * still run first, every frame.
  */
 function CompileGate({ onFirstFrame }: { onFirstFrame?: () => void }) {
   const ready = useCompiled();
@@ -330,13 +364,21 @@ function CompileGate({ onFirstFrame }: { onFirstFrame?: () => void }) {
   useEffect(() => {
     const { gl, invalidate } = get();
     setWake(gl, () => invalidate());
-    // Going: the renderer lets go of the materials that outlive it (they would keep it alive; see releaseRenderer).
-    return () => releaseRenderer(gl);
+    const unwatch = watchView(gl, () => invalidate());
+    // A context that comes back has blank shadow targets.
+    const redraw = () => staleShadows(gl);
+    gl.domElement.addEventListener("webglcontextrestored", redraw);
+    return () => {
+      gl.domElement.removeEventListener("webglcontextrestored", redraw);
+      unwatch();
+      // The renderer lets go of the materials that outlive it (they would keep it alive; see releaseRenderer).
+      releaseRenderer(gl);
+    };
   }, [get]);
-  // First in every frame, before anything draws (the contact shadows draw in the frame's middle): a world that arrived
-  // after the canvas (its model and fonts load first), or a late part, with shaders not built or still linking, would
-  // make the frame wait for them (several hundred milliseconds on a phone). Compile them off the main thread first;
-  // nothing draws until they are ready. A late part that is still hidden compiles in the background, before it shows.
+  // First in every frame, before the scene's own callbacks: a world that arrived after the canvas (its model and fonts
+  // load first), or a late part, with shaders not built or still linking, would make the frame wait for them (several
+  // hundred milliseconds on a phone). Compile them off the main thread first; nothing draws until they are ready. A
+  // late part that is still hidden compiles in the background, before it shows.
   useFrame(({ gl, scene, camera }) => {
     if (!ready.current || framesHeld(gl) || caughtUp.current) return;
     const state = unready(gl, scene);
@@ -348,8 +390,11 @@ function CompileGate({ onFirstFrame }: { onFirstFrame?: () => void }) {
   useFrame(({ gl, scene, camera }) => {
     // Also held while a scene that came later is still warming up (holdFrames).
     if (!ready.current || framesHeld(gl)) return;
+    // The first frame draws wherever the canvas is: it shows itself after it.
+    if (!first.current && outOfSight(gl)) return;
     caughtUp.current = false;
-    gl.render(scene, camera);
+    drawFrame(gl, scene as THREE.Scene, camera);
+    drew(gl);
     if (first.current) {
       first.current = false;
       onFirstFrame?.();
@@ -410,6 +455,8 @@ export function DeskCanvas({
         // Matched so white paper on the desk reads as bright as the HTML mat under it.
         gl.toneMappingExposure = 1.24;
         gl.setClearColor(0x000000, 0);
+        // The shadow maps are drawn when something that casts one has moved (drawFrame).
+        gl.shadowMap.autoUpdate = false;
         // Reading compile status right after each compile stalls the main thread.
         gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
       }}

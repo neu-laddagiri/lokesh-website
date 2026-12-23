@@ -1,18 +1,19 @@
 "use client";
 
 import * as THREE from "three";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { HorizontalBlurShader } from "three/examples/jsm/shaders/HorizontalBlurShader.js";
 import { VerticalBlurShader } from "three/examples/jsm/shaders/VerticalBlurShader.js";
-import { framesHeld, holdFrames, registerContactKit } from "./frame-hold";
+import { holdFrames, registerContactKit } from "./frame-hold";
 import { compileContact } from "./compile-ahead";
 
 /**
  * Soft shadows where things touch the desk: the scene drawn from below with a depth material into a target, blurred
- * twice, laid on the desk. drei's ContactShadows, with two changes: it draws nothing while its canvas holds its frames
- * (a scene arriving, its shaders compiling: drawing then would wait for them inside the frame, as the shadow pass in
- * this draw did, 230 ms on the Work desk), and it hands its materials to the canvas's warm-up so they compile ahead.
+ * twice, laid on the desk. drei's ContactShadows, except that its canvas decides when to draw it (stage.tsx's
+ * drawFrame): not while it holds its frames (a scene arriving, its shaders compiling: drawing then would wait for them
+ * inside the frame, 230 ms on the Work desk), and only when a part has moved. It hands its materials to the canvas's
+ * warm-up too, so they compile ahead.
  */
 export function DeskContactShadows({
   position,
@@ -61,11 +62,14 @@ export function DeskContactShadows({
   }, [resolution, w, h, color]);
 
   useEffect(() => {
-    const off = registerContactKit(gl, kit.depth, [kit.blurH, kit.blurV]);
+    const draw = () => {
+      if (cam.current && group.current) drawShadow(gl, scene, kit, cam.current, group.current, blur);
+    };
+    const off = registerContactKit(gl, kit.depth, [kit.blurH, kit.blurV], draw);
     // Its own programs before its first draw: it can arrive after the scene's compile, which then had none to make.
     holdFrames(gl, compileContact(gl, scene, camera));
     return off;
-  }, [gl, kit, scene, camera]);
+  }, [gl, kit, scene, camera, blur]);
   useEffect(
     () => () => {
       kit.target.dispose();
@@ -77,13 +81,6 @@ export function DeskContactShadows({
     },
     [kit],
   );
-
-  useFrame(() => {
-    const c = cam.current;
-    const g = group.current;
-    if (!c || !g || framesHeld(gl)) return;
-    drawShadow(gl, scene, kit, c, g, blur);
-  });
 
   return (
     <group ref={group} position={position} rotation-x={Math.PI / 2}>

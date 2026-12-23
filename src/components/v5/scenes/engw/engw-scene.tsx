@@ -189,6 +189,8 @@ function City({ clock }: { clock: StoryClock }) {
     const u = { rise: { value: 0 }, ground: { value: 0 } };
     const card = flat(new THREE.MeshStandardMaterial({ color: "#fbfaf7", roughness: 0.74, flatShading: true }), "engw-card", u);
     const depth = flat(new THREE.MeshDepthMaterial(), "engw-card-depth", u);
+    // The shadows follow the rise (kit/moved.ts).
+    depth.userData.watch = [u.rise, u.ground];
     const water = flat(
       new THREE.MeshPhysicalMaterial({ color: "#94abb9", roughness: 0.22, clearcoat: 0.8, clearcoatRoughness: 0.12, flatShading: true }),
       "engw-water",

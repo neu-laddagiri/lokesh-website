@@ -11,6 +11,7 @@ import { warmUp } from "@/components/v5/kit/warm-up";
 import { whenPaused } from "@/components/v5/kit/mount-ahead";
 import { onTap } from "@/components/v5/kit/on-tap";
 import { framesHeld } from "@/components/v4/desk/kit/frame-hold";
+import { staleShadows } from "@/components/v4/desk/kit/moved";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
 import type { LaptopStore } from "./laptop-store";
 import { LAPTOP, OPEN, prepare, seeKeys, showInsides } from "./laptop-scene";
@@ -937,6 +938,9 @@ function primeGeometry(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THRE
       culled.push(o);
     }
   });
+  // In the shadow maps too, which then hold every part: the frame draws them again.
+  gl.shadowMap.needsUpdate = true;
+  staleShadows(gl);
   gl.render(scene, camera);
   for (const o of shown) o.visible = false;
   for (const o of culled) o.frustumCulled = true;
