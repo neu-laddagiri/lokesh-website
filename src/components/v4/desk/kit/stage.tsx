@@ -100,6 +100,137 @@ async function uploadTextures(gl: THREE.WebGLRenderer, scene: THREE.Scene) {
   }
 }
 
+/** Per renderer: the warm-ups still running (its canvas draws nothing until they are done), and how to ask it for a frame. */
+const held = new WeakMap<THREE.WebGLRenderer, number>();
+const wake = new WeakMap<THREE.WebGLRenderer, () => void>();
+
+/**
+ * Holds a canvas's frames until `work` settles. A scene that arrives after its canvas (its model and fonts load
+ * first) compiles its shaders off the main thread (warmUp); a frame drawn before they are linked would wait for them,
+ * on a phone a stall of several hundred milliseconds in the middle of the scroll. Returns `work`.
+ */
+export function holdFrames<T>(gl: THREE.WebGLRenderer, work: Promise<T>): Promise<T> {
+  held.set(gl, (held.get(gl) ?? 0) + 1);
+  let out = false;
+  const release = () => {
+    if (out) return;
+    out = true;
+    clearTimeout(cap);
+    held.set(gl, Math.max(0, (held.get(gl) ?? 1) - 1));
+    wake.get(gl)?.();
+  };
+  // Never longer than this, whatever happens to the work (a lost context, say): a still canvas is worse than a stall.
+  const cap = setTimeout(release, 6000);
+  work.then(release, release);
+  return work;
+}
+
+const pending: THREE.Object3D[] = [];
+
+/**
+ * Whether anything this frame draws has shaders not built yet, or still linking (asking does not wait): the meshes,
+ * lines, points and sprites that are shown (what three's own compile covers, less what is hidden). It visits what the
+ * renderer is about to visit anyway.
+ */
+function unready(gl: THREE.WebGLRenderer, scene: THREE.Object3D) {
+  pending.length = 0;
+  pending.push(scene);
+  while (pending.length) {
+    const o = pending.pop()!;
+    if (!o.visible) continue;
+    const d = o as THREE.Mesh & { isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
+    if ((d.isMesh || d.isPoints || d.isLine || d.isSprite) && d.material) {
+      for (const m of Array.isArray(d.material) ? d.material : [d.material]) {
+        if (!m) continue;
+        const program = (gl.properties.get(m) as { currentProgram?: { isReady(): boolean } }).currentProgram;
+        if (!program || !program.isReady()) {
+          pending.length = 0;
+          return true;
+        }
+      }
+    }
+    for (let i = 0; i < o.children.length; i++) pending.push(o.children[i]);
+  }
+  return false;
+}
+
+/** Compiles every material in the scene, hidden parts' too, and the shadow pass's, off the main thread. */
+function compileAll(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+  const shown: THREE.Object3D[] = [];
+  scene.traverse((o) => {
+    if (!o.visible) {
+      o.visible = true;
+      shown.push(o);
+    }
+  });
+  // three gathers the materials synchronously, so no frame ever sees the unhidden parts.
+  const work = Promise.all([gl.compileAsync(scene, camera), compileShadows(gl, scene, camera)]);
+  for (const o of shown) o.visible = false;
+  return work;
+}
+
+const SHADOW_SIDE: Record<number, THREE.Side> = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide };
+
+/**
+ * The shadow pass draws every caster with three's own depth material, built the first time it is needed, inside a
+ * frame: its shaders compile right then and the frame waits for them. This compiles the same programs ahead, off the
+ * main thread: a depth material for each kind of caster (the side it shows the light, a print, a cut-out, instanced
+ * or not, and any depth material of its own), into a render target as the pass does, under the scene's lights.
+ */
+export function compileShadows(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): Promise<unknown> {
+  if (!gl.shadowMap.enabled) return Promise.resolve();
+  let lit = false;
+  scene.traverse((o) => {
+    if ((o as THREE.Light).isLight && o.castShadow) lit = true;
+  });
+  if (!lit) return Promise.resolve();
+  const temp = new THREE.Scene();
+  const geo = new THREE.PlaneGeometry(1, 1);
+  const made: THREE.Material[] = [];
+  const kinds = new Set<string>();
+  scene.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.castShadow) return;
+    const inst = (mesh as THREE.InstancedMesh).isInstancedMesh === true;
+    const tint = inst && (mesh as THREE.InstancedMesh).instanceColor !== null;
+    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      if (!m) continue;
+      const side = m.shadowSide ?? SHADOW_SIDE[m.side];
+      const own = mesh.customDepthMaterial;
+      const p = m as THREE.MeshStandardMaterial;
+      const key = own ? own.uuid + side : [side, !!p.map, !!p.alphaMap, m.alphaTest > 0, !!p.displacementMap, inst, tint].join();
+      if (kinds.has(key)) continue;
+      kinds.add(key);
+      let d = own;
+      if (d) d.side = side;
+      else {
+        d = new THREE.MeshDepthMaterial({ side, map: p.map ?? null, alphaMap: p.alphaMap ?? null, alphaTest: m.alphaTest, displacementMap: p.displacementMap ?? null });
+        made.push(d);
+      }
+      if (inst) {
+        const stand = new THREE.InstancedMesh(geo, d, 1);
+        if (tint) stand.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3), 3);
+        temp.add(stand);
+      } else temp.add(new THREE.Mesh(geo, d));
+    }
+  });
+  if (!temp.children.length) return Promise.resolve();
+  // Into a render target, as the shadow pass draws (no tone mapping, linear colour), with the scene's lights.
+  const target = new THREE.WebGLRenderTarget(1, 1);
+  const was = gl.getRenderTarget();
+  gl.setRenderTarget(target);
+  const done = gl.compileAsync(temp, camera, scene);
+  gl.setRenderTarget(was);
+  return done
+    .catch(() => undefined)
+    .finally(() => {
+      target.dispose();
+      geo.dispose();
+      // A program goes with its last material: these stay until the shadow pass has taken the programs up.
+      setTimeout(() => made.forEach((m) => m.dispose()), 5000);
+    });
+}
+
 /**
  * Compile every material in the scene off the main thread (KHR_parallel_shader_compile)
  * before the scene first shows. Hidden objects are briefly made visible so their
@@ -121,7 +252,7 @@ export function useCompiled() {
     // Shaders compile off the main thread; the paper and plastic detail tiles load alongside,
     // so nothing is shown with a normal map that has not arrived. The printed textures go up to
     // the GPU one per task meanwhile, instead of all at once inside the first frame.
-    const pending = Promise.all([gl.compileAsync(scene, camera), detailTexturesReady(), uploadTextures(gl, scene)]);
+    const pending = Promise.all([gl.compileAsync(scene, camera), compileShadows(gl, scene, camera), detailTexturesReady(), uploadTextures(gl, scene)]);
     for (const o of shown) o.visible = false;
     let live = true;
     const done = () => {
@@ -317,8 +448,25 @@ export function DeskLights({
 function CompileGate({ onFirstFrame }: { onFirstFrame?: () => void }) {
   const ready = useCompiled();
   const first = useRef(true);
+  /** The frame after a catch-up compile draws whatever is left (so nothing can hold the canvas for good). */
+  const caughtUp = useRef(false);
+  const get = useThree((s) => s.get);
+  useEffect(() => {
+    const { gl, invalidate } = get();
+    wake.set(gl, () => invalidate());
+  }, [get]);
   useFrame(({ gl, scene, camera }) => {
-    if (!ready.current) return;
+    // Also held while a scene that came later is still warming up (holdFrames).
+    if (!ready.current || (held.get(gl) ?? 0) > 0) return;
+    // A world that arrived after the canvas (its model and fonts load first), or a late part, with shaders not built
+    // or still linking: drawing now would wait for them inside this frame (several hundred milliseconds on a phone).
+    // Compile them off the main thread first, and draw once they are ready.
+    if (!caughtUp.current && unready(gl, scene)) {
+      caughtUp.current = true;
+      holdFrames(gl, compileAll(gl, scene as THREE.Scene, camera));
+      return;
+    }
+    caughtUp.current = false;
     gl.render(scene, camera);
     if (first.current) {
       first.current = false;

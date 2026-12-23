@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { yieldToMain } from "@/components/v4/desk/kit/hooks";
+import { compileShadows, holdFrames } from "@/components/v4/desk/kit/stage";
 
 /**
  * Compile a scene's materials off the main thread, hidden parts included, and upload its textures one per task.
@@ -17,7 +18,15 @@ function isStandIn(t: THREE.Texture) {
   return !!img && typeof img.width === "number" && typeof img.height === "number" && (img.width <= 4 || img.height <= 4);
 }
 
-export async function warmUp(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+/**
+ * The canvas draws nothing until this is done (holdFrames): a frame drawn while the shaders are still linking would
+ * wait for them. The shadow pass's own depth shaders compile here too.
+ */
+export function warmUp(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+  return holdFrames(gl, warm(gl, scene, camera));
+}
+
+async function warm(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
   const shown: THREE.Object3D[] = [];
   scene.traverse((o) => {
     if (!o.visible) {
@@ -26,7 +35,7 @@ export async function warmUp(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera
     }
   });
   // three gathers the materials synchronously, so no frame ever sees the unhidden parts.
-  const compiled = gl.compileAsync(scene, camera);
+  const compiled = Promise.all([gl.compileAsync(scene, camera), compileShadows(gl, scene, camera)]);
   for (const o of shown) o.visible = false;
   const textures = new Set<THREE.Texture>();
   scene.traverse((o) => {
