@@ -18,11 +18,13 @@ const tiles = new Map<string, readonly [HTMLCanvasElement, HTMLCanvasElement]>()
  * canvas's own pixels whatever its scale. The region must be opaque: the fills make it so.
  */
 export function grain(g: CanvasRenderingContext2D, w: number, h: number, amount: number, seed: number) {
-  const key = `${amount}:${seed}`;
+  // One pair of tiles per strength, shared by every print; each print's seed only shifts where the tile starts, so no
+  // two line up. (A pair per seed made a fresh 256 px tile for every card: a long task on a phone.)
+  const key = String(amount);
   let pair = tiles.get(key);
   if (!pair) {
     const N = 256;
-    const r = rng(seed);
+    const r = rng(7919 + amount * 131);
     const lift = document.createElement("canvas");
     const drop = document.createElement("canvas");
     lift.width = lift.height = drop.width = drop.height = N;
@@ -41,14 +43,20 @@ export function grain(g: CanvasRenderingContext2D, w: number, h: number, amount:
     pair = [lift, drop] as const;
     tiles.set(key, pair);
   }
+  const at = rng(seed);
+  const shift = new DOMMatrix().translate(Math.floor(at() * 256), Math.floor(at() * 256));
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalAlpha = 1;
   g.globalCompositeOperation = "lighter";
-  g.fillStyle = g.createPattern(pair[0], "repeat")!;
+  const up = g.createPattern(pair[0], "repeat")!;
+  up.setTransform(shift);
+  g.fillStyle = up;
   g.fillRect(0, 0, w, h);
   g.globalCompositeOperation = "difference";
-  g.fillStyle = g.createPattern(pair[1], "repeat")!;
+  const down = g.createPattern(pair[1], "repeat")!;
+  down.setTransform(shift);
+  g.fillStyle = down;
   g.fillRect(0, 0, w, h);
   g.restore();
 }

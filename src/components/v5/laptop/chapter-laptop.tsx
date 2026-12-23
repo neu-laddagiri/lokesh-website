@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDeskFonts, useReducedMotion, useWebGL } from "@/components/v4/desk/kit/hooks";
 import { usePhoneWake } from "@/components/v4/desk/kit/canvas-still";
 import { fig, sectionLabel } from "@/components/v4/chapters/order";
-import { useMountAhead } from "@/components/v5/kit/mount-ahead";
+import { useMountAhead, whenPaused } from "@/components/v5/kit/mount-ahead";
 import { DECK } from "@/components/v4/chapters/deck/deck-data";
 import { createLaptopStore } from "./laptop-store";
 import { APART_LABELS, APART_NUMBER, PART_LABELS } from "./laptop-parts";
@@ -78,7 +78,15 @@ export function ChapterLaptop() {
   // Sets up in a pause before the section is reached (a screen away at the latest); lets go far away, which phones
   // need for GPU memory further down the page.
   const near = useMountAhead(section, { near: 1 });
+  // On a phone the first touch wakes the hero's desk; this scene waits for the pause after it (or for the visitor to be
+  // a third of a screen away), so the two set-ups never land in the same long task.
+  const close = useMountAhead(section, { near: 0.33, ahead: 0.33 });
   const [awake] = usePhoneWake();
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!awake || settled) return;
+    return whenPaused(() => setSettled(true), 3000);
+  }, [awake, settled]);
   const [live, setLive] = useState(false);
   const [built, setBuilt] = useState(false);
   const [late, setLate] = useState(false);
@@ -122,7 +130,7 @@ export function ChapterLaptop() {
   }, [store, reduced]);
 
   const onOpen = useCallback((i: number) => router.push(DECK[i].entry.href), [router]);
-  const scene = near && awake && webgl === true && fonts !== null;
+  const scene = near && awake && (settled || close) && webgl === true && fonts !== null;
   const now = useNow(near);
 
   return (
