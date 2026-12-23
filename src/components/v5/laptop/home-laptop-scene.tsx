@@ -111,8 +111,8 @@ const PHONE_SHOTS: readonly Shot[] = [
     look: [s.look[0], s.look[1] + 8, s.look[2]] as const,
     fit: (s.fit ?? 1.6) * 0.85,
   })),
-  { at: 0.8, pos: [-2, 95, 88], look: [10, 13, 10], fov: 30, fit: 0.62 },
-  { at: 1.0, pos: [-2, 93, 86], look: [10, 13, 10], fov: 30, fit: 0.62 },
+  { at: 0.8, pos: [-4, 95, 88], look: [8, 13, 10], fov: 30, fit: 0.62 },
+  { at: 1.0, pos: [-4, 93, 86], look: [8, 13, 10], fov: 30, fit: 0.62 },
 ];
 /** Taken apart: upside down with the bottom cover off, the layers lifted above it, seen from the front. */
 const APART_SHOT: readonly Shot[] = [{ at: 0, pos: [-4, 50, 66], look: [11, 11, -2], fov: 30, fit: 1.6 }];
@@ -122,7 +122,7 @@ const PHONE_APART_SHOT: readonly Shot[] = [{ at: 0, pos: [-2, 56, 70], look: [11
 const LAPTOP_AT: [number, number, number] = [11, 0, 0];
 const DRAWER_AT: [number, number, number] = [47, 0, 14];
 const DRAWER_YAW = Math.PI - 0.62;
-const PHONE_DRAWER_AT: [number, number, number] = [8, 0, 32];
+const PHONE_DRAWER_AT: [number, number, number] = [6, 0, 32];
 const PHONE_DRAWER_YAW = Math.PI - 0.12;
 
 const span = (p: number, [a, b]: readonly [number, number]) => Math.min(1, Math.max(0, (p - a) / (b - a)));
