@@ -51,12 +51,13 @@ export function CourseCard({ href, children }: { href: string; children: ReactNo
   const reduced = useReducedMotion();
   const dark = useDarkTheme();
   const fonts = useDeskFonts(wrap);
-  // Phones keep the flat tile until the first scroll, touch or key: the card's three.js was most of a course
-  // page's phone load (v4.5 findings). Wide screens are always awake.
+  // Phones wait for the first scroll, touch or key to build the card: its three.js was most of a course page's
+  // phone load (v4.5 findings). Wide screens are always awake. The layout is the card's from the start either way
+  // (the mat), so nothing moves when it arrives; until then a phone shows the flat tile on the mat (course-card.css).
   const [awake] = usePhoneWake();
   const idle = useIdle(awake);
   const [ready, setReady] = useState(false);
-  const mode = course && webgl !== false && awake ? "card" : "tile";
+  const mode = course && webgl !== false ? "card" : "tile";
 
   const readLayout = useCallback((): CardLayout | null => {
     const m = mat.current;
@@ -76,7 +77,7 @@ export function CourseCard({ href, children }: { href: string; children: ReactNo
   const onReady = useCallback(() => setReady(true), []);
 
   return (
-    <div ref={wrap} className="crs-card" data-mode={mode} aria-hidden="true">
+    <div ref={wrap} className="crs-card" data-mode={mode} data-ready={ready || undefined} aria-hidden="true">
       {children}
       {mode === "card" && course ? (
         <>

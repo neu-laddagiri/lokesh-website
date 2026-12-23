@@ -59,6 +59,32 @@
   display: none;
 }
 
+/* A phone builds the card after the first touch; until it is drawn, the tile lies in the middle of the mat, so the
+   page keeps the card's layout from the start and nothing moves when the card arrives. */
+@media (max-width: 760px) {
+  .js .crs-card[data-mode="card"]:not([data-ready]) > .crs-badge {
+    display: flex;
+    position: absolute;
+    z-index: 1;
+    left: calc(min(16.5 * var(--cm), 100%) / 2);
+    top: calc(min(16.5 * var(--cm), 100%) * 12.5 / 16.5 / 2);
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 9px 12px 10px;
+    border-radius: 8px;
+    animation: none;
+  }
+  .js .crs-card[data-mode="card"]:not([data-ready]) > .crs-badge .crs-badge-code {
+    font-size: 19px;
+  }
+  .js .crs-card[data-mode="card"]:not([data-ready]) > .crs-badge .crs-badge-term {
+    font-size: 12px;
+  }
+}
+
 html:not(.js) .crs-card-mat,
 html:not(.js) .crs-card-fig {
   display: none;
