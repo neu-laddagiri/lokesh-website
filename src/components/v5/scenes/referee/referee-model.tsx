@@ -147,8 +147,14 @@ function disposeRoles(roles: Record<string, THREE.Material>) {
   }
 }
 
+/**
+ * Swaps a print in for its stand-in. The stand-in may already be on the GPU (a canvas that mounts with the kit already
+ * loaded uploads it at once), and three.js gives a texture fixed-size storage on its first upload: drop that first, so
+ * the print gets storage of its own size (otherwise it never shows: "Offset overflows texture dimensions").
+ */
 function setPrint(t: THREE.Texture | null, canvas: HTMLCanvasElement) {
   if (!t) return;
+  t.dispose();
   t.image = canvas;
   t.needsUpdate = true;
 }

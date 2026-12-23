@@ -93,11 +93,18 @@ async function uploadTextures(gl: THREE.WebGLRenderer, scene: THREE.Scene) {
     }
   });
   for (const t of textures) {
-    // Detail tiles still loading have no image yet; they upload when they arrive.
-    if (!t.image || t.version === 0) continue;
+    // Detail tiles still loading have no image yet; they upload when they arrive. A stand-in a few pixels wide waits
+    // for its print: uploaded, it would fix the texture's size on the GPU and the print could never show.
+    if (!t.image || t.version === 0 || isStandIn(t)) continue;
     await yieldToMain();
     gl.initTexture(t);
   }
+}
+
+/** A placeholder image a few pixels wide, waiting for its real print (see uploadTextures). */
+export function isStandIn(t: THREE.Texture) {
+  const img = t.image as { width?: number; height?: number } | null;
+  return !!img && typeof img.width === "number" && typeof img.height === "number" && (img.width <= 4 || img.height <= 4);
 }
 
 /** Per renderer: the warm-ups still running (its canvas draws nothing until they are done), and how to ask it for a frame. */
