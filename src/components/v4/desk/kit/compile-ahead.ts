@@ -25,7 +25,9 @@ export const LATE = 2;
  * lines, points and sprites that are shown (what three's own compile covers, less what is hidden). It visits what the
  * renderer is about to visit anyway. Hidden parts are visited too, only to find any that arrived after the scene was
  * compiled (a part that mounts when its fonts load and shows at its step): shown, it would build its shaders inside
- * the frame it first appears in.
+ * the frame it first appears in. And the lights shown are tallied: three builds a program for a set of lights (how many
+ * of each kind, which cast shadows), so a light that comes or goes (the night lamp, on a change of theme) rebuilds
+ * every lit material's program inside the next frame, over three seconds for the home page's scenes together.
  */
 export function unready(gl: THREE.WebGLRenderer, scene: THREE.Object3D) {
   pending.length = 0;
@@ -33,9 +35,11 @@ export function unready(gl: THREE.WebGLRenderer, scene: THREE.Object3D) {
   pending.push(scene);
   hiddenTo.push(false);
   let late = false;
+  let lights = 0;
   while (pending.length) {
     const o = pending.pop()!;
     const hidden = hiddenTo.pop()! || !o.visible;
+    if (!hidden && (o as THREE.Light).isLight) lights += lightCode(o as THREE.Light);
     const d = o as THREE.Mesh & { isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
     if ((d.isMesh || d.isPoints || d.isLine || d.isSprite) && d.material) {
       for (const m of Array.isArray(d.material) ? d.material : [d.material]) {
@@ -63,7 +67,25 @@ export function unready(gl: THREE.WebGLRenderer, scene: THREE.Object3D) {
       hiddenTo.push(hidden);
     }
   }
+  const before = drawnLights.get(gl);
+  drawnLights.set(gl, lights);
+  if (before !== undefined && before !== lights) return UNREADY;
   return late ? LATE : READY;
+}
+
+/** The lights of the last frame checked whole, per renderer (see lightCode). */
+const drawnLights = new WeakMap<THREE.WebGLRenderer, number>();
+
+/** A light's share of a number that changes whenever three's programs would: a digit (base 16) per kind of light. */
+function lightCode(l: THREE.Light) {
+  const shadow = l.castShadow ? 1 : 0;
+  if ((l as THREE.DirectionalLight).isDirectionalLight) return 1 + 16 * shadow;
+  if ((l as THREE.SpotLight).isSpotLight) return 256 + 4096 * shadow;
+  if ((l as THREE.PointLight).isPointLight) return 65536 + 1048576 * shadow;
+  if ((l as THREE.HemisphereLight).isHemisphereLight) return 16777216;
+  if ((l as THREE.RectAreaLight).isRectAreaLight) return 268435456;
+  if ((l as THREE.LightProbe).isLightProbe) return 4294967296;
+  return 0;
 }
 
 /** The background compile of late hidden parts under way, per renderer (one at a time). */
