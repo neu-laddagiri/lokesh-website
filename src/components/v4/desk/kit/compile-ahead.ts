@@ -126,11 +126,49 @@ export async function compileInTurns(gl: THREE.WebGLRenderer, scene: THREE.Scene
     if (fresh) firsts.push(o);
   });
   await compileEach(gl, firsts.map(alone), camera, scene, false, hidden);
+  const mine = touchedBy(gl, camera);
   for (const [m, kind] of pairs) {
     let set = compiledFor.get(m);
     if (!set) compiledFor.set(m, (set = new Set()));
     set.add(kind);
+    mine.add(m);
   }
+}
+
+/*
+ * three leaves a listener of each renderer on every material it draws (for the material's dispose), and a renderer's
+ * own dispose does not take them back. A material that outlives the canvas (a cached model's, a kit's) then keeps
+ * every renderer that ever drew it alive: about half a megabyte a page visit. Each renderer's listener is found once
+ * (on a throwaway material), the materials it compiles are noted, and releaseRenderer takes the listener off them.
+ */
+type Listener = (event: unknown) => void;
+const listenerOf = new WeakMap<THREE.WebGLRenderer, Listener | null>();
+const touched = new WeakMap<THREE.WebGLRenderer, Set<THREE.Material>>();
+
+function touchedBy(gl: THREE.WebGLRenderer, camera: THREE.Camera) {
+  if (!listenerOf.has(gl)) {
+    const probe = new THREE.MeshBasicMaterial();
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
+    gl.compile(new THREE.Mesh(geo, probe), camera);
+    const own = (probe as unknown as { _listeners?: Record<string, Listener[] | undefined> })._listeners?.dispose;
+    listenerOf.set(gl, own?.length === 1 ? own[0] : null);
+    // Not disposed: its program is still linking in parallel, and deleting it now makes the GPU process ask about a
+    // program that is gone (a console warning per program). The probe is garbage; the one small program stays with
+    // the renderer until the canvas goes.
+  }
+  let set = touched.get(gl);
+  if (!set) touched.set(gl, (set = new Set()));
+  return set;
+}
+
+/** On a canvas's way out: its renderer's listener comes off the materials it compiled (see touchedBy). */
+export function releaseRenderer(gl: THREE.WebGLRenderer) {
+  const listener = listenerOf.get(gl);
+  const set = touched.get(gl);
+  if (listener && set) for (const m of set) m.removeEventListener("dispose", listener);
+  touched.delete(gl);
+  listenerOf.delete(gl);
 }
 
 /** Per material, the kinds of mesh it has been compiled for (see kindOf). */

@@ -6,7 +6,7 @@ import { BakedEnvironment } from "./baked-env";
 import { DeskSoftShadows } from "./soft-shadows";
 import { DeskContactShadows } from "./contact-shadows";
 import { framesHeld, holdFrames, setWake } from "./frame-hold";
-import { LATE, UNREADY, compileAll, compileContact, compileInTurns, compileLate, compileShadows, unready } from "./compile-ahead";
+import { LATE, UNREADY, compileAll, compileContact, compileInTurns, compileLate, compileShadows, releaseRenderer, unready } from "./compile-ahead";
 import { detailTexturesReady } from "./materials";
 import { markWebGLFailed, useNarrow, yieldToMain } from "./hooks";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
@@ -330,6 +330,8 @@ function CompileGate({ onFirstFrame }: { onFirstFrame?: () => void }) {
   useEffect(() => {
     const { gl, invalidate } = get();
     setWake(gl, () => invalidate());
+    // Going: the renderer lets go of the materials that outlive it (they would keep it alive; see releaseRenderer).
+    return () => releaseRenderer(gl);
   }, [get]);
   // First in every frame, before anything draws (the contact shadows draw in the frame's middle): a world that arrived
   // after the canvas (its model and fonts load first), or a late part, with shaders not built or still linking, would
