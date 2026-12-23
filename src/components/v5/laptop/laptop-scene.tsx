@@ -4,12 +4,12 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
-import { useDarkTheme, useReducedMotion, writeStyle } from "@/components/v4/desk/kit/hooks";
+import { useDarkTheme, useLater, useReducedMotion, writeStyle } from "@/components/v4/desk/kit/hooks";
 import { pen } from "@/components/v4/desk/kit/pen";
 import { metal, printTexture } from "@/components/v4/desk/kit/materials";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
-import { placeCamera, type Shot } from "@/components/v5/story/camera";
+import { placeCamera, turnToward, type Shot } from "@/components/v5/story/camera";
 import { onTap } from "@/components/v5/kit/on-tap";
 import { useCardObjects } from "@/components/v4/chapters/deck/deck-objects";
 import { FKEYS, ROWS } from "./laptop-data";
@@ -204,6 +204,8 @@ function World({ stage, fonts, store, onOpen }: Props) {
   const desk = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), []);
   const hit = useMemo(() => new THREE.Vector3(), []);
   const look = useMemo(() => new THREE.Vector3(), []);
+  const orbitRef = useRef({ yaw: 0, pitch: 0 });
+  const later = useLater(invalidate);
   const sim = useRef({ mx: MOUSE_HOME.x, mz: MOUSE_HOME.z, tx: MOUSE_HOME.x, tz: MOUSE_HOME.z, u: 0.5, v: 0.5, press: 0, lid: 0, t: 0, apart: 0 });
   const cams = useMemo(() => ({ a: new THREE.PerspectiveCamera(), b: new THREE.PerspectiveCamera(), la: new THREE.Vector3(), lb: new THREE.Vector3() }), []);
   const { a: camA, b: camB, la: lookA, lb: lookB } = cams;
@@ -284,7 +286,8 @@ function World({ stage, fonts, store, onOpen }: Props) {
     s.t += dt;
 
     const out = store.read().out;
-    const orbit = { yaw: pointer.current.active ? pointer.current.x * 0.04 : 0, pitch: 0 };
+    const orbit = orbitRef.current;
+    if (turnToward(orbit, pointer.current, 0.04, 0, dt)) moving = true;
     // Taking it apart: eased toward the button's state.
     const wantApart = store.read().apart ? 1 : 0;
     s.apart += (wantApart - s.apart) * Math.min(1, dt * 3.2);
@@ -368,8 +371,9 @@ function World({ stage, fonts, store, onOpen }: Props) {
 
     // The lights: the Slash pattern runs, and the keys and the wheel turn through the colour cycle together.
     parts.tickSlash(reduced ? 0.6 : s.t);
-    if (!reduced && onScreen.current) moving = true;
     if (moving) invalidate();
+    // They never rest: with nothing else moving, some 30 frames a second are plenty for them.
+    else if (!reduced && onScreen.current) later(24);
   });
 
   return (

@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { useDarkTheme, useReducedMotion, writeStyle } from "@/components/v4/desk/kit/hooks";
+import { useDarkTheme, useLater, useReducedMotion, writeStyle } from "@/components/v4/desk/kit/hooks";
 import { pen } from "@/components/v4/desk/kit/pen";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
@@ -14,7 +14,7 @@ import { onTap } from "@/components/v5/kit/on-tap";
 import { framesHeld } from "@/components/v4/desk/kit/frame-hold";
 import { staleShadows } from "@/components/v4/desk/kit/moved";
 import { sendTextures } from "@/components/v4/desk/kit/send-textures";
-import { placeCamera, type Shot } from "@/components/v5/story/camera";
+import { placeCamera, turnToward, type Shot } from "@/components/v5/story/camera";
 import type { LaptopStore } from "./laptop-store";
 import { LAPTOP, OPEN, prepare, seeKeys, showInsides } from "./laptop-scene";
 import { PART_LABELS, UNDER_WHEN_APART } from "./laptop-parts";
@@ -724,10 +724,12 @@ type NowFx = {
   pulseTier: string;
   /** Where the equaliser goes, from the last painting. */
   eq: { x: number; y: number };
+  /** Something on the screen is on its way (a dive, a landing, the record sliding), not just turning or bobbing. */
+  busy: boolean;
 };
 
 function createNowFx(): NowFx {
-  return { out: 0, spin: 0, angle: 0, dive: null, reveal: undefined, shownKey: "", lastStart: -99, pulseAt: -99, pulseY: 0, pulseTier: "", eq: { x: 0, y: 0 } };
+  return { out: 0, spin: 0, angle: 0, dive: null, reveal: undefined, shownKey: "", lastStart: -99, pulseAt: -99, pulseY: 0, pulseTier: "", eq: { x: 0, y: 0 }, busy: false };
 }
 
 const diveKey = (k: NowKrillion | null) => (k ? `${k.dive}:${k.points}` : "");
@@ -831,6 +833,7 @@ function driveNowFx(fx: NowFx, u: Prepared["nowFx"], now: Now | null, t: number,
   u.uPulse.value.set(fx.pulseY, Math.min(1, Math.max(0, age)), !reduced && age >= 0 && age < 1 ? 1 : 0, 0);
   u.uPulseColor.value.set(TIER_SHADE[fx.pulseTier] ?? "#ffffff");
   u.uBubbles.value = reduced ? 0 : 1;
+  fx.busy = !!fx.dive || (age >= 0 && age < 1) || Math.abs(out - fx.out) > 0.004;
   return repaint;
 }
 
@@ -1125,6 +1128,8 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
   const t = useRef(0);
   const onScreen = useRef(false);
   const look = useMemo(() => new THREE.Vector3(), []);
+  const orbitRef = useRef({ yaw: 0, pitch: 0 });
+  const later = useLater(invalidate);
   const nowRef = useRef<Now | null>(now);
   const art = useRef<HTMLImageElement | null>(null);
   const screenLook = useRef<ScreenLook>({ hover: -1, painted: -1 });
@@ -1289,7 +1294,6 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     else apartK.current = wantApart;
     const e = ease(apartK.current);
     if (rig.current) pose(pl, parts, rig.current, b, e, t.current);
-    if (e > 0) moving = true;
 
     // The drawer: cards fly in from the screen, then it flips through its kinds.
     const c = ctl.current;
@@ -1302,7 +1306,8 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
 
     // Camera: the scroll's shot, blended toward the apart shot.
     const phone = camera.aspect < 0.9;
-    const orbit = { yaw: pointer.current.active ? pointer.current.x * 0.05 : 0, pitch: pointer.current.active ? -pointer.current.y * 0.03 : 0 };
+    const orbit = orbitRef.current;
+    if (turnToward(orbit, pointer.current, 0.05, 0.03, dt)) moving = true;
     syncAspect(cams.a, camera);
     syncAspect(cams.b, camera);
     placeCamera(cams.a, phone ? PHONE_SHOTS : SHOTS, p, orbit, cams.la);
@@ -1313,7 +1318,6 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     blendCamera(camera, cams.a, cams.b, cams.la, cams.lb, e, look);
     // Taken apart, the apart shot has no shift: it eases out with the blend.
     shiftView(camera, clear.x * (1 - e), clear.y * (1 - e), state.size.width, state.size.height);
-    if (pointer.current.active) moving = true;
     camera.updateMatrixWorld();
 
     // The card under the pointer lifts out of the drawer; the screen's halves light up under it.
@@ -1354,8 +1358,10 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     placeLabels(labels.current, camera, state.size.width, state.size.height, b, e, words.current);
 
     parts.tickSlash(reduced ? 0.6 : t.current);
-    if (!reduced && onScreen.current && b > pl.win.Keyboard[1] - 0.05) moving = true;
     if (moving) invalidate();
+    // Its lights and its screen never rest, nor do its fans once it is apart: with nothing else moving, 60 frames a
+    // second are plenty for the fans, the record and the dive, and half that for the rest.
+    else if (!reduced && onScreen.current && b > pl.win.Keyboard[1] - 0.05) later(e > 0 || playing || nowFx.current.busy ? 10 : 24);
   });
 
   return (

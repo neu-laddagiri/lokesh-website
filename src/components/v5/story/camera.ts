@@ -33,6 +33,21 @@ export function hold(step: number, a: Pose, b: Pose = a, arrive = 0.3, leave = 0
   ];
 }
 
+/**
+ * Turns `orbit` (see placeCamera) toward the pointer, up to `yaw` and `pitch` radians at the stage's edge, and back
+ * once it has left: eased, so the view does not jump when the pointer comes or goes. Returns whether it is still
+ * turning.
+ */
+export function turnToward(orbit: { yaw: number; pitch: number }, p: { x: number; y: number; active: boolean }, yaw: number, pitch: number, dt: number) {
+  const wantYaw = p.active ? p.x * yaw : 0;
+  const wantPitch = p.active ? -p.y * pitch : 0;
+  // The first frame after a rest counts as one frame, not as the whole rest.
+  const k = 1 - Math.exp(-Math.min(dt, 1 / 30) * 10);
+  orbit.yaw += (wantYaw - orbit.yaw) * k;
+  orbit.pitch += (wantPitch - orbit.pitch) * k;
+  return Math.abs(wantYaw - orbit.yaw) > 1e-4 || Math.abs(wantPitch - orbit.pitch) > 1e-4;
+}
+
 const smooth = (x: number) => x * x * (3 - 2 * x);
 const a = new THREE.Vector3();
 const b = new THREE.Vector3();

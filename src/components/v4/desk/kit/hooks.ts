@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
 /*
  * Plain React hooks for desk pages. No three.js here, so the eager page
@@ -44,6 +44,23 @@ export function useReducedMotion() {
 export function yieldToMain(): Promise<void> {
   const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
   return s?.yield ? s.yield() : new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+/**
+ * Calls `fn` once, `ms` after it was last asked to. For lights that never rest (LEDs, a turning record): a scene where
+ * nothing else moves asks for its next frame a moment from now instead of at once, so a screen that refreshes 120 times
+ * a second does not have the whole of it drawn 120 times.
+ */
+export function useLater(fn: () => void) {
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return useCallback(
+    (ms: number) => {
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(fn, ms);
+    },
+    [fn],
+  );
 }
 
 const written = new WeakMap<HTMLElement, Map<string, string>>();

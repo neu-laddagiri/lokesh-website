@@ -88,7 +88,10 @@ function step(x: number, v: number, target: number, w: number, z: number, dt: nu
   return [x + nv * dt, nv];
 }
 
-type Spring = { lean: number; leanV: number; lift: number; liftV: number };
+/** A card's lean and lift, how fast each changes, and how it stood in the last frame. */
+type Spring = { lean: number; leanV: number; lift: number; liftV: number; leanWas: number; liftWas: number };
+/** The drawer is at rest once every card has stood still for this many frames (a spring stands still at each turn, too). */
+const STILL_FRAMES = 8;
 
 const scratch = {
   inv: new THREE.Matrix4(),
@@ -103,7 +106,7 @@ const scratch = {
   b: new THREE.Vector3(),
 };
 
-/** Pose every item for this frame. Returns true while anything is still moving. */
+/** Pose every item for this frame. Returns whether any card stands differently from the last frame. */
 function poseItems(groups: (THREE.Group | null)[], springs: Spring[], box: THREE.Object3D, c: DrawerControl, dt: number) {
   let moving = false;
   const amp = wedgeAmp(c.t);
@@ -126,8 +129,7 @@ function poseItems(groups: (THREE.Group | null)[], springs: Spring[], box: THREE
     } else {
       [s.lean, s.leanV] = step(s.lean, s.leanV, leanT, 13, 0.46, dt);
       [s.lift, s.liftV] = step(s.lift, s.liftV, liftT, 15, 0.62, dt);
-      if (Math.abs(s.lean - leanT) > 0.02 || Math.abs(s.leanV) > 0.05 || Math.abs(s.lift - liftT) > 0.002 || Math.abs(s.liftV) > 0.01) moving = true;
-      else {
+      if (Math.abs(s.lean - leanT) <= 0.02 && Math.abs(s.leanV) <= 0.05 && Math.abs(s.lift - liftT) <= 0.002 && Math.abs(s.liftV) <= 0.01) {
         s.lean = leanT;
         s.lift = liftT;
         s.leanV = s.liftV = 0;
@@ -144,6 +146,12 @@ function poseItems(groups: (THREE.Group | null)[], springs: Spring[], box: THREE
         springs[i - 1].lean += over / 2;
       }
     }
+  }
+  // Not how far each spring is from its target: two neighbours that hold each other off never get there.
+  for (const s of springs) {
+    if (Math.abs(s.lean - s.leanWas) > 0.004 || Math.abs(s.lift - s.liftWas) > 0.0008) moving = true;
+    s.leanWas = s.lean;
+    s.liftWas = s.lift;
   }
   // Where the cards come from, in the drawer's own space.
   box.updateWorldMatrix(true, false);
@@ -193,7 +201,6 @@ function poseItems(groups: (THREE.Group | null)[], springs: Spring[], box: THREE
       g.quaternion.copy(scratch.qEnd);
       g.scale.setScalar(1);
     }
-    if (k < 1) moving = true;
   }
   return moving;
 }
@@ -266,7 +273,8 @@ export function ProjectDrawer({
   useEffect(() => () => disposeAll(materials), [materials]);
   const box = useRef<THREE.Group>(null);
   const groups = useRef<(THREE.Group | null)[]>([]);
-  const springs = useRef<Spring[]>(REST.map((r) => ({ lean: r.lean, leanV: 0, lift: 0, liftV: 0 })));
+  const still = useRef(0);
+  const springs = useRef<Spring[]>(REST.map((r) => ({ lean: r.lean, leanV: 0, lift: 0, liftV: 0, leanWas: r.lean, liftWas: 0 })));
 
   // Its prints (thirty-odd cards and the box) go up to the GPU one per task now, long before it slides in: left to
   // the frame it first shows in, they made that frame several hundred milliseconds long on a phone.
@@ -302,7 +310,9 @@ export function ProjectDrawer({
     if (!c || !box.current) return;
     placeBox(box.current, position, c.enter);
     if (!box.current.visible) return;
-    c.moving = poseItems(groups.current, springs.current, box.current, c, Math.min(dt, 1 / 20));
+    // In flight the cards are where the scroll has them, so they move only with it.
+    still.current = poseItems(groups.current, springs.current, box.current, c, Math.min(dt, 1 / 20)) ? 0 : still.current + 1;
+    c.moving = still.current < STILL_FRAMES;
     if (c.moving) invalidate();
   });
 
