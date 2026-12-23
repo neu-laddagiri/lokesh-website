@@ -180,13 +180,33 @@ html.dark .mv-mat {
   color: var(--mat);
 }
 
-.mv-btn--quiet {
-  border-color: transparent;
+.mv-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.mv-profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  margin: 12px 0 0;
+  font: 650 15px/1.2 var(--font-v4-display), sans-serif;
+}
+
+/* Plain links, with room above and below to tap. */
+.mv-profiles a {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-.mv-btn:focus-visible {
+.mv-profiles a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.mv-profiles a:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }

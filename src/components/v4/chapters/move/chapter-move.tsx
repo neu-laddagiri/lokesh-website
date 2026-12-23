@@ -119,16 +119,19 @@ export function ChapterMove() {
           <button type="button" className="mv-btn" onClick={copy}>
             {copied ? "Copied" : "Copy email"}
           </button>
-          <a className="mv-btn mv-btn--quiet" href={PROFILE_LINKS.linkedin} target="_blank" rel="noopener noreferrer">
+        </div>
+        {/* His profiles, a row of plain links under the buttons and flush with them. */}
+        <p className="mv-profiles">
+          <a href={PROFILE_LINKS.linkedin} target="_blank" rel="noopener noreferrer">
             LinkedIn
           </a>
-          <a className="mv-btn mv-btn--quiet" href={PROFILE_LINKS.github} target="_blank" rel="noopener noreferrer">
+          <a href={PROFILE_LINKS.github} target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
-          <a className="mv-btn mv-btn--quiet" href={PROFILE_LINKS.instagram} target="_blank" rel="noopener noreferrer">
+          <a href={PROFILE_LINKS.instagram} target="_blank" rel="noopener noreferrer">
             Instagram
           </a>
-        </div>
+        </p>
         <p className="mv-email">{EMAIL}</p>
       </div>
 
