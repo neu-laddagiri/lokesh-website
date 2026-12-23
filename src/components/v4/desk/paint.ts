@@ -374,9 +374,35 @@ export function paintProjectCard(
   fit(g, p.value, (px) => `900 ${px}px ${f.display}`, 220, s.width - 120);
   g.fillText(p.value, 54, 690);
   g.fillStyle = "#f4f2ec";
-  g.font = `600 32px ${f.mono}`;
-  g.fillText(p.unit, 62, 762);
+  paintUnit(g, p.unit, (px) => `600 ${px}px ${f.mono}`, s.width - 124);
   return c;
+}
+
+/**
+ * The card's last line, inside its border: one line when it fits, else two (broken at the space that evens them),
+ * smaller only if it must be. A course badge such as "Global Learning Final Research Project" runs long.
+ */
+function paintUnit(g: CanvasRenderingContext2D, unit: string, font: (px: number) => string, maxW: number) {
+  g.font = font(32);
+  if (g.measureText(unit).width <= maxW) {
+    g.fillText(unit, 62, 762);
+    return;
+  }
+  const words = unit.split(" ");
+  let cut = words.length;
+  let least = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const d = Math.abs(g.measureText(words.slice(0, i).join(" ")).width - g.measureText(words.slice(i).join(" ")).width);
+    if (d < least) {
+      least = d;
+      cut = i;
+    }
+  }
+  const lines = [words.slice(0, cut).join(" "), words.slice(cut).join(" ")].filter(Boolean);
+  let px = 30;
+  g.font = font(px);
+  while (px > 16 && Math.max(...lines.map((l) => g.measureText(l).width)) > maxW) g.font = font(--px);
+  lines.forEach((l, i) => g.fillText(l, 62, 750 + i * (px + 8)));
 }
 
 /** Co-op badge, 5.4 x 8.6 cm, 100 px per cm. */
