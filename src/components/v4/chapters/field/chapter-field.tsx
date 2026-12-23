@@ -335,12 +335,18 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
   const mode: "track" | "stack" = mounted && !reduced ? "track" : "stack";
 
   const [live, setLive] = useState<readonly boolean[]>(() => Array<boolean>(n).fill(false));
+  /** The live desks as the scroll handler last set them (it decides from what is live now). */
+  const liveNow = useRef<readonly boolean[]>(live);
   // Desks set up in pauses: the first before the section is reached, each next one while the one before it is in view
   // (see the track below). Set-ups mid-scroll were the hitches; two desks setting up at once, the worst of them.
   const ahead = useMountAhead(section, { near: 1.5 });
   const aheadRef = useRef(false);
   const approved = useRef<Set<number>>(new Set());
   const kick = useRef<() => void>(() => {});
+  // Letting a desk go destroys its WebGL context, itself a long task on some GPUs (141 ms in a profile): it waits for a
+  // pause too, one desk per pause. `letGo` says a pause has come; `releasing` cancels the wait.
+  const letGo = useRef(false);
+  const releasing = useRef<(() => void) | null>(null);
   const [seen, setSeen] = useState<readonly boolean[]>(() => Array<boolean>(n).fill(false));
   const [active, setActive] = useState(0);
   const [flight, setFlight] = useState({ done: 0, current: 0 });
@@ -389,20 +395,43 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       const inView = sr.top < innerHeight * 0.6 && sr.bottom > innerHeight * 0.4;
       const idx = Math.round(pos);
       setActive(idx);
-      setLive((prev) => {
-        const next = prev.map((was, i) => {
-          // Before the section: only the first desk, and only once a pause has set it up ahead of time.
-          if (!near) return i === 0 && aheadRef.current && sr.top > 0;
-          // On a desk, or well into the slide toward it: live.
-          if (pos > i - 0.85 && pos < i + 0.995) return true;
-          // The desk after the one in view sets up in a pause (its set-up takes a moment); one at a time.
-          if (pos > i - 1.45 && pos < i + 0.995 && (approved.current.has(i) || i === 0)) return true;
-          // A desk lets go once it is well out of sight.
-          if (pos >= i + 1.25 || pos <= i - 1.75) return false;
-          return was;
-        });
-        return next.every((v, i) => v === prev[i]) ? prev : next;
+      const wanted = (was: boolean, i: number) => {
+        // Before the section: only the first desk, and only once a pause has set it up ahead of time.
+        if (!near) return i === 0 && aheadRef.current && sr.top > 0;
+        // On a desk, or well into the slide toward it: live.
+        if (pos > i - 0.85 && pos < i + 0.995) return true;
+        // The desk after the one in view sets up in a pause (its set-up takes a moment); one at a time.
+        if (pos > i - 1.45 && pos < i + 0.995 && (approved.current.has(i) || i === 0)) return true;
+        // A desk lets go once it is well out of sight.
+        if (pos >= i + 1.25 || pos <= i - 1.75) return false;
+        return was;
+      };
+      const prev = liveNow.current;
+      let waiting = false;
+      let freed = false;
+      const next = prev.map((was, i) => {
+        const want = wanted(was, i);
+        if (!was || want) return want;
+        // Out of sight: gone in a pause, one per pause.
+        if (letGo.current && !freed) {
+          freed = true;
+          return false;
+        }
+        waiting = true;
+        return true;
       });
+      letGo.current = false;
+      if (waiting && !releasing.current) {
+        releasing.current = whenPaused(() => {
+          releasing.current = null;
+          letGo.current = true;
+          kick.current();
+        }, 60000);
+      }
+      if (!next.every((v, i) => v === prev[i])) {
+        liveNow.current = next;
+        setLive(next);
+      }
       if (inView) setSeen((prev) => (prev[idx] ? prev : prev.map((v, i) => v || i === idx)));
       const f = flightAt(draw);
       setFlight((prev) => (prev.done === f.done && prev.current === f.current ? prev : f));
@@ -419,6 +448,8 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);
+      releasing.current?.();
+      releasing.current = null;
     };
   }, [mode, bus, plan, n]);
 

@@ -74,7 +74,8 @@ const PHONE = "(max-width: 760px)";
 
 /**
  * True once the element is within `ahead` screens and a pause has come (or within `near` screens, at once); false
- * again beyond `far` screens. Phones look less far ahead and let go sooner.
+ * again beyond `far` screens, also in a pause (letting go destroys a WebGL context, itself a long task on some GPUs:
+ * 141 ms in a profile). Phones look less far ahead and let go sooner.
  */
 export function useMountAhead(target: RefObject<Element | null>, opts: { near?: number; ahead?: number; far?: number } = {}) {
   const [on, setOn] = useState(false);
@@ -87,6 +88,7 @@ export function useMountAhead(target: RefObject<Element | null>, opts: { near?: 
     const ahead = aheadOpt ?? (phone ? 1.5 : 2.5);
     const far = farOpt ?? (phone ? 2.5 : 6);
     let cancel: (() => void) | null = null;
+    let cancelFar: (() => void) | null = null;
     const ioNear = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) setOn(true);
@@ -103,7 +105,9 @@ export function useMountAhead(target: RefObject<Element | null>, opts: { near?: 
     );
     const ioFar = new IntersectionObserver(
       ([e]) => {
-        if (!e.isIntersecting) setOn(false);
+        cancelFar?.();
+        cancelFar = null;
+        if (!e.isIntersecting) cancelFar = whenPaused(() => setOn(false), 60000);
       },
       { rootMargin: `${far * 100}% 0px` },
     );
@@ -115,6 +119,7 @@ export function useMountAhead(target: RefObject<Element | null>, opts: { near?: 
       ioAhead.disconnect();
       ioFar.disconnect();
       cancel?.();
+      cancelFar?.();
     };
   }, [target, nearOpt, aheadOpt, farOpt]);
   return on;
