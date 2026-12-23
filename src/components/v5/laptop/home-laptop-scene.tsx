@@ -9,6 +9,7 @@ import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { warmUp } from "@/components/v5/kit/warm-up";
 import { whenPaused } from "@/components/v5/kit/mount-ahead";
+import { onTap } from "@/components/v5/kit/on-tap";
 import { framesHeld } from "@/components/v4/desk/kit/frame-hold";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
 import type { LaptopStore } from "./laptop-store";
@@ -1219,12 +1220,12 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     invalidate();
   }, [parts, fonts, dark, invalidate]);
 
-  // A click on a card in the drawer opens its project; on the screen, its half's link.
+  // A click or a tap on a card in the drawer opens its project; on the screen, its half's link. Never a scroll that
+  // began there (onTap).
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const down = (e: PointerEvent) => {
-      if (e.button !== 0 || (e.target as Element | null)?.closest("a, button")) return;
+    return onTap(el, (e) => {
       const { camera: cam, gl: renderer } = get();
       const r = renderer.domElement.getBoundingClientRect();
       ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -1238,9 +1239,7 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
       const half = screenHalf(parts, ray);
       const href = half < 0 ? null : screenLink(nowRef.current, half as 0 | 1);
       if (href) window.open(href, "_blank", "noopener,noreferrer");
-    };
-    el.addEventListener("pointerdown", down);
-    return () => el.removeEventListener("pointerdown", down);
+    });
   }, [stage, get, ndc, ray, onOpen, parts]);
 
   // Compile everything (hidden parts included) once it is here, so nothing compiles mid-scroll; then, in the next pause,

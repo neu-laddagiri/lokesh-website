@@ -18,6 +18,8 @@
 .lpc-stage {
   position: sticky;
   top: 0;
+  /* A tap on the laptop opens what it lands on: no grey flash over the whole stage (iOS) for it. */
+  -webkit-tap-highlight-color: transparent;
   height: 100svh;
   min-height: 560px;
   overflow: hidden;

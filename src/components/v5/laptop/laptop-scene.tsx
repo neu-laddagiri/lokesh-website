@@ -9,6 +9,7 @@ import { metal, printTexture } from "@/components/v4/desk/kit/materials";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
+import { onTap } from "@/components/v5/kit/on-tap";
 import { useCardObjects } from "@/components/v4/chapters/deck/deck-objects";
 import { FKEYS, ROWS } from "./laptop-data";
 import type { LaptopStore } from "./laptop-store";
@@ -103,6 +104,25 @@ function blendCamera(
   }
 }
 
+type Sim = { u: number; v: number; tx: number; tz: number };
+
+/** Where a ray from the pointer lands: on the screen (point straight at it) or on the desk (push the mouse there). */
+function aimSim(s: Sim, ray: THREE.Raycaster, screen: THREE.Object3D, desk: THREE.Plane, hit: THREE.Vector3) {
+  const sh = ray.intersectObject(screen, false)[0];
+  if (sh?.uv) {
+    // glTF UVs run top-down; the scene keeps v pointing up the screen.
+    s.u = sh.uv.x;
+    s.v = 1 - sh.uv.y;
+    s.tx = PAD.minX + s.u * (PAD.maxX - PAD.minX);
+    s.tz = PAD.minZ + (1 - s.v) * (PAD.maxZ - PAD.minZ);
+  } else if (ray.ray.intersectPlane(desk, hit)) {
+    s.tx = THREE.MathUtils.clamp(hit.x, PAD.minX, PAD.maxX);
+    s.tz = THREE.MathUtils.clamp(hit.z, PAD.minZ, PAD.maxZ);
+    s.u = (s.tx - PAD.minX) / (PAD.maxX - PAD.minX);
+    s.v = 1 - (s.tz - PAD.minZ) / (PAD.maxZ - PAD.minZ);
+  }
+}
+
 function setCursorStyle(el: HTMLElement, v: string) {
   if (el.style.cursor !== v) el.style.cursor = v;
 }
@@ -193,13 +213,12 @@ function World({ stage, fonts, store, onOpen }: Props) {
   const pressed = useRef(new Map<string, number>());
   const mouseGroup = useRef<THREE.Group>(null);
 
-  // Clicks: a key under the pointer presses it (function keys toggle a skill); anywhere else the mouse clicks at the
-  // screen's cursor.
+  // Clicks and taps: a key under the pointer presses it (function keys toggle a skill); anywhere else the mouse clicks
+  // at the screen's cursor, moved first to where the pointer is. Only a click or a tap acts, never a scroll (onTap).
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const down = (e: PointerEvent) => {
-      if (e.button !== 0) return;
+    return onTap(el, (e) => {
       const { camera, gl } = get();
       const r = gl.domElement.getBoundingClientRect();
       ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -213,6 +232,7 @@ function World({ stage, fonts, store, onOpen }: Props) {
         invalidate();
         return;
       }
+      aimSim(sim.current, ray, parts.screen, desk, hit);
       sim.current.press = 1;
       const row = rowAt(sim.current.u, sim.current.v);
       if (row >= 0) {
@@ -220,10 +240,8 @@ function World({ stage, fonts, store, onOpen }: Props) {
         onOpen(row);
       }
       invalidate();
-    };
-    el.addEventListener("pointerdown", down);
-    return () => el.removeEventListener("pointerdown", down);
-  }, [stage, get, ndc, ray, parts, store, onOpen, invalidate]);
+    });
+  }, [stage, get, ndc, ray, desk, hit, parts, store, onOpen, invalidate]);
 
   // Typing presses the same keys on the model; arrows and Enter drive the list.
   useEffect(() => {
@@ -293,19 +311,7 @@ function World({ stage, fonts, store, onOpen }: Props) {
     if (p.active) {
       ndc.set(p.x, p.y);
       ray.setFromCamera(ndc, camera);
-      const sh = ray.intersectObject(parts.screen, false)[0];
-      if (sh?.uv) {
-        // glTF UVs run top-down; the scene keeps v pointing up the screen.
-        s.u = sh.uv.x;
-        s.v = 1 - sh.uv.y;
-        s.tx = PAD.minX + s.u * (PAD.maxX - PAD.minX);
-        s.tz = PAD.minZ + (1 - s.v) * (PAD.maxZ - PAD.minZ);
-      } else if (ray.ray.intersectPlane(desk, hit)) {
-        s.tx = THREE.MathUtils.clamp(hit.x, PAD.minX, PAD.maxX);
-        s.tz = THREE.MathUtils.clamp(hit.z, PAD.minZ, PAD.maxZ);
-        s.u = (s.tx - PAD.minX) / (PAD.maxX - PAD.minX);
-        s.v = 1 - (s.tz - PAD.minZ) / (PAD.maxZ - PAD.minZ);
-      }
+      aimSim(s, ray, parts.screen, desk, hit);
     }
     const k = 1 - Math.exp(-dt * 14);
     const dx = s.tx - s.mx;
@@ -978,25 +984,29 @@ export function Cards({
     [fanAt],
   );
 
-  // Clicking a card on the desk opens its project.
+  // Clicking a card on the desk opens its project (before the laptop under it takes the click: capture).
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const down = (e: PointerEvent) => {
-      if (store.read().out < 0.75) return;
-      const { camera, gl } = get();
-      const r = gl.domElement.getBoundingClientRect();
-      tmp.ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-      tmp.ray.setFromCamera(tmp.ndc, camera);
-      const hits = tmp.ray.intersectObjects(groups.current.filter(Boolean) as THREE.Object3D[], true);
-      const g = hits[0]?.object;
-      if (!g) return;
-      const i = groups.current.findIndex((x) => x && (x === g || x.getObjectById(g.id)));
-      if (i >= 0) {
-        e.stopPropagation();
-        onOpen(i);
-      }
-    };
+    const off = onTap(
+      el,
+      (e) => {
+        if (store.read().out < 0.75) return;
+        const { camera, gl } = get();
+        const r = gl.domElement.getBoundingClientRect();
+        tmp.ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+        tmp.ray.setFromCamera(tmp.ndc, camera);
+        const hits = tmp.ray.intersectObjects(groups.current.filter(Boolean) as THREE.Object3D[], true);
+        const g = hits[0]?.object;
+        if (!g) return;
+        const i = groups.current.findIndex((x) => x && (x === g || x.getObjectById(g.id)));
+        if (i >= 0) {
+          e.stopPropagation();
+          onOpen(i);
+        }
+      },
+      true,
+    );
     const move = (e: PointerEvent) => {
       const { camera, gl } = get();
       const r = gl.domElement.getBoundingClientRect();
@@ -1010,10 +1020,9 @@ export function Cards({
         invalidate();
       }
     };
-    el.addEventListener("pointerdown", down, { capture: true });
     el.addEventListener("pointermove", move);
     return () => {
-      el.removeEventListener("pointerdown", down, { capture: true });
+      off();
       el.removeEventListener("pointermove", move);
     };
   }, [stage, store, get, tmp, onOpen, invalidate]);

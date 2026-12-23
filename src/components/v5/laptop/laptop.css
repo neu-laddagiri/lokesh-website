@@ -109,6 +109,8 @@ html.dark .lp-skill {
 .lp-stage {
   position: relative;
   min-height: 520px;
+  /* A tap on the laptop opens what it lands on: no grey flash over the whole stage (iOS) for it. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 .lp-canvas {
