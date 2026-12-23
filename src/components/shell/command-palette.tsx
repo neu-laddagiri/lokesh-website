@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCoop } from "@/components/coop/coop-provider";
-import { searchItems, type SearchItem } from "@/lib/search-index";
+import { searchItems, withItems, type SearchItem } from "@/lib/search-index";
 import { EMAIL } from "@/lib/site-facts";
 import { toggleSkim } from "./skim";
 import { copyEmail } from "./toast";
@@ -15,6 +15,18 @@ type CommandPaletteProps = {
 };
 
 const GROUP_ORDER = ["Pages", "Projects", "Courses", "Documents", "Elsewhere", "Actions"] as const;
+
+/** Every project with its page (/api/search-projects), fetched once, the first time the palette opens. */
+let projectsOnce: Promise<SearchItem[]> | null = null;
+function loadProjects() {
+  projectsOnce ??= fetch("/api/search-projects")
+    .then((r) => (r.ok ? (r.json() as Promise<SearchItem[]>) : []))
+    .catch(() => {
+      projectsOnce = null;
+      return [];
+    });
+  return projectsOnce;
+}
 
 /**
  * Ctrl or Cmd + K: jump to any page, project, course, or document.
@@ -32,7 +44,17 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const [active, setActive] = useState(0);
   const listId = useId();
 
-  const results = useMemo(() => searchItems(query), [query]);
+  const [more, setMore] = useState<SearchItem[]>([]);
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    void loadProjects().then((items) => live && setMore(items));
+    return () => {
+      live = false;
+    };
+  }, [open]);
+  const items = useMemo(() => withItems(more), [more]);
+  const results = useMemo(() => searchItems(query, items), [query, items]);
   const grouped = useMemo(() => {
     const order: SearchItem[] = [];
     for (const g of GROUP_ORDER) for (const r of results) if (r.group === g) order.push(r);

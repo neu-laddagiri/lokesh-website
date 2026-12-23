@@ -29,14 +29,27 @@ const pages: SearchItem[] = [
   { id: "p-contact", title: "Contact", group: "Pages", href: "/#contact", keywords: "email reach hire" },
 ];
 
+/**
+ * The projects in projects.ts, each to its page. The palette adds every other project (the class projects) when it
+ * opens, from /api/search-projects; these stay as the fallback, under the same ids.
+ */
 const projectItems: SearchItem[] = projects.map((p) => ({
   id: `pr-${p.id}`,
   title: p.name,
   group: "Projects",
   hint: p.premise,
-  href: `/projects#${p.id}`,
+  href: `/projects/${p.id}`,
   keywords: `${p.role} ${p.period} ${p.stack.join(" ")}`,
 }));
+
+/** The index with `more` added, an item of `more` taking the place of one with the same id. */
+export function withItems(more: readonly SearchItem[]): readonly SearchItem[] {
+  if (!more.length) return SEARCH_ITEMS;
+  const ids = new Set(more.map((m) => m.id));
+  const kept = SEARCH_ITEMS.filter((i) => !ids.has(i.id));
+  const at = kept.findIndex((i) => i.group === "Courses");
+  return at < 0 ? [...kept, ...more] : [...kept.slice(0, at), ...more, ...kept.slice(at)];
+}
 
 const courseItems: SearchItem[] = academicSemesters.flatMap((term) =>
   term.courses.map((c) => ({
