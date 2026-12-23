@@ -10,10 +10,12 @@ export const PHONE = "(max-width: 760px)";
  * Whether a page-opening 3D scene may mount: at once on wide screens (callers keep their own idle
  * wait), and on phones only after the first scroll, touch, key or wheel. A phone's first seconds
  * then go to the page, while a still (CanvasStill) shows the scene. `request` wakes it early.
- * Server and hydration renders say awake; scenes never mount in those renders anyway.
+ * Server and hydration renders say asleep: they cannot know the width, and an effect of the hydration
+ * render that saw "awake" would start what a phone should wait for (a scene's code, fetched ahead).
  */
 export function usePhoneWake(): readonly [boolean, () => void] {
   const narrow = useNarrow();
+  const early = useServerRender();
   const [woken, setWoken] = useState(false);
   const request = useCallback(() => setWoken(true), []);
   useEffect(() => {
@@ -25,7 +27,7 @@ export function usePhoneWake(): readonly [boolean, () => void] {
       for (const e of events) removeEventListener(e, go);
     };
   }, [narrow, woken]);
-  return [!narrow || woken, request] as const;
+  return [!early && (!narrow || woken), request] as const;
 }
 
 export type StillSources = {
