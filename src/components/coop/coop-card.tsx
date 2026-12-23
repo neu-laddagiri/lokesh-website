@@ -262,12 +262,10 @@ export function CoopCard({ open, entrance, handoff, logoPending, revealMap, onPa
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2.5 border-t border-rule px-6 py-4 sm:px-8 sm:py-5">
-                    {!reduceMotion && (
-                      <button type="button" onClick={onReplay} className={QUIET_BUTTON}>
-                        <ReplayIcon />
-                        Replay intro
-                      </button>
-                    )}
+                    <button type="button" onClick={onReplay} className={QUIET_BUTTON}>
+                      <ReplayIcon />
+                      Play the video
+                    </button>
                     <a href={PROFILE_LINKS.resume} {...resumeExternalProps} className={QUIET_BUTTON}>
                       View resume<span className="sr-only"> (PDF, opens in a new tab)</span>
                     </a>

@@ -53,7 +53,7 @@
   min-width: 0;
 }
 
-/* Running time, after a hairline. Phones get the shorter cut, so they show its time. */
+/* Running time, after a hairline. */
 .coop-play__time {
   display: inline-flex;
   align-items: center;
@@ -66,26 +66,9 @@
   height: 16px;
   background: var(--rule-strong);
 }
-.coop-play__time--narrow {
-  display: none;
-}
 @media (max-width: 639.98px) {
   .coop-play {
     margin-bottom: 20px;
-  }
-  .coop-play__time--wide {
-    display: none;
-  }
-  .coop-play__time--narrow {
-    display: inline-flex;
-  }
-}
-
-/* Reduced motion shows the card instead of the animation, so no running time. */
-@media (prefers-reduced-motion: reduce) {
-  .coop-play__time--wide,
-  .coop-play__time--narrow {
-    display: none;
   }
 }
 

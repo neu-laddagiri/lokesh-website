@@ -1,0 +1,67 @@
+/* The co-op film, full screen. Its edges are the film's own cutting mat, so letterboxing disappears into it. */
+.cf-root {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  background: #eeede6;
+  color: #131313;
+  animation: cf-in 0.35s ease both;
+}
+
+@keyframes cf-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.cf-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #eeede6;
+}
+
+.cf-skip {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid #131313;
+  border-radius: 4px;
+  background: #eeede6;
+  color: #131313;
+  font: 650 15px/1 var(--font-v4-display), sans-serif;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.cf-skip:hover {
+  background: #131313;
+  color: #eeede6;
+}
+
+.cf-skip:focus-visible {
+  outline: 3px solid var(--focus, #1f5fd6);
+  outline-offset: 3px;
+}
+
+@media (min-width: 640px) {
+  .cf-skip {
+    top: 24px;
+    right: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-root {
+    animation: none;
+  }
+}

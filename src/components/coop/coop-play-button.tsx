@@ -2,17 +2,12 @@
 
 import { useEffect } from "react";
 import { useCoop } from "./coop-provider";
-import { TIMINGS } from "./intro/timing";
+import { FILM_CLOCK, FILM_SECONDS } from "./film/film";
 import "./coop-play.css";
 
-/** The intro's running time, from its own timing table: phones (under 640 px) get the shorter cut. */
-const WIDE_S = Math.round(TIMINGS.desktop.total);
-const NARROW_S = Math.round(TIMINGS.phone.total);
-const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-
 /**
- * The co-op intro's way in on the home page: it never plays on its own.
- * data-coop-play is where focus returns when the intro or the card closes
+ * The co-op film's way in on the home page: it never plays on its own.
+ * data-coop-play is where focus returns when the film or the card closes
  * (PLAY_BUTTON_SELECTOR in the provider).
  */
 export function CoopPlayButton() {
@@ -39,13 +34,9 @@ export function CoopPlayButton() {
       <span className="coop-play__label">
         <span className="sr-only">Play: </span>How I landed the Verisk co-op
       </span>
-      <span className="coop-play__time coop-play__time--wide">
-        <span aria-hidden className="pnum">{clock(WIDE_S)}</span>
-        <span className="sr-only">, {WIDE_S} seconds</span>
-      </span>
-      <span className="coop-play__time coop-play__time--narrow">
-        <span aria-hidden className="pnum">{clock(NARROW_S)}</span>
-        <span className="sr-only">, {NARROW_S} seconds</span>
+      <span className="coop-play__time">
+        <span aria-hidden className="pnum">{FILM_CLOCK}</span>
+        <span className="sr-only">, a {FILM_SECONDS}-second video</span>
       </span>
     </button>
   );

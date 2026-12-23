@@ -843,9 +843,6 @@ html.dark .bdg-title__line--yes {
   height: 100%;
 }
 
-.bdg[data-motion="reduced"] .bdg-watch__time {
-  display: none;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .bdg-cap,

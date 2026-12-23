@@ -1,7 +1,7 @@
 import data from "@/lib/coop-data.json";
 import { COOP, TIMELINE, longDate } from "@/lib/coop";
 import { experience, type ExperienceEntry } from "@/lib/site-facts";
-import { TIMINGS } from "@/components/coop/intro/timing";
+import { FILM_CLOCK } from "@/components/coop/film/film";
 
 /*
  * Every number and date "The badge" shows, read from the site's data files
@@ -132,11 +132,10 @@ export const FIRST_ROLE_YEAR = Number(ROLES[0].start.slice(-4));
 
 /* ---------- the "watch" button ---------- */
 
-const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-/** The intro's own running time: the desktop cut, and the shorter phone cut under 640 px. */
+/** The film's running time. Both cuts, wide and tall, run the same length. */
 export const WATCH = {
-  wide: clock(Math.round(TIMINGS.desktop.total)),
-  narrow: clock(Math.round(TIMINGS.phone.total)),
+  wide: FILM_CLOCK,
+  narrow: FILM_CLOCK,
 } as const;
 
 /** Dev-only guards, so an edit to the data cannot quietly break the trays. */
