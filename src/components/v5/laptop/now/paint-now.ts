@@ -48,7 +48,7 @@ function rounded(g: CanvasRenderingContext2D, x: number, y: number, w: number, h
   g.roundRect(x, y, w, h, r);
 }
 
-/** Lines of text within a width, at most `max`, the last one cut with "..." if it has to be. */
+/** Lines of text within a width, at most `max`, the last one cut with an ellipsis if it has to be. */
 function lines(g: CanvasRenderingContext2D, text: string, maxW: number, max: number) {
   const out: string[] = [];
   let line = "";
@@ -63,8 +63,9 @@ function lines(g: CanvasRenderingContext2D, text: string, maxW: number, max: num
   if (out.length < max && line) out.push(line);
   else if (line && out.length === max) {
     let last = out[max - 1];
-    while (last.length > 3 && g.measureText(`${last}...`).width > maxW) last = last.slice(0, -1);
-    out[max - 1] = `${last.trimEnd()}...`;
+    while (last.length > 3 && g.measureText(`${last}…`).width > maxW) last = last.slice(0, -1);
+    // One ellipsis, never stacked on the text's own full stop or comma ("feat." would read "feat....").
+    out[max - 1] = `${last.replace(/[\s.,;:(\-]+$/, "")}…`;
   }
   return out;
 }
