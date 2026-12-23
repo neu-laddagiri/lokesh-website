@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { useCoop } from "@/components/coop/coop-provider";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
-import { useNear } from "@/components/v5/kit/use-near";
+import { useMountAhead } from "@/components/v5/kit/mount-ahead";
 import { COMPANIES, COOP_LINE, DAYS_TO_OFFER, FIRST_ROLE_YEAR, FIRST_YEAR, ROLES, TOTAL, WATCH } from "./badge-data";
 import { RoleDetail, useNarrow } from "./role-detail";
 import { fig, sectionLabel } from "../order";
@@ -28,7 +28,8 @@ export function ChapterWork() {
   const reduced = useReducedMotion();
   const dark = useDarkTheme();
   const fonts = useDeskFonts(section);
-  const near = useNear(section);
+  // The scene sets up in a pause before it is reached (a screen away at the latest), and lets go when far away.
+  const near = useMountAhead(section, { near: 1 });
   const narrow = useNarrow();
   const roles = narrow ? [...ROLES].reverse() : ROLES;
   const [picked, setPicked] = useState<string>(NEWEST);

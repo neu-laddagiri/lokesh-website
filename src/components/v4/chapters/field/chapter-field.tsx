@@ -12,6 +12,7 @@ import type { CourtApi, FieldLayout, TripState } from "./field-scene";
 import type { KitText, CourtText } from "./field-objects";
 import type { MapText } from "./field-paint";
 import { CanvasStill, PHONE, usePhoneWake, type StillSources } from "../../desk/kit/canvas-still";
+import { useMountAhead, whenPaused } from "@/components/v5/kit/mount-ahead";
 import "./field.css";
 import { CHAPTERS, fig, sectionLabel } from "../order";
 
@@ -334,6 +335,12 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
   const mode: "track" | "stack" = mounted && !reduced ? "track" : "stack";
 
   const [live, setLive] = useState<readonly boolean[]>(() => Array<boolean>(n).fill(false));
+  // Desks set up in pauses: the first before the section is reached, each next one while the one before it is in view
+  // (see the track below). Set-ups mid-scroll were the hitches; two desks setting up at once, the worst of them.
+  const ahead = useMountAhead(section, { near: 1.5 });
+  const aheadRef = useRef(false);
+  const approved = useRef<Set<number>>(new Set());
+  const kick = useRef<() => void>(() => {});
   const [seen, setSeen] = useState<readonly boolean[]>(() => Array<boolean>(n).fill(false));
   const [active, setActive] = useState(0);
   const [flight, setFlight] = useState({ done: 0, current: 0 });
@@ -384,10 +391,13 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       setActive(idx);
       setLive((prev) => {
         const next = prev.map((was, i) => {
-          if (!near) return false;
-          // The next desk mounts halfway through the slide before it (its shaders take a moment),
-          // and a desk lets go once it is well out of sight.
-          if (pos > i - 1.45 && pos < i + 0.995) return true;
+          // Before the section: only the first desk, and only once a pause has set it up ahead of time.
+          if (!near) return i === 0 && aheadRef.current && sr.top > 0;
+          // On a desk, or well into the slide toward it: live.
+          if (pos > i - 0.85 && pos < i + 0.995) return true;
+          // The desk after the one in view sets up in a pause (its set-up takes a moment); one at a time.
+          if (pos > i - 1.45 && pos < i + 0.995 && (approved.current.has(i) || i === 0)) return true;
+          // A desk lets go once it is well out of sight.
           if (pos >= i + 1.25 || pos <= i - 1.75) return false;
           return was;
         });
@@ -400,15 +410,33 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(read);
     };
+    kick.current = onScroll;
     onScroll();
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll);
     return () => {
+      kick.current = () => {};
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);
     };
   }, [mode, bus, plan, n]);
+
+  // The first desk's head start, from a pause before the section is reached.
+  useEffect(() => {
+    aheadRef.current = ahead;
+    kick.current();
+  }, [ahead]);
+
+  // While a desk is in view, the next one sets up in the next pause.
+  useEffect(() => {
+    if (mode !== "track" || active + 1 >= n) return;
+    const next = active + 1;
+    return whenPaused(() => {
+      approved.current.add(next);
+      kick.current();
+    }, 60000);
+  }, [mode, active, n]);
 
   /* The stack: each desk goes live as it nears the screen. */
   useEffect(() => {

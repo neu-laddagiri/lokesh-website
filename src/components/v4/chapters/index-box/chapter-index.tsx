@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CS
 import { preload } from "react-dom";
 import { CanvasStill, PHONE, usePhoneWake, type StillSources } from "../../desk/kit/canvas-still";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { useMountAhead } from "@/components/v5/kit/mount-ahead";
 import {
   ALL_STATE,
   HEADLINE,
@@ -109,10 +110,17 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
   const [filter, setFilter] = useState<GroupId | null>(null);
   const [focus, setFocus] = useState<number | null>(null);
   const [tip, setTip] = useState<Tip | null>(null);
-  const [near, setNear] = useState(false);
+  // The 3D sets up in a pause before the box is reached (half a screen away at the latest) and lets go when far away;
+  // browsers cap live WebGL contexts.
+  const near = useMountAhead(section, { near: 0.5 });
   const [armed, setArmed] = useState(false);
   const [entered, setEntered] = useState(false);
   const [ready, setReady] = useState(false);
+  const [lastNear, setLastNear] = useState(near);
+  if (lastNear !== near) {
+    setLastNear(near);
+    if (!near) setReady(false);
+  }
   // On a phone the box is a still until the first scroll or touch (see usePhoneWake).
   const [awake] = usePhoneWake();
   const [stillGone, setStillGone] = useState(false);
@@ -196,21 +204,6 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
       cancelAnimationFrame(raf);
     };
   }, [near]);
-
-  // Mount the 3D only near the viewport; browsers cap live WebGL contexts.
-  useEffect(() => {
-    const el = section.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        setNear(e.isIntersecting);
-        if (!e.isIntersecting) setReady(false);
-      },
-      { rootMargin: "50% 0px 50% 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   // The headline sets itself when the stage first comes into view.
   useEffect(() => {

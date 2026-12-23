@@ -1,9 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 import { AVAILABILITY, EMAIL } from "@/lib/site-facts";
 import { PROFILE_LINKS } from "@/lib/profile-links";
+import { useMountAhead } from "@/components/v5/kit/mount-ahead";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
 import type { MoveLayout } from "./move-scene";
 import "./move.css";
@@ -22,19 +23,6 @@ const SLOTS = {
 } as const;
 const REGION_W = 26.5;
 
-/** Mount the 3D desk only while the section is near the viewport. */
-function useNear(ref: React.RefObject<HTMLElement | null>) {
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "20% 0px" });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [ref]);
-  return near;
-}
-
 export function ChapterMove() {
   const stage = useRef<HTMLElement>(null);
   const region = useRef<HTMLDivElement>(null);
@@ -47,7 +35,8 @@ export function ChapterMove() {
   const dark = useDarkTheme();
   const reduced = useReducedMotion();
   const fonts = useDeskFonts(stage);
-  const near = useNear(stage);
+  // The desk sets up in a pause before it is reached (on arrival at the latest), and lets go when far away.
+  const near = useMountAhead(stage, { near: 0.2 });
 
   const subject = role === OTHER ? "Hello from your website" : `${SEASON} ${role} internship`;
   const href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`;

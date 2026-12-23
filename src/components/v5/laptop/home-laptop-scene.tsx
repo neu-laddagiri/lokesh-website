@@ -8,6 +8,7 @@ import { useDarkTheme, useReducedMotion, writeStyle } from "@/components/v4/desk
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { warmUp } from "@/components/v5/kit/warm-up";
+import { whenPaused } from "@/components/v5/kit/mount-ahead";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
 import type { LaptopStore } from "./laptop-store";
 import { LAPTOP, OPEN, prepare } from "./laptop-scene";
@@ -714,6 +715,29 @@ function blendCamera(out: THREE.PerspectiveCamera, a: THREE.PerspectiveCamera, b
   }
 }
 
+/**
+ * Draw every mesh once, hidden and out-of-view ones included, so each part's geometry and vertex state are on the GPU
+ * before the part first flies in (otherwise that first frame uploads it: a hitch in the middle of the scroll). It runs
+ * at the start of a frame whose real render then covers it, so nobody sees it.
+ */
+function primeGeometry(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+  const shown: THREE.Object3D[] = [];
+  const culled: THREE.Object3D[] = [];
+  scene.traverse((o) => {
+    if (!o.visible) {
+      o.visible = true;
+      shown.push(o);
+    }
+    if ((o as THREE.Mesh).isMesh && o.frustumCulled) {
+      o.frustumCulled = false;
+      culled.push(o);
+    }
+  });
+  gl.render(scene, camera);
+  for (const o of shown) o.visible = false;
+  for (const o of culled) o.frustumCulled = true;
+}
+
 function syncAspect(c: THREE.PerspectiveCamera, from: THREE.PerspectiveCamera) {
   c.aspect = from.aspect;
 }
@@ -836,21 +860,34 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     return () => el.removeEventListener("pointerdown", down);
   }, [stage, get, ndc, ray, onOpen, parts]);
 
-  // Compile everything (hidden parts included) once it is here, so nothing compiles mid-scroll.
+  // Compile everything (hidden parts included) once it is here, so nothing compiles mid-scroll; then, in the next pause,
+  // draw every part once so its geometry is on the GPU before it flies in (see primeGeometry).
+  const needPrime = useRef(false);
   useEffect(() => {
     let live = true;
+    let cancel: (() => void) | null = null;
     const id = setTimeout(() => {
       warmUp(gl, scene, camera).then(() => {
-        if (live) invalidate();
+        if (!live) return;
+        invalidate();
+        cancel = whenPaused(() => {
+          needPrime.current = true;
+          invalidate();
+        });
       });
     }, 0);
     return () => {
       live = false;
       clearTimeout(id);
+      cancel?.();
     };
   }, [gl, scene, camera, invalidate]);
 
   useFrame((state, dt) => {
+    if (needPrime.current) {
+      needPrime.current = false;
+      primeGeometry(gl, scene, camera);
+    }
     const want = reduced ? 1 : store.read().out;
     let moving = false;
     if (shown.current < 0) shown.current = want;

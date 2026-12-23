@@ -1,0 +1,121 @@
+"use client";
+
+import { useEffect, useState, type RefObject } from "react";
+
+/*
+ * A scene takes a few hundred milliseconds to set up: a WebGL context, its shaders, the first uploads. Set up in the
+ * middle of a scroll, that is a visible hitch (on a phone, a long one). So heavy set-up waits for a pause: no scrolling
+ * for a moment and the browser idle. Scenes can mount ahead of time in such a pause, once they are within a few
+ * screens, and let go again when far away (sooner on phones, for GPU memory). One set-up per pause, so two never land
+ * in the same long task.
+ */
+
+const PAUSE_MS = 220;
+const GAP_MS = 650;
+let lastScroll = -1e9;
+let nextSlot = 0;
+let listening = false;
+
+function listen() {
+  if (listening || typeof window === "undefined") return;
+  listening = true;
+  const mark = () => {
+    lastScroll = performance.now();
+  };
+  addEventListener("scroll", mark, { passive: true });
+  addEventListener("wheel", mark, { passive: true });
+  addEventListener("touchmove", mark, { passive: true });
+}
+
+type Idle = { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+
+/**
+ * Runs `cb` in the next pause: no scrolling for a moment, the browser idle, and no other set-up just before it.
+ * `latest`: run anyway after this many milliseconds of waiting. Returns a cancel function.
+ */
+export function whenPaused(cb: () => void, latest = 4000): () => void {
+  listen();
+  const w = window as Window & Idle;
+  const start = performance.now();
+  let timer = 0;
+  let idle = 0;
+  let done = false;
+  const attempt = () => {
+    timer = 0;
+    const now = performance.now();
+    const overdue = now - start > latest;
+    if (!overdue && (now - lastScroll < PAUSE_MS || now < nextSlot)) {
+      timer = window.setTimeout(attempt, 120);
+      return;
+    }
+    const go = () => {
+      idle = 0;
+      if (done) return;
+      if (!overdue && performance.now() - lastScroll < PAUSE_MS) {
+        timer = window.setTimeout(attempt, 120);
+        return;
+      }
+      done = true;
+      nextSlot = performance.now() + GAP_MS;
+      cb();
+    };
+    if (w.requestIdleCallback) idle = w.requestIdleCallback(go, { timeout: 600 });
+    else timer = window.setTimeout(go, 16);
+  };
+  attempt();
+  return () => {
+    done = true;
+    window.clearTimeout(timer);
+    if (idle) w.cancelIdleCallback?.(idle);
+  };
+}
+
+const PHONE = "(max-width: 760px)";
+
+/**
+ * True once the element is within `ahead` screens and a pause has come (or within `near` screens, at once); false
+ * again beyond `far` screens. Phones look less far ahead and let go sooner.
+ */
+export function useMountAhead(target: RefObject<Element | null>, opts: { near?: number; ahead?: number; far?: number } = {}) {
+  const [on, setOn] = useState(false);
+  const { near: nearOpt, ahead: aheadOpt, far: farOpt } = opts;
+  useEffect(() => {
+    const el = target.current;
+    if (!el) return;
+    const phone = matchMedia(PHONE).matches;
+    const near = nearOpt ?? 0.5;
+    const ahead = aheadOpt ?? (phone ? 1.5 : 2.5);
+    const far = farOpt ?? (phone ? 2.5 : 6);
+    let cancel: (() => void) | null = null;
+    const ioNear = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) setOn(true);
+      },
+      { rootMargin: `${near * 100}% 0px` },
+    );
+    const ioAhead = new IntersectionObserver(
+      ([e]) => {
+        cancel?.();
+        cancel = null;
+        if (e.isIntersecting) cancel = whenPaused(() => setOn(true), 60000);
+      },
+      { rootMargin: `${ahead * 100}% 0px` },
+    );
+    const ioFar = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) setOn(false);
+      },
+      { rootMargin: `${far * 100}% 0px` },
+    );
+    ioNear.observe(el);
+    ioAhead.observe(el);
+    ioFar.observe(el);
+    return () => {
+      ioNear.disconnect();
+      ioAhead.disconnect();
+      ioFar.disconnect();
+      cancel?.();
+    };
+  }, [target, nearOpt, aheadOpt, farOpt]);
+  return on;
+}
