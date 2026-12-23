@@ -5,7 +5,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { HorizontalBlurShader } from "three/examples/jsm/shaders/HorizontalBlurShader.js";
 import { VerticalBlurShader } from "three/examples/jsm/shaders/VerticalBlurShader.js";
-import { framesHeld, registerContactKit } from "./frame-hold";
+import { framesHeld, holdFrames, registerContactKit } from "./frame-hold";
+import { compileContact } from "./compile-ahead";
 
 /**
  * Soft shadows where things touch the desk: the scene drawn from below with a depth material into a target, blurred
@@ -32,6 +33,7 @@ export function DeskContactShadows({
 }) {
   const scene = useThree((s) => s.scene);
   const gl = useThree((s) => s.gl);
+  const camera = useThree((s) => s.camera);
   const group = useRef<THREE.Group>(null);
   const cam = useRef<THREE.OrthographicCamera>(null);
   const [w, h] = scale;
@@ -58,7 +60,12 @@ export function DeskContactShadows({
     return { target, targetBlur, plane, blurPlane, depth, blurH, blurV };
   }, [resolution, w, h, color]);
 
-  useEffect(() => registerContactKit(gl, kit.depth, [kit.blurH, kit.blurV]), [gl, kit]);
+  useEffect(() => {
+    const off = registerContactKit(gl, kit.depth, [kit.blurH, kit.blurV]);
+    // Its own programs before its first draw: it can arrive after the scene's compile, which then had none to make.
+    holdFrames(gl, compileContact(gl, scene, camera));
+    return off;
+  }, [gl, kit, scene, camera]);
   useEffect(
     () => () => {
       kit.target.dispose();

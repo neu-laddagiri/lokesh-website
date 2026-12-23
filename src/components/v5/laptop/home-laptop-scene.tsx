@@ -9,6 +9,7 @@ import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { warmUp } from "@/components/v5/kit/warm-up";
 import { whenPaused } from "@/components/v5/kit/mount-ahead";
+import { framesHeld } from "@/components/v4/desk/kit/frame-hold";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
 import type { LaptopStore } from "./laptop-store";
 import { LAPTOP, OPEN, prepare, seeKeys, showInsides } from "./laptop-scene";
@@ -1266,7 +1267,8 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
   }, [gl, scene, camera, invalidate]);
 
   useFrame((state, dt) => {
-    if (needPrime.current) {
+    // Not while the canvas holds its frames: a scene part may still be compiling, and this draw would wait for it.
+    if (needPrime.current && !framesHeld(gl)) {
       needPrime.current = false;
       primeGeometry(gl, scene, camera);
     }
