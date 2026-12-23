@@ -4,17 +4,19 @@ import "./case-card.css";
 import "./flat-card.css";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { useDarkTheme, useDeskFonts, useNarrow, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { usePhoneWake } from "../../desk/kit/canvas-still";
 import { fig } from "../order";
 import { DECK } from "./deck-data";
 import type { CaseCardGeometry } from "./case-card-scene";
 
 const CaseCardScene = dynamic(() => import("./case-card-scene"), { ssr: false });
 
-/** True once the browser is idle after load, so the 3D never competes with the page's first paint. */
-function useIdle() {
+/** True once the browser is idle after load (and `enabled`), so the 3D never competes with the page's first paint. */
+function useIdle(enabled: boolean) {
   const [idle, setIdle] = useState(false);
   useEffect(() => {
+    if (!enabled) return;
     // Fetch the scene's code right away; mount it a moment later.
     void import("./case-card-scene");
     const w = window as Window & {
@@ -27,7 +29,7 @@ function useIdle() {
     }
     const t = window.setTimeout(() => setIdle(true), 250);
     return () => window.clearTimeout(t);
-  }, []);
+  }, [enabled]);
   return idle;
 }
 
@@ -51,7 +53,13 @@ export function CaseCard({ id }: { id: string }) {
   const dark = useDarkTheme();
   const webgl = useWebGL();
   const fonts = useDeskFonts(root);
-  const idle = useIdle();
+  // Phones build the card after the first scroll, touch or key (its three.js was a long task on a phone's load, about
+  // seven seconds in); until it is drawn, the flat card lies where it will rest. Wide screens drop it in at once.
+  const narrow = useNarrow();
+  const [awake] = usePhoneWake();
+  const idle = useIdle(awake);
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
 
   const readGeometry = useCallback((): CaseCardGeometry | null => {
     const m = mat.current;
@@ -76,7 +84,7 @@ export function CaseCard({ id }: { id: string }) {
   return (
     <div ref={root} className="dcc" aria-hidden="true">
       <div ref={mat} className="dcc-mat">
-        {webgl === false && (
+        {(webgl === false || (narrow && !ready)) && (
           <div className="dcc-flat">
             <div className="dck-flat__card">
               <span className="dck-flat__kicker">{d.print.kicker}</span>
@@ -91,7 +99,16 @@ export function CaseCard({ id }: { id: string }) {
       </div>
       <div ref={wrap} className="dcc-canvas">
         {webgl && fonts && idle && (
-          <CaseCardScene root={root} readGeometry={readGeometry} print={d.print} fonts={fonts} dark={dark} reduced={reduced} />
+          <CaseCardScene
+            root={root}
+            readGeometry={readGeometry}
+            print={d.print}
+            fonts={fonts}
+            dark={dark}
+            // Taking over from the flat card on a phone, it is already at rest (no drop).
+            reduced={reduced || narrow}
+            onReady={onReady}
+          />
         )}
       </div>
       <p className="dcc-fig">

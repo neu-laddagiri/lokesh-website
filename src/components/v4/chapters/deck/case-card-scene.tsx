@@ -30,6 +30,8 @@ export type CaseCardSceneProps = {
   fonts: DeskFonts;
   dark: boolean;
   reduced: boolean;
+  /** After the first frame that shows the card (a flat stand-in can go then). */
+  onReady?: () => void;
 };
 
 /** Set down by hand, not squared to the page: about three degrees. */
@@ -277,7 +279,7 @@ function Card(props: CaseCardSceneProps) {
 
 export default function CaseCardScene(props: CaseCardSceneProps) {
   return (
-    <DeskCanvas stage={props.root}>
+    <DeskCanvas stage={props.root} onFirstFrame={props.onReady}>
       <Card {...props} />
     </DeskCanvas>
   );
