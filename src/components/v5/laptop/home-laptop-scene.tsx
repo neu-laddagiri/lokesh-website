@@ -199,19 +199,20 @@ function heightOf(scene: THREE.Object3D, hinge: THREE.Object3D, withLid: boolean
   return box.isEmpty() ? 2 : box.max.y - Math.min(0, box.min.y);
 }
 
-/** The built laptop with its lid open, in the model's own space: what the lid-up shots keep clear of the words. */
-function openBox(scene: THREE.Object3D, hinge: THREE.Object3D) {
-  const keep = hinge.rotation.x;
-  hinge.rotation.x = OPEN;
+/**
+ * The laptop's outline for keeping it clear of the words: the base in the model's own space, and the lid in the
+ * hinge's (so it follows the lid as it opens and shuts).
+ */
+function outlineBoxes(scene: THREE.Object3D, hinge: THREE.Object3D) {
   scene.updateWorldMatrix(true, true);
-  const box = new THREE.Box3();
-  for (const name of ["BottomGroup", "InsideGroup", "TopGroup", "LidHinge"]) {
+  const base = new THREE.Box3();
+  for (const name of ["BottomGroup", "InsideGroup", "TopGroup"]) {
     const o = scene.getObjectByName(name);
-    if (o) box.expandByObject(o);
+    if (o) base.expandByObject(o);
   }
-  hinge.rotation.x = keep;
-  scene.updateWorldMatrix(true, true);
-  return box.applyMatrix4(scene.matrixWorld.clone().invert());
+  base.applyMatrix4(scene.matrixWorld.clone().invert());
+  const lid = new THREE.Box3().setFromObject(hinge).applyMatrix4(hinge.matrixWorld.clone().invert());
+  return { base, lid };
 }
 
 /**
@@ -311,7 +312,7 @@ function plan(scene: THREE.Object3D, parts: Prepared) {
     /** Heights for standing it upside down: the base alone, and with the lid shut. */
     baseH: heightOf(scene, hinge, false),
     fullH: heightOf(scene, hinge, true),
-    openBox: openBox(scene, hinge),
+    outline: outlineBoxes(scene, hinge),
   };
 }
 
@@ -894,12 +895,26 @@ function blendCamera(out: THREE.PerspectiveCamera, a: THREE.PerspectiveCamera, b
   look.copy(la).lerp(lb, k);
   out.lookAt(look);
   const fov = a.fov + (b.fov - a.fov) * k;
-  const film = a.filmOffset + (b.filmOffset - a.filmOffset) * k;
-  if (Math.abs(out.fov - fov) > 1e-3 || Math.abs(out.filmOffset - film) > 1e-4) {
+  if (Math.abs(out.fov - fov) > 1e-3) {
     out.fov = fov;
-    out.filmOffset = film;
     out.updateProjectionMatrix();
   }
+}
+
+/** The picture's shift (px) as last applied, so the projection is only rebuilt when it changes. */
+const applied = { x: 0, y: 0 };
+
+/** Shifts the picture by (x, y) stage pixels (right, down), a lens shift: the camera's view, not its place. */
+function shiftView(cam: THREE.PerspectiveCamera, x: number, y: number, w: number, h: number) {
+  if (Math.abs(x) < 0.05 && Math.abs(y) < 0.05) {
+    if (cam.view?.enabled) cam.clearViewOffset();
+    applied.x = applied.y = 0;
+    return;
+  }
+  if (cam.view?.enabled && Math.abs(applied.x - x) < 0.05 && Math.abs(applied.y - y) < 0.05 && cam.view.fullWidth === w && cam.view.fullHeight === h) return;
+  cam.setViewOffset(w, h, -x, -y, w, h);
+  applied.x = x;
+  applied.y = y;
 }
 
 /**
@@ -929,42 +944,149 @@ function syncAspect(c: THREE.PerspectiveCamera, from: THREE.PerspectiveCamera) {
   c.aspect = from.aspect;
 }
 
-/** While the lid stands, how much the laptop keeps clear of the words (in after the turn, out toward the drawer). */
-const CLEAR_IN: readonly [number, number] = [0.48, 0.55];
-const CLEAR_OUT: readonly [number, number] = [0.72, 0.8];
 const corner = new THREE.Vector3();
+/** The outline's corners this frame (x, y pairs in stage px), and its convex hull. */
+const pts = new Float64Array(32);
+const hull = new Float64Array(68);
+let hullN = 0;
+
+/** Projects the laptop's outline through `still` (the shot without the pointer's sway) into pts; returns the count. */
+function projectOutline(still: THREE.PerspectiveCamera, o: { base: THREE.Box3; lid: THREE.Box3 }, model: THREE.Matrix4, hinge: THREE.Matrix4, lid: number, w: number, h: number) {
+  still.updateMatrixWorld();
+  const ty = Math.tan((still.fov * Math.PI) / 360);
+  const tx = ty * still.aspect;
+  let n = 0;
+  const put = (m: THREE.Matrix4) => {
+    corner.applyMatrix4(m).applyMatrix4(still.matrixWorldInverse);
+    const z = Math.max(1e-3, -corner.z);
+    pts[n++] = (0.5 + (0.5 * corner.x) / z / tx) * w;
+    pts[n++] = (0.5 - (0.5 * corner.y) / z / ty) * h;
+  };
+  for (let i = 0; i < 8; i++) {
+    corner.set(i & 1 ? o.base.max.x : o.base.min.x, i & 2 ? o.base.max.y : o.base.min.y, i & 4 ? o.base.max.z : o.base.min.z);
+    put(model);
+  }
+  // The lid grows from its hinge as its parts land, so the outline never jumps.
+  if (lid > 0) {
+    for (let i = 0; i < 8; i++) {
+      corner.set(i & 1 ? o.lid.max.x : o.lid.min.x, i & 2 ? o.lid.max.y : o.lid.min.y, i & 4 ? o.lid.max.z : o.lid.min.z).multiplyScalar(lid);
+      put(hinge);
+    }
+  }
+  return n / 2;
+}
+
+/** The convex hull of the first n points of pts, counter-clockwise, into hull (monotone chain). */
+function convexHull(n: number) {
+  const idx = Array.from({ length: n }, (_, i) => i).sort((p, q) => pts[2 * p] - pts[2 * q] || pts[2 * p + 1] - pts[2 * q + 1]);
+  const cross = (o: number, a: number, b: number) =>
+    (hull[2 * a] - hull[2 * o]) * (pts[2 * b + 1] - hull[2 * o + 1]) - (hull[2 * a + 1] - hull[2 * o + 1]) * (pts[2 * b] - hull[2 * o]);
+  let k = 0;
+  const push = (i: number) => {
+    hull[2 * k] = pts[2 * i];
+    hull[2 * k + 1] = pts[2 * i + 1];
+    k++;
+  };
+  for (const i of idx) {
+    while (k >= 2 && cross(k - 2, k - 1, i) <= 0) k--;
+    push(i);
+  }
+  for (let j = idx.length - 2, t = k + 1; j >= 0; j--) {
+    const i = idx[j];
+    while (k >= t && cross(k - 2, k - 1, i) <= 0) k--;
+    push(i);
+  }
+  hullN = Math.max(0, k - 1);
+}
+
+/** Whether the hull, scaled by s about (cx, cy) and moved by (dx, dy), overlaps the rectangle r (separating axes). */
+function hullHits(s: number, cx: number, cy: number, dx: number, dy: number, r: readonly number[]) {
+  const X = (i: number) => cx + (hull[2 * i] - cx) * s + dx;
+  const Y = (i: number) => cy + (hull[2 * i + 1] - cy) * s + dy;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let i = 0; i < hullN; i++) {
+    x0 = Math.min(x0, X(i));
+    x1 = Math.max(x1, X(i));
+    y0 = Math.min(y0, Y(i));
+    y1 = Math.max(y1, Y(i));
+  }
+  if (x1 <= r[0] || x0 >= r[2] || y1 <= r[1] || y0 >= r[3]) return false;
+  for (let i = 0; i < hullN; i++) {
+    const j = (i + 1) % hullN;
+    const nx = Y(i) - Y(j);
+    const ny = X(j) - X(i);
+    let lo = Infinity, hi = -Infinity;
+    for (let k = 0; k < hullN; k++) {
+      const d = X(k) * nx + Y(k) * ny;
+      lo = Math.min(lo, d);
+      hi = Math.max(hi, d);
+    }
+    // The rectangle's corners on the same axis: its extremes are the corners picked by the axis's signs.
+    const rlo = (nx >= 0 ? r[0] : r[2]) * nx + (ny >= 0 ? r[1] : r[3]) * ny;
+    const rhi = (nx >= 0 ? r[2] : r[0]) * nx + (ny >= 0 ? r[3] : r[1]) * ny;
+    if (hi <= rlo || lo >= rhi) return false;
+  }
+  return true;
+}
+
+/** The smallest move along x (right) or y (down), in px, that takes the hull off r; `max` if none will. */
+function leastMove(s: number, cx: number, cy: number, r: readonly number[], alongX: boolean, max: number) {
+  const at = (d: number) => hullHits(s, cx, cy, alongX ? d : 0, alongX ? 0 : d, r);
+  if (!at(0)) return 0;
+  if (at(max)) return max;
+  let lo = 0;
+  let hi = max;
+  for (let i = 0; i < 14; i++) {
+    const mid = (lo + hi) / 2;
+    if (at(mid)) lo = mid;
+    else hi = mid;
+  }
+  return hi;
+}
+
+const clear = { x: 0, y: 0 };
 
 /**
- * On a wide stage the words sit on the left, and the lid, standing, would reach over them. So, while it stands, the
- * laptop moves into the room right of them: the camera backs off if the laptop is too wide for that room, and its lens
- * shifts the picture right (a shift, not a turn, so the laptop is seen from the same side). Measured on the shot
- * without the pointer's sway (`still`), applied to the one with it (`cam`, about `look`); k says how much applies.
+ * Keeps the laptop off the words: wherever its outline (the shot without the pointer's sway) would overlap them, the
+ * picture shifts by the least that clears them (right of a column of words on the left, or below words across the
+ * top), and the camera backs off if the laptop no longer fits beside them. Where nothing overlaps nothing changes, so
+ * each shot is as framed. Applied to `cam` (about `look`); the shift goes in `clear`.
  */
-function clearWords(cam: THREE.PerspectiveCamera, look: THREE.Vector3, still: THREE.PerspectiveCamera, box: THREE.Box3, model: THREE.Matrix4, w: number, words: number, k: number) {
-  cam.filmOffset = 0;
-  if (k <= 0 || words <= 0) return;
-  const left = words + 32;
-  const right = w - 32;
-  // Only for words in a column on the left with real room beside them (a landscape phone has them across the top).
-  if (words > w * 0.5 || right - left < w * 0.4) return;
-  still.updateMatrixWorld();
-  const t = Math.tan((still.fov * Math.PI) / 360) * still.aspect;
-  let lo = Infinity;
-  let hi = -Infinity;
-  for (let i = 0; i < 8; i++) {
-    corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);
-    corner.applyMatrix4(model).applyMatrix4(still.matrixWorldInverse);
-    const x = (0.5 + (0.5 * corner.x) / Math.max(1e-3, -corner.z) / t) * w;
-    lo = Math.min(lo, x);
-    hi = Math.max(hi, x);
+function keepClear(cam: THREE.PerspectiveCamera, look: THREE.Vector3, still: THREE.PerspectiveCamera, o: { base: THREE.Box3; lid: THREE.Box3 }, model: THREE.Matrix4, hinge: THREE.Matrix4, lid: number, w: number, h: number, words: readonly number[] | null) {
+  clear.x = clear.y = 0;
+  if (!words || words[2] <= 0 || words[3] <= 0) return;
+  const m = 20;
+  const column = words[2] < w * 0.55;
+  // The room the laptop may use, within what shows of the stage: right of the column, or under the words.
+  const shown = Math.min(h, words[4] ?? h);
+  const room = column ? [words[2] + m, 72, w - m, shown - m] : [m, words[3] + m, w - m, shown - m];
+  if (room[2] - room[0] < w * 0.3 || room[3] - room[1] < shown * 0.3) return;
+  const r = [words[0] - m, words[1] - m, words[2] + m, words[3] + m];
+  convexHull(projectOutline(still, o, model, hinge, lid, w, h));
+  if (hullN < 3) return;
+  const cx = w / 2;
+  const cy = h / 2;
+  let s = 1;
+  let d = 0;
+  for (let pass = 0; pass < 3; pass++) {
+    d = leastMove(s, cx, cy, r, column, column ? w : h);
+    if (d === 0) break;
+    // Moved clear, does it still fit? If not, back off (smaller about the middle) and look again.
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let i = 0; i < hullN; i++) {
+      const v = column ? cx + (hull[2 * i] - cx) * s : cy + (hull[2 * i + 1] - cy) * s;
+      lo = Math.min(lo, v);
+      hi = Math.max(hi, v);
+    }
+    const end = column ? room[2] : room[3];
+    if (hi + d <= end + 1) break;
+    const span = column ? room[2] - room[0] : room[3] - room[1];
+    s *= Math.min(1, span / Math.max(1, hi - lo)) * 0.98;
   }
-  // Back off (about the look point) until it fits the room; its distances from the middle shrink with it, near enough.
-  const fit = Math.min(1, (right - left) / Math.max(1, hi - lo));
-  const back = 1 + k * (1 / fit - 1);
-  cam.position.sub(look).multiplyScalar(back).add(look);
-  const mid = w / 2 + ((lo + hi) / 2 - w / 2) / back;
-  const shift = (k * Math.max(0, (left + right) / 2 - mid)) / w;
-  cam.filmOffset = -shift * 2 * t * cam.getFilmWidth();
+  if (s < 1) cam.position.sub(look).multiplyScalar(1 / s).add(look);
+  if (column) clear.x = d;
+  else clear.y = d;
 }
 
 /* ---------------------------------------------------------------- the world */
@@ -992,7 +1114,8 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     () => ({ a: new THREE.PerspectiveCamera(), b: new THREE.PerspectiveCamera(), c: new THREE.PerspectiveCamera(), la: new THREE.Vector3(), lb: new THREE.Vector3(), lc: new THREE.Vector3() }),
     [],
   );
-  /** The words' box on the stage (left, top, right, bottom, in canvas pixels): on the left of a wide one, on top of a phone's. */
+  /** The words' box on the stage (left, top, right, bottom, in canvas pixels; then the stage's visible height): on the
+   * left of a wide one, on top of a phone's. */
   const words = useRef<number[] | null>(null);
   const shown = useRef(-1);
   const apartK = useRef(0);
@@ -1045,7 +1168,9 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     const measure = () => {
       const c = gl.domElement.getBoundingClientRect();
       const r = copy.getBoundingClientRect();
-      words.current = [r.left - c.left, r.top - c.top, r.right - c.left, r.bottom - c.top];
+      // The stage is at least 560 px tall, so on a short screen its foot is out of sight: the fifth number is how much
+      // of it shows once it is pinned at the top.
+      words.current = [r.left - c.left, r.top - c.top, r.right - c.left, r.bottom - c.top, Math.min(c.height, innerHeight)];
       invalidate();
     };
     measure();
@@ -1179,14 +1304,13 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     syncAspect(cams.a, camera);
     syncAspect(cams.b, camera);
     placeCamera(cams.a, phone ? PHONE_SHOTS : SHOTS, p, orbit, cams.la);
-    const clear = phone || reduced ? 0 : span(p, CLEAR_IN) * (1 - span(p, CLEAR_OUT));
-    if (clear > 0) {
-      syncAspect(cams.c, camera);
-      placeCamera(cams.c, SHOTS, p, STILL, cams.lc);
-    }
-    clearWords(cams.a, cams.la, cams.c, pl.openBox, laptop.scene.matrixWorld, state.size.width, words.current?.[2] ?? 0, clear);
+    syncAspect(cams.c, camera);
+    placeCamera(cams.c, phone ? PHONE_SHOTS : SHOTS, p, STILL, cams.lc);
+    keepClear(cams.a, cams.la, cams.c, pl.outline, laptop.scene.matrixWorld, pl.hinge.matrixWorld, span(b, [0.71, 0.79]), state.size.width, state.size.height, words.current);
     placeCamera(cams.b, phone ? PHONE_APART_SHOT : APART_SHOT, 0, orbit, cams.lb);
     blendCamera(camera, cams.a, cams.b, cams.la, cams.lb, e, look);
+    // Taken apart, the apart shot has no shift: it eases out with the blend.
+    shiftView(camera, clear.x * (1 - e), clear.y * (1 - e), state.size.width, state.size.height);
     if (pointer.current.active) moving = true;
     camera.updateMatrixWorld();
 

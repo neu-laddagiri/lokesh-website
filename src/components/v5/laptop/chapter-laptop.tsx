@@ -101,7 +101,9 @@ export function ChapterLaptop() {
       const el = track.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const room = Math.max(1, r.height - innerHeight);
+      // The pinned stage is at least 560 px tall: on a shorter screen it lets go that much sooner, so the track ends
+      // when the stage does, not when the screen would.
+      const room = Math.max(1, r.height - Math.max(innerHeight, stage.current?.offsetHeight ?? 0));
       const out = Math.min(1, Math.max(0, -r.top / room));
       store.setOut(out);
       // Built once the screen is on (from the start with reduced motion); scrolling back into the build puts it back
