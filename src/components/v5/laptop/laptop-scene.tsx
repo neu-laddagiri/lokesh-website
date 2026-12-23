@@ -135,6 +135,11 @@ function World({ stage, fonts, store, onOpen }: Props) {
   const mouse = useGLTF(MOUSE, false, true);
 
   const parts = useMemo(() => prepare(laptop.scene, mouse.scene, get().gl), [laptop.scene, mouse.scene, get]);
+  useEffect(() => {
+    seeKeys(get().camera);
+    // The home page's build shows the insides: leave them shown for it.
+    return () => showInsides(parts, true);
+  }, [get, parts]);
   // Frames are on demand: anything the page changes (scroll, a skill, taking it apart) asks for one.
   useEffect(() => store.subscribe(() => invalidate()), [store, invalidate]);
   useEffect(() => {
@@ -169,7 +174,11 @@ function World({ stage, fonts, store, onOpen }: Props) {
   };
 
   // Pointer, mouse and cursor.
-  const ray = useMemo(() => new THREE.Raycaster(), []);
+  const ray = useMemo(() => {
+    const r = new THREE.Raycaster();
+    seeKeys(r);
+    return r;
+  }, []);
   const ndc = useMemo(() => new THREE.Vector2(), []);
   const desk = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), []);
   const hit = useMemo(() => new THREE.Vector3(), []);
@@ -262,6 +271,8 @@ function World({ stage, fonts, store, onOpen }: Props) {
     s.apart += (wantApart - s.apart) * Math.min(1, dt * 3.2);
     if (Math.abs(wantApart - s.apart) > 1e-3) moving = true;
     const e = s.apart * s.apart * (3 - 2 * s.apart);
+    // Inside the closed case nothing shows: the insides are drawn only while it comes apart.
+    showInsides(parts, e > 0.001);
     syncAspect(camA, camera as THREE.PerspectiveCamera);
     syncAspect(camB, camera as THREE.PerspectiveCamera);
     placeCamera(camA, SHOT, out, orbit, lookA);
@@ -478,6 +489,25 @@ if (uNowOn > 0.5) {
   }
 }
 #endif`;
+
+/**
+ * The keys and their glow have a layer of their own: the camera draws it (both laptop scenes enable it), the shadow
+ * and contact-shadow passes do not. 164 small draws a pass, for shadows inside the key wells nobody sees.
+ */
+export const KEY_LAYER = 1;
+
+/** Let a camera (or raycaster) see the keys' layer. */
+export function seeKeys(o: { layers: THREE.Layers }) {
+  o.layers.enable(KEY_LAYER);
+}
+
+/** Whether the laptop's insides are drawn (they cannot be seen with the case closed). */
+export function showInsides(parts: { inside: THREE.Object3D }, on: boolean) {
+  parts.inside.visible = on;
+}
+
+/** The mouse's insides, under its shell: never seen on the page, so never drawn. */
+const MOUSE_INSIDES = ["Part_Board", "Part_Battery", "Part_SideBoard", "Part_Frame"] as const;
 
 export function prepare(laptopScene: THREE.Group, mouseScene: THREE.Group | null, gl: THREE.WebGLRenderer) {
   const cached = preparedFor.get(laptopScene);
@@ -699,6 +729,7 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
         if (c instanceof THREE.Mesh) {
           codeOf.set(c, code);
           keyMeshes.push(c);
+          c.layers.set(KEY_LAYER);
         }
       });
     }
@@ -709,6 +740,7 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
       o.material = byName[role] ?? m.shell;
       o.castShadow = role !== "Screen" && role !== "Slash" && role !== "KeyGlow";
       o.receiveShadow = role !== "KeyGlow";
+      if (role === "KeyGlow") o.layers.set(KEY_LAYER);
       if (role === "Screen") screen = o;
     }
   });
@@ -720,6 +752,10 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
       o.receiveShadow = true;
     }
   });
+  for (const name of MOUSE_INSIDES) {
+    const o = mouseScene?.getObjectByName(name);
+    if (o) o.visible = false;
+  }
   if (!screen || !hinge) throw new Error("Laptop model is missing its screen or hinge");
   const named = (n: string) => {
     const o = laptopScene.getObjectByName(n);

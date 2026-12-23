@@ -11,7 +11,7 @@ import { warmUp } from "@/components/v5/kit/warm-up";
 import { whenPaused } from "@/components/v5/kit/mount-ahead";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
 import type { LaptopStore } from "./laptop-store";
-import { LAPTOP, OPEN, prepare } from "./laptop-scene";
+import { LAPTOP, OPEN, prepare, seeKeys, showInsides } from "./laptop-scene";
 import { PART_LABELS, UNDER_WHEN_APART } from "./laptop-parts";
 import { PAGE } from "./home-plan";
 import { paintKeys } from "./paint";
@@ -780,6 +780,11 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
 
   useEffect(() => store.subscribe(() => invalidate()), [store, invalidate]);
   useEffect(() => () => restore(pl, parts), [pl, parts]);
+  // The keys have a layer of their own (no shadow passes); the build shows the insides, whatever /projects left.
+  useEffect(() => {
+    seeKeys(get().camera);
+    showInsides(parts, true);
+  }, [get, parts]);
   // The screen's moving parts are the home page's: off again when it goes (the /projects laptop shares the material).
   useEffect(() => () => void (parts.nowFx.uNowOn.value = 0), [parts]);
   useEffect(() => {
