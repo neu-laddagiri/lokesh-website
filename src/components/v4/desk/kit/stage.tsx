@@ -6,7 +6,7 @@ import { BakedEnvironment } from "./baked-env";
 import { DeskSoftShadows } from "./soft-shadows";
 import { DeskContactShadows } from "./contact-shadows";
 import { framesHeld, holdFrames, setWake } from "./frame-hold";
-import { compileAll, compileContact, compileInTurns, compileShadows, unready } from "./compile-ahead";
+import { LATE, UNREADY, compileAll, compileContact, compileInTurns, compileLate, compileShadows, unready } from "./compile-ahead";
 import { detailTexturesReady } from "./materials";
 import { markWebGLFailed, useNarrow, yieldToMain } from "./hooks";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
@@ -334,13 +334,14 @@ function CompileGate({ onFirstFrame }: { onFirstFrame?: () => void }) {
   // First in every frame, before anything draws (the contact shadows draw in the frame's middle): a world that arrived
   // after the canvas (its model and fonts load first), or a late part, with shaders not built or still linking, would
   // make the frame wait for them (several hundred milliseconds on a phone). Compile them off the main thread first;
-  // nothing draws until they are ready.
+  // nothing draws until they are ready. A late part that is still hidden compiles in the background, before it shows.
   useFrame(({ gl, scene, camera }) => {
-    if (!ready.current || framesHeld(gl)) return;
-    if (!caughtUp.current && unready(gl, scene)) {
+    if (!ready.current || framesHeld(gl) || caughtUp.current) return;
+    const state = unready(gl, scene);
+    if (state === UNREADY) {
       caughtUp.current = true;
       holdFrames(gl, compileAll(gl, scene as THREE.Scene, camera));
-    }
+    } else if (state === LATE) compileLate(gl, scene as THREE.Scene, camera);
   }, -1);
   useFrame(({ gl, scene, camera }) => {
     // Also held while a scene that came later is still warming up (holdFrames).

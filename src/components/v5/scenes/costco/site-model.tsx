@@ -2,9 +2,10 @@
 
 import * as THREE from "three";
 import { floatCopy } from "@/components/v5/kit/gltf";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { useEffect, useMemo, useRef } from "react";
+import { compileVariants } from "@/components/v4/desk/kit/compile-ahead";
 import { metal, plastic } from "@/components/v4/desk/kit/materials";
 import { ease, settle, span, type StoryClock } from "@/components/v5/story/clock";
 import * as L from "./site-layout";
@@ -209,11 +210,27 @@ function SiteStandInKit(props: SiteProps) {
   return <Site {...props} kit={kit} />;
 }
 
+/** What the X-ray does to a material (opacity and depth writes need no program of their own). */
+function xray(m: THREE.Material) {
+  m.transparent = true;
+  m.depthWrite = false;
+}
+
 /** A point on the site (metres) as a point on the desk (cm). */
 const desk = (x: number, y: number, z: number) => new THREE.Vector3(x * SCALE, y * SCALE, z * SCALE);
 
 function Site({ clock, kit, anchors }: SiteProps & { kit: Map<string, Part> }) {
   const roles = useRoles();
+  const root = useRef<THREE.Group>(null);
+  const get = useThree((s) => s.get);
+  // The X-ray below makes the walls and roof transparent mid-story: their transparent programs are built now, in the
+  // background, or the step would build them inside its first frame (over 100 ms).
+  useEffect(() => {
+    const g = root.current;
+    if (!g) return;
+    const { gl, scene, camera } = get();
+    return compileVariants(gl, scene, camera, g, [roles.Shell, roles.Steel], xray);
+  }, [get, roles]);
   useEffect(() => {
     anchors.set("lot", desk(0, 3, L.LOT.maxZ));
     anchors.set("footprint", desk((L.BUILDING.minX + L.BUILDING.maxX) / 2, 4, (L.BUILDING.minZ + L.BUILDING.maxZ) / 2));
@@ -276,7 +293,7 @@ function Site({ clock, kit, anchors }: SiteProps & { kit: Map<string, Part> }) {
   const at = (a: number, b: number) => (t: number) => span(t, a, b);
 
   return (
-    <group scale={SCALE}>
+    <group ref={root} scale={SCALE}>
       <Ground clock={clock} roles={roles} />
       <Survey clock={clock} roles={roles} />
       {/* 2027: survey stakes mark the footprint. */}

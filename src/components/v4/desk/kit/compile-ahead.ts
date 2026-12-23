@@ -10,38 +10,70 @@ import { contactKit } from "./frame-hold";
  */
 
 const pending: THREE.Object3D[] = [];
+/** Per entry in `pending`: whether it, or a parent, is hidden. */
+const hiddenTo: boolean[] = [];
+
+/** All drawn parts are ready. */
+export const READY = 0;
+/** A part this frame draws has shaders not built yet, or still linking: hold the frame and compile. */
+export const UNREADY = 1;
+/** Only hidden parts are new (a late part, waiting for its step): compile them now, while they are hidden. */
+export const LATE = 2;
 
 /**
  * Whether anything this frame draws has shaders not built yet, or still linking (asking does not wait): the meshes,
  * lines, points and sprites that are shown (what three's own compile covers, less what is hidden). It visits what the
- * renderer is about to visit anyway.
+ * renderer is about to visit anyway. Hidden parts are visited too, only to find any that arrived after the scene was
+ * compiled (a part that mounts when its fonts load and shows at its step): shown, it would build its shaders inside
+ * the frame it first appears in.
  */
 export function unready(gl: THREE.WebGLRenderer, scene: THREE.Object3D) {
   pending.length = 0;
+  hiddenTo.length = 0;
   pending.push(scene);
+  hiddenTo.push(false);
+  let late = false;
   while (pending.length) {
     const o = pending.pop()!;
-    if (!o.visible) continue;
+    const hidden = hiddenTo.pop()! || !o.visible;
     const d = o as THREE.Mesh & { isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
     if ((d.isMesh || d.isPoints || d.isLine || d.isSprite) && d.material) {
       for (const m of Array.isArray(d.material) ? d.material : [d.material]) {
         if (!m) continue;
+        // A kind of mesh this material has not been compiled for (instanced, morphing): a program of its own, here
+        // and in the shadow and contact passes.
+        const fresh = d.isMesh === true && !compiledFor.get(m)?.has(kindOf(d as THREE.Mesh));
+        if (hidden) {
+          if (fresh) late = true;
+          continue;
+        }
         const props = gl.properties.get(m) as { currentProgram?: { isReady(): boolean }; __version?: number };
         const program = props.currentProgram;
         // Changed since it was last drawn (a map arrived, needsUpdate): the draw builds it a new program.
         const changed = props.__version !== undefined && props.__version !== m.version;
-        // A kind of mesh this material has not been compiled for (instanced, morphing): a program of its own, here
-        // and in the shadow and contact passes.
-        const fresh = d.isMesh === true && !compiledFor.get(m)?.has(kindOf(d as THREE.Mesh));
         if (!program || !program.isReady() || changed || fresh) {
           pending.length = 0;
-          return true;
+          hiddenTo.length = 0;
+          return UNREADY;
         }
       }
     }
-    for (let i = 0; i < o.children.length; i++) pending.push(o.children[i]);
+    for (let i = 0; i < o.children.length; i++) {
+      pending.push(o.children[i]);
+      hiddenTo.push(hidden);
+    }
   }
-  return false;
+  return late ? LATE : READY;
+}
+
+/** The background compile of late hidden parts under way, per renderer (one at a time). */
+const lateRuns = new WeakMap<THREE.WebGLRenderer, Promise<unknown>>();
+
+/** Compiles a scene's late hidden parts (see LATE) in the background: frames keep drawing meanwhile. */
+export function compileLate(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+  if (lateRuns.has(gl)) return;
+  const run = compileAll(gl, scene, camera).finally(() => lateRuns.delete(gl));
+  lateRuns.set(gl, run);
 }
 
 type Drawable = THREE.Object3D & { isMesh?: boolean; isPoints?: boolean; isLine?: boolean; isSprite?: boolean; material?: THREE.Material | THREE.Material[] };
@@ -161,6 +193,45 @@ function linked(gl: THREE.WebGLRenderer, materials: Set<THREE.Material>) {
 /** Compiles every material in the scene, hidden parts' too, the shadow pass's and the contact shadows', off the main thread. */
 export function compileAll(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
   return Promise.all([compileInTurns(gl, scene, camera), compileShadows(gl, scene, camera), compileContact(gl, scene, camera)]);
+}
+
+/**
+ * Builds, ahead and off the main thread, the programs some materials will need when a scene changes them later (made
+ * transparent for an X-ray, say): `change` is applied to a copy of each, and the copy is compiled on every kind of
+ * mesh in `root` that uses the original, under the scene's lights. three shares a program between materials whose
+ * settings match, so when the scene makes the same change the program is there. Call the returned function to let
+ * the copies go (on unmount: until then they keep the programs alive).
+ */
+export function compileVariants(
+  gl: THREE.WebGLRenderer,
+  scene: THREE.Scene,
+  camera: THREE.Camera,
+  root: THREE.Object3D,
+  materials: readonly THREE.Material[],
+  change: (m: THREE.Material) => void,
+) {
+  const copies = new Map<THREE.Material, THREE.Material>();
+  for (const m of materials) {
+    const c = m.clone();
+    change(c);
+    copies.set(m, c);
+  }
+  const stands: THREE.Object3D[] = [];
+  const kinds = new Set<string>();
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+    const copy = copies.get(mesh.material);
+    if (!copy) return;
+    const key = `${copy.uuid}|${kindOf(mesh)}`;
+    if (kinds.has(key)) return;
+    kinds.add(key);
+    stands.push(standIn(mesh, copy));
+  });
+  void compileEach(gl, stands, camera, scene, false);
+  return () => {
+    for (const c of copies.values()) c.dispose();
+  };
 }
 
 /**
