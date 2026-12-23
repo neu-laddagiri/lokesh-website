@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { CARD_STATS, COOP, TIMELINE } from "@/lib/coop";
@@ -158,144 +158,146 @@ export function CoopCard({ open, entrance, handoff, logoPending, revealMap, onPa
         : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.34, delay: delay * 0.4, ease: EASE } };
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          key="coop-card"
-          className="fixed inset-0 z-[110]"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: reduceMotion ? 0.12 : 0.22 } }}
-        >
+    <MotionConfig reducedMotion="user">
+      <AnimatePresence>
+        {open && (
           <motion.div
-            aria-hidden
-            className="absolute inset-0 bg-[rgb(18_20_23/0.52)] dark:bg-[rgb(0_0_0/0.6)]"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: reduceMotion ? 0.15 : 0.5 }}
-          />
-          <Snowfall paused={paused} />
-
-          <div
-            ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            aria-describedby={summaryId}
-            tabIndex={-1}
-            onKeyDown={trapFocus}
-            onClick={closeOnEmpty}
-            className="absolute inset-0 overflow-y-auto overscroll-contain outline-none"
+            key="coop-card"
+            className="fixed inset-0 z-[110]"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: reduceMotion ? 0.12 : 0.22 } }}
           >
-            {/* Phones: pinned to the top right, above the map. Wider: in the card's header row (below). */}
-            <Controls
-              className="fixed top-3 right-3 z-20 flex gap-2 sm:right-5 md:hidden"
-              paused={paused}
-              showPause={!reduceMotion}
-              onPause={() => setPaused((value) => !value)}
-              onClose={onClose}
+            <motion.div
+              aria-hidden
+              className="absolute inset-0 bg-[rgb(18_20_23/0.52)] dark:bg-[rgb(0_0_0/0.6)]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: reduceMotion ? 0.15 : 0.5 }}
             />
+            <Snowfall paused={paused} />
 
-            <div onClick={closeOnEmpty} className="flex min-h-full items-center justify-center px-3 pt-[4.5rem] pb-6 sm:px-6 md:py-8">
-              <div
-                onClick={closeOnEmpty}
-                className="grid w-full max-w-[560px] grid-cols-1 gap-3 md:max-w-[1040px] md:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] md:grid-rows-[auto_1fr] md:gap-4"
-              >
-                {/* The card comes first for screen readers and the keyboard; the grid places it. */}
-                <motion.article
-                  {...rise(0.12)}
-                  className="relative order-2 flex flex-col overflow-hidden rounded-xl border border-rule bg-paper shadow-pop md:order-none md:col-start-1 md:row-span-2 md:row-start-1 md:max-h-[calc(100svh-4rem)]"
+            <div
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={titleId}
+              aria-describedby={summaryId}
+              tabIndex={-1}
+              onKeyDown={trapFocus}
+              onClick={closeOnEmpty}
+              className="absolute inset-0 overflow-y-auto overscroll-contain outline-none"
+            >
+              {/* Phones: pinned to the top right, above the map. Wider: in the card's header row (below). */}
+              <Controls
+                className="fixed top-3 right-3 z-20 flex gap-2 sm:right-5 md:hidden"
+                paused={paused}
+                showPause={!reduceMotion}
+                onPause={() => setPaused((value) => !value)}
+                onClose={onClose}
+              />
+
+              <div onClick={closeOnEmpty} className="flex min-h-full items-center justify-center px-3 pt-[4.5rem] pb-6 sm:px-6 md:py-8">
+                <div
+                  onClick={closeOnEmpty}
+                  className="grid w-full max-w-[560px] grid-cols-1 gap-3 md:max-w-[1040px] md:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] md:grid-rows-[auto_1fr] md:gap-4"
                 >
-                  <div className="min-h-0 flex-1 px-6 pt-6 pb-5 sm:px-8 sm:pt-8 sm:pb-6 md:overflow-y-auto md:overscroll-contain">
-                    <div className="mb-6 flex items-start justify-between gap-4">
-                      <VeriskLogoPlate height={46} slot hidden={logoPending} />
-                      <Controls
-                        className="-mt-1 -mr-1 hidden gap-2 md:flex"
-                        paused={paused}
-                        showPause={!reduceMotion}
-                        onPause={() => setPaused((value) => !value)}
-                        onClose={onClose}
-                      />
+                  {/* The card comes first for screen readers and the keyboard; the grid places it. */}
+                  <motion.article
+                    {...rise(0.12)}
+                    className="relative order-2 flex flex-col overflow-hidden rounded-xl border border-rule bg-paper shadow-pop md:order-none md:col-start-1 md:row-span-2 md:row-start-1 md:max-h-[calc(100svh-4rem)]"
+                  >
+                    <div className="min-h-0 flex-1 px-6 pt-6 pb-5 sm:px-8 sm:pt-8 sm:pb-6 md:overflow-y-auto md:overscroll-contain">
+                      <div className="mb-6 flex items-start justify-between gap-4">
+                        <VeriskLogoPlate height={46} slot hidden={logoPending} />
+                        <Controls
+                          className="-mt-1 -mr-1 hidden gap-2 md:flex"
+                          paused={paused}
+                          showPause={!reduceMotion}
+                          onPause={() => setPaused((value) => !value)}
+                          onClose={onClose}
+                        />
+                      </div>
+                      <h2
+                        id={titleId}
+                        className="text-[clamp(1.75rem,1.2rem+2vw,2.5rem)] leading-[1.05] font-bold tracking-[-0.025em] text-balance text-ink"
+                      >
+                        {COOP.heading}
+                      </h2>
+                      <p className="mt-3 text-[17px] text-ink">{COOP.title}</p>
+                      <p className="mt-0.5 text-[15px] text-graphite">{COOP.placeAndDates}</p>
+                      <p id={summaryId} className="mt-4 max-w-[40em] font-serif text-[18px] leading-[1.55] text-ink">
+                        {COOP.summary}
+                      </p>
+
+                      <dl className="mt-6 grid grid-cols-2 border-t border-rule">
+                        {CARD_STATS.map((stat, i) => (
+                          <div
+                            key={stat.label}
+                            className={`flex flex-col border-b border-rule py-3.5 ${i % 2 === 0 ? "border-r pr-4" : "pl-4"}`}
+                          >
+                            <dt className="order-2 mt-1 text-[14px] leading-snug text-graphite">{stat.label}</dt>
+                            <dd className={`pnum order-1 text-[32px] leading-none font-bold tracking-[-0.02em] ${stat.label === "yes" ? "text-estimate" : "text-ink"}`}>
+                              {stat.value}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+
+                      <ol className="mt-6 space-y-2" aria-label="How it went">
+                        {TIMELINE.map((step, i) => {
+                          const last = i === TIMELINE.length - 1;
+                          return (
+                            <li key={`${step.iso}-${step.label}`} className="relative flex gap-3">
+                              <span aria-hidden className="relative mt-[8px] flex w-2 shrink-0 justify-center">
+                                <span className={`h-2 w-2 rounded-full ${last ? "bg-estimate" : "bg-ink"}`} />
+                                {!last && <span className="absolute top-3 h-[calc(100%+0.25rem)] w-px bg-rule-strong" />}
+                              </span>
+                              <time dateTime={step.iso} className="tnum w-14 shrink-0 text-[15px] leading-[1.5] font-bold text-ink">
+                                {step.date}
+                              </time>
+                              <span className="text-[15px] leading-[1.5] text-ink-2">{step.label}</span>
+                            </li>
+                          );
+                        })}
+                      </ol>
                     </div>
-                    <h2
-                      id={titleId}
-                      className="text-[clamp(1.75rem,1.2rem+2vw,2.5rem)] leading-[1.05] font-bold tracking-[-0.025em] text-balance text-ink"
-                    >
-                      {COOP.heading}
-                    </h2>
-                    <p className="mt-3 text-[17px] text-ink">{COOP.title}</p>
-                    <p className="mt-0.5 text-[15px] text-graphite">{COOP.placeAndDates}</p>
-                    <p id={summaryId} className="mt-4 max-w-[40em] font-serif text-[18px] leading-[1.55] text-ink">
-                      {COOP.summary}
-                    </p>
 
-                    <dl className="mt-6 grid grid-cols-2 border-t border-rule">
-                      {CARD_STATS.map((stat, i) => (
-                        <div
-                          key={stat.label}
-                          className={`flex flex-col border-b border-rule py-3.5 ${i % 2 === 0 ? "border-r pr-4" : "pl-4"}`}
-                        >
-                          <dt className="order-2 mt-1 text-[14px] leading-snug text-graphite">{stat.label}</dt>
-                          <dd className={`pnum order-1 text-[32px] leading-none font-bold tracking-[-0.02em] ${stat.label === "yes" ? "text-estimate" : "text-ink"}`}>
-                            {stat.value}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
+                    <div className="flex flex-wrap items-center gap-2.5 border-t border-rule px-6 py-4 sm:px-8 sm:py-5">
+                      <button type="button" onClick={onReplay} className={QUIET_BUTTON}>
+                        <ReplayIcon />
+                        Play the video
+                      </button>
+                      <a href={PROFILE_LINKS.resume} {...resumeExternalProps} className={QUIET_BUTTON}>
+                        View resume<span className="sr-only"> (PDF, opens in a new tab)</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={onClose}
+                        className="press ml-auto inline-flex min-h-11 items-center justify-center rounded-lg bg-ink px-5 text-[15px] font-bold text-paper transition-colors duration-150 hover:bg-ink-2"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </motion.article>
 
-                    <ol className="mt-6 space-y-2" aria-label="How it went">
-                      {TIMELINE.map((step, i) => {
-                        const last = i === TIMELINE.length - 1;
-                        return (
-                          <li key={`${step.iso}-${step.label}`} className="relative flex gap-3">
-                            <span aria-hidden className="relative mt-[8px] flex w-2 shrink-0 justify-center">
-                              <span className={`h-2 w-2 rounded-full ${last ? "bg-estimate" : "bg-ink"}`} />
-                              {!last && <span className="absolute top-3 h-[calc(100%+0.25rem)] w-px bg-rule-strong" />}
-                            </span>
-                            <time dateTime={step.iso} className="tnum w-14 shrink-0 text-[15px] leading-[1.5] font-bold text-ink">
-                              {step.date}
-                            </time>
-                            <span className="text-[15px] leading-[1.5] text-ink-2">{step.label}</span>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  </div>
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: handoffIn ? 0.6 : 0.3 }}
+                    className="order-1 md:order-none md:col-start-2 md:row-start-1"
+                  >
+                    <MapPanel paused={paused} handoff={handoff} reveal={revealMap} onReady={onPanelReady} />
+                  </motion.div>
 
-                  <div className="flex flex-wrap items-center gap-2.5 border-t border-rule px-6 py-4 sm:px-8 sm:py-5">
-                    <button type="button" onClick={onReplay} className={QUIET_BUTTON}>
-                      <ReplayIcon />
-                      Play the video
-                    </button>
-                    <a href={PROFILE_LINKS.resume} {...resumeExternalProps} className={QUIET_BUTTON}>
-                      View resume<span className="sr-only"> (PDF, opens in a new tab)</span>
-                    </a>
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      className="press ml-auto inline-flex min-h-11 items-center justify-center rounded-lg bg-ink px-5 text-[15px] font-bold text-paper transition-colors duration-150 hover:bg-ink-2"
-                    >
-                      Close
-                    </button>
-                  </div>
-                </motion.article>
-
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: handoffIn ? 0.6 : 0.3 }}
-                  className="order-1 md:order-none md:col-start-2 md:row-start-1"
-                >
-                  <MapPanel paused={paused} handoff={handoff} reveal={revealMap} onReady={onPanelReady} />
-                </motion.div>
-
-                <motion.div {...rise(0.28)} className="order-3 md:order-none md:col-start-2 md:row-start-2 md:self-end">
-                  <CoopCountdown />
-                </motion.div>
+                  <motion.div {...rise(0.28)} className="order-3 md:order-none md:col-start-2 md:row-start-2 md:self-end">
+                    <CoopCountdown />
+                  </motion.div>
+                </div>
               </div>
             </div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </MotionConfig>
   );
 }

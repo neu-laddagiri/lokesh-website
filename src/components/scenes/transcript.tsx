@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion, type Transition } from "framer-motion";
+import { AnimatePresence, LayoutGroup, MotionConfig, motion, useReducedMotion, type Transition } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, ViewTransition } from "react";
 import {
@@ -164,98 +164,100 @@ export function Transcript({ variant = "home" }: { variant?: "home" | "full" }) 
   ];
 
   return (
-    <div ref={rootRef} className={`tx tx--${variant}`} data-view={view}>
-      <LayoutGroup id={`tx-${variant}`}>
-        <div className="wrap tx-controls">
-          <motion.div className="tx-filters" role="group" aria-label="Filter courses by subject" layoutScroll>
-            {pills.map((p) => {
-              const on = filter === p.id;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  className="tx-pill press"
-                  aria-pressed={on}
-                  onClick={(event) => {
-                    revealInStrip(event.currentTarget, reduce);
-                    choose(p.id);
-                  }}
-                >
-                  {on ? (
-                    <motion.span layoutId="tx-pill" className="tx-pill-bg" transition={reduce ? INSTANT : SPRING} />
-                  ) : null}
-                  <span>{p.label}</span>
-                  <span className="tx-pill-n pnum">{p.count}</span>
-                </button>
-              );
-            })}
-          </motion.div>
-          <div className="tx-toggle" role="group" aria-label="Show courses as">
-            {(["grid", "table"] as const).map((v) => {
-              const on = view === v;
-              return (
-                <button
-                  key={v}
-                  type="button"
-                  className="tx-seg press"
-                  aria-pressed={on}
-                  onClick={() => switchView(v)}
-                >
-                  {on ? (
-                    <motion.span layoutId="tx-seg" className="tx-seg-bg" transition={reduce ? INSTANT : SPRING} />
-                  ) : null}
-                  <ViewIcon kind={v} />
-                  <span>{v === "grid" ? "Grid" : "Table"}</span>
-                </button>
-              );
-            })}
+    <MotionConfig reducedMotion="user">
+      <div ref={rootRef} className={`tx tx--${variant}`} data-view={view}>
+        <LayoutGroup id={`tx-${variant}`}>
+          <div className="wrap tx-controls">
+            <motion.div className="tx-filters" role="group" aria-label="Filter courses by subject" layoutScroll>
+              {pills.map((p) => {
+                const on = filter === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="tx-pill press"
+                    aria-pressed={on}
+                    onClick={(event) => {
+                      revealInStrip(event.currentTarget, reduce);
+                      choose(p.id);
+                    }}
+                  >
+                    {on ? (
+                      <motion.span layoutId="tx-pill" className="tx-pill-bg" transition={reduce ? INSTANT : SPRING} />
+                    ) : null}
+                    <span>{p.label}</span>
+                    <span className="tx-pill-n pnum">{p.count}</span>
+                  </button>
+                );
+              })}
+            </motion.div>
+            <div className="tx-toggle" role="group" aria-label="Show courses as">
+              {(["grid", "table"] as const).map((v) => {
+                const on = view === v;
+                return (
+                  <button
+                    key={v}
+                    type="button"
+                    className="tx-seg press"
+                    aria-pressed={on}
+                    onClick={() => switchView(v)}
+                  >
+                    {on ? (
+                      <motion.span layoutId="tx-seg" className="tx-seg-bg" transition={reduce ? INSTANT : SPRING} />
+                    ) : null}
+                    <ViewIcon kind={v} />
+                    <span>{v === "grid" ? "Grid" : "Table"}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
 
-        <div className="wrap">
-          <p className="tx-summary" aria-hidden>
-            Showing <Roll value={showCourses} reduce={reduce} /> of {TOTAL_COURSES} courses,{" "}
-            <Roll value={showDocs} reduce={reduce} /> {plural(showDocs, "document", "documents")}
-          </p>
-          <p className="sr-only" aria-live="polite" aria-atomic="true">
-            Showing {shown.length} of {TOTAL_COURSES} courses, {shownDocs}{" "}
-            {plural(shownDocs, "document", "documents")}
-          </p>
-        </div>
+          <div className="wrap">
+            <p className="tx-summary" aria-hidden>
+              Showing <Roll value={showCourses} reduce={reduce} /> of {TOTAL_COURSES} courses,{" "}
+              <Roll value={showDocs} reduce={reduce} /> {plural(showDocs, "document", "documents")}
+            </p>
+            <p className="sr-only" aria-live="polite" aria-atomic="true">
+              Showing {shown.length} of {TOTAL_COURSES} courses, {shownDocs}{" "}
+              {plural(shownDocs, "document", "documents")}
+            </p>
+          </div>
 
-        <AnimatePresence mode="wait" initial={false}>
-          {view === "grid" ? (
-            <motion.div
-              key="grid"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={reduce ? INSTANT : { duration: 0.18, ease: EASE }}
-            >
-              <Grid filter={filter} reduce={reduce} phase={phase} gridRef={gridRef} uid={uid} />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="table"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={reduce ? INSTANT : { duration: 0.18, ease: EASE }}
-            >
-              <Table courses={shown} sort={sort} onSort={onSort} reduce={reduce} />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </LayoutGroup>
+          <AnimatePresence mode="wait" initial={false}>
+            {view === "grid" ? (
+              <motion.div
+                key="grid"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={reduce ? INSTANT : { duration: 0.18, ease: EASE }}
+              >
+                <Grid filter={filter} reduce={reduce} phase={phase} gridRef={gridRef} uid={uid} />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="table"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={reduce ? INSTANT : { duration: 0.18, ease: EASE }}
+              >
+                <Table courses={shown} sort={sort} onSort={onSort} reduce={reduce} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </LayoutGroup>
 
-      {variant === "home" ? (
-        <div className="wrap tx-more">
-          <Link href="/coursework" transitionTypes={["nav-forward"]} className="btn-quiet">
-            Every term, with course descriptions and instructors
-          </Link>
-        </div>
-      ) : null}
-    </div>
+        {variant === "home" ? (
+          <div className="wrap tx-more">
+            <Link href="/coursework" transitionTypes={["nav-forward"]} className="btn-quiet">
+              Every term, with course descriptions and instructors
+            </Link>
+          </div>
+        ) : null}
+      </div>
+    </MotionConfig>
   );
 }
 

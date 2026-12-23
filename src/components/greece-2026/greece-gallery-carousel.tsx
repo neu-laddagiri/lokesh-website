@@ -2,6 +2,7 @@
 
 import {
   AnimatePresence,
+  MotionConfig,
   animate,
   motion,
   useInView,
@@ -312,194 +313,196 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
   };
 
   return (
-    <section id="gallery" className="section-pad scroll-mt-24" aria-labelledby="gallery-title">
-      <div className="wrap">
-        <GreeceSectionHead
-          id="gallery-title"
-          title="Five weeks, in pictures"
-          intro={
-            <p>
-              {photos.length} sets from the trip. Drag or use the arrows to turn it, and click the front photo to
-              open it full size.
-            </p>
-          }
-        />
+    <MotionConfig reducedMotion="user">
+      <section id="gallery" className="section-pad scroll-mt-24" aria-labelledby="gallery-title">
+        <div className="wrap">
+          <GreeceSectionHead
+            id="gallery-title"
+            title="Five weeks, in pictures"
+            intro={
+              <p>
+                {photos.length} sets from the trip. Drag or use the arrows to turn it, and click the front photo to
+                open it full size.
+              </p>
+            }
+          />
 
-        {groups.length > 1 && (
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter photos by place">
-            {[{ id: "all" as const, label: "All" }, ...groups].map((group) => {
-              const isActive = active === group.id;
-              return (
-                <button
-                  key={group.id}
-                  type="button"
-                  onClick={() => selectGroup(group.id)}
-                  aria-pressed={isActive}
-                  className={`press min-h-11 rounded-lg border px-4 text-[15px] font-medium transition-colors duration-150 ${
-                    isActive
-                      ? "border-ink bg-ink text-paper"
-                      : "border-rule text-graphite hover:border-rule-strong hover:text-ink"
-                  }`}
-                >
-                  {group.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      <div
-        className="mt-6"
-        role="region"
-        aria-roledescription="carousel"
-        aria-label="Photos from the trip"
-        onKeyDown={onKeyDown}
-        onFocus={onFocus}
-        onBlur={onBlur}
-      >
-        <motion.div
-          ref={stageRef}
-          className="relative touch-pan-y overflow-hidden select-none"
-          style={STAGE_STYLE}
-          onPanStart={() => {
-            turnRef.current?.stop();
-            const card =
-              stageRef.current?.querySelector<HTMLElement>("[data-ring-card]");
-            dragRef.current = {
-              start: position.get(),
-              width: card?.offsetWidth || 300,
-              moved: true,
-            };
-            setDragging(true);
-          }}
-          onPan={(_, info) => {
-            position.set(
-              dragRef.current.start - info.offset.x / dragRef.current.width,
-            );
-          }}
-          onPanEnd={(_, info) => {
-            const { start, width } = dragRef.current;
-            const velocity = -info.velocity.x / width;
-            const base = Math.round(start);
-            const target = Math.max(
-              base - 3,
-              Math.min(base + 3, Math.round(position.get() + velocity * 0.2)),
-            );
-            goTo(target, { type: "spring", stiffness: 140, damping: 26, velocity });
-            setDragging(false);
-            window.setTimeout(() => {
-              dragRef.current.moved = false;
-            }, 0);
-          }}
-        >
-          {/* Perspective sits on the cards' direct parent: 3D does not pass through a fading wrapper. */}
-          <motion.div
-            key={active}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, ease: GREECE_EASE }}
-            className="absolute inset-0"
-            style={{ perspective: "calc(var(--card-w) * 5.5)" }}
-          >
-            {visible.map((photo, slot) => (
-              <RingCard
-                key={photo.slug}
-                photo={photo}
-                slot={slot}
-                count={count}
-                position={position}
-                isFront={slot === front}
-                isHidden={Math.abs(wrap(slot - index, count)) >= end}
-                near={near}
-                onPress={pressCard}
-              />
-            ))}
-          </motion.div>
-        </motion.div>
-
-        <div className="mx-auto mt-2 flex max-w-xl flex-col items-center px-6 text-center">
-          <p className="pnum text-[14px] text-graphite">
-            {place}, {front + 1} of {count}
-          </p>
-
-          <div
-            className="mt-2 min-h-[3.25rem] w-full"
-            aria-live={running ? "off" : "polite"}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.p
-                key={current.slug}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.35, ease: GREECE_EASE }}
-                className="text-[18px] leading-snug font-medium tracking-[-0.01em] text-ink"
-              >
-                {current.caption}
-              </motion.p>
-            </AnimatePresence>
-          </div>
-
-          {count > 1 && (
-            <div className="mt-3 flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => step(-1)}
-                aria-label="Previous photo"
-                className={CONTROL_CLASS}
-              >
-                <ChevronIcon dir="left" />
-              </button>
-
-              {canAutoplay && (
-                <div className="flex items-center gap-2.5 px-1">
-                  {/* The bar is the autoplay timer: the ring turns when it fills. */}
-                  <span className="relative block h-[3px] w-24 overflow-hidden rounded-full bg-rule">
-                    <span
-                      key={`${active}-${index}`}
-                      className="absolute inset-0 origin-left rounded-full"
-                      style={{
-                        backgroundColor: "var(--ink)",
-                        animationName: "greece-carousel-progress",
-                        animationDuration: `${DWELL_MS}ms`,
-                        animationTimingFunction: "linear",
-                        animationFillMode: "forwards",
-                        animationPlayState: running ? "running" : "paused",
-                      }}
-                      onAnimationEnd={() => step(1)}
-                    />
-                  </span>
+          {groups.length > 1 && (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter photos by place">
+              {[{ id: "all" as const, label: "All" }, ...groups].map((group) => {
+                const isActive = active === group.id;
+                return (
                   <button
+                    key={group.id}
                     type="button"
-                    onClick={() => setPlaying((value) => !value)}
-                    aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-                    className="press flex h-11 w-11 items-center justify-center rounded-lg text-graphite transition-colors duration-150 hover:bg-paper-2 hover:text-ink"
+                    onClick={() => selectGroup(group.id)}
+                    aria-pressed={isActive}
+                    className={`press min-h-11 rounded-lg border px-4 text-[15px] font-medium transition-colors duration-150 ${
+                      isActive
+                        ? "border-ink bg-ink text-paper"
+                        : "border-rule text-graphite hover:border-rule-strong hover:text-ink"
+                    }`}
                   >
-                    {playing ? <PauseIcon /> : <PlayIcon />}
+                    {group.label}
                   </button>
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={() => step(1)}
-                aria-label="Next photo"
-                className={CONTROL_CLASS}
-              >
-                <ChevronIcon dir="right" />
-              </button>
+                );
+              })}
             </div>
           )}
         </div>
-      </div>
 
-      <GreeceLightbox
-        photos={visible}
-        index={lightboxOpen ? front : null}
-        onClose={closeLightbox}
-        onStep={step}
-      />
-    </section>
+        <div
+          className="mt-6"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Photos from the trip"
+          onKeyDown={onKeyDown}
+          onFocus={onFocus}
+          onBlur={onBlur}
+        >
+          <motion.div
+            ref={stageRef}
+            className="relative touch-pan-y overflow-hidden select-none"
+            style={STAGE_STYLE}
+            onPanStart={() => {
+              turnRef.current?.stop();
+              const card =
+                stageRef.current?.querySelector<HTMLElement>("[data-ring-card]");
+              dragRef.current = {
+                start: position.get(),
+                width: card?.offsetWidth || 300,
+                moved: true,
+              };
+              setDragging(true);
+            }}
+            onPan={(_, info) => {
+              position.set(
+                dragRef.current.start - info.offset.x / dragRef.current.width,
+              );
+            }}
+            onPanEnd={(_, info) => {
+              const { start, width } = dragRef.current;
+              const velocity = -info.velocity.x / width;
+              const base = Math.round(start);
+              const target = Math.max(
+                base - 3,
+                Math.min(base + 3, Math.round(position.get() + velocity * 0.2)),
+              );
+              goTo(target, { type: "spring", stiffness: 140, damping: 26, velocity });
+              setDragging(false);
+              window.setTimeout(() => {
+                dragRef.current.moved = false;
+              }, 0);
+            }}
+          >
+            {/* Perspective sits on the cards' direct parent: 3D does not pass through a fading wrapper. */}
+            <motion.div
+              key={active}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, ease: GREECE_EASE }}
+              className="absolute inset-0"
+              style={{ perspective: "calc(var(--card-w) * 5.5)" }}
+            >
+              {visible.map((photo, slot) => (
+                <RingCard
+                  key={photo.slug}
+                  photo={photo}
+                  slot={slot}
+                  count={count}
+                  position={position}
+                  isFront={slot === front}
+                  isHidden={Math.abs(wrap(slot - index, count)) >= end}
+                  near={near}
+                  onPress={pressCard}
+                />
+              ))}
+            </motion.div>
+          </motion.div>
+
+          <div className="mx-auto mt-2 flex max-w-xl flex-col items-center px-6 text-center">
+            <p className="pnum text-[14px] text-graphite">
+              {place}, {front + 1} of {count}
+            </p>
+
+            <div
+              className="mt-2 min-h-[3.25rem] w-full"
+              aria-live={running ? "off" : "polite"}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.p
+                  key={current.slug}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.35, ease: GREECE_EASE }}
+                  className="text-[18px] leading-snug font-medium tracking-[-0.01em] text-ink"
+                >
+                  {current.caption}
+                </motion.p>
+              </AnimatePresence>
+            </div>
+
+            {count > 1 && (
+              <div className="mt-3 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => step(-1)}
+                  aria-label="Previous photo"
+                  className={CONTROL_CLASS}
+                >
+                  <ChevronIcon dir="left" />
+                </button>
+
+                {canAutoplay && (
+                  <div className="flex items-center gap-2.5 px-1">
+                    {/* The bar is the autoplay timer: the ring turns when it fills. */}
+                    <span className="relative block h-[3px] w-24 overflow-hidden rounded-full bg-rule">
+                      <span
+                        key={`${active}-${index}`}
+                        className="absolute inset-0 origin-left rounded-full"
+                        style={{
+                          backgroundColor: "var(--ink)",
+                          animationName: "greece-carousel-progress",
+                          animationDuration: `${DWELL_MS}ms`,
+                          animationTimingFunction: "linear",
+                          animationFillMode: "forwards",
+                          animationPlayState: running ? "running" : "paused",
+                        }}
+                        onAnimationEnd={() => step(1)}
+                      />
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPlaying((value) => !value)}
+                      aria-label={playing ? "Pause slideshow" : "Play slideshow"}
+                      className="press flex h-11 w-11 items-center justify-center rounded-lg text-graphite transition-colors duration-150 hover:bg-paper-2 hover:text-ink"
+                    >
+                      {playing ? <PauseIcon /> : <PlayIcon />}
+                    </button>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => step(1)}
+                  aria-label="Next photo"
+                  className={CONTROL_CLASS}
+                >
+                  <ChevronIcon dir="right" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <GreeceLightbox
+          photos={visible}
+          index={lightboxOpen ? front : null}
+          onClose={closeLightbox}
+          onStep={step}
+        />
+      </section>
+    </MotionConfig>
   );
 }

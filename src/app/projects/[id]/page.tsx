@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 import { CaseExhibits } from "@/components/projects/case-exhibits";
-import { EntryLink } from "@/components/projects/project-index";
+import { EntryLink } from "@/components/projects/entry-link";
 import { CaseCard } from "@/components/v4/chapters/deck/case-card";
 import { ProjectModel } from "@/components/v5/scenes/project-model";
 import { StoryHeadingLevel } from "@/components/v5/story/heading-level";

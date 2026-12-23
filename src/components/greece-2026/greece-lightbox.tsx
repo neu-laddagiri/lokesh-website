@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import Image from "next/image";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -79,85 +79,87 @@ export function GreeceLightbox({ photos, index, onClose, onStep }: Props) {
   const current = index === null ? null : photos[index];
 
   return createPortal(
-    <AnimatePresence>
-      {current && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-[160] flex flex-col items-center justify-center bg-black/94 p-4 sm:p-8"
-          role="dialog"
-          aria-modal="true"
-          aria-label={current.caption}
-          onClick={onClose}
-        >
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="absolute top-4 right-4 flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-white"
-          >
-            <CloseIcon />
-          </button>
-
-          {photos.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onStep(-1);
-                }}
-                aria-label="Previous photo"
-                className="absolute left-2 flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-white sm:left-6"
-              >
-                <ChevronIcon dir="left" />
-              </button>
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onStep(1);
-                }}
-                aria-label="Next photo"
-                className="absolute right-2 flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-white sm:right-6"
-              >
-                <ChevronIcon dir="right" />
-              </button>
-            </>
-          )}
-
+    <MotionConfig reducedMotion="user">
+      <AnimatePresence>
+        {current && (
           <motion.div
-            key={current.slug}
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.25 }}
-            className="relative flex max-h-[82vh] w-full max-w-4xl items-center justify-center"
-            onClick={(event) => event.stopPropagation()}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[160] flex flex-col items-center justify-center bg-black/94 p-4 sm:p-8"
+            role="dialog"
+            aria-modal="true"
+            aria-label={current.caption}
+            onClick={onClose}
           >
-            <Image
-              src={current.src}
-              alt={current.alt}
-              width={1200}
-              height={1800}
-              sizes="(max-width: 1024px) 92vw, 900px"
-              className="h-auto max-h-[82vh] w-auto rounded-xl object-contain"
-              loading="eager"
-            />
-          </motion.div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="absolute top-4 right-4 flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-white"
+            >
+              <CloseIcon />
+            </button>
 
-          <div className="mt-4 max-w-xl text-center">
-            <p className="text-[15px] font-medium text-white">
-              {current.caption}
-            </p>
-            <p className="pnum mt-1 text-[13px] text-white/70">
-              {(index ?? 0) + 1} of {photos.length}
-            </p>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
+            {photos.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onStep(-1);
+                  }}
+                  aria-label="Previous photo"
+                  className="absolute left-2 flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-white sm:left-6"
+                >
+                  <ChevronIcon dir="left" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onStep(1);
+                  }}
+                  aria-label="Next photo"
+                  className="absolute right-2 flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-white sm:right-6"
+                >
+                  <ChevronIcon dir="right" />
+                </button>
+              </>
+            )}
+
+            <motion.div
+              key={current.slug}
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.25 }}
+              className="relative flex max-h-[82vh] w-full max-w-4xl items-center justify-center"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <Image
+                src={current.src}
+                alt={current.alt}
+                width={1200}
+                height={1800}
+                sizes="(max-width: 1024px) 92vw, 900px"
+                className="h-auto max-h-[82vh] w-auto rounded-xl object-contain"
+                loading="eager"
+              />
+            </motion.div>
+
+            <div className="mt-4 max-w-xl text-center">
+              <p className="text-[15px] font-medium text-white">
+                {current.caption}
+              </p>
+              <p className="pnum mt-1 text-[13px] text-white/70">
+                {(index ?? 0) + 1} of {photos.length}
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </MotionConfig>,
     document.body,
   );
 }

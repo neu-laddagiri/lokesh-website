@@ -1,7 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import "./delights.css";
 import { EMAIL } from "@/lib/site-facts";
 import { PROFILE_LINKS } from "@/lib/profile-links";
 import type { ToastDetail } from "./toast";
@@ -19,11 +19,13 @@ const KONAMI = [
   "a",
 ];
 
-type Toast = ToastDetail & { id: number };
+type Toast = ToastDetail & { id: number; leaving?: boolean };
 
 /**
  * Small things that reward curiosity: a note in the console, a yellow card
- * for the Konami code, and the toast tray other components use.
+ * for the Konami code, and the toast tray other components use. The toasts
+ * move with CSS (delights.css), so this, on every page, loads no animation
+ * library.
  */
 export function Delights() {
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -33,7 +35,9 @@ export function Delights() {
       const detail = (event as CustomEvent<ToastDetail>).detail;
       const id = Date.now() + Math.random();
       setToasts((list) => [...list.slice(-2), { ...detail, id }]);
-      window.setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 3600);
+      // Out after 3.6 s: it fades for 160 ms, then goes.
+      window.setTimeout(() => setToasts((list) => list.map((t) => (t.id === id ? { ...t, leaving: true } : t))), 3600);
+      window.setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 3760);
     };
     window.addEventListener("site:toast", onToast);
     return () => window.removeEventListener("site:toast", onToast);
@@ -76,30 +80,21 @@ export function Delights() {
       role="status"
       aria-live="polite"
     >
-      <AnimatePresence initial={false}>
-        {toasts.map((t) => (
-          <motion.div
-            key={t.id}
-            layout
-            initial={{ opacity: 0, y: 16, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, transition: { duration: 0.16 } }}
-            transition={{ type: "spring", stiffness: 380, damping: 32 }}
-            className="pointer-events-auto flex max-w-md items-center gap-3 rounded-xl border border-rule bg-paper px-4 py-3 text-[15px] leading-snug text-ink shadow-pop"
-          >
-            {t.tone === "card" ? (
-              <motion.span
-                aria-hidden
-                initial={{ rotate: -18, y: 10 }}
-                animate={{ rotate: -8, y: 0 }}
-                transition={{ type: "spring", stiffness: 260, damping: 14 }}
-                className="block h-9 w-6 shrink-0 rounded-[3px] bg-card-yellow shadow-[0_2px_6px_rgb(0_0_0/0.25)]"
-              />
-            ) : null}
-            <span>{t.message}</span>
-          </motion.div>
-        ))}
-      </AnimatePresence>
+      {toasts.map((t) => (
+        <div
+          key={t.id}
+          data-leaving={t.leaving || undefined}
+          className="delight-toast pointer-events-auto flex max-w-md items-center gap-3 rounded-xl border border-rule bg-paper px-4 py-3 text-[15px] leading-snug text-ink shadow-pop"
+        >
+          {t.tone === "card" ? (
+            <span
+              aria-hidden
+              className="delight-card block h-9 w-6 shrink-0 rounded-[3px] bg-card-yellow shadow-[0_2px_6px_rgb(0_0_0/0.25)]"
+            />
+          ) : null}
+          <span>{t.message}</span>
+        </div>
+      ))}
     </div>
   );
 }

@@ -1,0 +1,40 @@
+/* The toast tray's motion (delights.tsx): in with a little spring, out with a short fade. */
+
+@keyframes delight-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+
+.delight-toast {
+  animation: delight-in 0.34s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards;
+  transition:
+    opacity 0.16s ease-out,
+    transform 0.16s ease-out;
+}
+
+.delight-toast[data-leaving] {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* The Konami card: it lands at a tilt, overshooting a little. */
+@keyframes delight-card {
+  from {
+    transform: translateY(10px) rotate(-18deg);
+  }
+}
+
+.delight-card {
+  transform: rotate(-8deg);
+  animation: delight-card 0.55s cubic-bezier(0.3, 1.5, 0.45, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .delight-toast,
+  .delight-card {
+    animation: none;
+    transition: none;
+  }
+}
