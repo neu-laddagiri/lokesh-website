@@ -22,7 +22,7 @@ const PARTS = [
   { id: "Ssd", text: "2 TB WD SN740 SSD, M.2 2280", side: "l" },
   { id: "Wifi", text: "MediaTek Wi-Fi 7 (MT7925)", side: "r" },
   { id: "Battery", text: "73 Wh battery", side: "t" },
-  { id: "Fans", text: "Fans and copper heat pipes", side: "t" },
+  { id: "Fans", text: "Two fans, four heat pipes", side: "t" },
   { id: "Display", text: "14-inch OLED, 2880 x 1800, 120 Hz", side: "t" },
 ] as const;
 

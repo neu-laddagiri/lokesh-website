@@ -415,7 +415,8 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
     feet: new THREE.MeshStandardMaterial({ color: "#cfcfcb", roughness: 0.85 }),
     port: new THREE.MeshStandardMaterial({ color: "#19191b", roughness: 0.5 }),
     power: metal("#dcdcd8", 0.3),
-    board: new THREE.MeshStandardMaterial({ color: "#1c2420", roughness: 0.55 }),
+    // ROG's blue solder mask, as the GA403WW's board is.
+    board: new THREE.MeshStandardMaterial({ color: "#23578f", roughness: 0.5 }),
     silicon: new THREE.MeshPhysicalMaterial({ color: "#3b4048", metalness: 0.6, roughness: 0.16, clearcoat: 0.6 }),
     chip: new THREE.MeshStandardMaterial({ color: "#141416", roughness: 0.45 }),
     copper: new THREE.MeshStandardMaterial({ color: "#c47a4a", metalness: 1, roughness: 0.3 }),
@@ -428,9 +429,19 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
     mWheel: new THREE.MeshPhysicalMaterial({ color: "#eef3ff", roughness: 0.28, clearcoat: 0.6, emissive: new THREE.Color("#ffffff"), emissiveIntensity: 0.9 }),
     mGap: new THREE.MeshStandardMaterial({ color: "#2a2a2c", roughness: 0.6 }),
     mRibs: new THREE.MeshStandardMaterial({ color: "#dedcd6", roughness: 0.75 }),
-    powerRing: metal("#bdbdba", 0.28),
+    // The power key's etched icon.
+    powerRing: new THREE.MeshStandardMaterial({ color: "#8b8b87", roughness: 0.6 }),
     plaque: metal("#d4d4d1", 0.2),
     mRubber: new THREE.MeshStandardMaterial({ color: "#d9d8d4", roughness: 0.85 }),
+    heatPipe: new THREE.MeshStandardMaterial({ color: "#1b1b1d", metalness: 0.35, roughness: 0.55 }),
+    fin: new THREE.MeshStandardMaterial({ color: "#232325", metalness: 0.4, roughness: 0.5 }),
+    foil: new THREE.MeshStandardMaterial({ color: "#c9a650", metalness: 1, roughness: 0.35 }),
+    camera: new THREE.MeshPhysicalMaterial({ color: "#07080b", roughness: 0.05, clearcoat: 1 }),
+    hinge: new THREE.MeshStandardMaterial({ color: "#202022", metalness: 0.5, roughness: 0.45 }),
+    steel: new THREE.MeshStandardMaterial({ color: "#a9a9a5", metalness: 1, roughness: 0.35 }),
+    flex: new THREE.MeshStandardMaterial({ color: "#b97a2a", roughness: 0.45 }),
+    // The backlight's leak: a thin line round each cap, strongest at its front edge (the shader below draws it).
+    keyGlow: new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
   };
   // The lights, as the hardware has them. Slash Lighting is white LEDs that play patterns; the keyboard's backlight
   // shows only through the legends, one colour for the whole board; the mouse wheel is one zone too. Aura Sync runs
@@ -474,6 +485,25 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
       .replace("#include <common>", `#include <common>\nuniform float uTime;\n${HUE}\n${CYCLE}`)
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= cycle(uTime);");
   };
+  // Light leaking round each key cap (one glow quad per key, UV 0..1, v from the cap's front edge): it fades out
+  // past the cap's edge and is strongest along the front, as the research found on the real board.
+  const glowUniforms = { uGlow: { value: 0 } };
+  m.keyGlow.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = slashUniforms.uTime;
+    sh.uniforms.uGlow = glowUniforms.uGlow;
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", `#include <common>\nuniform float uTime;\nuniform float uGlow;\n${HUE}\n${CYCLE}`)
+      .replace(
+        "vec4 diffuseColor = vec4( diffuse, opacity );",
+        [
+          "float d = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y));",
+          "float ring = smoothstep(0.0, 0.03, d);",
+          "float front = mix(0.3, 1.0, 1.0 - smoothstep(0.0, 0.5, vUv.y));",
+          "vec4 diffuseColor = vec4(cycle(uTime) * uGlow * ring * front, 1.0);",
+        ].join("\n"),
+      );
+  };
+  m.keyGlow.defines = { USE_UV: "" };
   // The wheel: frosted, lit from inside, in the same colour as the keys.
   m.mWheel.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = slashUniforms.uTime;
@@ -506,6 +536,14 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
     Battery: m.battery,
     Label: m.label,
     Pcb: m.pcb,
+    HeatPipe: m.heatPipe,
+    Fin: m.fin,
+    Foil: m.foil,
+    Camera: m.camera,
+    Hinge: m.hinge,
+    Steel: m.steel,
+    Flex: m.flex,
+    KeyGlow: m.keyGlow,
   };
   const mouseByName: Record<string, THREE.Material> = {
     Shell: m.mShell,
@@ -541,8 +579,8 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
       if (!g.attributes.normal) g.computeVertexNormals();
       const role: string = (o.userData.role ??= (o.material as THREE.Material).name);
       o.material = byName[role] ?? m.shell;
-      o.castShadow = role !== "Screen" && role !== "Slash";
-      o.receiveShadow = true;
+      o.castShadow = role !== "Screen" && role !== "Slash" && role !== "KeyGlow";
+      o.receiveShadow = role !== "KeyGlow";
       if (role === "Screen") screen = o;
     }
   });
@@ -662,11 +700,13 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
       night = dark;
       m.keycap.emissive.set("#ffffff");
       m.keycap.emissiveIntensity = (dark ? 1.25 : 0.55) * glow;
+      glowUniforms.uGlow.value = (dark ? 1.6 : 0.35) * glow;
     },
     /** The keyboard's backlight, 0 (off) to 1 (the home page switches it on as the last keys land). */
     setBacklight(k: number) {
       glow = k;
       m.keycap.emissiveIntensity = (night ? 1.25 : 0.55) * glow;
+      glowUniforms.uGlow.value = (night ? 1.6 : 0.35) * glow;
     },
     tickSlash(t: number) {
       slashUniforms.uTime.value = t;

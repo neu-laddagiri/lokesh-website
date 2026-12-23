@@ -158,8 +158,9 @@ type Flyer = {
   /** Where it goes when the laptop is taken apart (upside down), as an offset from home in the model's space. */
   apart: THREE.Vector3;
   win: readonly [number, number];
-  /** Fans turn as they land and while apart. */
-  fan: boolean;
+  /** A fan's impeller (its housing stays still): it turns as the fan lands and while the laptop is apart. */
+  rotor: THREE.Object3D | null;
+  rotorQ: THREE.Quaternion | null;
 };
 
 function seeded(seed: number) {
@@ -194,7 +195,23 @@ function heightOf(scene: THREE.Object3D, hinge: THREE.Object3D, withLid: boolean
  * How each part comes in and where it goes apart. The model: x right, y up, z toward the user; cm. While the tray
  * parts land the whole laptop is upside down, so "from above" is -y in the model's space.
  */
+/**
+ * A part the model nests inside another (the tweeters inside the woofers, the keyboard module inside the top case)
+ * flies on its own: it moves up a level, keeping its place exactly. Done once per loaded model.
+ */
+function liftNested(scene: THREE.Object3D) {
+  if (scene.userData.liftedNested) return;
+  scene.updateWorldMatrix(true, true);
+  for (const id of TRAY) {
+    const o = scene.getObjectByName(`Part_${id}`);
+    const parent = o?.parent;
+    if (o && parent && parent.name.startsWith("Part_") && parent.parent) parent.parent.attach(o);
+  }
+  scene.userData.liftedNested = true;
+}
+
 function plan(scene: THREE.Object3D, parts: Prepared) {
+  liftNested(scene);
   const r = seeded(1403);
   const has = (id: string) => !!scene.getObjectByName(`Part_${id}`);
   const win = windows(has);
@@ -203,7 +220,9 @@ function plan(scene: THREE.Object3D, parts: Prepared) {
     const o = scene.getObjectByName(`Part_${id}`);
     if (!o) return;
     const { home, homeQ } = remember(o);
-    flyers.push({ id, o, home, homeQ, from, spin: new THREE.Euler(r() * spin, r() * spin * 2, r() * spin), apart, win: win[id], fan: id.startsWith("Fan") });
+    const rotor = id.startsWith("Fan") ? (o.getObjectByName(`${id}_Rotor`) ?? null) : null;
+    const rotorQ = rotor ? remember(rotor).homeQ : null;
+    flyers.push({ id, o, home, homeQ, from, spin: new THREE.Euler(r() * spin, r() * spin * 2, r() * spin), apart, win: win[id], rotor, rotorQ });
   };
   /** Layers of the opened laptop, from the top case up (the model's -y once it is upside down). */
   const LIFT: Record<string, number> = {
@@ -254,7 +273,8 @@ function plan(scene: THREE.Object3D, parts: Prepared) {
       spin: new THREE.Euler(r() * 6, r() * 6, r() * 6),
       apart: new THREE.Vector3(0, 0, 0),
       win: [at, Math.min(kb, at + 0.26 * (kb - ka))],
-      fan: false,
+      rotor: null,
+      rotorQ: null,
     });
   }
   const hinge = parts.hinge;
@@ -274,6 +294,7 @@ type Plan = ReturnType<typeof plan>;
 
 const tq = new THREE.Quaternion();
 const te = new THREE.Euler();
+const UP = new THREE.Vector3(0, 1, 0);
 
 /**
  * Pose every part for build progress b (0 to 1) and apart amount e (0 to 1); t spins the fans. The rig is the group
@@ -289,8 +310,9 @@ function pose(pl: Plan, parts: Prepared, rig: THREE.Object3D, b: number, e: numb
     f.o.visible = k > 0 || e > 0;
     const back = 1 - k;
     f.o.position.copy(f.home).addScaledVector(f.from, back).addScaledVector(f.apart, eLift);
-    te.set(f.spin.x * back, f.spin.y * back + (f.fan ? t * 2.4 * Math.max(back, eLift) : 0), f.spin.z * back);
+    te.set(f.spin.x * back, f.spin.y * back, f.spin.z * back);
     f.o.quaternion.copy(f.homeQ).multiply(tq.setFromEuler(te));
+    if (f.rotor && f.rotorQ) f.rotor.quaternion.copy(f.rotorQ).multiply(tq.setFromAxisAngle(UP, t * 9 * Math.max(back, eLift)));
   }
   // The laptop turns right side up over FLIP, rising as it turns; taking it apart turns it back over.
   const turn = ease(span(b, FLIP));
@@ -317,6 +339,7 @@ function restore(pl: Plan, parts: Prepared) {
     f.o.position.copy(f.home);
     f.o.quaternion.copy(f.homeQ);
     f.o.visible = true;
+    if (f.rotor && f.rotorQ) f.rotor.quaternion.copy(f.rotorQ);
   }
   pl.hinge.position.copy(pl.hingeHome);
   pl.hinge.rotation.x = 0;
