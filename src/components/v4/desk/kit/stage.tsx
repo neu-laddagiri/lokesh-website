@@ -2,9 +2,10 @@
 
 import * as THREE from "three";
 import { Canvas, invalidate as invalidateAll, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows } from "@react-three/drei";
 import { BakedEnvironment } from "./baked-env";
 import { DeskSoftShadows } from "./soft-shadows";
+import { DeskContactShadows } from "./contact-shadows";
+import { contactKit, framesHeld, holdFrames, setWake } from "./frame-hold";
 import { detailTexturesReady } from "./materials";
 import { markWebGLFailed, useNarrow, yieldToMain } from "./hooks";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
@@ -107,30 +108,7 @@ export function isStandIn(t: THREE.Texture) {
   return !!img && typeof img.width === "number" && typeof img.height === "number" && (img.width <= 4 || img.height <= 4);
 }
 
-/** Per renderer: the warm-ups still running (its canvas draws nothing until they are done), and how to ask it for a frame. */
-const held = new WeakMap<THREE.WebGLRenderer, number>();
-const wake = new WeakMap<THREE.WebGLRenderer, () => void>();
-
-/**
- * Holds a canvas's frames until `work` settles. A scene that arrives after its canvas (its model and fonts load
- * first) compiles its shaders off the main thread (warmUp); a frame drawn before they are linked would wait for them,
- * on a phone a stall of several hundred milliseconds in the middle of the scroll. Returns `work`.
- */
-export function holdFrames<T>(gl: THREE.WebGLRenderer, work: Promise<T>): Promise<T> {
-  held.set(gl, (held.get(gl) ?? 0) + 1);
-  let out = false;
-  const release = () => {
-    if (out) return;
-    out = true;
-    clearTimeout(cap);
-    held.set(gl, Math.max(0, (held.get(gl) ?? 1) - 1));
-    wake.get(gl)?.();
-  };
-  // Never longer than this, whatever happens to the work (a lost context, say): a still canvas is worse than a stall.
-  const cap = setTimeout(release, 6000);
-  work.then(release, release);
-  return work;
-}
+export { holdFrames } from "./frame-hold";
 
 const pending: THREE.Object3D[] = [];
 
@@ -219,9 +197,50 @@ function linked(gl: THREE.WebGLRenderer, materials: Set<THREE.Material>) {
   });
 }
 
-/** Compiles every material in the scene, hidden parts' too, and the shadow pass's, off the main thread. */
+/** Compiles every material in the scene, hidden parts' too, the shadow pass's and the contact shadows', off the main thread. */
 function compileAll(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
-  return Promise.all([compileInTurns(gl, scene, camera), compileShadows(gl, scene, camera)]);
+  return Promise.all([compileInTurns(gl, scene, camera), compileShadows(gl, scene, camera), compileContact(gl, scene, camera)]);
+}
+
+/**
+ * The contact shadows draw the whole scene with their depth material (into a target, under the scene's lights), then
+ * blur it twice: those programs are built on first use, inside a frame, unless compiled here first, for plain and for
+ * instanced parts.
+ */
+export function compileContact(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): Promise<unknown> {
+  const kit = contactKit(gl);
+  if (!kit) return Promise.resolve();
+  let inst = false;
+  let tint = false;
+  scene.traverse((o) => {
+    const im = o as THREE.InstancedMesh;
+    if (!im.isInstancedMesh) return;
+    inst = true;
+    if (im.instanceColor) tint = true;
+  });
+  const geo = new THREE.PlaneGeometry(1, 1);
+  const pass = new THREE.Group();
+  pass.add(new THREE.Mesh(geo, kit.depth));
+  if (inst) pass.add(new THREE.InstancedMesh(geo, kit.depth, 1));
+  if (tint) {
+    const im = new THREE.InstancedMesh(geo, kit.depth, 1);
+    im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3), 3);
+    pass.add(im);
+  }
+  const blur = new THREE.Group();
+  for (const m of kit.blur) blur.add(new THREE.Mesh(geo, m));
+  const target = new THREE.WebGLRenderTarget(1, 1);
+  const was = gl.getRenderTarget();
+  gl.setRenderTarget(target);
+  // The depth pass under the scene's lights; the blurs with none (each is drawn as a plane on its own).
+  const done = Promise.all([gl.compileAsync(pass, camera, scene), gl.compileAsync(blur, camera)]);
+  gl.setRenderTarget(was);
+  return done
+    .catch(() => undefined)
+    .finally(() => {
+      target.dispose();
+      geo.dispose();
+    });
 }
 
 const SHADOW_SIDE: Record<number, THREE.Side> = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide };
@@ -300,7 +319,10 @@ export function useCompiled() {
     // Shaders compile off the main thread, a few per task; the paper and plastic detail tiles
     // load alongside, so nothing is shown with a normal map that has not arrived. The printed
     // textures go up to the GPU one per task meanwhile, instead of all at once inside the first frame.
-    const pending = Promise.all([compileInTurns(gl, scene, camera), compileShadows(gl, scene, camera), detailTexturesReady(), uploadTextures(gl, scene)]);
+    const pending = holdFrames(
+      gl,
+      Promise.all([compileInTurns(gl, scene, camera), compileShadows(gl, scene, camera), compileContact(gl, scene, camera), detailTexturesReady(), uploadTextures(gl, scene)]),
+    );
     let live = true;
     const done = () => {
       if (!live) return;
@@ -471,7 +493,7 @@ export function DeskLights({
         <shadowMaterial ref={catcher} transparent opacity={baseOpacity} />
       </mesh>
       {!narrow && (
-        <ContactShadows
+        <DeskContactShadows
           position={[0, 0.004, 0]}
           scale={[areaW + 4, areaH + 4]}
           resolution={1024}
@@ -500,19 +522,22 @@ function CompileGate({ onFirstFrame }: { onFirstFrame?: () => void }) {
   const get = useThree((s) => s.get);
   useEffect(() => {
     const { gl, invalidate } = get();
-    wake.set(gl, () => invalidate());
+    setWake(gl, () => invalidate());
   }, [get]);
+  // First in every frame, before anything draws (the contact shadows draw in the frame's middle): a world that arrived
+  // after the canvas (its model and fonts load first), or a late part, with shaders not built or still linking, would
+  // make the frame wait for them (several hundred milliseconds on a phone). Compile them off the main thread first;
+  // nothing draws until they are ready.
   useFrame(({ gl, scene, camera }) => {
-    // Also held while a scene that came later is still warming up (holdFrames).
-    if (!ready.current || (held.get(gl) ?? 0) > 0) return;
-    // A world that arrived after the canvas (its model and fonts load first), or a late part, with shaders not built
-    // or still linking: drawing now would wait for them inside this frame (several hundred milliseconds on a phone).
-    // Compile them off the main thread first, and draw once they are ready.
+    if (!ready.current || framesHeld(gl)) return;
     if (!caughtUp.current && unready(gl, scene)) {
       caughtUp.current = true;
       holdFrames(gl, compileAll(gl, scene as THREE.Scene, camera));
-      return;
     }
+  }, -1);
+  useFrame(({ gl, scene, camera }) => {
+    // Also held while a scene that came later is still warming up (holdFrames).
+    if (!ready.current || framesHeld(gl)) return;
     caughtUp.current = false;
     gl.render(scene, camera);
     if (first.current) {
