@@ -94,11 +94,13 @@ export function ChapterLaptop() {
       const room = Math.max(1, r.height - innerHeight);
       const out = Math.min(1, Math.max(0, -r.top / room));
       store.setOut(out);
-      // Built once the screen is on; scrolling back into the build puts it back together.
-      const done = out >= PAGE.build[1] - 0.002;
+      // Built once the screen is on (from the start with reduced motion); scrolling back into the build puts it back
+      // together.
+      const done = reduced || out >= PAGE.build[1] - 0.002;
       setBuilt(done);
-      // Once the cards come out, the words step back and leave the drawer the stage.
-      setLate(out >= PAGE.cards[0] - 0.01);
+      // Once the cards come out, the words step back and leave the drawer the stage (with reduced motion they sit
+      // above the stage, so they stay).
+      setLate(!reduced && out >= PAGE.cards[0] - 0.01);
       if (!done && store.read().apart) {
         store.setApart(false);
         setApart(false);
@@ -115,7 +117,7 @@ export function ChapterLaptop() {
       removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);
     };
-  }, [store]);
+  }, [store, reduced]);
 
   const onOpen = useCallback((i: number) => router.push(DECK[i].entry.href), [router]);
   const scene = near && awake && webgl === true && fonts !== null;
@@ -145,11 +147,18 @@ export function ChapterLaptop() {
             <h2 id="lpc-title" className="lpc-title">
               Projects, out of my laptop
             </h2>
-            <p className="lpc-lede">
-              This is my laptop, a white ROG Zephyrus G14. Scroll and it builds itself, part by part. Its screen shows what
-              I&apos;m playing on Spotify and my Krillion dive of the day; then my projects come out of it into the drawer.
-              Click a card to open one.
-            </p>
+            {reduced ? (
+              <p className="lpc-lede">
+                This is my laptop, a white ROG Zephyrus G14. Its screen shows what I&apos;m playing on Spotify and my
+                Krillion dive of the day, and my projects are filed in the drawer beside it. Click a card to open one.
+              </p>
+            ) : (
+              <p className="lpc-lede">
+                This is my laptop, a white ROG Zephyrus G14. Scroll and it builds itself, part by part. Its screen shows
+                what I&apos;m playing on Spotify and my Krillion dive of the day; then my projects come out of it into the
+                drawer. Click a card to open one.
+              </p>
+            )}
             <NowLine now={now} />
             <p className="lpc-actions">
               <Link href="/projects" className="dk-btn" transitionTypes={["nav-forward"]}>
@@ -171,7 +180,7 @@ export function ChapterLaptop() {
             </p>
           </div>
           <p className="lpc-fig" aria-hidden="true">
-            {fig("deck")} / My laptop, part by part / Scroll to build it
+            {fig("deck")} / My laptop, part by part{reduced ? "" : " / Scroll to build it"}
           </p>
         </div>
       </div>

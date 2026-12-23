@@ -30,6 +30,29 @@
   position: relative;
 }
 
+/* Reduced motion: nothing builds on scroll, so the words sit above the finished laptop instead of over it, and the
+   stage below them is a screen tall. */
+.lpc-track[data-static] .lpc-stage {
+  height: auto;
+  min-height: 0;
+  padding-bottom: 100svh;
+}
+
+.lpc-track[data-static] .lpc-copy {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  width: auto;
+  max-width: 44rem;
+  padding: clamp(84px, 13vh, 132px) clamp(20px, 4.5vw, 72px) 0;
+}
+
+.lpc-track[data-static] .lpc-canvas {
+  inset: auto 0 0 0;
+  height: 100svh !important;
+}
+
 .lpc-canvas {
   position: absolute !important;
   inset: 0;
