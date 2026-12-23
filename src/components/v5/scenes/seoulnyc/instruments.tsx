@@ -393,10 +393,11 @@ function tagGeometry() {
   shape.holes.push(hole);
   const tag = new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1, curveSegments: 6 });
   const ring = new THREE.TorusGeometry(0.12, 0.022, 6, 16).translate(0, -0.15, 0.025);
-  const tagN = tag.toNonIndexed();
+  // An extrusion is built without an index already; only the torus needs unrolling before the merge.
+  const tagN = tag.index ? tag.toNonIndexed() : tag;
   const ringN = ring.toNonIndexed();
   const g = mergeGeometries([tagN.deleteAttribute("uv"), ringN.deleteAttribute("uv")]);
-  for (const x of [tag, ring, tagN, ringN]) x.dispose();
+  for (const x of new Set([tag, ring, tagN, ringN])) x.dispose();
   return g;
 }
 
