@@ -4,11 +4,12 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
-import { useDarkTheme, writeStyle } from "@/components/v4/desk/kit/hooks";
+import { useDarkTheme } from "@/components/v4/desk/kit/hooks";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
 import { span, type StoryClock } from "@/components/v5/story/clock";
+import { AROUND, declutter, makeTags, measureTag, measureTags, type Tag, type TagSpec } from "@/components/v5/story/declutter";
 import { BANKING, PER_SLIP, fmt } from "@/lib/v5/banking";
 import { buildArchive, inDrawer, lease, poseArchive, warmArchive, type Kit, type Part } from "./archive";
 import { BOX_BOT, CAB, COUNTS, FRONT_Z, N, PENALTY_Z, SLIP, TD, WF, filled, runZ } from "./archive-layout";
@@ -130,7 +131,55 @@ function anchorOf(id: string, t: number, tall: boolean, out: THREE.Vector3): boo
 }
 
 function writeText(el: HTMLElement, text: string) {
-  if (el.textContent !== text) el.textContent = text;
+  if (el.textContent === text) return false;
+  el.textContent = text;
+  return true;
+}
+
+/** The running count and the figures keep their places; the banks' names and the notes make room. */
+function specOf(el: HTMLElement): TagSpec {
+  switch (el.dataset.kind) {
+    case "count":
+      return { rank: 3, places: AROUND };
+    case "pct":
+    case "sum":
+      return { rank: 2, places: AROUND };
+    case "bank":
+      return { rank: 0 };
+    default:
+      return { rank: 1, places: AROUND };
+  }
+}
+
+type Els = { tags: Tag[]; root: HTMLElement | null; layout: string; width: number };
+
+/**
+ * Each label's anchor and window this frame (declutter places them). The labels are measured again when the stage's
+ * width or layout changes (a tall stage shows their short words).
+ */
+function aimLabels(els: Els, t: number, tall: boolean, camera: THREE.Camera, w: number, h: number, v: THREE.Vector3) {
+  const layout = tall ? "tall" : "wide";
+  if (els.root) writeAttr(els.root, "data-layout", layout);
+  if (els.layout !== layout || els.width !== w) {
+    els.layout = layout;
+    els.width = w;
+    measureTags(els.tags);
+  }
+  for (const tag of els.tags) {
+    const id = tag.el.dataset.label!;
+    const def = LABEL_BY_ID.get(id);
+    const from = def && !tall && def.wideFrom !== undefined ? def.wideFrom : (def?.from ?? 0);
+    const o = def ? Math.min(span(t, from, from + 0.12), 1 - span(t, def.until - 0.12, def.until)) : 0;
+    if (o <= 0.01 || !anchorOf(id, t, tall, v)) {
+      tag.o = 0;
+      continue;
+    }
+    v.project(camera);
+    tag.x = (v.x * 0.5 + 0.5) * w;
+    tag.y = (-v.y * 0.5 + 0.5) * h;
+    tag.o = v.z < 1 ? o : 0;
+    if (id === "count" && writeText(tag.el, `${fmt(pulled(t))} of ${fmt(BANKING.total)} complaints`)) measureTag(tag);
+  }
 }
 
 function writeAttr(el: HTMLElement, name: string, value: string) {
@@ -158,7 +207,7 @@ function World({ stage, clock, fonts, onReady }: Props) {
   const orbit = useRef({ yaw: 0, pitch: 0 });
   const look = useMemo(() => new THREE.Vector3(), []);
   const v = useMemo(() => new THREE.Vector3(), []);
-  const els = useRef<{ labels: HTMLElement[]; root: HTMLElement | null }>({ labels: [], root: null });
+  const els = useRef<Els>({ tags: [], root: null, layout: "", width: 0 });
 
   const archive = useMemo(() => {
     const prints = {
@@ -200,7 +249,7 @@ function World({ stage, clock, fonts, onReady }: Props) {
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    els.current = { labels: [...el.querySelectorAll<HTMLElement>("[data-label]")], root: el };
+    els.current = { tags: makeTags([...el.querySelectorAll<HTMLElement>("[data-label]")], specOf), root: el, layout: "", width: 0 };
   }, [stage]);
 
   useFrame((_, dt) => {
@@ -227,27 +276,11 @@ function World({ stage, clock, fonts, onReady }: Props) {
     camera.updateMatrixWorld();
     poseArchive(archive, t);
 
-    const root = els.current.root;
-    if (root) writeAttr(root, "data-layout", tall ? "tall" : "wide");
-    for (const el of els.current.labels) {
-      const id = el.dataset.label!;
-      const def = LABEL_BY_ID.get(id);
-      const from = def && !tall && def.wideFrom !== undefined ? def.wideFrom : (def?.from ?? 0);
-      const o = def ? Math.min(span(t, from, from + 0.12), 1 - span(t, def.until - 0.12, def.until)) : 0;
-      // Hidden labels are left where they were: only the few on show are moved each frame.
-      if (o <= 0.01 || !anchorOf(id, t, tall, v)) {
-        writeStyle(el, "opacity", "0", "0");
-        continue;
-      }
-      v.project(camera);
-      const x = (v.x * 0.5 + 0.5) * size.width;
-      const y = (-v.y * 0.5 + 0.5) * size.height;
-      writeStyle(el, "opacity", v.z < 1 ? o.toFixed(2) : "0", "0");
-      writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
-      if (id === "count") writeText(el, `${fmt(pulled(t))} of ${fmt(BANKING.total)} complaints`);
-    }
+    // Words on the model, kept on the stage and off each other.
+    aimLabels(els.current, t, tall, camera, size.width, size.height, v);
+    const sliding = declutter(els.current.tags, size.width, size.height);
 
-    if (moving || turning) invalidate();
+    if (moving || turning || sliding) invalidate();
   });
 
   return (

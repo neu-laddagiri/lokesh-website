@@ -4,12 +4,13 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { useEffect, useMemo, useState, type RefObject } from "react";
-import { useNarrow, useReducedMotion, writeStyle, yieldToMain } from "@/components/v4/desk/kit/hooks";
+import { useNarrow, useReducedMotion, yieldToMain } from "@/components/v4/desk/kit/hooks";
 import { matte, metal, plastic, printTexture } from "@/components/v4/desk/kit/materials";
 import type { PointerState } from "@/components/v4/desk/kit/stage";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
 import { ease, settle, span, type StoryClock } from "@/components/v5/story/clock";
+import { declutter, makeTags, measureTag, measureTags, type Tag } from "@/components/v5/story/declutter";
 import { FLOP, HOLE, MAX_DEALS, MC_EXACT, MC_SPOT, UNSEEN, faceIndex, reading, theRun } from "@/lib/v5/cardedge";
 import type { DealStore } from "./deal-store";
 import { LABELS } from "./labels";
@@ -229,7 +230,8 @@ type Rig = {
   gauge: { lo: number; hi: number; p: number; show: number };
   anchors: Map<string, THREE.Vector3>;
   orbit: { yaw: number; pitch: number };
-  els: { labels: HTMLElement[]; readout: ReadoutEls | null };
+  /** The words on the model (kept on the stage and off each other), the stage width they were measured at, the readout. */
+  els: { tags: Tag[]; width: number; readout: ReadoutEls | null };
   ready: boolean;
 };
 
@@ -245,7 +247,7 @@ function makeRig(): Rig {
     gauge: { lo: 0, hi: 1, p: 0.5, show: 0 },
     anchors: new Map(),
     orbit: { yaw: 0, pitch: 0 },
-    els: { labels: [], readout: null },
+    els: { tags: [], width: 0, readout: null },
     ready: false,
   };
 }
@@ -278,7 +280,7 @@ function attachFaces(geo: THREE.BufferGeometry | undefined, rig: Rig) {
   if (geo) geo.setAttribute("aFace", rig.faces);
 }
 function findEls(rig: Rig, stage: HTMLElement) {
-  rig.els = { labels: [...stage.querySelectorAll<HTMLElement>("[data-label]")], readout: findReadout(stage) };
+  rig.els = { tags: makeTags([...stage.querySelectorAll<HTMLElement>("[data-label]")], () => ({ rank: 1 })), width: 0, readout: findReadout(stage) };
 }
 
 /* ---------------------------------------------------------------- the frame */
@@ -471,13 +473,20 @@ function placeGauge(rig: Rig, t: number, n: number, dt: number, snap: boolean): 
 
 const lerp = THREE.MathUtils.lerp;
 
+/** Each label's anchor and window this frame; declutter places them. Returns true while one is still settling. */
 function placeLabels(rig: Rig, t: number, camera: THREE.Camera, w: number, h: number, n: number) {
-  for (const el of rig.els.labels) {
+  const tags = rig.els.tags;
+  if (rig.els.width !== w) {
+    rig.els.width = w;
+    measureTags(tags);
+  }
+  for (const tag of tags) {
+    const el = tag.el;
     const id = el.dataset.label!;
     const def = LABELS.find((l) => l.id === id);
     const at = rig.anchors.get(id);
     if (!def || !at) {
-      writeStyle(el, "opacity", "0", "0");
+      tag.o = 0;
       continue;
     }
     let o = Math.min(span(t, def.from - 0.04, def.from + 0.12), 1 - span(t, def.until - 0.16, def.until - 0.02));
@@ -489,17 +498,20 @@ function placeLabels(rig: Rig, t: number, camera: THREE.Camera, w: number, h: nu
         const hit = run.cum[k] - run.cum[k - 1] === 1;
         // The exhibit's legend words: "made the flush", "missed".
         const text = `Deal ${k}: ${hit ? "made the flush" : "missed"}`;
-        if (el.textContent !== text) el.textContent = text;
+        if (el.textContent !== text) {
+          el.textContent = text;
+          measureTag(tag);
+        }
         if (el.dataset.hit !== String(hit)) el.dataset.hit = String(hit);
       } else o = 0;
     }
     if (id === "interval") o *= rig.gauge.show;
     V.copy(at).project(camera);
-    const x = (V.x * 0.5 + 0.5) * w;
-    const y = (-V.y * 0.5 + 0.5) * h;
-    writeStyle(el, "opacity", o > 0.01 && V.z < 1 ? o.toFixed(2) : "0", "0");
-    writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
+    tag.x = (V.x * 0.5 + 0.5) * w;
+    tag.y = (-V.y * 0.5 + 0.5) * h;
+    tag.o = o > 0.01 && V.z < 1 ? o : 0;
   }
+  return declutter(tags, w, h);
 }
 
 /** Height of the marker flags' tops above the racetrack (the kit's Proto_Flag). */
@@ -569,7 +581,7 @@ function frame(rig: Rig, c: FrameCtx, dt: number): boolean {
   placeCards(rig, t, D, want);
   placeChips(rig, t);
   if (placeGauge(rig, t, n, dt, c.reduced)) moving = true;
-  placeLabels(rig, t, c.camera, c.size.width, c.size.height, n);
+  if (placeLabels(rig, t, c.camera, c.size.width, c.size.height, n)) moving = true;
   if (rig.els.readout) writeReadout(rig.els.readout, n);
   return moving;
 }

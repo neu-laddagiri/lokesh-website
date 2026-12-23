@@ -8,6 +8,7 @@ import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { hold, placeCamera, type Shot } from "@/components/v5/story/camera";
 import { span, type StoryClock } from "@/components/v5/story/clock";
+import { ABOVE, AROUND, LEFT, RIGHT, declutter, makeTags, measureTag, measureTags, type Tag, type TagSpec } from "@/components/v5/story/declutter";
 import { dateText } from "@/lib/v5/shms";
 import { Board, WarmUp } from "./board";
 import { useRoles, useShmsKit } from "./kit";
@@ -89,13 +90,19 @@ export default function ShmsScene({ stage, clock, fonts, onReady }: Props) {
 
 /* ---------------------------------------------------------------- DOM writes (kept out of the hooks) */
 
+type LabelEl = { el: HTMLElement; text: HTMLElement | null; sub: HTMLElement | null; note: HTMLElement | null; i: number; tag: Tag | null };
+
 type Els = {
-  labels: { el: HTMLElement; text: HTMLElement | null; sub: HTMLElement | null; note: HTMLElement | null; i: number }[];
+  labels: LabelEl[];
+  /** The labels kept on the stage and off each other (all but the playhead's readout, which keeps itself on the stage). */
+  tags: Tag[];
   rows: HTMLElement[];
 };
 
 function writeText(el: HTMLElement | null, text: string) {
-  if (el && el.textContent !== text) el.textContent = text;
+  if (!el || el.textContent === text) return false;
+  el.textContent = text;
+  return true;
 }
 
 function writeAttr(el: HTMLElement, name: string, on: boolean) {
@@ -127,6 +134,64 @@ function readout(day: number) {
 }
 
 const built = (t: number, w: readonly [number, number], n: number) => Math.round(n * span(t, w[0], w[1]));
+
+/** The counts and the wards being fitted keep their places; the phases' slips and the risks' tags make room. */
+function specOf(def: (typeof LABELS)[number] | undefined): TagSpec {
+  const beside = def?.side === "right" ? RIGHT : def?.side === "left" ? LEFT : null;
+  switch (def?.kind) {
+    case "count":
+    case "crit":
+      return { rank: 4, gap: beside ? 8 : 6, places: beside ?? AROUND };
+    case "phase":
+      return { rank: 2, gap: 8, places: beside ?? AROUND };
+    case "risk":
+    case "high":
+      return { rank: 1, gap: 2, places: ABOVE };
+    default:
+      return { rank: 3, gap: beside ? 8 : 6, places: beside ?? AROUND };
+  }
+}
+
+function withTags(labels: LabelEl[], tags: readonly Tag[]) {
+  for (const l of labels) l.tag = tags.find((t) => t.el === l.el) ?? null;
+  return labels;
+}
+
+/**
+ * Each label's anchor on the stage this frame and how much it shows, and the words that change as the story runs. The
+ * playhead's readout is placed here: it hangs right of the playhead near the left edge and left of it near the right
+ * edge, so it never leaves the stage. The rest are placed by declutter.
+ */
+function aimLabels(list: readonly LabelEl[], t: number, day: number, camera: THREE.Camera, anchors: readonly THREE.Vector3[], w: number, h: number, v: THREE.Vector3) {
+  for (const { el, text, sub, note, i, tag } of list) {
+    const def = LABELS[i];
+    if (!def) continue;
+    const o = Math.min(span(t, def.from - 0.03, def.from + 0.08), 1 - span(t, def.until - 0.1, def.until - 0.02));
+    v.copy(anchors[i]).project(camera);
+    const x = (v.x * 0.5 + 0.5) * w;
+    const y = (-v.y * 0.5 + 0.5) * h;
+    const shows = o > 0.01 && v.z < 1 ? o : 0;
+    if (tag) {
+      tag.x = x;
+      tag.y = y;
+      tag.o = shows;
+    } else {
+      writeStyle(el, "opacity", shows ? shows.toFixed(2) : "0", "0");
+      writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
+    }
+    if (o <= 0) continue;
+    let changed = false;
+    if (def.kind === "head") {
+      writeStyle(el, "--hang", `${(-100 * Math.min(1, Math.max(0, (x - 40) / Math.max(1, w - 80)))).toFixed(1)}%`);
+      const r = readout(day);
+      writeText(text, r.text);
+      writeText(sub, r.sub);
+      writeText(note, r.note);
+    } else if (def.id === "ticks") changed = writeText(text, `${built(t, BUILD.ticks, TOTAL_DAYS)} of ${TOTAL_DAYS} working days`);
+    else if (def.id === "tasks") changed = writeText(text, `${built(t, BUILD.blocks, BARS.length)} of ${BARS.length} work tasks`);
+    if (changed && tag) measureTag(tag);
+  }
+}
 
 function reveal(g: THREE.Object3D) {
   g.visible = true;
@@ -210,7 +275,7 @@ function World({ stage, clock, fonts, onReady }: Props) {
   const look = useMemo(() => new THREE.Vector3(), []);
   const v = useMemo(() => new THREE.Vector3(), []);
   const anchors = useMemo(() => LABELS.map((l) => new THREE.Vector3(...l.at)), []);
-  const els = useRef<Els>({ labels: [], rows: [] });
+  const els = useRef<Els>({ labels: [], tags: [], rows: [] });
 
   useEffect(() => clock.subscribe(() => invalidate()), [clock, invalidate]);
   useEffect(() => {
@@ -226,17 +291,24 @@ function World({ stage, clock, fonts, onReady }: Props) {
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    els.current = {
-      labels: [...el.querySelectorAll<HTMLElement>("[data-label]")].map((node) => ({
+    const labels = [...el.querySelectorAll<HTMLElement>("[data-label]")].map(
+      (node): LabelEl => ({
         el: node,
         text: node.querySelector<HTMLElement>(".sh-label__text"),
         sub: node.querySelector<HTMLElement>(".sh-label__sub"),
         note: node.querySelector<HTMLElement>(".sh-label__note"),
         i: LABELS.findIndex((l) => l.id === node.dataset.label),
-      })),
-      rows: [...el.querySelectorAll<HTMLElement>("[data-risk-row]")],
-    };
+        tag: null,
+      }),
+    );
+    const kept = labels.filter((l) => LABELS[l.i]?.kind !== "head");
+    const tags = makeTags(
+      kept.map((l) => l.el),
+      (node) => specOf(LABELS.find((l) => l.id === node.dataset.label)),
+    );
+    els.current = { labels: withTags(labels, tags), tags, rows: [...el.querySelectorAll<HTMLElement>("[data-risk-row]")] };
   }, [stage]);
+  useEffect(() => measureTags(els.current.tags), [size.width]);
 
   // The clock moves first (priority -1), so every part reads the same story time in the same frame. A jump (reduced
   // motion, a far step button) would otherwise leave the parts one frame behind with no frame after to catch up.
@@ -262,28 +334,9 @@ function World({ stage, clock, fonts, onReady }: Props) {
     const day = playhead(t);
     followPlayhead(anchors, day);
 
-    for (const { el, text, sub, note, i } of els.current.labels) {
-      const def = LABELS[i];
-      if (!def) continue;
-      const o = Math.min(span(t, def.from - 0.03, def.from + 0.08), 1 - span(t, def.until - 0.1, def.until - 0.02));
-      v.copy(anchors[i]).project(camera);
-      const x = (v.x * 0.5 + 0.5) * size.width;
-      const y = (-v.y * 0.5 + 0.5) * size.height;
-      writeStyle(el, "opacity", o > 0.01 && v.z < 1 ? o.toFixed(2) : "0", "0");
-      writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
-      if (o <= 0) continue;
-      // The readout travels the board's width: it hangs right of the playhead near the left edge, left of it near the
-      // right edge, so it never leaves the stage.
-      if (def.kind === "head") writeStyle(el, "--hang", `${(-100 * Math.min(1, Math.max(0, (x - 40) / Math.max(1, size.width - 80)))).toFixed(1)}%`);
-      if (def.id === "ticks") writeText(text, `${built(t, BUILD.ticks, TOTAL_DAYS)} of ${TOTAL_DAYS} working days`);
-      else if (def.id === "tasks") writeText(text, `${built(t, BUILD.blocks, BARS.length)} of ${BARS.length} work tasks`);
-      else if (def.id === "head") {
-        const r = readout(day);
-        writeText(text, r.text);
-        writeText(sub, r.sub);
-        writeText(note, r.note);
-      }
-    }
+    // Words on the model, kept on the stage and off each other.
+    aimLabels(els.current.labels, t, day, camera, anchors, size.width, size.height, v);
+    const sliding = declutter(els.current.tags, size.width, size.height);
 
     // The register beside the risk card: a row lights as its pin lands; the newest is marked.
     let newest = -1;
@@ -295,7 +348,7 @@ function World({ stage, clock, fonts, onReady }: Props) {
       writeAttr(row, "data-now", i === newest);
     });
 
-    if (moving.current || turning) invalidate();
+    if (moving.current || turning || sliding) invalidate();
   });
 
   return (

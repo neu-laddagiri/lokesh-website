@@ -10,6 +10,7 @@ import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/sta
 import { warmUp } from "@/components/v5/kit/warm-up";
 import { hold, placeCamera, type Shot } from "@/components/v5/story/camera";
 import { ease, settle, span, type StoryClock } from "@/components/v5/story/clock";
+import { ABOVE, AROUND, declutter, makeTags, measureTag, measureTags, type Tag, type TagSpec } from "@/components/v5/story/declutter";
 import { LABELS } from "./labels";
 import { SiteModel } from "./site-model";
 import { SITE_FROM, SITE_UNTIL, STEP, WINDOWS, built } from "./steps";
@@ -81,7 +82,8 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
   const moving = useRef(false);
   const look = useMemo(() => new THREE.Vector3(), []);
   const v = useMemo(() => new THREE.Vector3(), []);
-  const els = useRef<{ labels: HTMLElement[]; iris: HTMLElement | null }>({ labels: [], iris: null });
+  const iris = useRef<HTMLElement | null>(null);
+  const tags = useRef<Tag[]>([]);
 
   useEffect(() => clock.subscribe(() => invalidate()), [clock, invalidate]);
   const gl = useThree((s) => s.gl);
@@ -113,8 +115,10 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    els.current = { labels: [...el.querySelectorAll<HTMLElement>("[data-label]")], iris: el.querySelector<HTMLElement>(".cc-iris") };
+    tags.current = makeTags([...el.querySelectorAll<HTMLElement>("[data-label]")], specOf);
+    iris.current = el.querySelector<HTMLElement>(".cc-iris");
   }, [stage]);
+  useEffect(() => measureTags(tags.current), [size.width]);
 
   // The clock moves first (priority -1), so every part reads this frame's story time, not last frame's.
   useFrame((_, dt) => {
@@ -139,8 +143,8 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
     if (site.current) site.current.visible = onSite;
 
     // The dive: a yellow iris opens from the pin's head, covers the cut, and closes on the site.
-    const iris = els.current.iris;
-    if (iris) {
+    const ir = iris.current;
+    if (ir) {
       const cover = Math.hypot(size.width, size.height);
       let r = 0;
       let cx = size.width / 2;
@@ -160,35 +164,14 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
       } else if (t >= RISE && t < RISE + 0.16) {
         r = (1 - ease(t, RISE, RISE + 0.16)) * cover;
       }
-      writeStyle(iris, "clip-path", r > 0.5 ? `circle(${r.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)` : "circle(0px at 50% 50%)", "circle(0px at 50% 50%)");
+      writeStyle(ir, "clip-path", r > 0.5 ? `circle(${r.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)` : "circle(0px at 50% 50%)", "circle(0px at 50% 50%)");
     }
 
-    // Words on the model.
-    for (const el of els.current.labels) {
-      const id = el.dataset.label!;
-      const def = LABELS.find((l) => l.id === id);
-      const at = anchors.get(id);
-      if (!def || !at) {
-        writeStyle(el, "opacity", "0", "0");
-        continue;
-      }
-      const o = Math.min(span(t, def.from - 0.05, def.from + 0.2), 1 - span(t, def.until - 0.25, def.until - 0.05));
-      v.copy(at).project(camera);
-      const x = (v.x * 0.5 + 0.5) * size.width;
-      const y = (-v.y * 0.5 + 0.5) * size.height;
-      writeStyle(el, "opacity", o > 0.01 && v.z < 1 ? o.toFixed(2) : "0", "0");
-      writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
-      // Counters: the running count as the step builds.
-      if (def.kind === "count" && o > 0) {
-        const text =
-          id === "stalls"
-            ? `${built(WINDOWS.stalls, t)} of ${WINDOWS.stalls.total} stalls`
-            : `${built(WINDOWS.staff, t)} of about ${WINDOWS.staff.total} staff`;
-        writeText(el, text);
-      }
-    }
+    // Words on the model, kept on the stage and off each other.
+    aimTags(tags.current, t, camera, anchors, size.width, size.height, v);
+    const sliding = declutter(tags.current, size.width, size.height);
 
-    if (moving.current || turning) invalidate();
+    if (moving.current || turning || sliding) invalidate();
   });
 
   return (
@@ -219,7 +202,48 @@ function setUniform(u: { value: number }, v: number) {
 }
 
 function writeText(el: HTMLElement, text: string) {
-  if (el.textContent !== text) el.textContent = text;
+  if (el.textContent === text) return false;
+  el.textContent = text;
+  return true;
+}
+
+/** The story's subject (pins, parts, counts) keeps its place; the map's names make room for it. */
+function specOf(el: HTMLElement): TagSpec {
+  switch (el.dataset.kind) {
+    case "pin":
+      return { rank: 5, gap: 8, places: ABOVE };
+    case "part":
+    case "count":
+      return { rank: 4, gap: 6, places: AROUND };
+    case "place":
+      return { rank: 2, gap: 0, places: AROUND };
+    case "sea":
+      return { rank: 0, gap: 0, places: AROUND };
+    default:
+      return { rank: 1, gap: 0, places: AROUND };
+  }
+}
+
+/** Each label's anchor on the stage this frame and how much it shows (in its window); counters get their running count. */
+function aimTags(tags: readonly Tag[], t: number, camera: THREE.Camera, anchors: Map<string, THREE.Vector3>, w: number, h: number, v: THREE.Vector3) {
+  for (const tag of tags) {
+    const id = tag.el.dataset.label!;
+    const def = LABELS.find((l) => l.id === id);
+    const at = anchors.get(id);
+    if (!def || !at) {
+      tag.o = 0;
+      continue;
+    }
+    const o = Math.min(span(t, def.from - 0.05, def.from + 0.2), 1 - span(t, def.until - 0.25, def.until - 0.05));
+    v.copy(at).project(camera);
+    tag.x = (v.x * 0.5 + 0.5) * w;
+    tag.y = (-v.y * 0.5 + 0.5) * h;
+    tag.o = o > 0.01 && v.z < 1 ? o : 0;
+    if (def.kind === "count" && o > 0) {
+      const text = id === "stalls" ? `${built(WINDOWS.stalls, t)} of ${WINDOWS.stalls.total} stalls` : `${built(WINDOWS.staff, t)} of about ${WINDOWS.staff.total} staff`;
+      if (writeText(tag.el, text)) measureTag(tag);
+    }
+  }
 }
 
 function Region({ clock, anchors }: { clock: StoryClock; anchors: Map<string, THREE.Vector3> }) {
