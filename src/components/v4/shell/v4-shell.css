@@ -539,7 +539,7 @@ html.dark .v4f {
 
 @media (max-width: 900px) {
   .v4f__row {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr auto;
   }
   .v4f__col--end {
     grid-column: 1 / -1;
@@ -556,6 +556,18 @@ html.dark .v4f {
   }
   .v4f__base {
     flex-direction: column;
+  }
+}
+
+/* Phones: the page's own side margin, which leaves each link on one line. */
+@media (max-width: 760px) {
+  .v4h__bar,
+  .v4f {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .v4f a {
+    white-space: nowrap;
   }
 }
 

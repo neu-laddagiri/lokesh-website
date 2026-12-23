@@ -262,7 +262,7 @@ html.dark .mv-mat {
   .mv {
     --mv-cm: calc(var(--cm) * 1.05);
     min-height: 0;
-    padding: 96px 20px calc(22 * var(--cm));
+    padding: 96px 20px calc(22 * var(--cm) + 16px);
   }
   .mv-copy {
     position: relative;
@@ -277,10 +277,11 @@ html.dark .mv-mat {
   .mv-region {
     top: auto;
     right: 50%;
-    bottom: calc(4 * var(--cm));
+    bottom: calc(4 * var(--cm) + 16px);
     transform: translateX(50%);
   }
   .mv-fig {
+    left: 20px;
     right: 20px;
     bottom: 16px;
   }

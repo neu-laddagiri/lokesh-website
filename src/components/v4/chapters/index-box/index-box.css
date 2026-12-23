@@ -23,6 +23,8 @@
   grid-template-columns: calc(3.6 * var(--cm)) minmax(320px, max(35vw, 470px)) minmax(0, 1fr) calc(1.6 * var(--cm));
   grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
   row-gap: clamp(14px, 2.8vh, 30px);
+  /* Pinned, its first 64px sit under the header: the column centres a little lower, clear of it. */
+  padding-top: 40px;
 }
 
 .v4 .ix[data-scroll="false"] .ix-stage {
@@ -565,14 +567,21 @@ html.dark .v4 .ix-tip__kicker {
     height: calc(100svh + var(--ix-units, 6.9) * 52svh);
   }
 
+  /* The title (its three lines, the line over it and the gap under it) scrolls away under the header; the counts, the
+     box and the buttons are what stays pinned, right below the header. */
   .v4 .ix-stage {
+    --ix-lead: calc(45px + 3 * 0.9 * 7.9vw);
+    top: calc(76px - var(--ix-lead));
+    height: calc(100svh - 76px + var(--ix-lead));
     min-height: 0;
+    padding-top: 0;
     grid-template-columns: 18px minmax(0, 1fr) 18px;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     row-gap: 10px;
   }
 
   .v4 .ix[data-scroll="false"] .ix-stage {
+    top: auto;
     min-height: 0;
     padding: 0 0 24px;
     grid-template-rows: auto auto 92vw auto;
@@ -603,6 +612,7 @@ html.dark .v4 .ix-tip__kicker {
   }
 
   .v4 .ix-head {
+    height: calc(var(--ix-lead) - 10px);
     padding-top: 14px;
   }
 
