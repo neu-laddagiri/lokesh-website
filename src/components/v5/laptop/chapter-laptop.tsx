@@ -12,7 +12,7 @@ import { DECK } from "@/components/v4/chapters/deck/deck-data";
 import { createLaptopStore } from "./laptop-store";
 import { APART_LABELS, APART_NUMBER, PART_LABELS } from "./laptop-parts";
 import { PAGE } from "./home-plan";
-import { KRILLION_HANDLE, KRILLION_URL, n, shortDate, useNow, type Now } from "./now/now-data";
+import { KRILLION_HANDLE, KRILLION_URL, SPOTIFY_GREEN, SPOTIFY_PATH, n, shortDate, useNow, type Now } from "./now/now-data";
 import "./chapter-laptop.css";
 
 const HomeLaptopScene = dynamic(() => import("./home-laptop-scene"), { ssr: false });
@@ -27,6 +27,10 @@ function NowLine({ now }: { now: Now | null }) {
     <p className="lpc-now" aria-live="polite">
       {sp ? (
         <span>
+          {/* Spotify's mark, shown with its data whenever the line shows (it does while one of its links has focus). */}
+          <svg className="lpc-now__mark" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <path fill={SPOTIFY_GREEN} d={SPOTIFY_PATH} />
+          </svg>{" "}
           {sp.status === "playing" ? "Listening to" : sp.status === "paused" ? "Paused on" : "Last played"}{" "}
           <a href={sp.trackUrl} target="_blank" rel="noopener noreferrer">
             {sp.track}

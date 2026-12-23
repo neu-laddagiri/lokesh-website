@@ -227,6 +227,26 @@
   white-space: nowrap;
 }
 
+/* The screen takes a pointer; keyboard users reach the song's and the dive's links here, so the line shows while one
+   of them has focus (a link nobody can see is no use to them). */
+.v4 .lpc-now:focus-within {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0 0 16px;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  max-width: 34em;
+  font: 450 14px/1.5 var(--font-v4-display), sans-serif;
+  color: color-mix(in srgb, var(--ink) 84%, transparent);
+}
+
+.v4 .lpc-now__mark {
+  display: inline-block;
+  vertical-align: -2px;
+}
+
 /* The parts' names, pinned to the model by the scene (it writes each one's transform and opacity). */
 .lpc-labels {
   position: absolute;
