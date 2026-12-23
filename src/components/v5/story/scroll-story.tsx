@@ -101,7 +101,8 @@ export function ScrollStory({
     const y = scrollY + r.top + Math.min(r.height * 0.6, innerHeight * 0.5) - innerHeight * anchor;
     const far = Math.abs(i - active) > 2;
     scrollTo({ top: y, behavior: reduced || far ? "auto" : "smooth" });
-    el.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
+    // Its title, whatever level the page gives it (h2 on a project page, h3 on a course page).
+    el.querySelector<HTMLElement>(".sty-card__title")?.focus({ preventScroll: true });
   };
 
   return (
