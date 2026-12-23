@@ -13,6 +13,7 @@ const STORIES = {
   cs1200: dynamic(() => import("./cs1200/cs1200-story").then((m) => m.Cs1200Story)),
   cs1800: dynamic(() => import("./cs1800/cs1800-story").then((m) => m.Cs1800Story)),
   af3116: dynamic(() => import("./af3116/af3116-story").then((m) => m.Af3116Story)),
+  cs1210: dynamic(() => import("./cs1210/cs1210-story").then((m) => m.Cs1210Story)),
 } as const;
 
 if (process.env.NODE_ENV !== "production" && Object.keys(STORIES).some((k) => !FEATURED_MODEL_SLUGS.has(k))) {

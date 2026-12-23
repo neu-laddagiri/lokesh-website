@@ -1,0 +1,24 @@
+/* CS 1210's card file: the Verisk timeline in the copy (the stage uses the shared story styles). */
+
+.c1210-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c1210-steps li {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr);
+  column-gap: 0.7em;
+  margin: 0 0 0.45em;
+}
+
+.c1210-steps li:last-child {
+  margin-bottom: 0;
+}
+
+.c1210-steps time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
