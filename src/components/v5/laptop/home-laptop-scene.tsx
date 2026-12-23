@@ -15,7 +15,7 @@ import { PART_LABELS } from "./laptop-parts";
 import { PAGE } from "./home-plan";
 import { paintKeys } from "./paint";
 import { paintNow, halfAt } from "./now/paint-now";
-import { KRILLION_URL, type Now } from "./now/now-data";
+import { KRILLION_URL, SPOTIFY_PROFILE_URL, type Now } from "./now/now-data";
 import { ProjectDrawer, createDrawerControl, type DrawerControl, type DrawerPick } from "./drawer/project-drawer";
 import { DRAWER_ALL, DRAWER_ITEMS } from "./drawer/drawer-data";
 
@@ -99,25 +99,31 @@ const SHOTS: readonly Shot[] = [
   { at: 0.655, pos: [-18, 56, 42], look: [11, 1, 0], fov: 30, fit: 1.6 },
   { at: 0.685, pos: [-26, 30, 56], look: [11, 9, -2], fov: 30, fit: 1.6 },
   { at: 0.72, pos: [-26, 30, 56], look: [11, 9, -2], fov: 30, fit: 1.6 },
-  { at: 0.8, pos: [-6, 42, 72], look: [22, 6, 4], fov: 30, fit: 1.7 },
-  { at: 0.88, pos: [10, 40, 62], look: [34, 4, 8], fov: 30, fit: 1.6 },
-  { at: 1.0, pos: [12, 40, 60], look: [34, 4, 8], fov: 30, fit: 1.6 },
+  // The end: the whole laptop, its screen still live, and the drawer well to its right, side by side.
+  { at: 0.8, pos: [-14, 63.5, 90], look: [19, 11.5, 2], fov: 30, fit: 1.6 },
+  { at: 1.0, pos: [-13, 62.5, 89], look: [20, 11.5, 2], fov: 30, fit: 1.6 },
 ];
 /** Phones: the words sit at the top, so the model sits low in the frame and comes closer. */
-const PHONE_SHOTS: readonly Shot[] = SHOTS.map((s) => ({
-  ...s,
-  pos: [s.pos[0] * 0.8, s.pos[1] * 1.05, s.pos[2] * 0.9] as const,
-  look: [s.look[0], s.look[1] + 8, s.look[2]] as const,
-  fit: (s.fit ?? 1.6) * 0.85,
-}));
+const PHONE_SHOTS: readonly Shot[] = [
+  ...SHOTS.filter((s) => s.at <= 0.72).map((s) => ({
+    ...s,
+    pos: [s.pos[0] * 0.8, s.pos[1] * 1.05, s.pos[2] * 0.9] as const,
+    look: [s.look[0], s.look[1] + 8, s.look[2]] as const,
+    fit: (s.fit ?? 1.6) * 0.85,
+  })),
+  { at: 0.8, pos: [-2, 95, 88], look: [10, 13, 10], fov: 30, fit: 0.62 },
+  { at: 1.0, pos: [-2, 93, 86], look: [10, 13, 10], fov: 30, fit: 0.62 },
+];
 /** Taken apart: upside down with the bottom cover off, the layers lifted above it, seen from the front. */
 const APART_SHOT: readonly Shot[] = [{ at: 0, pos: [-4, 50, 66], look: [11, 11, -2], fov: 30, fit: 1.6 }];
 const PHONE_APART_SHOT: readonly Shot[] = [{ at: 0, pos: [-2, 56, 70], look: [11, 17, -2], fov: 30, fit: 1.3 }];
 
 /** The laptop stands left of the desk's middle; the drawer to its right, turned to the camera. */
 const LAPTOP_AT: [number, number, number] = [11, 0, 0];
-const DRAWER_AT: [number, number, number] = [42, 0, 10];
-const DRAWER_YAW = Math.PI - 0.55;
+const DRAWER_AT: [number, number, number] = [47, 0, 14];
+const DRAWER_YAW = Math.PI - 0.62;
+const PHONE_DRAWER_AT: [number, number, number] = [8, 0, 32];
+const PHONE_DRAWER_YAW = Math.PI - 0.12;
 
 const span = (p: number, [a, b]: readonly [number, number]) => Math.min(1, Math.max(0, (p - a) / (b - a)));
 const ease = (x: number) => x * x * (3 - 2 * x);
@@ -412,10 +418,10 @@ function paintHomeScreen(parts: Prepared, fonts: DeskFonts, now: Now | null, art
   markDirty(parts.textures.screen);
 }
 
-/** Where a link from the screen goes: the left half opens my Spotify profile (when it is connected), the right Krillion. */
+/** Where a link from the screen goes: the left half opens my Spotify profile, the right my Krillion friend invite. */
 function screenLink(now: Now | null, half: 0 | 1) {
   if (half === 1) return KRILLION_URL;
-  return now?.spotify?.profileUrl ?? null;
+  return now?.spotify?.profileUrl ?? SPOTIFY_PROFILE_URL;
 }
 
 /** Which half of the screen the ray points at, or -1. */
@@ -475,6 +481,7 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
   const get = useThree((s) => s.get);
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
+  const phoneStage = useThree((s) => s.size.width / Math.max(1, s.size.height) < 0.9);
   const laptop = useGLTF(LAPTOP, false, true);
   const parts = useMemo(() => prepare(laptop.scene, null, gl), [laptop.scene, gl]);
   const pl = useMemo(() => plan(laptop.scene, parts), [laptop.scene, parts]);
@@ -673,7 +680,13 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
         </group>
       </group>
       <Suspense fallback={null}>
-        <ProjectDrawer fonts={fonts} ctlRef={ctl} pickRef={pick} position={DRAWER_AT} rotationY={DRAWER_YAW} />
+        <ProjectDrawer
+          fonts={fonts}
+          ctlRef={ctl}
+          pickRef={pick}
+          position={phoneStage ? PHONE_DRAWER_AT : DRAWER_AT}
+          rotationY={phoneStage ? PHONE_DRAWER_YAW : DRAWER_YAW}
+        />
       </Suspense>
     </>
   );

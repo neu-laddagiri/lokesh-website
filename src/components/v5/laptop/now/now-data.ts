@@ -11,7 +11,11 @@ import { useEffect, useState } from "react";
 export type { KrillionNow as NowKrillion, NowPayload as Now, SpotifyNow as NowSpotify } from "@/lib/now/types";
 import type { NowPayload as Now, SpotifyNow as NowSpotify } from "@/lib/now/types";
 
-export const KRILLION_URL = "https://krillion.io";
+/** My Krillion friend invite: a click on the screen's Krillion half adds me (@lilkeesh) as a friend. */
+export const KRILLION_URL = "https://krillion.io/friends#invite=9096f8f4ee3a192a00cdae43261989855630cc5da7191f05e735a50f8e8ad6b4";
+export const KRILLION_HANDLE = "lilkeesh";
+/** My Spotify profile, for a click on the Spotify half before the site is connected (then /api/now's link wins). */
+export const SPOTIFY_PROFILE_URL = "https://open.spotify.com/user/314xrzw22klh5f52xltqhhea3ge4";
 export const KRILLION_MAX = { points: 700, depth: 7000 } as const;
 
 const EMPTY: Now = { spotify: null, krillion: null };

@@ -12,7 +12,7 @@ import { DECK } from "@/components/v4/chapters/deck/deck-data";
 import { createLaptopStore } from "./laptop-store";
 import { PART_LABELS } from "./laptop-parts";
 import { PAGE } from "./home-plan";
-import { KRILLION_URL, n, shortDate, useNow, type Now } from "./now/now-data";
+import { KRILLION_HANDLE, KRILLION_URL, n, shortDate, useNow, type Now } from "./now/now-data";
 import "./chapter-laptop.css";
 
 const HomeLaptopScene = dynamic(() => import("./home-laptop-scene"), { ssr: false });
@@ -49,11 +49,12 @@ function NowLine({ now }: { now: Now | null }) {
       ) : null}{" "}
       {kr ? (
         <span>
+          Krillion dive #{kr.dive}
+          {kr.isToday ? " today" : `, ${shortDate(kr.date)}`}: {n(kr.depth)} m, {n(kr.points)} points (
           <a href={KRILLION_URL} target="_blank" rel="noopener noreferrer">
-            Krillion
-          </a>{" "}
-          dive #{kr.dive}
-          {kr.isToday ? " today" : `, ${shortDate(kr.date)}`}: {n(kr.depth)} m, {n(kr.points)} points.
+            add me, @{KRILLION_HANDLE}
+          </a>
+          ).
         </span>
       ) : null}
     </p>

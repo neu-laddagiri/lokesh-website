@@ -136,6 +136,9 @@ export function ChapterMove() {
           <a className="mv-btn mv-btn--quiet" href={PROFILE_LINKS.github} target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
+          <a className="mv-btn mv-btn--quiet" href={PROFILE_LINKS.instagram} target="_blank" rel="noopener noreferrer">
+            Instagram
+          </a>
         </div>
         <p className="mv-email">{EMAIL}</p>
       </div>

@@ -3,6 +3,7 @@ export const RESUME_PDF = "/documents/lokesh-addagiri-resume.pdf" as const;
 export const PROFILE_LINKS = {
   linkedin: "https://www.linkedin.com/in/lokeshaddagiri",
   github: "https://github.com/neu-laddagiri",
+  instagram: "https://www.instagram.com/lokeshaddagiri/",
   resume: RESUME_PDF,
 } as const;
 

@@ -98,6 +98,23 @@ html.dark .dk-mat {
   font-size: 13px;
 }
 
+/* A profile link as its mark: a square button the height of the others. */
+.dk-social {
+  display: inline-flex;
+  gap: 10px;
+}
+
+.dk-btn--mark {
+  justify-content: center;
+  width: 50px;
+  padding: 0;
+}
+
+.dk-btn--mark:hover {
+  background: var(--ink);
+  color: var(--mat);
+}
+
 .dk-btn:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
@@ -175,6 +192,10 @@ html.dark .dk-tip__kicker {
     height: 46px;
     padding: 0 18px;
     font-size: 14px;
+  }
+  .dk-btn--mark {
+    width: 46px;
+    padding: 0;
   }
   .dk-fig {
     left: 20px;

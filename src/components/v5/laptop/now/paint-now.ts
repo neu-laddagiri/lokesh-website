@@ -332,7 +332,7 @@ function paintKrillion(g: CanvasRenderingContext2D, f: DeskFonts, k: NowKrillion
   }
 
   // What a click does.
-  pill(g, f, "PLAY KRILLION", x0 + 34, y0 + h - 92, hover ? "#ffd21f" : "rgba(255,255,255,0.92)", "#06152f");
+  pill(g, f, "ADD ME ON KRILLION", x0 + 34, y0 + h - 92, hover ? "#ffd21f" : "rgba(255,255,255,0.92)", "#06152f");
   g.restore();
 }
 

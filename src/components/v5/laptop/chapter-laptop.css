@@ -275,24 +275,29 @@
   }
 }
 
-/* Once the cards come out, the title and the words fade, leaving the kicker and the buttons. */
+/* Once the cards come out, the title and the words fold away; the buttons rise under the kicker, out of the way. */
 .lpc-title,
 .lpc-lede,
 .lpc-now {
+  max-height: 22em;
+  overflow: hidden;
   transition:
-    opacity 0.45s ease,
-    translate 0.45s ease;
+    opacity 0.4s ease,
+    max-height 0.55s var(--ease, ease),
+    margin 0.55s var(--ease, ease);
 }
 
 .lpc-stage[data-late] .lpc-title,
 .lpc-stage[data-late] .lpc-lede,
 .lpc-stage[data-late] .lpc-now {
   opacity: 0;
-  translate: 0 -10px;
+  max-height: 0;
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 .lpc-stage[data-late] .lpc-actions {
-  translate: 0 calc(-1 * var(--lpc-collapse, 0px));
+  margin-top: 12px;
 }
 
 /* A label near the stage's right edge reads to the left of its dot. */

@@ -83,6 +83,7 @@ const elsewhere: SearchItem[] = [
   { id: "e-resume", title: "Resume (PDF)", group: "Elsewhere", href: PROFILE_LINKS.resume, external: true, keywords: "cv" },
   { id: "e-linkedin", title: "LinkedIn", group: "Elsewhere", href: PROFILE_LINKS.linkedin, external: true },
   { id: "e-github", title: "GitHub", group: "Elsewhere", href: PROFILE_LINKS.github, external: true, keywords: "code repositories" },
+  { id: "e-instagram", title: "Instagram", group: "Elsewhere", href: PROFILE_LINKS.instagram, external: true, keywords: "photos" },
   { id: "e-email", title: "Email me", group: "Elsewhere", href: `mailto:${EMAIL}`, hint: EMAIL, external: true },
 ];
 

@@ -9,6 +9,7 @@ import { useDarkTheme, useDeskFonts, useNarrow, useReducedMotion, useWebGL } fro
 import { CanvasStill, type StillSources } from "../desk/kit/canvas-still";
 import { PROFILE_LINKS } from "@/lib/profile-links";
 import { CoopPlayButton } from "@/components/coop/coop-play-button";
+import { SOCIAL } from "@/components/shell/social-marks";
 import { useWidthWave } from "../shell/width-wave";
 import { fig, sectionLabel } from "../chapters/order";
 
@@ -250,6 +251,15 @@ export function DeskHero() {
           <a className="dk-btn" href={PROFILE_LINKS.resume}>
             Resume
           </a>
+          {/* My profiles, as marks; one group, so they wrap to a new line together. */}
+          <span className="dk-social">
+            {SOCIAL.map(({ id, label, href, Mark }) => (
+              <a key={id} className="dk-btn dk-btn--mark" href={href} target="_blank" rel="noopener noreferrer" title={label}>
+                <Mark size={19} />
+                <span className="sr-only">{label}</span>
+              </a>
+            ))}
+          </span>
           {webgl && (
             <button
               type="button"

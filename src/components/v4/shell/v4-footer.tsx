@@ -63,6 +63,9 @@ export function V4Footer() {
           <a href={PROFILE_LINKS.github} target="_blank" rel="noopener noreferrer">
             GitHub ↗
           </a>
+          <a href={PROFILE_LINKS.instagram} target="_blank" rel="noopener noreferrer">
+            Instagram ↗
+          </a>
           <a href={PROFILE_LINKS.resume} target="_blank" rel="noopener noreferrer">
             Resume (PDF) ↗
           </a>
