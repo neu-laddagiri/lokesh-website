@@ -74,7 +74,9 @@
   pointer-events: none;
 }
 
-.lpc-copy a {
+/* The words let the pointer through to the laptop; their links and buttons take it. */
+.lpc-copy a,
+.lpc-copy button {
   pointer-events: auto;
 }
 
