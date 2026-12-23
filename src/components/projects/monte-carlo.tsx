@@ -138,6 +138,12 @@ function caption(s: Settled) {
   return `After ${s.n.toLocaleString("en-US")} simulated deals this run's estimate is ${pctText(s.p)}, with a 95% interval from ${pctText(s.lo)} to ${pctText(s.hi)}. ${move} ${exact}`;
 }
 
+const DEALING =
+  "Dealing now: the estimate wanders at first and settles as deals pile up, while its 95% interval narrows. The move flips to call only when the whole interval clears break-even.";
+
+/** The longest a settled caption runs: an interval that still holds break-even and misses the exact answer. */
+const LONGEST_CAPTION = caption({ n: MC_SPOT.deals, p: 0.255, lo: 0.205, hi: 0.305, verdict: "wait" });
+
 const cssVar = (el: Element, name: string) => getComputedStyle(el).getPropertyValue(name).trim();
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -484,12 +490,22 @@ export function MonteCarlo({ variant = "full" }: { variant?: "full" | "mini" }) 
         </div>
       ) : null}
 
-      <figcaption className={full ? "pj-fig-cap" : "xp-cap"}>
-        {!full
-          ? "A live demo of the method: computed in your browser; each run differs."
-          : dealing
-            ? "Dealing now: the estimate wanders at first and settles as deals pile up, while its 95% interval narrows. The move flips to call only when the whole interval clears break-even."
-            : caption(settled)}
+      <figcaption className={full ? "pj-fig-cap pj-fig-cap--stack" : "xp-cap"}>
+        {!full ? (
+          "A live demo of the method: computed in your browser; each run differs."
+        ) : (
+          <>
+            <span>{dealing ? DEALING : caption(settled)}</span>
+            {/* The longest the words can run, unseen in the same cell: the caption keeps its height (and the page
+                below it its place) whatever it says. */}
+            <span className="pj-cap-room" aria-hidden="true">
+              {DEALING}
+            </span>
+            <span className="pj-cap-room" aria-hidden="true">
+              {LONGEST_CAPTION}
+            </span>
+          </>
+        )}
       </figcaption>
     </figure>
   );

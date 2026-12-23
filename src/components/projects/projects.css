@@ -2153,3 +2153,16 @@
   font-size: 14px;
   color: var(--muted);
 }
+
+/* A caption whose words change as the demo runs: every version shares one cell, so its height never moves. */
+.pj-fig-cap--stack {
+  display: grid;
+}
+
+.pj-fig-cap--stack > * {
+  grid-area: 1 / 1;
+}
+
+.pj-cap-room {
+  visibility: hidden;
+}
