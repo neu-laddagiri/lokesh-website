@@ -353,6 +353,9 @@ export function DeskCanvas({
       shadows="basic"
       frameloop="demand"
       dpr={[1, 1.75]}
+      // Measure the canvas on resize only: on scroll r3f would read every canvas's box (forced layouts mid-scroll),
+      // and the pointer mapping below reads the box live anyway.
+      resize={{ scroll: false, debounce: { scroll: 0, resize: 50 } }}
       gl={(defaults) => {
         try {
           return new THREE.WebGLRenderer({ ...defaults, alpha: true, antialias: true, powerPreference: "high-performance" });

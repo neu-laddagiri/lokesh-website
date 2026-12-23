@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDeskFonts, useReducedMotion, useWebGL } from "@/components/v4/desk/kit/hooks";
 import { usePhoneWake } from "@/components/v4/desk/kit/canvas-still";
 import { fig, sectionLabel } from "@/components/v4/chapters/order";
-import { useNear } from "@/components/v5/kit/use-near";
+import { useMountAhead } from "@/components/v5/kit/mount-ahead";
 import { DECK } from "@/components/v4/chapters/deck/deck-data";
 import { createLaptopStore } from "./laptop-store";
 import { APART_LABELS, APART_NUMBER, PART_LABELS } from "./laptop-parts";
@@ -75,7 +75,9 @@ export function ChapterLaptop() {
   const fonts = useDeskFonts(section);
   const webgl = useWebGL();
   const reduced = useReducedMotion();
-  const near = useNear(section);
+  // Sets up in a pause before the section is reached (a screen away at the latest); lets go far away, which phones
+  // need for GPU memory further down the page.
+  const near = useMountAhead(section, { near: 1 });
   const [awake] = usePhoneWake();
   const [live, setLive] = useState(false);
   const [built, setBuilt] = useState(false);
