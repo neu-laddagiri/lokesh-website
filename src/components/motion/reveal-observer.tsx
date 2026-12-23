@@ -37,10 +37,11 @@ export function RevealObserver() {
 
     scan();
 
-    // Pages stream in and client components mount late; rescan at most once a frame.
+    // Pages stream in and client components mount late; rescan at most once a frame, and only when elements came (a
+    // counter writing its number adds a text node every frame).
     let queued = false;
-    const mo = new MutationObserver(() => {
-      if (queued) return;
+    const mo = new MutationObserver((records) => {
+      if (queued || !records.some((r) => Array.from(r.addedNodes).some((n) => n.nodeType === Node.ELEMENT_NODE))) return;
       queued = true;
       requestAnimationFrame(() => {
         queued = false;
