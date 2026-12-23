@@ -263,14 +263,15 @@ export function compileContact(gl: THREE.WebGLRenderer, scene: THREE.Scene, came
 }
 
 /**
- * What a depth program needs from a mesh beyond its material: morph targets and instancing (a depth material has no
- * vertex colours, normal map or second UV set to ask for). Stand-ins for compiling ahead use a real geometry of each.
+ * What a depth program needs from a mesh beyond its material: morph targets, instancing, and whether the geometry has
+ * normals at all (three builds a program without them for a mesh that has none). A depth material has no vertex
+ * colours, normal map or second UV set to ask for. Stand-ins for compiling ahead use a real geometry of each.
  */
 function shapeKey(o: THREE.Mesh) {
   const g = o.geometry;
   const im = o as THREE.InstancedMesh;
   const inst = im.isInstancedMesh === true;
-  return [!!g.morphAttributes.position, !!g.morphAttributes.normal, !!g.morphAttributes.color, inst, inst && im.instanceColor !== null].join();
+  return [!!g.morphAttributes.position, !!g.morphAttributes.normal, !!g.morphAttributes.color, inst, inst && im.instanceColor !== null, !!g.attributes.normal].join();
 }
 
 /** A stand-in drawn like `o` (same geometry, instanced or not, no children) with material `m`, for compiling ahead. */
