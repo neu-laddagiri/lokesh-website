@@ -23,7 +23,8 @@ import { paintKeys } from "./paint";
 import { NOW_LAYOUT, TIER_SHADE, gaugeY, paintNow, halfAt, roundPoints } from "./now/paint-now";
 import { KRILLION_URL, SPOTIFY_PROFILE_URL, type Now, type NowKrillion } from "./now/now-data";
 import { ProjectDrawer, createDrawerControl, type DrawerControl, type DrawerPick } from "./drawer/project-drawer";
-import { DRAWER_ALL, DRAWER_ITEMS } from "./drawer/drawer-data";
+import { DRAWER_ALL, DRAWER_ITEMS, DRAWER_KINDS } from "./drawer/drawer-data";
+import type { CaseKind } from "@/lib/project-cases";
 
 /*
  * The home page's laptop, built as you scroll: every part flies in and lands with its name beside it (the bottom
@@ -141,6 +142,8 @@ type Props = {
   fonts: DeskFonts;
   store: LaptopStore;
   onOpen: (row: number) => void;
+  /** A divider in the drawer: every project of its kind. */
+  onOpenKind: (kind: CaseKind) => void;
   onReady: () => void;
   /** What the screen shows: Spotify and Krillion, from /api/now. */
   now: Now | null;
@@ -881,10 +884,16 @@ function screenPose(parts: Prepared, out: { pos: THREE.Vector3; quat: THREE.Quat
 }
 const basisTmp = { x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3(), m: new THREE.Matrix4() };
 
-/** Which drawer item the pointer is on, or null. */
+/** Whether an object is drawn: neither it nor anything it hangs from is hidden. */
+function isShown(o: THREE.Object3D) {
+  for (let at: THREE.Object3D | null = o; at; at = at.parent) if (!at.visible) return false;
+  return true;
+}
+
+/** Which drawer item the pointer is on, or null. A raycaster hits hidden cards too (the ones still to fly): not those. */
 function pickItem(pick: DrawerPick | null, ray: THREE.Raycaster) {
   if (!pick) return null;
-  const hit = ray.intersectObjects(pick.meshes, false)[0];
+  const hit = ray.intersectObjects(pick.meshes, false).find((h) => isShown(h.object));
   return hit ? (pick.itemOf.get(hit.object) ?? null) : null;
 }
 
@@ -1097,7 +1106,7 @@ function keepClear(cam: THREE.PerspectiveCamera, look: THREE.Vector3, still: THR
 
 /* ---------------------------------------------------------------- the world */
 
-function World({ stage, fonts, store, onOpen, now }: Props) {
+function World({ stage, fonts, store, onOpen, onOpenKind, now }: Props) {
   const dark = useDarkTheme();
   const reduced = useReducedMotion();
   const pointer = usePointer(stage);
@@ -1226,8 +1235,8 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     invalidate();
   }, [parts, fonts, dark, invalidate]);
 
-  // A click or a tap on a card in the drawer opens its project; on the screen, its half's link. Never a scroll that
-  // began there (onTap).
+  // A click or a tap on a card in the drawer opens its project, on a divider the list of its kind; on the screen, its
+  // half's link. Never a scroll that began there (onTap).
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
@@ -1238,15 +1247,16 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
       ray.setFromCamera(ndc, cam);
       const i = pickItem(pick.current, ray);
       const it = i === null ? null : DRAWER_ITEMS[i];
-      if (it?.kind === "card") {
-        onOpen(it.deck);
+      if (it) {
+        if (it.kind === "card") onOpen(it.deck);
+        else onOpenKind(DRAWER_KINDS[it.k].id);
         return;
       }
       const half = screenHalf(parts, ray);
       const href = half < 0 ? null : screenLink(nowRef.current, half as 0 | 1);
       if (href) window.open(href, "_blank", "noopener,noreferrer");
     });
-  }, [stage, get, ndc, ray, onOpen, parts]);
+  }, [stage, get, ndc, ray, onOpen, onOpenKind, parts]);
 
   // Compile everything (hidden parts included) once it is here, so nothing compiles mid-scroll; then, in the next pause,
   // draw every part once so its geometry is on the GPU before it flies in (see primeGeometry).
@@ -1348,7 +1358,7 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
       paintHomeScreen(parts, fonts, nowRef.current, art.current, half, nowFx.current);
       moving = true;
     }
-    setCursor(gl.domElement, (hovered !== null && DRAWER_ITEMS[hovered].kind === "card") || half >= 0 ? "pointer" : "");
+    setCursor(gl.domElement, hovered !== null || half >= 0 ? "pointer" : "");
 
     laptop.scene.updateWorldMatrix(true, true);
     if (state.size.width !== sizedAt.current) {

@@ -45,6 +45,13 @@
   gap: 6px;
   margin: 36px 0 20px;
 }
+.pj-at {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
 .pj-pill {
   position: relative;
   display: inline-flex;

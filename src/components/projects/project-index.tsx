@@ -3,7 +3,7 @@
 import "./projects.css";
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from "framer-motion";
 import Link from "next/link";
-import { useState, ViewTransition } from "react";
+import { useState, useSyncExternalStore, ViewTransition } from "react";
 import { CountUp } from "@/components/motion/count-up";
 import type { CaseEntry, CaseKind } from "@/lib/project-cases";
 import { IndexExhibit } from "./mini-exhibits";
@@ -14,8 +14,14 @@ type FilterId = "all" | CaseKind;
 const EASE = [0.22, 1, 0.36, 1] as const;
 const SPRING = { type: "spring", stiffness: 360, damping: 38, mass: 1 } as const;
 
+function onHash(changed: () => void) {
+  addEventListener("hashchange", changed);
+  return () => removeEventListener("hashchange", changed);
+}
+
 /**
- * The project list with its filter pills. Choosing a pill slides a highlight
+ * The project list with its filter pills. An address that ends in a kind (/projects#analysis, where the dividers in the
+ * home page's drawer lead) opens it filtered. Choosing a pill slides a highlight
  * to it; entries that leave fade out while the rest glide to their new places
  * (FLIP through framer-motion's layout animations). Reduced motion keeps the
  * filtering and drops the movement (its own MotionConfig).
@@ -29,7 +35,9 @@ export function ProjectIndex({
   entries: readonly CaseEntry[];
   filters: readonly { id: FilterId; label: string }[];
 }) {
-  const [filter, setFilter] = useState<FilterId>("all");
+  const linked = useSyncExternalStore(onHash, () => location.hash.slice(1), () => "");
+  const [picked, setPicked] = useState<FilterId | null>(null);
+  const filter = picked ?? filters.find((f) => f.id === linked)?.id ?? "all";
   const shown = filter === "all" ? entries : entries.filter((e) => e.kind === filter);
   const label = filters.find((f) => f.id === filter)?.label ?? "All";
 
@@ -37,6 +45,8 @@ export function ProjectIndex({
     <MotionConfig reducedMotion="user">
       <>
         <div className="pj-pills" role="group" aria-label="Show projects by kind">
+          {/* Where an address with a kind scrolls to: the row's top, so every pill is in view. */}
+          {filters.map((f) => (f.id === "all" ? null : <span key={f.id} id={f.id} className="pj-at" aria-hidden="true" />))}
           <LayoutGroup id="pj-pills">
             {filters.map((f) => {
               const on = f.id === filter;
@@ -47,7 +57,7 @@ export function ProjectIndex({
                   type="button"
                   className="pj-pill press"
                   aria-pressed={on}
-                  onClick={() => setFilter(f.id)}
+                  onClick={() => setPicked(f.id)}
                 >
                   {on ? (
                     <motion.span layoutId="pj-pill-on" className="pj-pill-on" style={{ borderRadius: 8 }} transition={SPRING} />

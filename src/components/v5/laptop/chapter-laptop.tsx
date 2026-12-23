@@ -9,6 +9,7 @@ import { usePhoneWake } from "@/components/v4/desk/kit/canvas-still";
 import { fig, sectionLabel } from "@/components/v4/chapters/order";
 import { useMountAhead, whenPaused } from "@/components/v5/kit/mount-ahead";
 import { DECK } from "@/components/v4/chapters/deck/deck-data";
+import type { CaseKind } from "@/lib/project-cases";
 import { createLaptopStore } from "./laptop-store";
 import { APART_LABELS, APART_NUMBER, PART_LABELS } from "./laptop-parts";
 import { PAGE } from "./home-plan";
@@ -136,6 +137,8 @@ export function ChapterLaptop() {
   }, [store, reduced]);
 
   const onOpen = useCallback((i: number) => router.push(DECK[i].entry.href), [router]);
+  // The list on /projects reads the kind from the address (project-index.tsx).
+  const onOpenKind = useCallback((kind: CaseKind) => router.push(`/projects#${kind}`), [router]);
   const scene = near && awake && (settled || close) && webgl === true && fonts !== null;
   const now = useNow(near);
 
@@ -145,7 +148,7 @@ export function ChapterLaptop() {
         {/* Late (the cards out) or taken apart, the words fold away and leave the laptop the stage. */}
         <div ref={stage} className="lpc-stage" data-live={live || undefined} data-late={late || (apart && !reduced) || undefined} data-apart={apart || undefined}>
           <div className="dk-mat" aria-hidden="true" />
-          {scene ? <HomeLaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onReady={() => setLive(true)} now={now} /> : null}
+          {scene ? <HomeLaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onOpenKind={onOpenKind} onReady={() => setLive(true)} now={now} /> : null}
           <div className="lpc-labels" aria-hidden="true">
             {PART_LABELS.map((l) => (
               <span key={l.key} className="lpc-label" data-label={l.key} data-sub={l.sub || undefined}>
