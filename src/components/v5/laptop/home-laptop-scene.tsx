@@ -11,7 +11,7 @@ import { warmUp } from "@/components/v5/kit/warm-up";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
 import type { LaptopStore } from "./laptop-store";
 import { LAPTOP, OPEN, prepare } from "./laptop-scene";
-import { PART_LABELS } from "./laptop-parts";
+import { PART_LABELS, UNDER_WHEN_APART } from "./laptop-parts";
 import { PAGE } from "./home-plan";
 import { paintKeys } from "./paint";
 import { NOW_LAYOUT, TIER_SHADE, gaugeY, paintNow, halfAt, roundPoints } from "./now/paint-now";
@@ -356,7 +356,22 @@ function restore(pl: Plan, parts: Prepared) {
 
 /* ---------------------------------------------------------------- labels */
 
-type LabelSlot = { el: HTMLElement; target: THREE.Object3D | null; local: THREE.Vector3 | null; win: readonly [number, number] };
+type LabelSlot = {
+  el: HTMLElement;
+  box: HTMLElement | null;
+  lead: HTMLElement | null;
+  target: THREE.Object3D | null;
+  local: THREE.Vector3 | null;
+  win: readonly [number, number];
+  /** Seen when the laptop is apart: upside down, the lid, its panel, the keycaps and the hinge are underneath. */
+  apart: boolean;
+  /** The box's size, measured the first time it is laid out as a callout. */
+  size: { w: number; h: number } | null;
+  /** Where its dot is this frame, in stage pixels. */
+  x: number;
+  y: number;
+};
+
 
 /** The labels the chapter rendered, each tied to its anchor (or to its part's middle, in the part's own space). */
 function bindLabels(stage: HTMLElement, scene: THREE.Object3D, win: Record<string, readonly [number, number]>) {
@@ -375,33 +390,110 @@ function bindLabels(stage: HTMLElement, scene: THREE.Object3D, win: Record<strin
     }
     let local: THREE.Vector3 | null = null;
     if (!anchor && target) local = target.worldToLocal(new THREE.Box3().setFromObject(target).getCenter(new THREE.Vector3()));
-    slots.push({ el, target: anchor ?? target, local, win: l.sub ? [w[1] - 0.01, w[1] + 0.06] : w });
+    slots.push({
+      el,
+      box: el.querySelector<HTMLElement>(".lpc-label__box"),
+      lead: el.querySelector<HTMLElement>(".lpc-label__lead"),
+      target: anchor ?? target,
+      local,
+      win: l.sub ? [w[1] - 0.01, w[1] + 0.06] : w,
+      apart: !UNDER_WHEN_APART.has(l.part),
+      size: null,
+      x: 0,
+      y: 0,
+    });
   }
   return slots;
 }
 
 const lv = new THREE.Vector3();
 
-/** Place each label just above its part, in while it lands and briefly after; all of them while it is apart. */
+/**
+ * Place each label just above its part, in while it lands and briefly after. While the laptop is apart, the parts that
+ * can be seen get callouts: their names in two columns beside it, each tied to its dot by a leader line.
+ */
 function placeLabels(slots: LabelSlot[], camera: THREE.Camera, w: number, h: number, b: number, e: number) {
+  const apart = e > 0.01;
   for (const s of slots) {
     if (!s.target) continue;
     if (s.local) lv.copy(s.local).applyMatrix4(s.target.matrixWorld);
     else s.target.getWorldPosition(lv);
     lv.y += 0.6;
     lv.project(camera);
-    const x = (lv.x * 0.5 + 0.5) * w;
-    const y = (-lv.y * 0.5 + 0.5) * h;
+    s.x = (lv.x * 0.5 + 0.5) * w;
+    s.y = (-lv.y * 0.5 + 0.5) * h;
     const [a, z] = s.win;
     const len = z - a;
     const build = Math.min(span(b, [a + len * 0.25, a + len * 0.55]), 1 - span(b, [z + 0.02, z + 0.05]));
-    const o = Math.max(build * (1 - e), e > 0.7 ? (e - 0.7) / 0.3 : 0);
-    writeStyle(s.el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
+    const o = Math.max(build * (1 - e), s.apart && e > 0.7 ? (e - 0.7) / 0.3 : 0);
+    writeStyle(s.el, "transform", `translate3d(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px, 0)`);
     writeStyle(s.el, "opacity", o.toFixed(2), "0");
-    // Near the right edge the words sit to the left of their dot, so they never run off the stage.
-    const flip = x > w * 0.58 ? "1" : "";
-    if ((s.el.dataset.flip ?? "") !== flip) s.el.dataset.flip = flip;
+    if (!apart || !s.apart) {
+      if (s.el.dataset.apart) {
+        delete s.el.dataset.apart;
+        if (s.box) writeStyle(s.box, "transform", "none");
+      }
+      // Near the right edge the words sit to the left of their dot, so they never run off the stage.
+      const flip = s.x > w * 0.58 ? "1" : "";
+      if ((s.el.dataset.flip ?? "") !== flip) s.el.dataset.flip = flip;
+    }
   }
+  // Wide stages get callouts; a phone shows numbered dots and a legend above the laptop instead (chapter-laptop).
+  if (apart && w >= 640) layoutCallouts(slots.filter((s) => s.apart && s.target && s.box && s.lead), w, h);
+}
+
+/** The callouts while apart: dots left of the middle get the left column, the rest the right; each column keeps its
+ * parts' order from top to bottom, every box as level with its dot as the boxes above it allow. */
+function layoutCallouts(list: LabelSlot[], w: number, h: number) {
+  if (!list.length) return;
+  for (const s of list) {
+    if (s.el.dataset.apart !== "1") s.el.dataset.apart = "1";
+    if (!s.size && s.box) s.size = { w: s.box.offsetWidth, h: s.box.offsetHeight };
+  }
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const s of list) {
+    lo = Math.min(lo, s.x);
+    hi = Math.max(hi, s.x);
+  }
+  const mid = (lo + hi) / 2;
+  const left = list.filter((s) => s.x < mid).sort((p, q) => p.y - q.y);
+  const right = list.filter((s) => s.x >= mid).sort((p, q) => p.y - q.y);
+  const widest = (col: LabelSlot[]) => col.reduce((m, s) => Math.max(m, s.size?.w ?? 0), 0);
+  const gap = Math.min(48, w * 0.03);
+  // The left column stays clear of the buttons over the stage's top left.
+  // Each column stands clear of the laptop's body (it runs past the outermost dots), within the stage.
+  placeColumn(left, "l", Math.max(16 + widest(left), Math.min(lo - gap, w * 0.26)), Math.min(h * 0.3, 230), h - 56);
+  placeColumn(right, "r", Math.min(w - 16 - widest(right), Math.max(hi + gap, w * 0.795)), 84, h - 56);
+}
+
+function placeColumn(col: LabelSlot[], side: "l" | "r", edge: number, top: number, bottom: number) {
+  const ys: number[] = [];
+  let next = top;
+  for (const s of col) {
+    const bh = s.size?.h ?? 30;
+    const y = Math.max(s.y - bh / 2, next);
+    ys.push(y);
+    next = y + bh + 7;
+  }
+  // Past the bottom: lift the whole column, as far as its top allows.
+  const over = next - 7 - bottom;
+  if (over > 0) {
+    const lift = Math.min(over, Math.max(0, (ys[0] ?? top) - 84));
+    for (let i = 0; i < ys.length; i++) ys[i] -= lift;
+  }
+  col.forEach((s, i) => {
+    const bw = s.size?.w ?? 120;
+    const bh = s.size?.h ?? 30;
+    const bx = side === "l" ? edge - bw : edge;
+    const by = ys[i];
+    writeStyle(s.box!, "transform", `translate(${(bx - s.x).toFixed(1)}px, ${(by - s.y).toFixed(1)}px)`);
+    // The line runs from the dot to the middle of the box's near side.
+    const dx = edge - s.x;
+    const dy = by + bh / 2 - s.y;
+    writeStyle(s.lead!, "width", `${Math.hypot(dx, dy).toFixed(1)}px`);
+    writeStyle(s.lead!, "transform", `rotate(${Math.atan2(dy, dx).toFixed(4)}rad)`);
+  });
 }
 
 /* ---------------------------------------------------------------- the screen and the drawer */

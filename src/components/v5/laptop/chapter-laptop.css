@@ -328,6 +328,93 @@
   right: 12px;
 }
 
+/* Taken apart: the labels line up in two columns beside the laptop, each tied to its dot by a leader line. The scene
+   writes the box's offset and the line's length and angle. */
+.lpc-label__lead {
+  position: absolute;
+  left: 0;
+  top: -0.75px;
+  width: 0;
+  height: 1.5px;
+  background: var(--ink, #161616);
+  transform-origin: 0 50%;
+  display: none;
+}
+
+.lpc-label[data-apart="1"] .lpc-label__lead {
+  display: block;
+}
+
+.lpc-label[data-apart="1"] .lpc-label__box {
+  left: 0;
+  top: 0;
+  right: auto;
+  bottom: auto;
+}
+
+/* Phones, taken apart: no room beside the laptop, so its parts get numbered dots and a legend above it. */
+.lpc-legend {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .lpc-stage[data-apart] .lpc-label__box {
+    display: none;
+  }
+  .lpc-stage[data-apart] .lpc-label__dot[data-n] {
+    left: -9px;
+    top: -9px;
+    width: 18px;
+    height: 18px;
+    display: grid;
+    place-items: center;
+    font: 700 10px/1 var(--font-v4-mono), monospace;
+    color: #161616;
+  }
+  .lpc-stage[data-apart] .lpc-label__dot[data-n]::after {
+    content: attr(data-n);
+  }
+  .lpc-stage[data-apart] .lpc-legend {
+    position: absolute;
+    z-index: 1;
+    left: 20px;
+    right: 20px;
+    top: 172px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 600 12px/1.25 var(--font-v4-display), sans-serif;
+    color: var(--ink, #161616);
+    animation: lpc-legend 0.4s ease 0.7s both;
+  }
+  .lpc-legend li {
+    display: grid;
+    grid-template-columns: 17px minmax(0, 1fr);
+    align-items: start;
+    gap: 6px;
+  }
+  .lpc-legend b {
+    display: inline-grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--yellow, #ffd21f);
+    box-shadow: 0 0 0 1.5px var(--ink, #161616);
+    color: #161616;
+    font: 700 9.5px/1 var(--font-v4-mono), monospace;
+  }
+}
+
+@keyframes lpc-legend {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Phones: the title and the buttons only, so the laptop has the screen. */
 @media (max-width: 760px) {
   .lpc-lede {

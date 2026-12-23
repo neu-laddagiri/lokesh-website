@@ -10,7 +10,7 @@ import { fig, sectionLabel } from "@/components/v4/chapters/order";
 import { useNear } from "@/components/v5/kit/use-near";
 import { DECK } from "@/components/v4/chapters/deck/deck-data";
 import { createLaptopStore } from "./laptop-store";
-import { PART_LABELS } from "./laptop-parts";
+import { APART_LABELS, APART_NUMBER, PART_LABELS } from "./laptop-parts";
 import { PAGE } from "./home-plan";
 import { KRILLION_HANDLE, KRILLION_URL, n, shortDate, useNow, type Now } from "./now/now-data";
 import "./chapter-laptop.css";
@@ -126,13 +126,14 @@ export function ChapterLaptop() {
   return (
     <section ref={section} className="lpc" data-section={sectionLabel("deck")} aria-labelledby="lpc-title">
       <div ref={track} className="lpc-track" data-static={reduced || undefined}>
-        <div ref={stage} className="lpc-stage" data-live={live || undefined} data-late={late || undefined}>
+        <div ref={stage} className="lpc-stage" data-live={live || undefined} data-late={late || undefined} data-apart={apart || undefined}>
           <div className="dk-mat" aria-hidden="true" />
           {scene ? <HomeLaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onReady={() => setLive(true)} now={now} /> : null}
           <div className="lpc-labels" aria-hidden="true">
             {PART_LABELS.map((l) => (
               <span key={l.key} className="lpc-label" data-label={l.key} data-sub={l.sub || undefined}>
-                <i className="lpc-label__dot" />
+                <i className="lpc-label__lead" />
+                <i className="lpc-label__dot" data-n={APART_NUMBER.get(l.key)} />
                 <span className="lpc-label__box">
                   <b>{l.label}</b>
                   {l.detail ? <small>{l.detail}</small> : null}
@@ -140,6 +141,15 @@ export function ChapterLaptop() {
               </span>
             ))}
           </div>
+          {/* Phones, taken apart: the numbered dots' names, above the laptop. */}
+          <ol className="lpc-legend" aria-hidden="true">
+            {APART_LABELS.map((l, i) => (
+              <li key={l.key} data-sub={l.sub || undefined}>
+                <b>{i + 1}</b>
+                <span>{l.label}</span>
+              </li>
+            ))}
+          </ol>
           <div className="lpc-copy">
             <p className="dk-kicker">
               <span className="dk-dot" /> Projects / My laptop

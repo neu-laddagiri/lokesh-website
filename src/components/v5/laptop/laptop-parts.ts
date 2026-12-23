@@ -64,3 +64,11 @@ export const PART_LABELS: readonly PartLabel[] = BUILD.flatMap((p) => [
   ...(p.label ? [{ key: p.id, part: p.id, anchor: p.anchor, label: p.label, detail: p.detail, sub: false }] : []),
   ...(p.sub ?? []).map((s) => ({ key: `${p.id}.${s.anchor}`, part: p.id, anchor: s.anchor, label: s.label, detail: s.detail, sub: true })),
 ]);
+
+/** Taken apart, the laptop lies upside down: the lid, its panel and bezel, the Slash, the keycaps and the hinge are
+ * underneath, so their labels stay away. */
+export const UNDER_WHEN_APART: ReadonlySet<string> = new Set(["Keyboard", "Hinge", "LidCover", "Panel", "Bezel", "Slash"]);
+
+/** The labels seen while it is apart, numbered for the phone's legend (1, 2, 3 ... in build order). */
+export const APART_LABELS: readonly PartLabel[] = PART_LABELS.filter((l) => !UNDER_WHEN_APART.has(l.part));
+export const APART_NUMBER: ReadonlyMap<string, number> = new Map(APART_LABELS.map((l, i) => [l.key, i + 1]));
