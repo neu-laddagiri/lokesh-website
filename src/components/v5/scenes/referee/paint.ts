@@ -1,5 +1,6 @@
 import { REFEREE_AXIS_RANGE as AXIS, REFEREE_STUDY as R } from "@/lib/v5/referee";
 import { FELT, PITCH, PITCH_SCALE, RULE, SHEET, axisX } from "./layout";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 /*
  * Canvas painters for the referee model's printed surfaces. Every canvas is laid out as seen from the front: its top
@@ -13,7 +14,7 @@ function make(w: number, h: number) {
   const c = document.createElement("canvas");
   c.width = Math.round(w);
   c.height = Math.round(h);
-  return [c, c.getContext("2d")!] as const;
+  return [c, pen(c)] as const;
 }
 
 function rng(seed: number) {
@@ -57,7 +58,7 @@ export function paintFelt(px: number) {
   g.fillRect(0, 0, W, H);
   g.globalCompositeOperation = "source-over";
   const dark = grainTile(9, 160, 0, 22);
-  const dg = dark.getContext("2d")!;
+  const dg = pen(dark);
   dg.globalCompositeOperation = "source-in";
   dg.fillStyle = "#0d2414";
   dg.fillRect(0, 0, 160, 160);

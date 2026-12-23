@@ -1,30 +1,18 @@
 import * as THREE from "three";
-import { yieldToMain } from "@/components/v4/desk/kit/hooks";
-import { compileInTurns, compileShadows, holdFrames, isStandIn } from "@/components/v4/desk/kit/stage";
+import { sendTextures, texturesUnder } from "@/components/v4/desk/kit/send-textures";
+import { compileInTurns, compileShadows, holdFrames } from "@/components/v4/desk/kit/stage";
 
 /**
- * Sends the prints under `root` to the GPU one per task, without holding the canvas (it may be on screen): for a part
+ * Sends the prints under `root` to the GPU one by one, without holding the canvas (it may be on screen): for a part
  * that shows later (the laptop's drawer of cards), so the frame it first shows in does not upload them all at once.
  * Stops early once `live()` says the part has gone.
  */
-export async function uploadInTurns(gl: THREE.WebGLRenderer, root: THREE.Object3D, live: () => boolean = () => true) {
-  const textures = new Set<THREE.Texture>();
-  root.traverse((o) => {
-    const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
-    for (const mat of Array.isArray(m) ? m : m ? [m] : []) {
-      for (const v of Object.values(mat)) if (v instanceof THREE.Texture) textures.add(v);
-    }
-  });
-  for (const tex of textures) {
-    if (!tex.image || tex.version === 0 || isStandIn(tex)) continue;
-    await yieldToMain();
-    if (!live()) return;
-    gl.initTexture(tex);
-  }
+export function uploadInTurns(gl: THREE.WebGLRenderer, root: THREE.Object3D, live?: () => boolean) {
+  return sendTextures(gl, texturesUnder(root), live);
 }
 
 /**
- * Compile a scene's materials off the main thread, hidden parts included, and upload its textures one per task.
+ * Compile a scene's materials off the main thread, hidden parts included, and send its textures one by one.
  *
  * The desk canvas compiles once, when it mounts, which is before a story's world (waiting on its model and fonts)
  * exists. Without this, each part compiles its shaders the first time it appears, a long stall in the middle of the
@@ -40,17 +28,6 @@ export function warmUp(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THRE
 async function warm(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
   // A few programs per task, hidden parts included (compileInTurns).
   const compiled = Promise.all([compileInTurns(gl, scene, camera), compileShadows(gl, scene, camera)]);
-  const textures = new Set<THREE.Texture>();
-  scene.traverse((o) => {
-    const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
-    for (const mat of Array.isArray(m) ? m : m ? [m] : []) {
-      for (const v of Object.values(mat)) if (v instanceof THREE.Texture) textures.add(v);
-    }
-  });
-  for (const t of textures) {
-    if (!t.image || t.version === 0 || isStandIn(t)) continue;
-    await yieldToMain();
-    gl.initTexture(t);
-  }
+  await sendTextures(gl, texturesUnder(scene));
   await compiled.catch(() => undefined);
 }

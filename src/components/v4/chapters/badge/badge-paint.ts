@@ -10,6 +10,7 @@
  */
 import { fitText } from "../../desk/kit/text-fit";
 import { grain } from "../../desk/kit/grain";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 import type { Role, Step } from "./badge-data";
 
@@ -23,7 +24,7 @@ function make(w: number, h: number) {
   const c = document.createElement("canvas");
   c.width = Math.round(w);
   c.height = Math.round(h);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.textBaseline = "alphabetic";
   return [c, g] as const;
 }

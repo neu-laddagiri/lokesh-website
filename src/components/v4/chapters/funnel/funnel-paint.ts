@@ -6,6 +6,7 @@
 
 import type { DeskFonts } from "../../desk/paint";
 import { grain } from "../../desk/kit/grain";
+import { pen } from "@/components/v4/desk/kit/pen";
 import { CANDIDATES, LAUNCH, TESTS } from "./funnel-data";
 import { BOARD_D, BOARD_W, DIMS, ROW_PITCH, holeLocal, pocketLocal } from "./funnel-layout";
 
@@ -13,7 +14,7 @@ function make(w: number, h: number) {
   const c = document.createElement("canvas");
   c.width = Math.round(w);
   c.height = Math.round(h);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.textBaseline = "alphabetic";
   return [c, g] as const;
 }

@@ -1,5 +1,6 @@
 import { MALAYSIA, SERIES } from "@/lib/v5/malaysia";
 import { END, N, PCT, PLINTH, RAIL, TAPE, TAPE_H, TAPE_W, ZERO, gdpV, yearX } from "./layout";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 export type Fonts = { display: string; mono: string };
 
@@ -13,7 +14,7 @@ function sheet(w: number, h: number, ppc: number, alpha = false) {
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w * ppc));
   c.height = Math.max(1, Math.round(h * ppc));
-  const g = c.getContext("2d", { alpha })!;
+  const g = pen(c, { alpha });
   g.scale(c.width / w, c.height / h);
   return { c, g };
 }

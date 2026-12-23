@@ -1,6 +1,7 @@
 import { fitText } from "../../desk/kit/text-fit";
 import type { DeskFonts } from "../../desk/paint";
 import { CARD, GUIDE, type IxCourse, type IxTerm } from "./index-data";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 /**
  * Canvas painters for the index box's printed surfaces. Each canvas covers
@@ -20,7 +21,7 @@ export function make(w: number, h: number) {
   const c = document.createElement("canvas");
   c.width = Math.round(w);
   c.height = Math.round(h);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.textBaseline = "alphabetic";
   return [c, g] as const;
 }

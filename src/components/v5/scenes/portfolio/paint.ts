@@ -1,4 +1,5 @@
 import { CARD } from "./layout";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 type Fonts = { display: string; mono: string };
 
@@ -6,7 +7,7 @@ function card(ppc: number) {
   const c = document.createElement("canvas");
   c.width = Math.round(CARD.w * ppc);
   c.height = Math.round(CARD.d * ppc);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.scale(ppc, ppc);
   g.fillStyle = "#fbfaf5";
   g.fillRect(0, 0, CARD.w, CARD.d);

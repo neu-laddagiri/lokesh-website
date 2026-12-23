@@ -6,6 +6,7 @@ import { useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
 import { rectSlab } from "@/components/v4/desk/kit/geometry";
 import { useDarkTheme, useDeskFonts, writeStyle } from "@/components/v4/desk/kit/hooks";
+import { pen } from "@/components/v4/desk/kit/pen";
 import { metal, plastic, printTexture, withFibres } from "@/components/v4/desk/kit/materials";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { bakedParts } from "@/components/v5/kit/gltf";
@@ -188,7 +189,7 @@ function plyEdge() {
   const c = document.createElement("canvas");
   c.width = 8;
   c.height = 96;
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = "#e2c9a0";
   g.fillRect(0, 0, 8, 96);
   const plies = 7;

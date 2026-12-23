@@ -1,5 +1,6 @@
 import { SEOUL_NYC as S } from "@/lib/v5/seoulnyc";
 import { DIAL, NORMS, PLATE, SCALE, YEARS } from "./layout";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 export type Fonts = { display: string; mono: string };
 
@@ -11,7 +12,7 @@ function make(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w));
   c.height = Math.max(1, Math.round(h));
-  return [c, c.getContext("2d")!];
+  return [c, pen(c)];
 }
 
 /** A one-pixel stand-in, until the real print is painted (the warm-up skips images this small). */

@@ -1,3 +1,5 @@
+import { pen } from "./pen";
+
 /** Deterministic noise, so every visit prints the same grain. */
 function rng(seed: number) {
   let s = seed >>> 0;
@@ -28,8 +30,8 @@ export function grain(g: CanvasRenderingContext2D, w: number, h: number, amount:
     const lift = document.createElement("canvas");
     const drop = document.createElement("canvas");
     lift.width = lift.height = drop.width = drop.height = N;
-    const lg = lift.getContext("2d")!;
-    const dg = drop.getContext("2d")!;
+    const lg = pen(lift);
+    const dg = pen(drop);
     const up = lg.createImageData(N, N);
     const down = dg.createImageData(N, N);
     for (let i = 0; i < up.data.length; i += 4) {

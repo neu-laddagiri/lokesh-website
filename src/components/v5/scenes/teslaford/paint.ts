@@ -1,5 +1,6 @@
 import { TESLA_FORD as T } from "@/lib/v5/teslaford";
 import { DIAL, FILING, PIVOT_Y, PRINT, SHEET, rowY, type StatementId } from "./layout";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 export type Fonts = { display: string; mono: string };
 
@@ -15,7 +16,7 @@ function make(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2
   const c = document.createElement("canvas");
   c.width = Math.round(w);
   c.height = Math.round(h);
-  return [c, c.getContext("2d")!];
+  return [c, pen(c)];
 }
 
 /** A figure as the statements print it: thousands separated, a true minus. */

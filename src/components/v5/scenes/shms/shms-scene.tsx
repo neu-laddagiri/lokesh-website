@@ -3,7 +3,8 @@
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
-import { useDarkTheme, useNarrow, useReducedMotion, writeStyle, yieldToMain } from "@/components/v4/desk/kit/hooks";
+import { useDarkTheme, useNarrow, useReducedMotion, writeStyle } from "@/components/v4/desk/kit/hooks";
+import { sendTextures, texturesUnder } from "@/components/v4/desk/kit/send-textures";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { hold, placeCamera, type Shot } from "@/components/v5/story/camera";
@@ -217,13 +218,6 @@ function useWarmUp(root: RefObject<THREE.Group | null>, onReady: () => void) {
     const g = root.current;
     if (!g) return;
     const { gl, scene, camera } = get();
-    const textures = new Set<THREE.Texture>();
-    g.traverse((o) => {
-      const m = (o as THREE.Mesh).material;
-      for (const mat of m ? (Array.isArray(m) ? m : [m]) : []) {
-        for (const value of Object.values(mat)) if ((value as THREE.Texture | null)?.isTexture) textures.add(value as THREE.Texture);
-      }
-    });
     let live = true;
     (async () => {
       try {
@@ -231,11 +225,7 @@ function useWarmUp(root: RefObject<THREE.Group | null>, onReady: () => void) {
       } catch {
         // A failed compile shows up on first draw instead; nothing to do here.
       }
-      for (const t of textures) {
-        if (!live) return;
-        await yieldToMain();
-        if (t.image) gl.initTexture(t);
-      }
+      await sendTextures(gl, texturesUnder(g), () => live);
       // The depth shaders, one kind per frame (see WarmUp), then the model.
       for (const name of ["shms-warm-0", "shms-warm-1", "shms-warm-2"]) {
         const o = scene.getObjectByName(name);

@@ -5,12 +5,13 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { BakedEnvironment } from "./baked-env";
 import { DeskSoftShadows } from "./soft-shadows";
 import { DeskContactShadows } from "./contact-shadows";
-import { contactKit, framesHeld, holdFrames, setWake } from "./frame-hold";
+import { canvasDrew, canvasMade, contactKit, framesHeld, holdFrames, setWake } from "./frame-hold";
 import { drew, outOfSight, watchView } from "./in-view";
 import { CASTERS, PARTS, moved, staleShadows } from "./moved";
-import { LATE, UNREADY, compileAll, compileContact, compileInTurns, compileLate, compileShadows, releaseRenderer, unready } from "./compile-ahead";
+import { LATE, UNREADY, compileContact, compileInTurns, compileShadows, readyAll, readyLate, releaseRenderer, unready } from "./compile-ahead";
 import { detailTexturesReady } from "./materials";
-import { markWebGLFailed, useNarrow, yieldToMain } from "./hooks";
+import { markWebGLFailed, useNarrow } from "./hooks";
+import { sendTextures, texturesUnder } from "./send-textures";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 
 export { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "./hooks";
@@ -83,35 +84,6 @@ export function cssToDesk(px: number, py: number, width: number, height: number,
   return [(px - width / 2) / scale, (py - height / 2) / scale] as const;
 }
 
-/**
- * Sends every texture the scene's materials use (that has its image) to the GPU, one per task.
- * The first frame would otherwise upload them all inside a single task: on a phone, the hero's
- * prints alone made that frame several hundred milliseconds long.
- */
-async function uploadTextures(gl: THREE.WebGLRenderer, scene: THREE.Scene) {
-  const textures = new Set<THREE.Texture>();
-  scene.traverse((o) => {
-    const mat = (o as THREE.Mesh).material;
-    if (!mat) return;
-    for (const m of Array.isArray(mat) ? mat : [mat]) {
-      for (const v of Object.values(m)) if ((v as THREE.Texture | null)?.isTexture) textures.add(v as THREE.Texture);
-    }
-  });
-  for (const t of textures) {
-    // Detail tiles still loading have no image yet; they upload when they arrive. A stand-in a few pixels wide waits
-    // for its print: uploaded, it would fix the texture's size on the GPU and the print could never show.
-    if (!t.image || t.version === 0 || isStandIn(t)) continue;
-    await yieldToMain();
-    gl.initTexture(t);
-  }
-}
-
-/** A placeholder image a few pixels wide, waiting for its real print (see uploadTextures). */
-export function isStandIn(t: THREE.Texture) {
-  const img = t.image as { width?: number; height?: number } | null;
-  return !!img && typeof img.width === "number" && typeof img.height === "number" && (img.width <= 4 || img.height <= 4);
-}
-
 export { holdFrames } from "./frame-hold";
 export { compileContact, compileInTurns, compileShadows } from "./compile-ahead";
 
@@ -128,10 +100,10 @@ export function useCompiled() {
     const { gl, scene, camera } = get();
     // Shaders compile off the main thread, a few per task; the paper and plastic detail tiles
     // load alongside, so nothing is shown with a normal map that has not arrived. The printed
-    // textures go up to the GPU one per task meanwhile, instead of all at once inside the first frame.
+    // textures go up to the GPU one by one meanwhile (sendTextures), instead of all at once inside the first frame.
     const pending = holdFrames(
       gl,
-      Promise.all([compileInTurns(gl, scene, camera), compileShadows(gl, scene, camera), compileContact(gl, scene, camera), detailTexturesReady(), uploadTextures(gl, scene)]),
+      Promise.all([compileInTurns(gl, scene, camera), compileShadows(gl, scene, camera), compileContact(gl, scene, camera), detailTexturesReady(), sendTextures(gl, texturesUnder(scene))]),
     );
     let live = true;
     const done = () => {
@@ -371,6 +343,7 @@ function CompileGate({ onFirstFrame }: { onFirstFrame?: () => void }) {
     return () => {
       gl.domElement.removeEventListener("webglcontextrestored", redraw);
       unwatch();
+      canvasDrew(gl);
       // The renderer lets go of the materials that outlive it (they would keep it alive; see releaseRenderer).
       releaseRenderer(gl);
     };
@@ -384,8 +357,8 @@ function CompileGate({ onFirstFrame }: { onFirstFrame?: () => void }) {
     const state = unready(gl, scene);
     if (state === UNREADY) {
       caughtUp.current = true;
-      holdFrames(gl, compileAll(gl, scene as THREE.Scene, camera));
-    } else if (state === LATE) compileLate(gl, scene as THREE.Scene, camera);
+      holdFrames(gl, readyAll(gl, scene as THREE.Scene, camera));
+    } else if (state === LATE) readyLate(gl, scene as THREE.Scene, camera);
   }, -1);
   useFrame(({ gl, scene, camera }) => {
     // Also held while a scene that came later is still warming up (holdFrames).
@@ -397,6 +370,7 @@ function CompileGate({ onFirstFrame }: { onFirstFrame?: () => void }) {
     drew(gl);
     if (first.current) {
       first.current = false;
+      canvasDrew(gl);
       onFirstFrame?.();
     }
   }, 1);
@@ -433,7 +407,9 @@ export function DeskCanvas({
       resize={{ scroll: false, debounce: { scroll: 0, resize: 50 } }}
       gl={(defaults) => {
         try {
-          return new THREE.WebGLRenderer({ ...defaults, alpha: true, antialias: true, powerPreference: "high-performance" });
+          const gl = new THREE.WebGLRenderer({ ...defaults, alpha: true, antialias: true, powerPreference: "high-performance" });
+          canvasMade(gl);
+          return gl;
         } catch (error) {
           // No context after all (a blocklisted GPU, WebGL switched off): every chapter falls back.
           markWebGLFailed();

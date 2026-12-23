@@ -7,6 +7,7 @@ import { DESK_BY_ID, DESK_OBJECTS, type DeskObjectId } from "../desk/objects-dat
 import type { DeskApi, DeskLayout, Slot } from "../desk/desk-scene";
 import { useDarkTheme, useDeskFonts, useNarrow, useReducedMotion, useWebGL } from "../desk/kit/hooks";
 import { CanvasStill, type StillSources } from "../desk/kit/canvas-still";
+import { canvasDue } from "../desk/kit/frame-hold";
 import { PROFILE_LINKS } from "@/lib/profile-links";
 import { CoopPlayButton } from "@/components/coop/coop-play-button";
 import { SOCIAL } from "@/components/shell/social-marks";
@@ -120,6 +121,9 @@ export function DeskHero() {
   // The live desk has drawn its first frame (the phone still fades out then, and goes).
   const [live, setLive] = useState(false);
   const [stillGone, setStillGone] = useState(false);
+  // It sets itself up first: the scenes under it wait until it has drawn (whenPaused). On a phone, from its wake on.
+  const due = webgl !== false && (wake || !narrow) && !live;
+  useEffect(() => (due ? canvasDue() : undefined), [due]);
   // A tap on Make a mess before the phone's desk is live: done once it is.
   const pending = useRef<"mess" | "tidy" | null>(null);
   const onReady = useCallback(() => {

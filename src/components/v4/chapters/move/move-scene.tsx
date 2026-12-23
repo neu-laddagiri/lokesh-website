@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
 import { rectSlab } from "../../desk/kit/geometry";
 import { metal, paper, printTexture } from "../../desk/kit/materials";
+import { pen } from "@/components/v4/desk/kit/pen";
 import { DeskCanvas, DeskLights, cssToDesk, useCompiled, usePointer, useTopDownCamera } from "../../desk/kit/stage";
 import { useStepped } from "../../desk/kit/stepped";
 import * as P from "./move-paint";
@@ -119,7 +120,7 @@ type Assets = ReturnType<typeof useAssets>;
 /** Re-print the envelope with the chosen role stamped on it (outside render). */
 function inkEnvelope(a: Assets, fonts: P.Fonts, role: string, season: string) {
   const c = P.paintEnvelope(fonts, { role, season }, role.length * 7 + 3);
-  const g = a.envCanvas.getContext("2d")!;
+  const g = pen(a.envCanvas);
   g.clearRect(0, 0, a.envCanvas.width, a.envCanvas.height);
   g.drawImage(c, 0, 0);
   a.envTex.needsUpdate = true;

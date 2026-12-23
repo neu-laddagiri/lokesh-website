@@ -1,5 +1,6 @@
 import { TSHIRT, price } from "@/lib/v5/tshirt";
 import { BOARD, PRICE_MAX, RULE, X0, YM, demandY, moneyY, px } from "./layout";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 /*
  * Canvas painters for the model's printed surfaces. Every canvas is laid out as seen from the front: its top row is the
@@ -13,7 +14,7 @@ function make(wcm: number, hcm: number, ppc: number) {
   const c = document.createElement("canvas");
   c.width = Math.round(wcm * ppc);
   c.height = Math.round(hcm * ppc);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.scale(c.width / wcm, c.height / hcm);
   return [c, g] as const;
 }

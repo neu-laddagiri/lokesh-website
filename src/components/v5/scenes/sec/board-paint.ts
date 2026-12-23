@@ -1,4 +1,5 @@
 import { grain } from "@/components/v4/desk/kit/grain";
+import { pen } from "@/components/v4/desk/kit/pen";
 import { BOARD, CHART, RULE, RULE_SPAN, X, Z } from "./layout";
 
 type Fonts = { display: string; mono: string };
@@ -14,7 +15,7 @@ export function paintBoard(fonts: Fonts, ppc: number) {
   const c = document.createElement("canvas");
   c.width = Math.round(BOARD.w * ppc);
   c.height = Math.round(BOARD.d * ppc);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   const px = (x: number) => (x - BOARD.x0) * ppc;
   const pz = (z: number) => (z - BOARD.z0) * ppc;
   const cm = (v: number) => v * ppc;
@@ -133,7 +134,7 @@ export function paintRule(ppc: number) {
   const c = document.createElement("canvas");
   c.width = Math.round(len * ppc);
   c.height = Math.max(16, Math.round(RULE.w * ppc));
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = "#f2f3f4";
   g.fillRect(0, 0, c.width, c.height);
   // Brushing: faint streaks along the length.

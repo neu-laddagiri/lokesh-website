@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import { useDarkTheme, useNarrow, yieldToMain } from "@/components/v4/desk/kit/hooks";
+import { sendTextures } from "@/components/v4/desk/kit/send-textures";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { hold, placeCamera, type Pose, type Shot } from "@/components/v5/story/camera";
 import { span, type StoryClock } from "@/components/v5/story/clock";
@@ -208,12 +209,7 @@ async function prepare(
     target.dispose();
   }
   const materials = materialsOf(root);
-  for (const t of texturesOf(materials)) {
-    // Detail tiles still loading have no image yet; they upload when they arrive.
-    if (!t.image || t.version === 0) continue;
-    await yieldToMain();
-    gl.initTexture(t);
-  }
+  await sendTextures(gl, texturesOf(materials));
   await Promise.all(pending);
   const all = [...materials, ...standIns, ...(contact ? [contact] : []), ...catchers.flatMap((c) => [...materialsOf(c)])];
   for (let waited = 0; waited < 4000 && compiling(gl, all); waited += 16) await new Promise((r) => setTimeout(r, 16));

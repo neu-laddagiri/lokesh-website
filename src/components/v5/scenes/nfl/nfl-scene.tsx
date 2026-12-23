@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { useDarkTheme, useDeskFonts } from "@/components/v4/desk/kit/hooks";
+import { pen } from "@/components/v4/desk/kit/pen";
 import { metal, printTexture } from "@/components/v4/desk/kit/materials";
 import { DeskCanvas, DeskLights } from "@/components/v4/desk/kit/stage";
 import { hold, type Shot } from "@/components/v5/story/camera";
@@ -187,7 +188,7 @@ function reamEdge() {
   const c = document.createElement("canvas");
   c.width = 4;
   c.height = 64;
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = "#f4f1e9";
   g.fillRect(0, 0, 4, 64);
   let s = 7;

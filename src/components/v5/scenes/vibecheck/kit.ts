@@ -3,6 +3,7 @@ import { useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { useEffect, useMemo, useRef } from "react";
 import { printTexture } from "@/components/v4/desk/kit/materials";
+import { pen } from "@/components/v4/desk/kit/pen";
 import { floatCopy } from "@/components/v5/kit/gltf";
 import { FLOOR, PAGES, PORTS, type PageId } from "./layout";
 import { ATLAS, type Cell } from "./paint";
@@ -117,7 +118,7 @@ export function useRoles() {
       const c = document.createElement("canvas");
       c.width = w;
       c.height = h;
-      const g = c.getContext("2d")!;
+      const g = pen(c);
       g.fillStyle = color;
       g.fillRect(0, 0, w, h);
       return c;

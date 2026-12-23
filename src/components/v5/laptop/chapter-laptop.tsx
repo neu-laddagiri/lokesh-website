@@ -82,14 +82,14 @@ export function ChapterLaptop() {
   // Sets up in a pause before the section is reached (a screen away at the latest); lets go far away, which phones
   // need for GPU memory further down the page.
   const near = useMountAhead(section, { near: 1 });
-  // On a phone the first touch wakes the hero's desk; this scene waits for the pause after it (or for the visitor to be
-  // a third of a screen away), so the two set-ups never land in the same long task.
-  const close = useMountAhead(section, { near: 0.33, ahead: 0.33 });
+  // The hero's desk sets itself up first (on a phone, once the first touch wakes it); this scene waits for the pause
+  // after it, or for the visitor to scroll it into view (it starts right under the hero, so "close by" is always true).
+  const close = useMountAhead(section, { near: -0.04, ahead: -0.04 });
   const [awake] = usePhoneWake();
   const [settled, setSettled] = useState(false);
   useEffect(() => {
     if (!awake || settled) return;
-    return whenPaused(() => setSettled(true), 3000);
+    return whenPaused(() => setSettled(true), 6000);
   }, [awake, settled]);
   const [live, setLive] = useState(false);
   const [built, setBuilt] = useState(false);

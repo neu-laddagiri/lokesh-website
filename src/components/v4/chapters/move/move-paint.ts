@@ -1,4 +1,5 @@
 import { grain } from "../../desk/kit/grain";
+import { pen } from "@/components/v4/desk/kit/pen";
 /**
  * Printed surfaces for "Your move": the envelope (with the stamped role),
  * the business card, and the top of the rubber stamp. 100 px per cm.
@@ -14,7 +15,7 @@ function make(w: number, h: number) {
   const c = document.createElement("canvas");
   c.width = Math.round(w);
   c.height = Math.round(h);
-  return [c, c.getContext("2d")!] as const;
+  return [c, pen(c)] as const;
 }
 
 function rng(seed: number) {

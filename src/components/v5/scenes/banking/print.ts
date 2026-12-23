@@ -1,5 +1,6 @@
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { grain } from "@/components/v4/desk/kit/grain";
+import { pen } from "@/components/v4/desk/kit/pen";
 import { fitText } from "@/components/v4/desk/kit/text-fit";
 
 /*
@@ -19,7 +20,7 @@ export function paintLabel(name: string, fonts: DeskFonts) {
   const W = 600;
   const H = 208;
   const c = canvas(W, H);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = "#f4efe2";
   g.fillRect(0, 0, W, H);
   grain(g, W, H, 10, 7);
@@ -39,7 +40,7 @@ export function paintPenaltyTab(amount: string, date: string, fonts: DeskFonts) 
   const W = 512;
   const H = 192;
   const c = canvas(W, H);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = "#26272a";
   g.fillRect(0, 0, W, H);
   g.fillStyle = "#f4efe2";
@@ -62,7 +63,7 @@ export function paintPly() {
   const W = 8;
   const H = 64;
   const c = canvas(W, H);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = "#e7d4ae";
   g.fillRect(0, 0, W, H / 2);
   g.fillStyle = "#d9c193";
@@ -78,7 +79,7 @@ export function paintGrain() {
   const W = 512;
   const H = 512;
   const c = canvas(W, H);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = "#ffffff";
   g.fillRect(0, 0, W, H);
   let s = 12345;

@@ -10,6 +10,12 @@ import { letDraw } from "./in-view";
 const held = new WeakMap<THREE.WebGLRenderer, number>();
 const wake = new WeakMap<THREE.WebGLRenderer, () => void>();
 const contact = new WeakMap<THREE.WebGLRenderer, ContactKit>();
+/** How many holds there are on the whole page. */
+let holds = 0;
+/** The canvases made, or about to be (canvasDue), that have drawn nothing yet, and since when. */
+const blank = new Map<object, number>();
+/** One that has not drawn by now (ms) is not waited for any more. */
+const PATIENCE = 5000;
 
 export type ContactKit = {
   depth: THREE.Material;
@@ -27,12 +33,14 @@ export type ContactKit = {
  */
 export function holdFrames<T>(gl: THREE.WebGLRenderer, work: Promise<T>): Promise<T> {
   held.set(gl, (held.get(gl) ?? 0) + 1);
+  holds++;
   let out = false;
   const release = () => {
     if (out) return;
     out = true;
     clearTimeout(cap);
     held.set(gl, Math.max(0, (held.get(gl) ?? 1) - 1));
+    holds--;
     // What has just been compiled goes to the GPU with the next frame, seen or not.
     letDraw(gl);
     wake.get(gl)?.();
@@ -46,6 +54,33 @@ export function holdFrames<T>(gl: THREE.WebGLRenderer, work: Promise<T>): Promis
 /** Whether the canvas is holding its frames (nothing should draw). */
 export function framesHeld(gl: THREE.WebGLRenderer) {
   return (held.get(gl) ?? 0) > 0;
+}
+
+/** A canvas has been made: it is being set up until `canvasDrew`. */
+export function canvasMade(gl: THREE.WebGLRenderer) {
+  blank.set(gl, performance.now());
+}
+
+/** One is about to be made and should have the machine to itself: it counts as being set up already. Returns the call that takes it back. */
+export function canvasDue() {
+  const key = {};
+  blank.set(key, performance.now());
+  return () => {
+    blank.delete(key);
+  };
+}
+
+/** It has drawn its first frame, or it has gone. */
+export function canvasDrew(gl: THREE.WebGLRenderer) {
+  blank.delete(gl);
+}
+
+/** Whether some canvas on the page is being set up. The next one waits for it (whenPaused), so each has the graphics chip to itself. */
+export function settingUp() {
+  if (holds > 0) return true;
+  const now = performance.now();
+  for (const [key, since] of blank) if (now - since > PATIENCE) blank.delete(key);
+  return blank.size > 0;
 }
 
 /** How a released hold asks the canvas for a frame (set by the canvas). */

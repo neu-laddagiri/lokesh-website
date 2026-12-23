@@ -1,5 +1,6 @@
 import { MATCH, PRICES, SECTIONS, SIZING, millions, usd } from "@/lib/v5/spotifymatch";
 import { DIVIDER, RECORD, SINGLE } from "./layout";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 /*
  * Canvas painters for the model's printed surfaces. Every canvas is laid out as seen from the front: its top row is
@@ -13,7 +14,7 @@ function make(wcm: number, hcm: number, ppc: number) {
   const c = document.createElement("canvas");
   c.width = Math.round(wcm * ppc);
   c.height = Math.round(hcm * ppc);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.scale(c.width / wcm, c.height / hcm);
   return [c, g] as const;
 }
@@ -49,7 +50,7 @@ export function paintGrooves(tracks: readonly number[], seed: number) {
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   const smooth = 30;
   g.fillStyle = `rgb(${smooth},${smooth},${smooth})`;
   g.fillRect(0, 0, W, H);

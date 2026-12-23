@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { useEffect, useMemo, useRef } from "react";
 import { DESK_COLORS, metal, plastic, printTexture, withFibres } from "@/components/v4/desk/kit/materials";
+import { pen } from "@/components/v4/desk/kit/pen";
 import { floatCopy } from "@/components/v5/kit/gltf";
 import { settle, span, type StoryClock } from "@/components/v5/story/clock";
 import { TSHIRT, demandAt, profitAt, revenueAt } from "@/lib/v5/tshirt";
@@ -75,7 +76,7 @@ function glTFPrint(canvas: HTMLCanvasElement, gl: THREE.WebGLRenderer) {
 function blank(color: string) {
   const c = document.createElement("canvas");
   c.width = c.height = 1;
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = color;
   g.fillRect(0, 0, 1, 1);
   return c;
@@ -373,7 +374,7 @@ function paintJoints() {
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   const per = H / 4;
   const shades = [246, 236, 250, 240];
   let s = 41;

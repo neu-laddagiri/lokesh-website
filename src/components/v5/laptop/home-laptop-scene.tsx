@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useDarkTheme, useReducedMotion, writeStyle } from "@/components/v4/desk/kit/hooks";
+import { pen } from "@/components/v4/desk/kit/pen";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { warmUp } from "@/components/v5/kit/warm-up";
@@ -12,6 +13,7 @@ import { whenPaused } from "@/components/v5/kit/mount-ahead";
 import { onTap } from "@/components/v5/kit/on-tap";
 import { framesHeld } from "@/components/v4/desk/kit/frame-hold";
 import { staleShadows } from "@/components/v4/desk/kit/moved";
+import { sendTextures } from "@/components/v4/desk/kit/send-textures";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
 import type { LaptopStore } from "./laptop-store";
 import { LAPTOP, OPEN, prepare, seeKeys, showInsides } from "./laptop-scene";
@@ -689,14 +691,9 @@ function markDirty(...ts: THREE.Texture[]) {
   for (const t of ts) t.needsUpdate = true;
 }
 
-/** Upload a texture now (it is drawn soon, and this is a pause). */
-function uploadNow(gl: THREE.WebGLRenderer, t: THREE.Texture) {
-  gl.initTexture(t);
-}
-
 /** Paint the split screen and mark it for upload; the dive's progress decides how many rounds it shows. */
 function paintHomeScreen(parts: Prepared, fonts: DeskFonts, now: Now | null, art: HTMLImageElement | null, hover: -1 | 0 | 1, fx: NowFx) {
-  const out = paintNow(parts.canvases.screen.getContext("2d")!, fonts, { now, art, hover, reveal: fx.reveal });
+  const out = paintNow(pen(parts.canvases.screen), fonts, { now, art, hover, reveal: fx.reveal });
   fx.eq.x = out.eq.x;
   fx.eq.y = out.eq.y;
   markDirty(parts.textures.screen);
@@ -1212,13 +1209,13 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     paintHomeScreen(parts, fonts, now, art.current, screenLook.current.hover, nowFx.current);
     invalidate();
     // Send the new print to the GPU in a pause, not in whatever frame first shows it (a hitch mid-scroll).
-    return whenPaused(() => uploadNow(gl, parts.textures.screen));
+    return whenPaused(() => void sendTextures(gl, [parts.textures.screen]));
   }, [parts, fonts, now, artReady, invalidate, gl]);
 
   // The keys' legends, painted once per theme.
   useEffect(() => {
-    paintKeys(parts.canvases.keys.getContext("2d")!, fonts, null, false);
-    paintKeys(parts.canvases.glow.getContext("2d")!, fonts, null, true);
+    paintKeys(pen(parts.canvases.keys), fonts, null, false);
+    paintKeys(pen(parts.canvases.glow), fonts, null, true);
     markDirty(parts.textures.keys, parts.textures.glow);
     parts.setNight(dark);
     invalidate();

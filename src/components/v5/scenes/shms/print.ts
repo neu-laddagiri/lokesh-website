@@ -2,6 +2,7 @@ import type { DeskFonts } from "@/components/v4/desk/paint";
 import { fitText } from "@/components/v4/desk/kit/text-fit";
 import { SHMS, SHMS_TOTAL, WARDS, dateText } from "@/lib/v5/shms";
 import { BARS, BOARD, CRITICAL_RED, GRID, LEVELS, MONTHS, PHASES, PHASE_COLORS, PLAN, RISK_CARD, TOTAL_DAYS, WARD_ROOMS, rowZ, xAt } from "./layout";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 /*
  * The model's printed faces, painted on canvases in centimetres. Each canvas covers exactly its print quad from the
@@ -19,7 +20,7 @@ function sheet(x0: number, x1: number, z0: number, z1: number, k: number): Sheet
   const c = document.createElement("canvas");
   c.width = Math.max(2, Math.round((x1 - x0) * k));
   c.height = Math.max(2, Math.round((z1 - z0) * k));
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.textBaseline = "alphabetic";
   return { c, g, k: c.width / (x1 - x0), x0, z0 };
 }

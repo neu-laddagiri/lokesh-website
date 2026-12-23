@@ -1,5 +1,6 @@
 import { VIBE } from "@/lib/v5/vibecheck";
 import { BASE, CAB, CARD, RANGES, TESTS, type PageId } from "./layout";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 export type Fonts = { display: string; mono: string };
 
@@ -72,7 +73,7 @@ const NAV: readonly { id: PageId; name: string }[] = [
  */
 export function paintCard(c: HTMLCanvasElement, id: PageId, f: Fonts) {
   const ppc = c.width / CARD.w;
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   const W = CARD.w;
   const H = CARD.h;
   g.setTransform(ppc, 0, 0, ppc, 0, 0);
@@ -278,7 +279,7 @@ function cell(g: CanvasRenderingContext2D, id: CellId, draw: (w: number, h: numb
 }
 
 export function paintAtlas(c: HTMLCanvasElement, f: Fonts) {
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, ATLAS, ATLAS);
   g.textBaseline = "alphabetic";
@@ -384,7 +385,7 @@ const ETCH = "rgba(78, 46, 20, 0.82)";
  * model's title along the front. Without fonts yet, the wood and the marks.
  */
 export function paintBase(c: HTMLCanvasElement, f: Fonts | null) {
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   const ppc = c.width / (BASE.x1 - BASE.x0);
   g.setTransform(ppc, 0, 0, ppc, -BASE.x0 * ppc, -BASE.z0 * ppc);
   g.fillStyle = BIRCH;

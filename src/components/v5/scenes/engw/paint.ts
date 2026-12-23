@@ -1,4 +1,5 @@
 import { grain } from "@/components/v4/desk/kit/grain";
+import { pen } from "@/components/v4/desk/kit/pen";
 import { FLAG } from "./layout";
 
 /* Prints for the city model: the flags' faces and the birch base's veneer and cut edge. Canvases only. */
@@ -17,7 +18,7 @@ export function paintFlag(slide: number, f: Fonts, ppc: number) {
   const w = FLAG.w;
   const h = FLAG.h;
   const c = canvas(Math.round(w * ppc), Math.round(h * ppc));
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.scale(c.width / w, c.height / h);
   g.fillStyle = "#ffd21f";
   g.fillRect(0, 0, w, h);
@@ -40,7 +41,7 @@ export function paintPly() {
   const W = 8;
   const H = 64;
   const c = canvas(W, H);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = "#ebdcc0";
   g.fillRect(0, 0, W, H / 2);
   g.fillStyle = "#dcc8a3";
@@ -56,7 +57,7 @@ export function paintGrain() {
   const W = 512;
   const H = 512;
   const c = canvas(W, H);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = "#ffffff";
   g.fillRect(0, 0, W, H);
   let s = 1111;

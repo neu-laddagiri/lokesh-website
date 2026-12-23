@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { yieldToMain } from "./hooks";
 import { contactKit } from "./frame-hold";
+import { sendTextures, texturesUnder } from "./send-textures";
 
 /*
  * Compiling a scene's shaders ahead of its frames, off the main thread (KHR_parallel_shader_compile), a few per task:
@@ -91,11 +92,16 @@ function lightCode(l: THREE.Light) {
 /** The background compile of late hidden parts under way, per renderer (one at a time). */
 const lateRuns = new WeakMap<THREE.WebGLRenderer, Promise<unknown>>();
 
-/** Compiles a scene's late hidden parts (see LATE) in the background: frames keep drawing meanwhile. */
-export function compileLate(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+/** Compiles a scene's late hidden parts (see LATE) and sends their prints, in the background: frames keep drawing meanwhile. */
+export function readyLate(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
   if (lateRuns.has(gl)) return;
-  const run = compileAll(gl, scene, camera).finally(() => lateRuns.delete(gl));
+  const run = readyAll(gl, scene, camera).finally(() => lateRuns.delete(gl));
   lateRuns.set(gl, run);
+}
+
+/** Everything a frame of the scene needs on the graphics chip: every program (compileAll) and every print. */
+export function readyAll(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+  return Promise.all([compileAll(gl, scene, camera), sendTextures(gl, texturesUnder(scene))]);
 }
 
 type Drawable = THREE.Object3D & { isMesh?: boolean; isPoints?: boolean; isLine?: boolean; isSprite?: boolean; material?: THREE.Material | THREE.Material[] };

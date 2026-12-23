@@ -5,6 +5,7 @@
  */
 import type { DeskFonts } from "../../desk/paint";
 import { AXIS, GAUGE, axisX } from "./call-data";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 const PX = 100;
 const INK = "#121315";
@@ -14,7 +15,7 @@ function make(w: number, h: number) {
   const c = document.createElement("canvas");
   c.width = Math.round(w);
   c.height = Math.round(h);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   return [c, g] as const;
 }
 

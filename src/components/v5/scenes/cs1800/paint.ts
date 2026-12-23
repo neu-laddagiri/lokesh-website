@@ -1,5 +1,6 @@
 import { CS1800 } from "@/lib/v5/cs1800";
 import { BOARD, CURVES, DOMINO, GROWTH, HOOPS, HOOP, PEGS, RACK, TITLE, TRUTH_HEAD, nX } from "./layout";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 export type Fonts = { display: string; mono: string };
 
@@ -32,7 +33,7 @@ export function boardCanvas(ppc: number) {
  * the board, the n rail's ticks, the two rings' letters, and the title. Without fonts yet, the wood and the marks.
  */
 export function paintBoard(c: HTMLCanvasElement, f: Fonts | null, ppc: number) {
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.setTransform(ppc, 0, 0, ppc, (BOARD.w / 2) * ppc, (BOARD.d / 2) * ppc);
   g.fillStyle = BIRCH;
   g.fillRect(-BOARD.w / 2, -BOARD.d / 2, BOARD.w, BOARD.d);
@@ -187,7 +188,7 @@ export function atlasCanvas() {
   const c = document.createElement("canvas");
   c.width = ATLAS;
   c.height = ATLAS;
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = "#ffffff";
   g.fillRect(0, 0, ATLAS, ATLAS);
   return c;
@@ -195,7 +196,7 @@ export function atlasCanvas() {
 
 /** Every small print in one canvas: the nine cap numbers, T and F, the four column heads, the seven domino numbers. */
 export function paintAtlas(c: HTMLCanvasElement, f: Fonts) {
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = "#ffffff";
   g.fillRect(0, 0, ATLAS, ATLAS);
   g.textAlign = "center";

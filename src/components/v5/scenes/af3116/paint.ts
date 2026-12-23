@@ -1,5 +1,6 @@
 import { AF3116, EX, fmt } from "@/lib/v5/af3116";
 import { BASE, BEAM, CARD, CARD_ROWS, DIAL, DIAL_FACE, PER_DEGREE, RAIL, STOP, TRAY, DISH, cardRowS, unitX } from "./layout";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 export type Fonts = { display: string; mono: string };
 
@@ -33,7 +34,7 @@ export const baseCanvas = (ppc: number) => canvasOf(BASE.w * ppc, BASE.d * ppc);
  * marks.
  */
 export function paintBase(c: HTMLCanvasElement, f: Fonts | null, ppc: number) {
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.setTransform(ppc, 0, 0, ppc, (BASE.w / 2) * ppc, (BASE.d / 2) * ppc);
   g.fillStyle = BIRCH;
   g.fillRect(-BASE.w / 2, -BASE.d / 2, BASE.w, BASE.d);
@@ -109,7 +110,7 @@ export const dialCanvas = () => canvasOf(DIAL_FACE.w * DIAL_PPC, (DIAL_FACE.y1 -
  * pans; numbers every 600; the zero in yellow. The needle leans toward the heavier pan.
  */
 export function paintDial(c: HTMLCanvasElement, f: Fonts | null) {
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   const k = DIAL_PPC;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = "#f3efe5";
@@ -175,7 +176,7 @@ export const cardCanvas = () => canvasOf(CARD.w * CARD_PPC, CARD.h * CARD_PPC);
 
 /** The card's face: the course, its six syllabus topics (one a row, where layout.ts puts them) and two notes. */
 export function paintCard(c: HTMLCanvasElement, f: Fonts | null) {
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   const k = CARD_PPC;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = "#f6f3ea";
@@ -223,7 +224,7 @@ export const coinCanvas = () => canvasOf(COIN_PX, COIN_PX);
 
 /** A coin's face, ink on white (the material tints it): a ring inside the rim and "10". */
 export function paintCoin(c: HTMLCanvasElement, f: Fonts | null) {
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   const n = COIN_PX;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = "#ffffff";
@@ -285,7 +286,7 @@ export const atlasCanvas = () => canvasOf(ATLAS.w, ATLAS.h);
 
 /** Every block's front, painted in its cell on the block's own colour, so the print sits on the face unseen. */
 export function paintAtlas(c: HTMLCanvasElement, f: Fonts | null) {
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = WHITE;
   g.fillRect(0, 0, c.width, c.height);

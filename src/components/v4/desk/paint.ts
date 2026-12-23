@@ -7,6 +7,7 @@
  * decorative (barcodes, rules, perforations).
  */
 import { fitText } from "./kit/text-fit";
+import { pen } from "./kit/pen";
 
 export type DeskFonts = { display: string; mono: string };
 
@@ -26,7 +27,7 @@ function make(w: number, h: number, k = 1) {
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w * k));
   c.height = Math.max(1, Math.round(h * k));
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.scale(c.width / w, c.height / h);
   g.textBaseline = "alphabetic";
   return [c, g, { width: w, height: h }] as const;

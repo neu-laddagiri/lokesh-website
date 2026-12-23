@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { useEffect, useMemo, useRef } from "react";
 import { DESK_COLORS, metal, plastic, printTexture, withFibres } from "@/components/v4/desk/kit/materials";
+import { pen } from "@/components/v4/desk/kit/pen";
 import { settle, span, type StoryClock } from "@/components/v5/story/clock";
 import { REFEREE_STUDY as R } from "@/lib/v5/referee";
 import { BRIDGE_Z, BUNDLES, CARD, COLUMN, GAP, GAP_COUNTS, JAW, LEDGER, PIN, PITCH, RULE, SHEET, TOP, axisX, jitter } from "./layout";
@@ -75,7 +76,7 @@ function glTFPrint(canvas: HTMLCanvasElement, gl: THREE.WebGLRenderer) {
 function blank(color: string) {
   const c = document.createElement("canvas");
   c.width = c.height = 1;
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = color;
   g.fillRect(0, 0, 1, 1);
   return c;

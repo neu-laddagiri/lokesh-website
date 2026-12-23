@@ -6,6 +6,7 @@ import { useGLTF } from "@react-three/drei";
 import { useEffect, useMemo, useState, type RefObject } from "react";
 import { useNarrow, useReducedMotion, yieldToMain } from "@/components/v4/desk/kit/hooks";
 import { matte, metal, plastic, printTexture } from "@/components/v4/desk/kit/materials";
+import { sendTextures } from "@/components/v4/desk/kit/send-textures";
 import type { PointerState } from "@/components/v4/desk/kit/stage";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
@@ -627,16 +628,13 @@ function Model({ stage, clock, store, pointer, look, onReady, kit, tex }: TableP
   useEffect(() => clock.subscribe(() => invalidate()), [clock, invalidate]);
   useEffect(() => store.subscribe(() => invalidate()), [store, invalidate]);
 
-  // Send the prints to the GPU one per task and compile every material off the main thread, then show the model.
+  // Send the prints to the GPU one by one and compile every material off the main thread, then show the model.
   useEffect(() => {
     let live = true;
     const { gl, scene, camera: cam } = get();
     (async () => {
-      for (const t of Object.values(tex)) {
-        await yieldToMain();
-        if (!live) return;
-        gl.initTexture(t);
-      }
+      await sendTextures(gl, Object.values(tex), () => live);
+      if (!live) return;
       const shown: THREE.Object3D[] = [];
       scene.traverse((o) => {
         if (!o.visible) {

@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { useDarkTheme, useDeskFonts, useNarrow, yieldToMain } from "@/components/v4/desk/kit/hooks";
+import { pen } from "@/components/v4/desk/kit/pen";
 import { metal, printTexture, withFibres } from "@/components/v4/desk/kit/materials";
 import { DeskCanvas, DeskLights } from "@/components/v4/desk/kit/stage";
 import { floatCopy } from "@/components/v5/kit/gltf";
@@ -205,7 +206,7 @@ function useKit(): Kit {
 function blank(color: string | null) {
   const c = document.createElement("canvas");
   c.width = c.height = 1;
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   if (color) {
     g.fillStyle = color;
     g.fillRect(0, 0, 1, 1);

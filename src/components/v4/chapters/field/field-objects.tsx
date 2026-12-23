@@ -17,6 +17,7 @@ import { useGLTF } from "@react-three/drei";
 import { useEffect, useMemo } from "react";
 import { rectSlab } from "../../desk/kit/geometry";
 import { useNarrow } from "../../desk/kit/hooks";
+import { pen } from "@/components/v4/desk/kit/pen";
 import { useStepped } from "../../desk/kit/stepped";
 import {
   DESK_COLORS,
@@ -340,7 +341,7 @@ function graphiteGrain() {
   const c = document.createElement("canvas");
   c.width = 256;
   c.height = 16;
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   const img = g.createImageData(c.width, c.height);
   let s = 7;
   const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;

@@ -7,6 +7,7 @@ import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
 import type { DeskFonts } from "../../desk/paint";
 import { rectSlab, roundedRect } from "../../desk/kit/geometry";
 import { DESK_COLORS, metal, printTexture } from "../../desk/kit/materials";
+import { pen } from "@/components/v4/desk/kit/pen";
 import { useStepped } from "../../desk/kit/stepped";
 import { BOX, BOX_OUTER, CARD, GUIDE, IX_COURSES, IX_ITEMS, IX_TERMS, LABEL, itemZ, type IxItem } from "./index-data";
 import { paintCard, paintGuide, paintLabel, paintPeel } from "./index-paint";
@@ -176,7 +177,7 @@ export function backMapFor(gl: THREE.WebGLRenderer) {
   const backCanvas = document.createElement("canvas");
   backCanvas.width = 256;
   backCanvas.height = 160;
-  const g = backCanvas.getContext("2d")!;
+  const g = pen(backCanvas);
   g.fillStyle = STOCK_BACK;
   g.fillRect(0, 0, 256, 160);
   return printTexture(backCanvas, gl);

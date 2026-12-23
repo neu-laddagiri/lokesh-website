@@ -1,5 +1,6 @@
 import { CS1200 } from "@/lib/v5/cs1200";
 import { PLATE, SLIP } from "./layout";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 export type Fonts = { display: string; mono: string };
 
@@ -42,7 +43,7 @@ export const plateSize = (ppc: number) => [Math.round((PLATE.x1 - PLATE.x0) * pp
 /** A blank print of the given size: the texture's storage is made at its final size, and painted into later. */
 export function blankPrint([w, h]: readonly [number, number], color: string) {
   const c = canvas(w, h);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = color;
   g.fillRect(0, 0, w, h);
   return c;
@@ -55,7 +56,7 @@ export function blankPrint([w, h]: readonly [number, number], color: string) {
 export function paintSlip(c: HTMLCanvasElement, text: string, f: Fonts, ppc: number) {
   const W = c.width;
   const H = c.height;
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = "#f7f5ef";
   g.fillRect(0, 0, W, H);
   // A faint rule under the pin, as on an index slip.
@@ -80,7 +81,7 @@ export function paintSlip(c: HTMLCanvasElement, text: string, f: Fonts, ppc: num
 export function paintPlate(c: HTMLCanvasElement, f: Fonts, ppc: number) {
   const W = c.width;
   const H = c.height;
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = "#4b5361";
   g.fillRect(0, 0, W, H);
   const r = rand(1200);
@@ -108,7 +109,7 @@ export function paintGrain() {
   const W = 512;
   const H = 512;
   const c = canvas(W, H);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = "#ffffff";
   g.fillRect(0, 0, W, H);
   const r = rand(2025);
@@ -139,7 +140,7 @@ export function paintCork() {
   const W = 256;
   const H = 256;
   const c = canvas(W, H);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = "#b98d5c";
   g.fillRect(0, 0, W, H);
   const r = rand(7);

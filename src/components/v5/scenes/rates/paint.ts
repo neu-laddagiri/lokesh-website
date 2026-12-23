@@ -1,4 +1,5 @@
 import { grain } from "@/components/v4/desk/kit/grain";
+import { pen } from "@/components/v4/desk/kit/pen";
 import { RATES } from "@/lib/v5/rates";
 import {
   BOARD,
@@ -71,7 +72,7 @@ function line(g: CanvasRenderingContext2D, x0: number, z0: number, x1: number, z
  * the captions for the strips and trays, and the sources. Without fonts yet, the paper and the rules only.
  */
 export function paintBoard(c: HTMLCanvasElement, f: Fonts | null, ppc: number) {
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.setTransform(ppc, 0, 0, ppc, -BOARD.x0 * ppc, -BOARD.z0 * ppc);
   g.fillStyle = PAPER;
   g.fillRect(BOARD.x0, BOARD.z0, BOARD_W, BOARD_D);
@@ -283,7 +284,7 @@ function printWords(g: CanvasRenderingContext2D, f: Fonts, at: { bx: number; bz:
 
 /** A filing card's face: "13F", its quarter, and a few ruled lines (a form, not data). */
 export function paintCard(c: HTMLCanvasElement, quarter: string, f: Fonts | null, ppc: number) {
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.setTransform(ppc, 0, 0, ppc, 0, 0);
   g.fillStyle = "#fbf8f1";
   g.fillRect(0, 0, CARD.w, CARD.d);
@@ -313,7 +314,7 @@ export const flagCanvas = (ppc: number) => printCanvas(PENNANT.w, PENNANT.h, ppc
 
 /** The pennant: the quarter, large, and what happened in it. */
 export function paintFlag(c: HTMLCanvasElement, f: Fonts | null, ppc: number) {
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.setTransform(ppc, 0, 0, ppc, 0, 0);
   g.fillStyle = "#ffd21f";
   g.fillRect(0, 0, PENNANT.w, PENNANT.h);

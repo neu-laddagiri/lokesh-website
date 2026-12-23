@@ -1,5 +1,6 @@
 import { CS1210, OFFER, SEARCH } from "@/lib/v5/cs1210";
 import { CARD, HOLDER, SHEET, TAB } from "./layout";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 export type Fonts = { display: string; mono: string };
 
@@ -133,7 +134,7 @@ export const VERISK_LINES: readonly Line[] = VERISK_TYPED;
 export const cardCanvas = (ppc: number) => canvas(CARD.w * ppc, CARD.h * ppc);
 
 function paintTyped(c: HTMLCanvasElement, lines: readonly Typed[], f: Fonts) {
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   const k = c.width / CARD.w;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, c.width, c.height);
@@ -160,7 +161,7 @@ export const tabCanvas = () => canvas(TAB.w0 * TAB_PPC, TAB.h * TAB_PPC);
 
 /** A tab's print on pressboard: the text set in the middle of the tab's upper part. */
 export function paintTab(c: HTMLCanvasElement, text: string, f: Fonts | null, board: string) {
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = board;
   g.fillRect(0, 0, c.width, c.height);
@@ -180,7 +181,7 @@ export const labelCanvas = () => canvas(LW * LABEL_PPC, LH * LABEL_PPC);
 
 /** The label in the tray's holder: what the file is and when. */
 export function paintLabel(c: HTMLCanvasElement, f: Fonts | null) {
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = "#f5f1e7";
   g.fillRect(0, 0, c.width, c.height);
@@ -248,7 +249,7 @@ export const RESUME_BANDS: readonly number[] = [
 export const resumeCanvas = (ppc: number) => canvas(SHEET.w * ppc, SHEET.d * ppc);
 
 export function paintResume(c: HTMLCanvasElement, f: Fonts) {
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   const k = c.width / SHEET.w;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, c.width, c.height);
@@ -317,7 +318,7 @@ export function paintGrain() {
   const W = 512;
   const H = 512;
   const c = canvas(W, H);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = "#ffffff";
   g.fillRect(0, 0, W, H);
   const r = rand(1210);

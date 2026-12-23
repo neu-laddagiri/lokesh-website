@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
 import { useDarkTheme, useReducedMotion, writeStyle } from "@/components/v4/desk/kit/hooks";
+import { pen } from "@/components/v4/desk/kit/pen";
 import { metal, printTexture } from "@/components/v4/desk/kit/materials";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
@@ -180,12 +181,12 @@ function World({ stage, fonts, store, onOpen }: Props) {
     if (p.version === s.version && p.dark === dark && p.hover === s.hover && p.selected === s.selected && p.skill === s.skill) return false;
     const skillChanged = p.skill !== s.skill || p.dark !== dark;
     painted.current = { version: s.version, dark, hover: s.hover, selected: s.selected, skill: s.skill };
-    const g = canvases.screen.getContext("2d")!;
+    const g = pen(canvases.screen);
     paintScreen(g, fonts, { hover: s.hover, selected: s.selected, skill: s.skill, dark });
     markDirty(textures.screen);
     if (skillChanged) {
-      paintKeys(canvases.keys.getContext("2d")!, fonts, s.skill, false);
-      paintKeys(canvases.glow.getContext("2d")!, fonts, s.skill, true);
+      paintKeys(pen(canvases.keys), fonts, s.skill, false);
+      paintKeys(pen(canvases.glow), fonts, s.skill, true);
       markDirty(textures.keys);
       markDirty(textures.glow);
       parts.setNight(dark);
@@ -791,7 +792,7 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
   // The cursor: a small arrow just in front of the screen, placed by screen UV.
   const cursorCanvas = document.createElement("canvas");
   cursorCanvas.width = cursorCanvas.height = 64;
-  const cg = cursorCanvas.getContext("2d")!;
+  const cg = pen(cursorCanvas);
   cg.fillStyle = "#131313";
   cg.strokeStyle = "#ffffff";
   cg.lineWidth = 4;

@@ -1,6 +1,7 @@
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { BACK, RANKS, SUITS, faceIndex, type Rank, type Suit } from "@/lib/v5/cardedge";
 import { BOARD, CARD } from "./layout";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 /*
  * Everything printed on the model, painted at runtime: card faces (rank and suit, no maker's name), the card back,
@@ -183,7 +184,7 @@ export function paintBack(density = 1) {
   const c = document.createElement("canvas");
   c.width = Math.round(220 * density);
   c.height = Math.round((c.width * CARD.h) / CARD.w);
-  back(c.getContext("2d")!, c.width, c.height);
+  back(pen(c), c.width, c.height);
   return c;
 }
 
@@ -196,7 +197,7 @@ export async function paintAtlas(fonts: DeskFonts, density: number, pause: () =>
   const c = document.createElement("canvas");
   c.width = w * ATLAS.cols;
   c.height = h * ATLAS.rows;
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.fillStyle = PAPER;
   g.fillRect(0, 0, c.width, c.height);
   const at = (i: number, draw: () => void) => {
@@ -227,7 +228,7 @@ export function paintFelt(density = 1) {
   const c = document.createElement("canvas");
   c.width = Math.round(FELT.w * s);
   c.height = Math.round(FELT.d * s);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   const grad = g.createRadialGradient(c.width / 2, c.height * 0.45, c.height * 0.1, c.width / 2, c.height / 2, c.width * 0.62);
   grad.addColorStop(0, "#22654b");
   grad.addColorStop(1, "#1a4e3b");
@@ -237,7 +238,7 @@ export function paintFelt(density = 1) {
   // cloth every visit).
   const tile = document.createElement("canvas");
   tile.width = tile.height = 128;
-  const tg = tile.getContext("2d")!;
+  const tg = pen(tile);
   let seed = 7;
   const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
   tg.lineWidth = Math.max(0.6, density * 0.9);
@@ -287,7 +288,7 @@ export function paintRule(fonts: DeskFonts, density = 1) {
   const c = document.createElement("canvas");
   c.width = Math.round(RULE_PRINT.l * s);
   c.height = Math.round(RULE_PRINT.w * s);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   const grad = g.createLinearGradient(0, 0, 0, c.height);
   grad.addColorStop(0, "#c3c7cc");
   grad.addColorStop(1, "#d6d9dd");
@@ -327,7 +328,7 @@ export function paintRule(fonts: DeskFonts, density = 1) {
 export function paintInlay(fonts: DeskFonts, size = 256) {
   const c = document.createElement("canvas");
   c.width = c.height = size;
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   const r = size / 2;
   g.fillStyle = "#f3ede0";
   g.fillRect(0, 0, size, size);

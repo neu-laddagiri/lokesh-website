@@ -7,6 +7,7 @@
  */
 import { fitText } from "../../desk/kit/text-fit";
 import { grain } from "../../desk/kit/grain";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 import { BAND, BAND_RECT, DETAIL, MAP_RECT, MARKS, SHEET, project, toDetail, type Mark, type Pt } from "./field-geo";
 import { LAND_AEGEAN, LAND_MAIN } from "./field-land";
@@ -24,7 +25,7 @@ function make(w: number, h: number, d = 1) {
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w * d));
   c.height = Math.max(1, Math.round(h * d));
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.scale(c.width / w, c.height / h);
   g.textBaseline = "alphabetic";
   return [c, g, { width: w, height: h }] as const;

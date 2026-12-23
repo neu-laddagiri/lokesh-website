@@ -1,4 +1,5 @@
 import { CARD, PLATE, SHEET, SWITCHES, TRAY, switchX } from "./layout";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 type Fonts = { display: string; mono: string };
 
@@ -18,7 +19,7 @@ function sheetCanvas(w: number, d: number, ppc: number) {
   const c = document.createElement("canvas");
   c.width = Math.round(w * ppc);
   c.height = Math.round(d * ppc);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.scale(ppc, ppc); // draw in centimetres
   return [c, g] as const;
 }

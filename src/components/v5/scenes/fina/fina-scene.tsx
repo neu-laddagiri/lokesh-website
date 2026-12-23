@@ -5,8 +5,10 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useDarkTheme, useNarrow, writeStyle } from "@/components/v4/desk/kit/hooks";
+import { pen } from "@/components/v4/desk/kit/pen";
 import { printTexture } from "@/components/v4/desk/kit/materials";
 import type { DeskFonts } from "@/components/v4/desk/paint";
+import { sendTextures } from "@/components/v4/desk/kit/send-textures";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
 import type { StoryClock } from "@/components/v5/story/clock";
@@ -251,7 +253,7 @@ function prepareOnce(scene: THREE.Group, gl: THREE.WebGLRenderer, narrow: boolea
     keyMeshes,
     canvases: { print, lcd },
     paintPrint(fonts: DeskFonts) {
-      paintPrint(print.getContext("2d")!, fonts);
+      paintPrint(pen(print), fonts);
       textures.print.needsUpdate = true;
     },
     /** Repaints the LCD when what it shows changes. Returns true if it did. */
@@ -259,7 +261,7 @@ function prepareOnce(scene: THREE.Group, gl: THREE.WebGLRenderer, narrow: boolea
       const k = `${JSON.stringify(d)}|${dark}`;
       if (k === lcdKey) return false;
       lcdKey = k;
-      paintLcd(lcd.getContext("2d")!, fonts, d);
+      paintLcd(pen(lcd), fonts, d);
       textures.lcd.needsUpdate = true;
       // By night the desk lamp is all there is: the LCD gets a little of its own light, enough to read.
       m.lcd.emissiveIntensity = dark ? 0.2 : 0.05;
@@ -341,12 +343,11 @@ function World({ stage, clock, fonts, onReady }: Props) {
   useEffect(() => {
     const { gl, scene: root, camera: cam } = get();
     parts.paintPrint(fonts);
-    gl.initTexture(parts.textures.print);
     const warm = new THREE.Scene();
     const geo = (parts.keyMeshes[0] as THREE.Mesh).geometry;
     for (const mat of parts.warm) warm.add(new THREE.Mesh(geo, mat));
     let live = true;
-    Promise.all([gl.compileAsync(root, cam), gl.compileAsync(warm, cam, root)])
+    Promise.all([gl.compileAsync(root, cam), gl.compileAsync(warm, cam, root), sendTextures(gl, [parts.textures.print])])
       .catch(() => undefined)
       .then(() => {
         if (live) setShown(true);

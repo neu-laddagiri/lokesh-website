@@ -1,4 +1,5 @@
 import { ARC, METER, MIDWAY_R, needleAngle } from "./layout";
+import { pen } from "@/components/v4/desk/kit/pen";
 
 type Fonts = { display: string; mono: string };
 
@@ -7,7 +8,7 @@ export function paintSpine(year: number, f: Fonts, ppc: number, w: number, h: nu
   const c = document.createElement("canvas");
   c.width = Math.round(w * ppc);
   c.height = Math.round(h * ppc);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.scale(ppc, ppc);
   g.fillStyle = "#2b2c30";
   g.fillRect(0, 0, w, h);
@@ -46,7 +47,7 @@ export function paintMeter(f: Fonts, ppc: number) {
   const c = document.createElement("canvas");
   c.width = Math.round(w * ppc);
   c.height = Math.round(h * ppc);
-  const g = c.getContext("2d")!;
+  const g = pen(c);
   g.scale(ppc, ppc);
   g.fillStyle = "#f6f2e8";
   g.fillRect(0, 0, w, h);

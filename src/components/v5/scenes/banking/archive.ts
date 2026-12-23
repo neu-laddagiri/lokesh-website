@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { yieldToMain } from "@/components/v4/desk/kit/hooks";
+import { sendTextures } from "@/components/v4/desk/kit/send-textures";
 import { metal, printTexture } from "@/components/v4/desk/kit/materials";
 import { ease, settle, span } from "@/components/v5/story/clock";
 import { SLIPS_PER_DRAWER } from "@/lib/v5/banking";
@@ -245,7 +245,7 @@ export function buildArchive(kit: Kit, prints: Prints, gl: THREE.WebGLRenderer):
 /**
  * Readies the archive before it first shows: every material in the scene compiled off the main thread (hidden parts
  * included: the penalty card and the guide cards would otherwise compile on the frame they first appear, mid-story),
- * then the printed textures sent to the GPU one per task. The archive stays hidden until then.
+ * then the printed textures sent to the GPU one by one. The archive stays hidden until then.
  */
 export async function warmArchive(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, a: Archive) {
   a.root.visible = false;
@@ -254,10 +254,7 @@ export async function warmArchive(gl: THREE.WebGLRenderer, scene: THREE.Scene, c
   } catch {
     // A failed compile shows up as a plain render error later; nothing to wait for here.
   }
-  for (const t of a.textures) {
-    await yieldToMain();
-    gl.initTexture(t);
-  }
+  await sendTextures(gl, a.textures);
   a.root.visible = true;
 }
 
