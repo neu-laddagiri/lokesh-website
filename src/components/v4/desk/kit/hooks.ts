@@ -9,6 +9,21 @@ import { useEffect, useState, useSyncExternalStore, type RefObject } from "react
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
+const noSubscribe = () => () => {};
+
+/**
+ * True when this render's HTML comes from the server (the server render, and the client render that hydrates it);
+ * false in a render that starts on the client (after a client-side navigation). An inline <script> only runs in the
+ * first case, so it is only rendered then (React warns about one rendered on the client, where it never runs).
+ */
+export function useServerRender() {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => false,
+    () => true,
+  );
+}
+
 /** Whether the page asks for reduced motion (live). */
 export function useReducedMotion() {
   return useSyncExternalStore(

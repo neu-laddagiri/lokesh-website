@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useDarkTheme, useNarrow } from "./hooks";
+import { useDarkTheme, useNarrow, useServerRender } from "./hooks";
 
 /** The phone layout's break (the desk CSS and useNarrow use the same one). */
 export const PHONE = "(max-width: 760px)";
@@ -64,12 +64,12 @@ export function CanvasStill({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const dark = useDarkTheme();
+  const fromServer = useServerRender();
   useEffect(() => {
     const c = ref.current as (HTMLCanvasElement & { __still?: string }) | null;
     if (!c || !matchMedia(PHONE).matches) return;
     const theme = dark ? "dark" : "light";
     if (c.__still === theme) return;
-    c.__still = theme;
     const small = theme === "dark" ? sources.darkSmall : sources.lightSmall;
     const src = small && innerWidth * devicePixelRatio <= (sources.smallUpTo ?? 0) ? small : sources[theme];
     const img = new Image();
@@ -80,6 +80,9 @@ export function CanvasStill({
       if (!g) return;
       g.clearRect(0, 0, c.width, c.height);
       g.drawImage(img, 0, 0, c.width, c.height);
+      // Marked once drawn, so an effect that runs again before the image arrives (a theme change, React's
+      // development double run) draws it instead of taking it as done.
+      c.__still = theme;
     };
     img.src = src;
     return () => {
@@ -100,7 +103,7 @@ export function CanvasStill({
         data-dark-small={sources.darkSmall}
         data-small-up-to={sources.smallUpTo}
       />
-      <script dangerouslySetInnerHTML={{ __html: DRAW }} />
+      {fromServer && <script dangerouslySetInnerHTML={{ __html: DRAW }} />}
     </>
   );
 }

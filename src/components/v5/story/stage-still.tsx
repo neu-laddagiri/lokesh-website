@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { PHONE, usePhoneWake } from "@/components/v4/desk/kit/canvas-still";
-import { useDarkTheme } from "@/components/v4/desk/kit/hooks";
+import { useDarkTheme, useServerRender } from "@/components/v4/desk/kit/hooks";
 import { useNear } from "@/components/v5/kit/use-near";
 
 /*
@@ -137,6 +137,7 @@ export function StageStill({ live }: { live: boolean }) {
 function StillCanvas({ src }: { src: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const dark = useDarkTheme();
+  const fromServer = useServerRender();
   useEffect(() => {
     const c = ref.current;
     const box = c?.parentElement;
@@ -157,7 +158,7 @@ function StillCanvas({ src }: { src: string }) {
   return (
     <>
       <canvas ref={ref} className="mdl-still__canvas" width={W} height={H} data-src={src} />
-      <script dangerouslySetInnerHTML={{ __html: DRAW }} />
+      {fromServer && <script dangerouslySetInnerHTML={{ __html: DRAW }} />}
     </>
   );
 }
