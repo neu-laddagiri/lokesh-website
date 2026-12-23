@@ -244,6 +244,22 @@ html.dark .cc-ledger tbody tr[data-now] td {
   }
 }
 
+/* A phone on its side: the stage is short, so Figure 9 keeps only the line being built and the total, at the top right. */
+@media (max-height: 500px) and (min-width: 761px) {
+  .cc-ledger {
+    top: 10px;
+    right: 10px;
+    width: min(300px, 46%);
+    padding: 8px 12px;
+  }
+  .cc-ledger figcaption {
+    display: none;
+  }
+  .cc-ledger tbody tr:not([data-now]) {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cc-canvas,
   .cc-ledger {

@@ -286,6 +286,26 @@ html.dark .sh-register tbody tr[data-now] td {
   }
 }
 
+/* A phone on its side: the stage is short, so the register keeps only the newest row, at the top right. */
+@media (max-height: 500px) and (min-width: 761px) {
+  .sh-register {
+    top: 10px;
+    right: 10px;
+    width: min(360px, 50%);
+    padding: 8px 12px;
+  }
+  .sh-register figcaption,
+  .sh-register thead {
+    display: none;
+  }
+  .sh-register tbody tr:not([data-now]) {
+    display: none;
+  }
+  .sh-register:not(:has(tr[data-now])) {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sh-canvas,
   .sh-register {

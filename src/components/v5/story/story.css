@@ -18,7 +18,8 @@
   position: sticky;
   top: var(--sty-top);
   height: calc(100svh - var(--sty-top));
-  min-height: 520px;
+  /* Never taller than the window has room for: a phone on its side (390 px high) saw only the stage's top. */
+  min-height: min(520px, calc(100svh - var(--sty-top)));
 }
 
 .sty-steps {
