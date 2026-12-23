@@ -5,7 +5,7 @@ import { usePointer } from "@/components/v4/desk/kit/stage";
 import { warmUp } from "@/components/v5/kit/warm-up";
 import { placeCamera, type Shot } from "./camera";
 import { span, type StoryClock } from "./clock";
-import { ABOVE, AROUND, declutter, makeTags, measureTag, measureTags, type Tag, type TagSpec } from "./declutter";
+import { ABOVE, AROUND, declutter, makeTags, measureTags, retext, type Tag, type TagSpec } from "./declutter";
 import type { ModelLabel } from "./model-stage";
 
 type V3 = readonly [number, number, number];
@@ -145,7 +145,7 @@ function aimTags(
     const o = Math.min(span(t, def.from - 0.05, def.from + 0.2), 1 - span(t, def.until - 0.25, def.until - 0.05));
     if (o > 0 && text) {
       const words = text(id, t);
-      if (words !== null && writeText(tag.el, words)) measureTag(tag);
+      if (words !== null) retext(tag, words);
     }
     v.set(at[0], at[1], at[2]).project(camera);
     tag.x = (v.x * 0.5 + 0.5) * w;
@@ -154,9 +154,3 @@ function aimTags(
   }
 }
 
-/** Sets a label's words if they changed; true when they did. */
-function writeText(el: HTMLElement, words: string) {
-  if (el.textContent === words) return false;
-  el.textContent = words;
-  return true;
-}

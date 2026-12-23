@@ -8,7 +8,7 @@ import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { hold, placeCamera, type Shot } from "@/components/v5/story/camera";
 import { span, type StoryClock } from "@/components/v5/story/clock";
-import { ABOVE, AROUND, LEFT, RIGHT, declutter, makeTags, measureTag, measureTags, type Tag, type TagSpec } from "@/components/v5/story/declutter";
+import { ABOVE, AROUND, LEFT, RIGHT, declutter, makeTags, measureTags, retext, type Tag, type TagSpec } from "@/components/v5/story/declutter";
 import { dateText } from "@/lib/v5/shms";
 import { Board, WarmUp } from "./board";
 import { useRoles, useShmsKit } from "./kit";
@@ -180,16 +180,14 @@ function aimLabels(list: readonly LabelEl[], t: number, day: number, camera: THR
       writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
     }
     if (o <= 0) continue;
-    let changed = false;
     if (def.kind === "head") {
       writeStyle(el, "--hang", `${(-100 * Math.min(1, Math.max(0, (x - 40) / Math.max(1, w - 80)))).toFixed(1)}%`);
       const r = readout(day);
       writeText(text, r.text);
       writeText(sub, r.sub);
       writeText(note, r.note);
-    } else if (def.id === "ticks") changed = writeText(text, `${built(t, BUILD.ticks, TOTAL_DAYS)} of ${TOTAL_DAYS} working days`);
-    else if (def.id === "tasks") changed = writeText(text, `${built(t, BUILD.blocks, BARS.length)} of ${BARS.length} work tasks`);
-    if (changed && tag) measureTag(tag);
+    } else if (tag && def.id === "ticks") retext(tag, `${built(t, BUILD.ticks, TOTAL_DAYS)} of ${TOTAL_DAYS} working days`, text);
+    else if (tag && def.id === "tasks") retext(tag, `${built(t, BUILD.blocks, BARS.length)} of ${BARS.length} work tasks`, text);
   }
 }
 

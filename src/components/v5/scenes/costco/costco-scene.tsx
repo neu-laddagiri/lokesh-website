@@ -10,7 +10,7 @@ import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/sta
 import { warmUp } from "@/components/v5/kit/warm-up";
 import { hold, placeCamera, type Shot } from "@/components/v5/story/camera";
 import { ease, settle, span, type StoryClock } from "@/components/v5/story/clock";
-import { ABOVE, AROUND, declutter, makeTags, measureTag, measureTags, type Tag, type TagSpec } from "@/components/v5/story/declutter";
+import { ABOVE, AROUND, declutter, makeTags, measureTags, retext, type Tag, type TagSpec } from "@/components/v5/story/declutter";
 import { LABELS } from "./labels";
 import { SiteModel } from "./site-model";
 import { SITE_FROM, SITE_UNTIL, STEP, WINDOWS, built } from "./steps";
@@ -201,12 +201,6 @@ function setUniform(u: { value: number }, v: number) {
   u.value = v;
 }
 
-function writeText(el: HTMLElement, text: string) {
-  if (el.textContent === text) return false;
-  el.textContent = text;
-  return true;
-}
-
 /** The story's subject (pins, parts, counts) keeps its place; the map's names make room for it. */
 function specOf(el: HTMLElement): TagSpec {
   switch (el.dataset.kind) {
@@ -241,7 +235,7 @@ function aimTags(tags: readonly Tag[], t: number, camera: THREE.Camera, anchors:
     tag.o = o > 0.01 && v.z < 1 ? o : 0;
     if (def.kind === "count" && o > 0) {
       const text = id === "stalls" ? `${built(WINDOWS.stalls, t)} of ${WINDOWS.stalls.total} stalls` : `${built(WINDOWS.staff, t)} of about ${WINDOWS.staff.total} staff`;
-      if (writeText(tag.el, text)) measureTag(tag);
+      retext(tag, text);
     }
   }
 }

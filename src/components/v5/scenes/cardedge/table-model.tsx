@@ -10,7 +10,7 @@ import type { PointerState } from "@/components/v4/desk/kit/stage";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
 import { ease, settle, span, type StoryClock } from "@/components/v5/story/clock";
-import { declutter, makeTags, measureTag, measureTags, type Tag } from "@/components/v5/story/declutter";
+import { declutter, makeTags, measureTags, retext, type Tag } from "@/components/v5/story/declutter";
 import { FLOP, HOLE, MAX_DEALS, MC_EXACT, MC_SPOT, UNSEEN, faceIndex, reading, theRun } from "@/lib/v5/cardedge";
 import type { DealStore } from "./deal-store";
 import { LABELS } from "./labels";
@@ -498,10 +498,7 @@ function placeLabels(rig: Rig, t: number, camera: THREE.Camera, w: number, h: nu
         const hit = run.cum[k] - run.cum[k - 1] === 1;
         // The exhibit's legend words: "made the flush", "missed".
         const text = `Deal ${k}: ${hit ? "made the flush" : "missed"}`;
-        if (el.textContent !== text) {
-          el.textContent = text;
-          measureTag(tag);
-        }
+        retext(tag, text);
         if (el.dataset.hit !== String(hit)) el.dataset.hit = String(hit);
       } else o = 0;
     }

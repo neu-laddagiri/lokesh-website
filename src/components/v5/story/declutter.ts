@@ -103,6 +103,17 @@ export function measureTag(t: Tag) {
   measureTags([t]);
 }
 
+/**
+ * Writes a label's words (into `into`, the label itself by default) if they changed. A running count's figures are
+ * tabular, so its box changes only with the number of characters: only then is it measured again.
+ */
+export function retext(t: Tag, text: string, into: HTMLElement | null = t.el) {
+  if (!into || into.textContent === text) return;
+  const grew = (into.textContent ?? "").length !== text.length;
+  into.textContent = text;
+  if (grew) measureTag(t);
+}
+
 /** Margin kept from the stage's edges, and room kept between boxes (px). */
 const M = 6;
 const PAD = 3;
