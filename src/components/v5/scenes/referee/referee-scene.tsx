@@ -3,10 +3,11 @@
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
-import { useDarkTheme, useNarrow, writeStyle, yieldToMain } from "@/components/v4/desk/kit/hooks";
+import { useDarkTheme, useNarrow, yieldToMain } from "@/components/v4/desk/kit/hooks";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { hold, placeCamera, type Pose, type Shot } from "@/components/v5/story/camera";
 import { span, type StoryClock } from "@/components/v5/story/clock";
+import { ABOVE, AROUND, declutter, makeTags, measureTags, retext, type Tag, type TagSpec } from "@/components/v5/story/declutter";
 import { REFEREE_STUDY as R, RAW_GAP } from "@/lib/v5/referee";
 import { LABELS } from "./labels";
 import { CARD, COLUMN, GAP, GAP_COUNTS, JAW, LEDGER, PIN, RULE, SHEET, TOP, axisX } from "./layout";
@@ -313,29 +314,39 @@ function value(id: string, t: number): string | null {
   }
 }
 
-function writeText(el: HTMLElement, text: string) {
-  if (el.textContent !== text) el.textContent = text;
+type LabelEl = { v: HTMLElement | null; def: (typeof LABELS)[number]; tag: Tag };
+
+/** The counts keep their places; the sides' names, the pins and the parts make room. */
+function specOf(kind: (typeof LABELS)[number]["kind"]): TagSpec {
+  switch (kind) {
+    case "count":
+      return { rank: 3, places: AROUND };
+    case "side":
+    case "pin":
+      return { rank: 2, places: ABOVE };
+    default:
+      return { rank: 1, places: AROUND };
+  }
 }
 
-type LabelEl = { el: HTMLElement; v: HTMLElement | null; def: (typeof LABELS)[number] };
-
-function placeLabels(els: readonly LabelEl[], t: number, camera: THREE.Camera, w: number, h: number, v: THREE.Vector3) {
-  for (const { el, v: val, def } of els) {
+/** Each label's anchor and window this frame, and its running value; declutter places them. True while one settles. */
+function placeLabels(els: readonly LabelEl[], tags: readonly Tag[], t: number, camera: THREE.Camera, w: number, h: number, v: THREE.Vector3) {
+  for (const { v: val, def, tag } of els) {
     const o = Math.min(span(t, def.from - 0.05, def.from + 0.12), 1 - span(t, def.until - 0.12, def.until - 0.02));
     if (o <= 0.01 || !anchor(def.id, t, v)) {
-      writeStyle(el, "opacity", "0", "0");
+      tag.o = 0;
       continue;
     }
     v.project(camera);
-    const x = (v.x * 0.5 + 0.5) * w;
-    const y = (-v.y * 0.5 + 0.5) * h;
-    writeStyle(el, "opacity", v.z < 1 ? o.toFixed(2) : "0", "0");
-    writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
+    tag.x = (v.x * 0.5 + 0.5) * w;
+    tag.y = (-v.y * 0.5 + 0.5) * h;
+    tag.o = v.z < 1 ? o : 0;
     if (val) {
       const text = value(def.id, t);
-      if (text !== null) writeText(val, text);
+      if (text !== null) retext(tag, text, val);
     }
   }
+  return declutter(tags, w, h);
 }
 
 /* ---------------------------------------------------------------- the world */
@@ -364,6 +375,7 @@ function World({
   const look = useMemo(() => new THREE.Vector3(), []);
   const v = useMemo(() => new THREE.Vector3(), []);
   const els = useRef<LabelEl[]>([]);
+  const tags = useRef<Tag[]>([]);
   const root = useRef<THREE.Group>(null);
 
   useEffect(() => clock.subscribe(() => invalidate()), [clock, invalidate]);
@@ -421,11 +433,17 @@ function World({
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    els.current = [...el.querySelectorAll<HTMLElement>("[data-label]")].flatMap((node) => {
+    const found = [...el.querySelectorAll<HTMLElement>("[data-label]")].flatMap((node) => {
       const def = LABELS.find((l) => l.id === node.dataset.label);
-      return def ? [{ el: node, v: node.querySelector<HTMLElement>("[data-v]"), def }] : [];
+      return def ? [{ node, def }] : [];
     });
+    tags.current = makeTags(
+      found.map((f) => f.node),
+      (node) => specOf(LABELS.find((l) => l.id === node.dataset.label)!.kind),
+    );
+    els.current = found.map(({ node, def }) => ({ v: node.querySelector<HTMLElement>("[data-v]"), def, tag: tags.current.find((t) => t.el === node)! }));
   }, [stage]);
+  useEffect(() => measureTags(tags.current), [size.width]);
 
   // Priority -1: this runs first in each frame, so every part of the model reads the story time it advances in the
   // same frame (otherwise a jump, as reduced motion makes, would leave the parts one frame behind, for good).
@@ -443,8 +461,8 @@ function World({
     placeCamera(camera, SHOTS, t, orbit.current, look);
     camera.updateMatrixWorld();
 
-    placeLabels(els.current, t, camera, size.width, size.height, v);
-    if (moving || turning) invalidate();
+    const sliding = placeLabels(els.current, tags.current, t, camera, size.width, size.height, v);
+    if (moving || turning || sliding) invalidate();
   }, -1);
 
   return (
