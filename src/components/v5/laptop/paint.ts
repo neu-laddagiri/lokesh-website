@@ -239,6 +239,9 @@ const FKEY_SKILL = new Map(FKEYS.map((f) => [f.code, f.skill]));
  * function keys carry his twelve data skills; the active one is yellow. By night the legends are the backlight.
  */
 export function paintKeys(g: CanvasRenderingContext2D, fonts: DeskFonts, active: string | null, glow: boolean) {
+  // Laid out in KEYS units, scaled to whatever the canvas is (phones get a smaller one).
+  const sc = g.canvas.width / KEYS.w;
+  g.setTransform(sc, 0, 0, sc, 0, 0);
   g.clearRect(0, 0, KEYS.w, KEYS.h);
   g.fillStyle = glow ? "#000000" : "#f4f4f1";
   g.fillRect(0, 0, KEYS.w, KEYS.h);
@@ -278,4 +281,5 @@ export function paintKeys(g: CanvasRenderingContext2D, fonts: DeskFonts, active:
       else g.fillText(k.label, r.x + r.w * 0.14, r.y + r.h * 0.14);
     }
   }
+  g.setTransform(1, 0, 0, 1, 0, 0);
 }

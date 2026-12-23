@@ -505,6 +505,11 @@ function markDirty(...ts: THREE.Texture[]) {
   for (const t of ts) t.needsUpdate = true;
 }
 
+/** Upload a texture now (it is drawn soon, and this is a pause). */
+function uploadNow(gl: THREE.WebGLRenderer, t: THREE.Texture) {
+  gl.initTexture(t);
+}
+
 /** Paint the split screen and mark it for upload; the dive's progress decides how many rounds it shows. */
 function paintHomeScreen(parts: Prepared, fonts: DeskFonts, now: Now | null, art: HTMLImageElement | null, hover: -1 | 0 | 1, fx: NowFx) {
   const out = paintNow(parts.canvases.screen.getContext("2d")!, fonts, { now, art, hover, reveal: fx.reveal });
@@ -830,7 +835,9 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     if (!now?.spotify?.art) labelFromArt(null, parts.nowFx.uRecLabel.value);
     paintHomeScreen(parts, fonts, now, art.current, screenLook.current.hover, nowFx.current);
     invalidate();
-  }, [parts, fonts, now, artReady, invalidate]);
+    // Send the new print to the GPU in a pause, not in whatever frame first shows it (a hitch mid-scroll).
+    return whenPaused(() => uploadNow(gl, parts.textures.screen));
+  }, [parts, fonts, now, artReady, invalidate, gl]);
 
   // The keys' legends, painted once per theme.
   useEffect(() => {

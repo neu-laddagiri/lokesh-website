@@ -525,7 +525,16 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
     c.height = h;
     return c;
   };
-  const canvases = { screen: canvas(SCREEN_PX.w, SCREEN_PX.h), keys: canvas(KEYS.w, KEYS.h), glow: canvas(KEYS.w, KEYS.h) };
+  // Phones show the laptop small: their screen and key prints are drawn smaller (2.5 to 4 times fewer pixels to paint
+  // and to send to the GPU, which on a phone is a hitch each time).
+  const small = typeof matchMedia === "function" && matchMedia("(max-width: 760px)").matches;
+  const sw = small ? 1280 : SCREEN_PX.w;
+  const kw = small ? 1024 : KEYS.w;
+  const canvases = {
+    screen: canvas(sw, Math.round((sw * SCREEN_PX.h) / SCREEN_PX.w)),
+    keys: canvas(kw, Math.round((kw * KEYS.h) / KEYS.w)),
+    glow: canvas(kw, Math.round((kw * KEYS.h) / KEYS.w)),
+  };
   // glTF UVs run top-down: canvases painted for them must not be flipped.
   const unflipped = (c: HTMLCanvasElement) => {
     const t = printTexture(c, gl);
