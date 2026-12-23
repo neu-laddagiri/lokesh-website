@@ -212,6 +212,10 @@ html.dark .bdg-title__line--yes {
   color: var(--muted);
 }
 
+.bdg-watch + .bdg-note {
+  margin-top: 14px;
+}
+
 /* ---------- part 1: the search ---------- */
 
 .bdg-copy {
@@ -904,6 +908,18 @@ html.dark .bdg-title__line--yes {
   .bdg-fig,
   .bdg-ledger {
     display: none;
+  }
+}
+
+/*
+ * Tablets: seven cards in a row left each role's name about 55 px at 768, too narrow for "Engineering" or
+ * "Technology", so the work desk takes the column's whole width (the cards and their gaps are 42 cm; 24 px to spare
+ * for a scrollbar). The probe the scene measures its centimetre by goes with it; the words above keep theirs.
+ */
+@media (min-width: 761px) and (max-width: 1099px) {
+  .bdg-work__desk,
+  .bdg-work .bdg-probe {
+    --cm: min(calc((100vw - 88px) / 42), 26px);
   }
 }
 
