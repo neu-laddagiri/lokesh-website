@@ -2120,8 +2120,10 @@
   font: 650 12.5px/1.1 var(--font-v4-mono, ui-monospace), monospace;
   letter-spacing: 0.02em;
 }
+/* Secondary, but nearer the ink than --muted: the chip is tinted with the course colour, and on the bluer tints
+   --muted fell to 4.2:1. This mix stays above 6:1 on every tint. */
 .xp-class-chip span + span {
-  color: var(--muted);
+  color: color-mix(in srgb, var(--muted) 60%, var(--ink));
 }
 .xp-class-keys {
   display: grid;

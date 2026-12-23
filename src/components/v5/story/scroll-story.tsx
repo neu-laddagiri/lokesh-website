@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "@/components/v4/desk/kit/hooks";
 import { createStoryClock, type StoryClock } from "./clock";
+import { useStoryHeadingLevel } from "./heading-level";
 import "./story.css";
 
 export type StoryStep = {
@@ -40,6 +41,7 @@ export function ScrollStory({
     ((window as unknown as { __stories?: Record<string, StoryClock> }).__stories ??= {})[id] = clock;
   }
   const reduced = useReducedMotion();
+  const Title = useStoryHeadingLevel() === 2 ? "h2" : "h3";
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -130,9 +132,9 @@ export function ScrollStory({
           <li key={s.id} className="sty-step" data-story-step={i} data-on={i === active || undefined}>
             <div className="sty-card">
               <p className="sty-card__label">{s.label}</p>
-              <h3 className="sty-card__title" tabIndex={-1}>
+              <Title className="sty-card__title" tabIndex={-1}>
                 {s.title}
-              </h3>
+              </Title>
               <div className="sty-card__body">{s.body}</div>
             </div>
           </li>

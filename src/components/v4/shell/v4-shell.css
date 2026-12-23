@@ -588,6 +588,7 @@ html.dark .v4f {
   padding-top: 64px;
 }
 
-#main > .dk-stage:first-child {
+#main > .dk-stage:first-child,
+#main > .home-main > .dk-stage:first-child {
   margin-top: -64px;
 }

@@ -8,6 +8,7 @@ import { CaseExhibits } from "@/components/projects/case-exhibits";
 import { EntryLink } from "@/components/projects/project-index";
 import { CaseCard } from "@/components/v4/chapters/deck/case-card";
 import { ProjectModel } from "@/components/v5/scenes/project-model";
+import { StoryHeadingLevel } from "@/components/v5/story/heading-level";
 import { FeaturedBody } from "@/components/course/featured-body";
 import { CLASS_PROJECTS, classProject, courseOf, projectDocs, projectTeam, teamSize, teamWords, termLabel } from "@/lib/course-projects";
 import { CASE_DETAILS, CASE_ORDER, caseEntry } from "@/lib/project-cases";
@@ -126,7 +127,10 @@ export default async function CasePage({ params }: Props) {
         ) : null}
 
         {/* v5: the project told as a model, where one exists. */}
-        <ProjectModel id={id} />
+        {/* The story is the page's main content, right under the h1: its step titles are h2. */}
+        <StoryHeadingLevel level={2}>
+          <ProjectModel id={id} />
+        </StoryHeadingLevel>
 
         <div className="pj-case-figs">
           <CaseExhibits id={id} />
@@ -317,7 +321,10 @@ function ClassCase({ id }: { id: string }) {
         ) : null}
 
         {/* v5: the project told as a model, where one exists. */}
-        <ProjectModel id={id} />
+        {/* The story is the page's main content, right under the h1: its step titles are h2. */}
+        <StoryHeadingLevel level={2}>
+          <ProjectModel id={id} />
+        </StoryHeadingLevel>
 
         <div className="pj-class-body">
           <FeaturedBody course={c} f={f} keyNumbers={false} />

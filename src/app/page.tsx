@@ -39,14 +39,15 @@ export const metadata: Metadata = {
  * section labels come from components/v4/chapters/order.ts, in this order.
  */
 export default function Home() {
+  // The page's one main landmark; it lays its chapters out as #main does, so nothing moves.
   return (
-    <>
+    <main className="home-main flex flex-1 flex-col">
       <DeskHero />
       <ChapterLaptop />
       <ChapterWork />
       <ChapterIndex />
       <ChapterField />
       <ChapterMove />
-    </>
+    </main>
   );
 }
