@@ -3,8 +3,8 @@
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { useWebGL } from "@/components/v4/desk/kit/hooks";
-import { useNear } from "@/components/v5/kit/use-near";
 import type { StoryClock } from "@/components/v5/story/clock";
+import { StageStill, useSceneWake } from "@/components/v5/story/stage-still";
 import { SEC_FIT as F } from "@/lib/project-figures";
 import { LABELS } from "./labels";
 import { STEP, TABLE_STEP } from "./steps";
@@ -28,14 +28,15 @@ const KEY_ROWS = new Set<string>(["p", "se", "r2"]);
 /** The pinned stage: the board, the words on it, and Table 3 lighting up as the story reaches each figure. */
 export function SecStage({ clock, active }: { clock: StoryClock; active: number }) {
   const stage = useRef<HTMLDivElement>(null);
-  const near = useNear(stage);
+  const wake = useSceneWake(stage);
   const webgl = useWebGL();
   const [live, setLive] = useState(false);
   const shown = active >= STEP.fit;
 
   return (
     <div ref={stage} className="sec-stage" data-live={live || undefined}>
-      {near && webgl !== false ? <SecScene stage={stage} clock={clock} onReady={() => setLive(true)} /> : null}
+      {wake && webgl !== false ? <SecScene stage={stage} clock={clock} onReady={() => setLive(true)} /> : null}
+      <StageStill live={live} />
       <div className="sec-labels" aria-hidden="true">
         {LABELS.map((l) => (
           <span key={l.id} className="sec-label" data-label={l.id} data-kind={l.kind}>

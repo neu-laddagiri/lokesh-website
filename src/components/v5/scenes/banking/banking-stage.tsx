@@ -3,8 +3,8 @@
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { useDeskFonts, useWebGL } from "@/components/v4/desk/kit/hooks";
-import { useNear } from "@/components/v5/kit/use-near";
 import type { StoryClock } from "@/components/v5/story/clock";
+import { StageStill, useSceneWake } from "@/components/v5/story/stage-still";
 import { BANKING as B, PER_SLIP, fmt } from "@/lib/v5/banking";
 import { TAB_COLORS } from "./tab-colors";
 import { LABELS } from "./labels";
@@ -15,16 +15,17 @@ const BankingScene = dynamic(() => import("./banking-scene"), { ssr: false });
 /** The pinned stage: the archive, the words on it, and a key to the slips' tabs. */
 export function BankingStage({ clock, active }: { clock: StoryClock; active: number }) {
   const stage = useRef<HTMLDivElement>(null);
-  const near = useNear(stage);
+  const wake = useSceneWake(stage);
   const webgl = useWebGL();
   const fonts = useDeskFonts(stage);
   const [live, setLive] = useState(false);
 
   return (
     <div ref={stage} className="bk-stage" data-live={live || undefined} data-layout="wide">
-      {near && webgl !== false && fonts ? (
+      {wake && webgl !== false && fonts ? (
         <BankingScene stage={stage} clock={clock} fonts={fonts} onReady={() => setLive(true)} />
       ) : null}
+      <StageStill live={live} />
       <div className="bk-labels" aria-hidden="true">
         {LABELS.map((l) => (
           <span key={l.id} className="bk-label" data-label={l.id} data-kind={l.kind}>

@@ -3,8 +3,8 @@
 import dynamic from "next/dynamic";
 import { useCallback, useRef, useState } from "react";
 import { useDeskFonts, useWebGL } from "@/components/v4/desk/kit/hooks";
-import { useNear } from "@/components/v5/kit/use-near";
 import type { StoryClock } from "@/components/v5/story/clock";
+import { StageStill, useSceneWake } from "@/components/v5/story/stage-still";
 import { LABELS } from "./labels";
 import { STEP } from "./steps";
 
@@ -14,7 +14,7 @@ const RefereeScene = dynamic(() => import("./referee-scene"), { ssr: false });
 export function RefereeStage({ clock, active }: { clock: StoryClock; active: number }) {
   const stage = useRef<HTMLDivElement>(null);
   const probe = useRef<HTMLSpanElement>(null);
-  const near = useNear(stage);
+  const wake = useSceneWake(stage);
   const webgl = useWebGL();
   // The rule and the match sheets are printed in the site's faces: the scene waits for them.
   const fonts = useDeskFonts(probe);
@@ -25,9 +25,10 @@ export function RefereeStage({ clock, active }: { clock: StoryClock; active: num
   return (
     <div ref={stage} className="rf-stage" data-live={live || undefined}>
       <span ref={probe} className="rf-probe" aria-hidden="true" />
-      {near && webgl !== false && fonts ? (
+      {wake && webgl !== false && fonts ? (
         <RefereeScene stage={stage} clock={clock} fonts={fonts} onReady={onReady} />
       ) : null}
+      <StageStill live={live} />
       <div className="rf-labels" aria-hidden="true">
         {LABELS.map((l) => (
           <span key={l.id} className="rf-label" data-label={l.id} data-kind={l.kind} data-place={l.place ?? "above"}>

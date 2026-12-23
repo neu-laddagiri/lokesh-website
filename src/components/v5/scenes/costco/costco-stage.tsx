@@ -4,8 +4,8 @@ import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { useWebGL } from "@/components/v4/desk/kit/hooks";
 import { RollNumber } from "@/components/v5/kit/roll-number";
-import { useNear } from "@/components/v5/kit/use-near";
 import type { StoryClock } from "@/components/v5/story/clock";
+import { StageStill, useSceneWake } from "@/components/v5/story/stage-still";
 import { COSTCO_CHILE as C, money } from "@/lib/v5/costco-chile";
 import { LABELS } from "./labels";
 import { LEDGER_STEP, STEP } from "./steps";
@@ -17,13 +17,14 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 /** The pinned stage: the model, the words on it, the dive into the pin, and Figure 9 as a live ledger. */
 export function CostcoStage({ clock, active }: { clock: StoryClock; active: number }) {
   const stage = useRef<HTMLDivElement>(null);
-  const near = useNear(stage);
+  const wake = useSceneWake(stage);
   const webgl = useWebGL();
   const [live, setLive] = useState(false);
 
   return (
     <div ref={stage} className="cc-stage" data-live={live || undefined}>
-      {near && webgl !== false ? <CostcoScene stage={stage} clock={clock} onReady={() => setLive(true)} /> : null}
+      {wake && webgl !== false ? <CostcoScene stage={stage} clock={clock} onReady={() => setLive(true)} /> : null}
+      <StageStill live={live} />
       <div className="cc-labels" aria-hidden="true">
         {LABELS.map((l) => (
           <span key={l.id} className="cc-label" data-label={l.id} data-kind={l.kind}>

@@ -3,8 +3,8 @@
 import dynamic from "next/dynamic";
 import { useRef, useState, type CSSProperties } from "react";
 import { useDeskFonts, useWebGL } from "@/components/v4/desk/kit/hooks";
-import { useNear } from "@/components/v5/kit/use-near";
 import type { StoryClock } from "@/components/v5/story/clock";
+import { StageStill, useSceneWake } from "@/components/v5/story/stage-still";
 import { SHMS_RISKS } from "@/lib/v5/shms";
 import { LABELS } from "./labels";
 import { PHASE_COLORS } from "./layout";
@@ -18,14 +18,15 @@ const ShmsScene = dynamic(() => import("./shms-scene"), { ssr: false });
 /** The pinned stage: the model, the words on it, and the risk register beside the risk card. */
 export function ShmsStage({ clock, active }: { clock: StoryClock; active: number }) {
   const stage = useRef<HTMLDivElement>(null);
-  const near = useNear(stage);
+  const wake = useSceneWake(stage);
   const webgl = useWebGL();
   const fonts = useDeskFonts(stage);
   const [live, setLive] = useState(false);
 
   return (
     <div ref={stage} className="sh-stage" data-live={live || undefined}>
-      {near && webgl !== false && fonts ? <ShmsScene stage={stage} clock={clock} fonts={fonts} onReady={() => setLive(true)} /> : null}
+      {wake && webgl !== false && fonts ? <ShmsScene stage={stage} clock={clock} fonts={fonts} onReady={() => setLive(true)} /> : null}
+      <StageStill live={live} />
       <div className="sh-labels" aria-hidden="true">
         {LABELS.map((l) => (
           <span key={l.id} className="sh-label" data-label={l.id} data-kind={l.kind} data-side={l.side ?? "above"} style={swatch(l.id)}>

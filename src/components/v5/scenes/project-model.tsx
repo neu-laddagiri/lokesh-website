@@ -1,13 +1,15 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { StoryStill } from "@/components/v5/story/stage-still";
 import "./project-model.css";
 
 /**
  * The model for a project's case page, if it has one. Each is its own chunk: a case page loads only its own. Its
- * text renders on the server; its 3D scene loads on approach. Rifflect's is the v4 funnel chapter, which already
- * models the selection (195 schools, 11 candidates, 6 launch campuses, nine stability tests). A class project's story
- * lives here, on its project page; its course page links to it.
+ * text renders on the server; its 3D scene loads on approach (on a phone, after the first scroll or touch, with the
+ * project's still standing in until then). Rifflect's is the v4 funnel chapter, which already models the selection
+ * (195 schools, 11 candidates, 6 launch campuses, nine stability tests). A class project's story lives here, on its
+ * project page; its course page links to it.
  */
 const MODELS = {
   rifflect: dynamic(() =>
@@ -44,5 +46,9 @@ const MODELS = {
 
 export function ProjectModel({ id }: { id: string }) {
   const Model = MODELS[id as keyof typeof MODELS];
-  return Model ? <Model /> : null;
+  return Model ? (
+    <StoryStill id={id}>
+      <Model />
+    </StoryStill>
+  ) : null;
 }

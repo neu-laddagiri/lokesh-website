@@ -1,12 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { StoryStill } from "@/components/v5/story/stage-still";
 import { FEATURED_MODEL_SLUGS } from "./featured-slugs";
 
 /**
  * A course page's own model, for a featured item that is not a project (a class project's story lives on its project
  * page). Each is its own chunk: a course page loads only its own. Its text renders on the server; its 3D scene loads
- * on approach.
+ * on approach (on a phone, after the first scroll or touch, with the course's still standing in where it has one).
  */
 const STORIES = {
   fina2201: dynamic(() => import("./fina/fina-story").then((m) => m.FinaStory)),
@@ -22,5 +23,9 @@ if (process.env.NODE_ENV !== "production" && Object.keys(STORIES).some((k) => !F
 
 export function FeaturedModel({ slug }: { slug: string }) {
   const Story = STORIES[slug as keyof typeof STORIES];
-  return Story ? <Story /> : null;
+  return Story ? (
+    <StoryStill id={slug}>
+      <Story />
+    </StoryStill>
+  ) : null;
 }

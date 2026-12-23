@@ -3,8 +3,8 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useWebGL } from "@/components/v4/desk/kit/hooks";
-import { useNear } from "@/components/v5/kit/use-near";
 import type { StoryClock } from "@/components/v5/story/clock";
+import { StageStill, useSceneWake } from "@/components/v5/story/stage-still";
 import { MAX_DEALS, MC_SPOT } from "@/lib/v5/cardedge";
 import type { DealStore } from "./deal-store";
 import { LABELS } from "./labels";
@@ -16,7 +16,7 @@ const CardedgeScene = dynamic(() => import("./cardedge-scene"), { ssr: false });
 /** The pinned stage: the table, the words on it, and the run's readout. */
 export function CardedgeStage({ clock, store }: { clock: StoryClock; store: DealStore }) {
   const stage = useRef<HTMLDivElement>(null);
-  const near = useNear(stage);
+  const wake = useSceneWake(stage);
   const webgl = useWebGL();
   const [live, setLive] = useState(false);
 
@@ -41,7 +41,8 @@ export function CardedgeStage({ clock, store }: { clock: StoryClock; store: Deal
 
   return (
     <div ref={stage} className="ce-stage" data-live={live || undefined}>
-      {near && webgl !== false ? <CardedgeScene stage={stage} clock={clock} store={store} onReady={() => setLive(true)} /> : null}
+      {wake && webgl !== false ? <CardedgeScene stage={stage} clock={clock} store={store} onReady={() => setLive(true)} /> : null}
+      <StageStill live={live} />
       <div className="ce-labels" aria-hidden="true">
         {LABELS.map((l) => (
           <span key={l.id} className="ce-label" data-label={l.id} data-kind={l.kind} data-align={l.align} data-below={l.below || undefined}>
