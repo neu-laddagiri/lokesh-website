@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { DeskCanvas, DeskLights, useTopDownCamera, type PointerState } from "../../desk/kit/stage";
 import { CARD, SLIP_T, STAMP, TRAY, useBadgeKit, type BadgeKit } from "./badge-models";
 import { INVITES, MAX_OUTCOME, OUTCOMES, ROLES, TOTAL } from "./badge-data";
@@ -1028,7 +1028,10 @@ export function Rule({ kit, rect, vertical }: { kit: BadgeKit; rect: M.Rect; ver
 export default function BadgeScene(props: BadgeSceneProps) {
   return (
     <DeskCanvas stage={props.section} className="bdg-gl">
-      <World {...props} />
+      {/* The kit builds a print per task; nothing shows until it is done. */}
+      <Suspense fallback={null}>
+        <World {...props} />
+      </Suspense>
     </DeskCanvas>
   );
 }

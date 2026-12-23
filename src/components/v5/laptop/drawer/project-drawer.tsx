@@ -7,6 +7,7 @@ import { BOX, CARD, GUIDE, itemZ } from "@/components/v4/chapters/index-box/inde
 import { CardFileBox, backMapFor, itemGeometry } from "@/components/v4/chapters/index-box/index-objects";
 import { printTexture } from "@/components/v4/desk/kit/materials";
 import { useStepped } from "@/components/v4/desk/kit/stepped";
+import { uploadInTurns } from "@/components/v5/kit/warm-up";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DECK } from "@/components/v4/chapters/deck/deck-data";
 import { DRAWER_ALL, DRAWER_COUNT, DRAWER_ITEMS, DRAWER_KINDS, DRAWER_LABEL, tabOf } from "./drawer-data";
@@ -266,6 +267,18 @@ export function ProjectDrawer({
   const box = useRef<THREE.Group>(null);
   const groups = useRef<(THREE.Group | null)[]>([]);
   const springs = useRef<Spring[]>(REST.map((r) => ({ lean: r.lean, leanV: 0, lift: 0, liftV: 0 })));
+
+  // Its prints (thirty-odd cards and the box) go up to the GPU one per task now, long before it slides in: left to
+  // the frame it first shows in, they made that frame several hundred milliseconds long on a phone.
+  useEffect(() => {
+    const g = box.current;
+    if (!g) return;
+    let live = true;
+    void uploadInTurns(gl, g, () => live);
+    return () => {
+      live = false;
+    };
+  }, [materials, gl]);
 
   useEffect(() => {
     const meshes: THREE.Object3D[] = [];

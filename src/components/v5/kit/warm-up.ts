@@ -19,6 +19,27 @@ function isStandIn(t: THREE.Texture) {
 }
 
 /**
+ * Sends the prints under `root` to the GPU one per task, without holding the canvas (it may be on screen): for a part
+ * that shows later (the laptop's drawer of cards), so the frame it first shows in does not upload them all at once.
+ * Stops early once `live()` says the part has gone.
+ */
+export async function uploadInTurns(gl: THREE.WebGLRenderer, root: THREE.Object3D, live: () => boolean = () => true) {
+  const textures = new Set<THREE.Texture>();
+  root.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+    for (const mat of Array.isArray(m) ? m : m ? [m] : []) {
+      for (const v of Object.values(mat)) if (v instanceof THREE.Texture) textures.add(v);
+    }
+  });
+  for (const tex of textures) {
+    if (!tex.image || tex.version === 0 || isStandIn(tex)) continue;
+    await yieldToMain();
+    if (!live()) return;
+    gl.initTexture(tex);
+  }
+}
+
+/**
  * The canvas draws nothing until this is done (holdFrames): a frame drawn while the shaders are still linking would
  * wait for them. The shadow pass's own depth shaders compile here too.
  */

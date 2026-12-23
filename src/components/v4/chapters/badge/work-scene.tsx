@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { DeskCanvas, DeskLights, useTopDownCamera, type PointerState } from "../../desk/kit/stage";
 import { useBadgeKit } from "./badge-models";
 import { ROLES } from "./badge-data";
@@ -251,7 +251,10 @@ function World({ section, work, fonts, dark, reduced, activeRole, onHoverRole, o
 export default function WorkScene(props: WorkSceneProps) {
   return (
     <DeskCanvas stage={props.section} className="bdg-gl">
-      <World {...props} />
+      {/* The kit builds a print per task; nothing shows until it is done. */}
+      <Suspense fallback={null}>
+        <World {...props} />
+      </Suspense>
     </DeskCanvas>
   );
 }
