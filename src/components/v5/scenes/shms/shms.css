@@ -286,8 +286,8 @@ html.dark .sh-register tbody tr[data-now] td {
   }
 }
 
-/* A phone on its side: the stage is short, so the register keeps only the newest row, at the top right. */
-@media (max-height: 500px) and (min-width: 761px) {
+/* A phone on its side, or an upright tablet: the stage is short or stacked, so the register keeps only the newest row, at the top right. */
+@media (max-height: 500px) and (min-width: 761px), (min-width: 761px) and (max-width: 1099px) and (orientation: portrait) {
   .sh-register {
     top: 10px;
     right: 10px;

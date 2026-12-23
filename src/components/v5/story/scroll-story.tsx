@@ -6,6 +6,9 @@ import { createStoryClock, type StoryClock } from "./clock";
 import { useStoryHeadingLevel } from "./heading-level";
 import "./story.css";
 
+/** The stacked layout (the stage on top, the steps under it): phones, and tablets held upright (story.css). */
+const STACKED = "(max-width: 760px), (max-width: 1099px) and (orientation: portrait)";
+
 export type StoryStep = {
   id: string;
   /** A word or two for the step rail and the step's small label (sentence case). */
@@ -54,7 +57,7 @@ export function ScrollStory({
     // Where on the screen a step "is being read": the middle on wide screens, low on phones (the stage is on top).
     let anchor = 0.55;
     const measure = () => {
-      anchor = matchMedia("(max-width: 760px)").matches ? 0.8 : 0.55;
+      anchor = matchMedia(STACKED).matches ? 0.8 : 0.55;
       const base = el.getBoundingClientRect().top;
       rel = items.map((it) => it.getBoundingClientRect().top - base);
       ends = items.map((it, i) => (i + 1 < items.length ? rel[i + 1] : rel[i] + it.offsetHeight));
@@ -95,7 +98,7 @@ export function ScrollStory({
   const goTo = (i: number) => {
     const el = section.current?.querySelectorAll<HTMLElement>("[data-story-step]")[i];
     if (!el) return;
-    const anchor = matchMedia("(max-width: 760px)").matches ? 0.8 : 0.55;
+    const anchor = matchMedia(STACKED).matches ? 0.8 : 0.55;
     // Land a little into the step, so its build has played and its copy is in place.
     const r = el.getBoundingClientRect();
     const y = scrollY + r.top + Math.min(r.height * 0.6, innerHeight * 0.5) - innerHeight * anchor;

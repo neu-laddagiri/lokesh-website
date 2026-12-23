@@ -328,9 +328,11 @@ html.dark .sty-card {
   }
 }
 
-/* ---------- phones: the stage on top, the steps scroll under it ---------- */
+/* ---------- phones, and tablets held upright: the stage on top, the steps scroll under it ---------- */
 
-@media (max-width: 760px) {
+/* Side by side, an upright tablet's stage was a strip about 450 x 960 px: the models sat in its middle band, cut
+   off at its edge. Stacked, it gets the screen's whole width. (STACKED in scroll-story.tsx is the same query.) */
+@media (max-width: 760px), (max-width: 1099px) and (orientation: portrait) {
   .sty {
     grid-template-columns: minmax(0, 1fr);
     margin-inline: min(0px, calc(50% - 50vw));
