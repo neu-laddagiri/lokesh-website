@@ -35,6 +35,8 @@ const MODELS = {
   "tesla-vs-ford": dynamic(() => import("./teslaford/teslaford-story").then((m) => m.TeslafordStory)),
   "malaysia-poster": dynamic(() => import("./malaysia/malaysia-story").then((m) => m.MalaysiaStory)),
   "tshirt-campaign": dynamic(() => import("./tshirt/tshirt-story").then((m) => m.TshirtStory)),
+  "spotify-match": dynamic(() => import("./spotifymatch/spotifymatch-story").then((m) => m.SpotifymatchStory)),
+  "rate-shifts": dynamic(() => import("./rates/rates-story").then((m) => m.RatesStory)),
 } as const;
 
 export function ProjectModel({ id }: { id: string }) {

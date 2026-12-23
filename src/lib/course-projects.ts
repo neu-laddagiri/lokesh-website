@@ -30,6 +30,11 @@ export type ClassProject = {
   stat?: number;
   /** The project's own documents, as the course's deliverable ids, where its featured links don't list them. */
   docs?: readonly string[];
+  /**
+   * Done alone, though the course has a team on file for other work (MKTG 2201's team is the marketing simulation's;
+   * Spotify Match was his own final exam presentation).
+   */
+  solo?: boolean;
 };
 
 export const CLASS_PROJECTS: readonly ClassProject[] = [
@@ -37,7 +42,7 @@ export const CLASS_PROJECTS: readonly ClassProject[] = [
   { id: "rate-shifts", slug: "cs3200", kind: "analysis" },
   { id: "referee", slug: "ds3000", kind: "analysis" },
   { id: "vibe-check", slug: "ds3500", kind: "apps", stat: 1 },
-  { id: "spotify-match", slug: "mktg2201", kind: "consulting", title: "Spotify Match: a music-based dating feature, pitched in class" },
+  { id: "spotify-match", slug: "mktg2201", kind: "consulting", title: "Spotify Match: a music-based dating feature, pitched in class", solo: true },
   { id: "seoul-nyc-tourism", slug: "gbst1012", kind: "research", title: "Comparing tourism in Seoul and New York City" },
   { id: "more-than-a-game", slug: "engw1111", kind: "research", title: "More Than a Game: how sports spaces shape Boston" },
   { id: "tesla-vs-ford", slug: "acct1201", kind: "analysis" },
@@ -65,9 +70,14 @@ export function courseOf(p: ClassProject): CourseData & { featured: FeaturedProj
 /** The heading the course page gives the project, which the project page keeps. */
 export const headingOf = (f: FeaturedProject) => f.actionTitle ?? f.headline ?? f.title;
 
+/** The team a class project was done with: the course's team on file, unless the project was his alone. */
+export function projectTeam(p: ClassProject) {
+  return p.solo ? undefined : courseTeams[p.slug];
+}
+
 /** People on the team, Lokesh included; 1 for solo work. */
-export function teamSize(slug: MigratedSlug) {
-  const team = courseTeams[slug];
+export function teamSize(p: ClassProject) {
+  const team = projectTeam(p);
   return team ? team.members.length + 1 : 1;
 }
 

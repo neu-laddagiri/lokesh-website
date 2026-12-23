@@ -99,7 +99,7 @@ const sec = byId("sec-football");
 function classEntry(p: (typeof CLASS_PROJECTS)[number]): CaseEntry {
   const c = courseOf(p);
   const f = c.featured;
-  const size = teamSize(p.slug);
+  const size = teamSize(p);
   const k = p.stat !== undefined ? f.keyNumbers?.[p.stat] : undefined;
   const n = k ? Number(k.value.replace(/,/g, "")) : NaN;
   return {

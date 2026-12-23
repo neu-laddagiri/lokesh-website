@@ -9,10 +9,10 @@ import { EntryLink } from "@/components/projects/project-index";
 import { CaseCard } from "@/components/v4/chapters/deck/case-card";
 import { ProjectModel } from "@/components/v5/scenes/project-model";
 import { FeaturedBody } from "@/components/course/featured-body";
-import { CLASS_PROJECTS, classProject, courseOf, projectDocs, teamSize, teamWords, termLabel } from "@/lib/course-projects";
+import { CLASS_PROJECTS, classProject, courseOf, projectDocs, projectTeam, teamSize, teamWords, termLabel } from "@/lib/course-projects";
 import { CASE_DETAILS, CASE_ORDER, caseEntry } from "@/lib/project-cases";
 import { projects } from "@/lib/projects";
-import { courseTeams, linkedinUrl, type ProjectTeam } from "@/lib/teams";
+import { linkedinUrl, type ProjectTeam } from "@/lib/teams";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -258,10 +258,10 @@ function ClassCase({ id }: { id: string }) {
   const c = courseOf(cp);
   const f = c.featured;
   const entry = caseEntry(id)!;
-  const team = courseTeams[cp.slug];
+  const team = projectTeam(cp);
   const links = projectDocs(cp);
   const docs = projectDocs(cp, "title");
-  const size = teamSize(cp.slug);
+  const size = teamSize(cp);
   const primary = links[0] ?? { label: "Course page", href: `/coursework/${c.slug}` };
   const colors = courseColors[c.slug];
   return (

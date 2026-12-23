@@ -16,6 +16,8 @@ const FINALS = {
   acct1201: dynamic(() => import("./teslaford/teslaford-story").then((m) => m.TeslafordFinal)),
   econ1115: dynamic(() => import("./malaysia/malaysia-story").then((m) => m.MalaysiaFinal)),
   math1231: dynamic(() => import("./tshirt/tshirt-story").then((m) => m.TshirtFinal)),
+  mktg2201: dynamic(() => import("./spotifymatch/spotifymatch-story").then((m) => m.SpotifymatchFinal)),
+  cs3200: dynamic(() => import("./rates/rates-story").then((m) => m.RatesFinal)),
 } as const;
 
 export function CourseProjectModel({ slug }: { slug: string }) {
