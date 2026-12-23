@@ -118,6 +118,10 @@ export function retext(t: Tag, text: string, into: HTMLElement | null = t.el) {
 const M = 6;
 const PAD = 3;
 
+/** With reduced motion a label changes place, and gives way, at once rather than sliding or fading. */
+const still = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
+const ease = (from: number, to: number, close: number) => (still?.matches || Math.abs(to - from) < close ? to : from + (to - from) * 0.3);
+
 /** Per tag this frame: how much it shows once its anchor is checked, and its box at home (l, t, r, b). */
 const shown: number[] = [];
 const home: number[] = [];
@@ -263,14 +267,14 @@ export function declutter(tags: readonly Tag[], w: number, h: number) {
     const t0 = top(t, Place.Home);
     const wantX = left(t, best) - l0;
     const wantY = top(t, best) - t0;
-    t.dx = Math.abs(wantX - t.dx) < 0.5 ? wantX : t.dx + (wantX - t.dx) * 0.3;
-    t.dy = Math.abs(wantY - t.dy) < 0.5 ? wantY : t.dy + (wantY - t.dy) * 0.3;
+    t.dx = ease(t.dx, wantX, 0.5);
+    t.dy = ease(t.dy, wantY, 0.5);
     if (t.dx !== wantX || t.dy !== wantY) busy = true;
     onStage(t, l0 + t.dx, t0 + t.dy, w, h);
     // No place clear: it fades out until one is, and never sits half faded over another (marked, for the label checks).
     const depth = depthPlaced();
     const goal = depth > 1 ? 1 : 0;
-    t.gone = Math.abs(goal - t.gone) < 0.04 ? goal : t.gone + (goal - t.gone) * 0.3;
+    t.gone = ease(t.gone, goal, 0.04);
     if (t.gone !== goal) busy = true;
     o *= 1 - Math.max(t.gone, Math.min(1, depth / 6));
     const gave = goal ? "1" : "";
