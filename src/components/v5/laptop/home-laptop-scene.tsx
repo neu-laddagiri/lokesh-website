@@ -943,6 +943,10 @@ const corner = new THREE.Vector3();
 function clearWords(cam: THREE.PerspectiveCamera, look: THREE.Vector3, still: THREE.PerspectiveCamera, box: THREE.Box3, model: THREE.Matrix4, w: number, words: number, k: number) {
   cam.filmOffset = 0;
   if (k <= 0 || words <= 0) return;
+  const left = words + 32;
+  const right = w - 32;
+  // Only for words in a column on the left with real room beside them (a landscape phone has them across the top).
+  if (words > w * 0.5 || right - left < w * 0.4) return;
   still.updateMatrixWorld();
   const t = Math.tan((still.fov * Math.PI) / 360) * still.aspect;
   let lo = Infinity;
@@ -954,8 +958,6 @@ function clearWords(cam: THREE.PerspectiveCamera, look: THREE.Vector3, still: TH
     lo = Math.min(lo, x);
     hi = Math.max(hi, x);
   }
-  const left = words + 32;
-  const right = w - 32;
   // Back off (about the look point) until it fits the room; its distances from the middle shrink with it, near enough.
   const fit = Math.min(1, (right - left) / Math.max(1, hi - lo));
   const back = 1 + k * (1 / fit - 1);
