@@ -39,6 +39,7 @@ const MODELS = {
   "rate-shifts": dynamic(() => import("./rates/rates-story").then((m) => m.RatesStory)),
   "more-than-a-game": dynamic(() => import("./engw/engw-story").then((m) => m.EngwStory)),
   "seoul-nyc-tourism": dynamic(() => import("./seoulnyc/seoulnyc-story").then((m) => m.SeoulnycStory)),
+  "vibe-check": dynamic(() => import("./vibecheck/vibecheck-story").then((m) => m.VibecheckStory)),
 } as const;
 
 export function ProjectModel({ id }: { id: string }) {

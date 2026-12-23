@@ -458,7 +458,7 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
       .replace("#include <common>", "#include <common>\nuniform float uTime;\nuniform float uLevel;\nvarying float vS;")
       .replace(
         "vec4 diffuseColor = vec4( diffuse, opacity );",
-        // ASUS's own Slash animations, decoded frame by frame (handoff/v5/hardware-spec.md 1.6). 68 dashes, index 0 at
+        // ASUS's own Slash animations, decoded frame by frame from its product videos. 68 dashes, index 0 at
         // the lid's free-edge end. Powering on, the strip fills from that end in ten steps, as ASUS's loop does; once on,
         // it plays Flow: light gathers from both ends to the middle and runs back out, then a short dark pause (1.37 s).
         [

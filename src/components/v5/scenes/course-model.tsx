@@ -20,6 +20,7 @@ const FINALS = {
   cs3200: dynamic(() => import("./rates/rates-story").then((m) => m.RatesFinal)),
   engw1111: dynamic(() => import("./engw/engw-story").then((m) => m.EngwFinal)),
   gbst1012: dynamic(() => import("./seoulnyc/seoulnyc-story").then((m) => m.SeoulnycFinal)),
+  ds3500: dynamic(() => import("./vibecheck/vibecheck-story").then((m) => m.VibecheckFinal)),
 } as const;
 
 export function CourseProjectModel({ slug }: { slug: string }) {
