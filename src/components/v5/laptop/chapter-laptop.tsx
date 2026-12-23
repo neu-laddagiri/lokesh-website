@@ -136,7 +136,8 @@ export function ChapterLaptop() {
   return (
     <section ref={section} className="lpc" data-section={sectionLabel("deck")} aria-labelledby="lpc-title">
       <div ref={track} className="lpc-track" data-static={reduced || undefined}>
-        <div ref={stage} className="lpc-stage" data-live={live || undefined} data-late={late || undefined} data-apart={apart || undefined}>
+        {/* Late (the cards out) or taken apart, the words fold away and leave the laptop the stage. */}
+        <div ref={stage} className="lpc-stage" data-live={live || undefined} data-late={late || (apart && !reduced) || undefined} data-apart={apart || undefined}>
           <div className="dk-mat" aria-hidden="true" />
           {scene ? <HomeLaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onReady={() => setLive(true)} now={now} /> : null}
           <div className="lpc-labels" aria-hidden="true">

@@ -126,6 +126,7 @@ const DRAWER_YAW = Math.PI - 0.62;
 const PHONE_DRAWER_AT: [number, number, number] = [6, 0, 32];
 const PHONE_DRAWER_YAW = Math.PI - 0.12;
 
+const STILL = { yaw: 0, pitch: 0 } as const;
 const span = (p: number, [a, b]: readonly [number, number]) => Math.min(1, Math.max(0, (p - a) / (b - a)));
 const ease = (x: number) => x * x * (3 - 2 * x);
 const settle = (x: number) => 1 - (1 - x) ** 3;
@@ -198,6 +199,21 @@ function heightOf(scene: THREE.Object3D, hinge: THREE.Object3D, withLid: boolean
   return box.isEmpty() ? 2 : box.max.y - Math.min(0, box.min.y);
 }
 
+/** The built laptop with its lid open, in the model's own space: what the lid-up shots keep clear of the words. */
+function openBox(scene: THREE.Object3D, hinge: THREE.Object3D) {
+  const keep = hinge.rotation.x;
+  hinge.rotation.x = OPEN;
+  scene.updateWorldMatrix(true, true);
+  const box = new THREE.Box3();
+  for (const name of ["BottomGroup", "InsideGroup", "TopGroup", "LidHinge"]) {
+    const o = scene.getObjectByName(name);
+    if (o) box.expandByObject(o);
+  }
+  hinge.rotation.x = keep;
+  scene.updateWorldMatrix(true, true);
+  return box.applyMatrix4(scene.matrixWorld.clone().invert());
+}
+
 /**
  * How each part comes in and where it goes apart. The model: x right, y up, z toward the user; cm. While the tray
  * parts land the whole laptop is upside down, so "from above" is -y in the model's space.
@@ -255,7 +271,8 @@ function plan(scene: THREE.Object3D, parts: Prepared) {
     const drop = id === "TopCase" || id === "BottomCover" ? -20 : -(14 + (i % 3) * 2);
     add(id, new THREE.Vector3(out.x + r() * 4, drop, out.z + r() * 3), new THREE.Vector3(out.x * 0.15, LIFT[id] ?? -9, out.z * 0.1), id === "TopCase" || id === "BottomCover" ? 0.12 : 0.5);
   });
-  add("Hinge", new THREE.Vector3(0, 8, -16), new THREE.Vector3(0, 0, 0), 0.2);
+  // The hinge comes in from the right, the side away from the words (from above, it would cross the headline).
+  add("Hinge", new THREE.Vector3(34, 10, -8), new THREE.Vector3(0, 0, 0), 0.2);
   // The lid's parts, in the hinge's own space (the lid stands open while they land): the cover from behind it, the
   // panel and the bezel from in front of the screen. Apart, the lid stays shut on the desk under the laptop.
   add("LidCover", new THREE.Vector3(0, 16, -2), new THREE.Vector3(0, 0, 0), 0.25);
@@ -294,6 +311,7 @@ function plan(scene: THREE.Object3D, parts: Prepared) {
     /** Heights for standing it upside down: the base alone, and with the lid shut. */
     baseH: heightOf(scene, hinge, false),
     fullH: heightOf(scene, hinge, true),
+    openBox: openBox(scene, hinge),
   };
 }
 
@@ -366,6 +384,14 @@ type LabelSlot = {
   win: readonly [number, number];
   /** Seen when the laptop is apart: upside down, the lid, its panel, the keycaps and the hinge are underneath. */
   apart: boolean;
+  /** A thing on a part (a chip on the board), shown with the part's own label. */
+  sub: boolean;
+  /** Which side of its dot the box sits: 0 above right, 1 above left, 2 below right, 3 below left; -1 not shown. */
+  quad: number;
+  /** This frame's opacity. */
+  o: number;
+  /** How far the box slides sideways to stay on the stage (px). */
+  dx: number;
   /** The box's size, measured the first time it is laid out as a callout. */
   size: { w: number; h: number } | null;
   /** Where its dot is this frame, in stage pixels. */
@@ -399,21 +425,38 @@ function bindLabels(stage: HTMLElement, scene: THREE.Object3D, win: Record<strin
       local,
       win: l.sub ? [w[1] - 0.01, w[1] + 0.06] : w,
       apart: !UNDER_WHEN_APART.has(l.part),
+      sub: l.sub,
+      quad: -1,
+      o: 0,
+      dx: 0,
       size: null,
       x: 0,
       y: 0,
     });
   }
+  measureLabels(slots);
   return slots;
+}
+
+/** Each box's size, for keeping the boxes apart (again whenever the stage changes width). */
+function measureLabels(slots: LabelSlot[]) {
+  for (const s of slots) {
+    if (!s.box) continue;
+    const bw = s.box.offsetWidth;
+    const bh = s.box.offsetHeight;
+    if (bw && bh) s.size = { w: bw, h: bh };
+  }
 }
 
 const lv = new THREE.Vector3();
 
 /**
- * Place each label just above its part, in while it lands and briefly after. While the laptop is apart, the parts that
- * can be seen get callouts: their names in two columns beside it, each tied to its dot by a leader line.
+ * Place each label just above its part, in while it lands and briefly after. Labels never sit on each other: where two
+ * parts' dots mark (nearly) the same spot, the earlier label goes before the later one comes; the rest take whichever
+ * side of their dot is clear. While the laptop is apart, the parts that can be seen get callouts: their names in two
+ * columns beside it, each tied to its dot by a leader line.
  */
-function placeLabels(slots: LabelSlot[], camera: THREE.Camera, w: number, h: number, b: number, e: number) {
+function placeLabels(slots: LabelSlot[], camera: THREE.Camera, w: number, h: number, b: number, e: number, words: readonly number[] | null) {
   const apart = e > 0.01;
   for (const s of slots) {
     if (!s.target) continue;
@@ -425,22 +468,159 @@ function placeLabels(slots: LabelSlot[], camera: THREE.Camera, w: number, h: num
     s.y = (-lv.y * 0.5 + 0.5) * h;
     const [a, z] = s.win;
     const len = z - a;
-    const build = Math.min(span(b, [a + len * 0.25, a + len * 0.55]), 1 - span(b, [z + 0.02, z + 0.05]));
-    const o = Math.max(build * (1 - e), s.apart && e > 0.7 ? (e - 0.7) / 0.3 : 0);
+    // In once its part is most of the way home (a label on a part still in flight could be anywhere), out soon after.
+    const build = Math.min(span(b, [a + len * 0.45, a + len * 0.7]), 1 - span(b, [z + 0.02, z + 0.05]));
+    s.o = Math.max(build * (1 - e), s.apart && e > 0.7 ? (e - 0.7) / 0.3 : 0);
+  }
+  if (!apart) {
+    giveWay(slots, w);
+    takeSides(slots, w, h, words);
+    yieldOverlaps(slots, w, words);
+  }
+  for (const s of slots) {
+    if (!s.target) continue;
     writeStyle(s.el, "transform", `translate3d(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px, 0)`);
-    writeStyle(s.el, "opacity", o.toFixed(2), "0");
+    writeStyle(s.el, "opacity", s.o.toFixed(2), "0");
     if (!apart || !s.apart) {
-      if (s.el.dataset.apart) {
-        delete s.el.dataset.apart;
-        if (s.box) writeStyle(s.box, "transform", "none");
-      }
+      if (s.el.dataset.apart) delete s.el.dataset.apart;
+      if (s.box) writeStyle(s.box, "transform", !apart && s.dx ? `translateX(${s.dx.toFixed(1)}px)` : "none");
       // Near the right edge the words sit to the left of their dot, so they never run off the stage.
-      const flip = s.x > w * 0.58 ? "1" : "";
-      if ((s.el.dataset.flip ?? "") !== flip) s.el.dataset.flip = flip;
+      const side = apart || s.quad < 0 ? (s.x > w * 0.58 ? 1 : 0) : s.quad;
+      setFlag(s.el, "flip", side & 1);
+      setFlag(s.el, "below", side & 2);
     }
   }
   // Wide stages get callouts; a phone shows numbered dots and a legend above the laptop instead (chapter-laptop).
   if (apart && w >= 640) layoutCallouts(slots.filter((s) => s.apart && s.target && s.box && s.lead), w, h);
+}
+
+function setFlag(el: HTMLElement, name: "flip" | "below", on: number) {
+  const v = on ? "1" : "";
+  if ((el.dataset[name] ?? "") !== v) el.dataset[name] = v;
+}
+
+/**
+ * Two parts whose dots are this close (px) mark the same spot (the lid's cover, its panel and its bezel): the earlier
+ * label fades out while the later one's would fade in to half, then the later one fades in, so at no point of the
+ * scroll do the two show at once.
+ */
+function giveWay(slots: LabelSlot[], w: number) {
+  const near = w < 640 ? 60 : 96;
+  for (let j = 0; j < slots.length; j++) {
+    const n = slots[j];
+    if (n.sub || !n.target || n.o <= 0) continue;
+    const t = n.o;
+    let wait = 0;
+    for (let i = 0; i < j; i++) {
+      const o = slots[i];
+      if (o.sub || !o.target || o.o <= 0) continue;
+      const c = 1 - span(Math.hypot(n.x - o.x, n.y - o.y), [near * 0.6, near]);
+      if (c <= 0) continue;
+      wait = Math.max(wait, c * o.o);
+      o.o *= 1 - c * Math.min(1, 2 * t);
+    }
+    n.o = t - wait * (t - Math.max(0, 2 * t - 1));
+  }
+}
+
+/** The boxes placed so far this frame: left, top, right, bottom for each. */
+const placed: number[] = [];
+/** One box: left, top, right, bottom, and how far it slid to stay on the stage. */
+const sb = [0, 0, 0, 0, 0];
+
+/** Where a label's box would be on side q of its dot; too near an edge for its words, it slides back on (its dot stays). */
+function sideBox(s: LabelSlot, q: number, w: number) {
+  const bw = s.size?.w ?? 120;
+  const bh = s.size?.h ?? 30;
+  const x0 = q & 1 ? s.x - 12 - bw : s.x + 12;
+  const dx = Math.max(8 - x0, Math.min(0, w - 8 - (x0 + bw)));
+  sb[0] = x0 + dx;
+  sb[1] = q & 2 ? s.y + 8 : s.y - 8 - bh;
+  sb[2] = sb[0] + bw;
+  sb[3] = sb[1] + bh;
+  sb[4] = dx;
+}
+
+/** How badly side q crowds the boxes already placed (area, with 4 px to spare), slides, or leaves the stage. */
+function sideCost(s: LabelSlot, q: number, w: number, h: number) {
+  sideBox(s, q, w);
+  let cost = 0;
+  for (let i = 0; i < placed.length; i += 4) {
+    const ox = Math.min(sb[2], placed[i + 2]) - Math.max(sb[0], placed[i]) + 4;
+    const oy = Math.min(sb[3], placed[i + 3]) - Math.max(sb[1], placed[i + 1]) + 4;
+    if (ox > 0 && oy > 0) cost += ox * oy;
+  }
+  // Under the header counts as off the stage.
+  const off = Math.max(0, 64 - sb[1]) + Math.max(0, sb[3] - h);
+  return cost + Math.abs(sb[4]) * 2 + off * 40;
+}
+
+/**
+ * Each label on show takes a side of its dot clear of the ones placed before it (earlier parts keep their places):
+ * its present side while that stays clear, else above it, toward the stage's middle, then the others.
+ */
+function takeSides(slots: LabelSlot[], w: number, h: number, words: readonly number[] | null) {
+  placed.length = 0;
+  // The words are there first.
+  if (words) placed.push(words[0], words[1], words[2], words[3]);
+  for (const s of slots) {
+    if (!s.target) continue;
+    if (s.o < 0.02) {
+      s.quad = -1;
+      continue;
+    }
+    const pref = s.x > w * 0.58 ? 1 : 0;
+    let best = s.quad < 0 ? pref : s.quad;
+    let least = Infinity;
+    for (let n = 0; n < 5; n++) {
+      const q = n === 0 ? s.quad : n === 1 ? pref : n === 2 ? pref ^ 1 : n === 3 ? pref | 2 : (pref ^ 1) | 2;
+      if (q < 0 || (n > 0 && q === s.quad)) continue;
+      const cost = sideCost(s, q, w, h);
+      if (cost < least) {
+        least = cost;
+        best = q;
+      }
+      if (cost === 0) break;
+    }
+    s.quad = best;
+    sideBox(s, best, w);
+    s.dx = sb[4];
+    placed.push(sb[0], sb[1], sb[2], sb[3]);
+  }
+}
+
+/**
+ * Where there was no clear side (a phone's stage is crowded while the board's chips are named), the earlier label
+ * goes before the later one comes, as in giveWay.
+ */
+function yieldOverlaps(slots: LabelSlot[], w: number, words: readonly number[] | null) {
+  for (let j = 0; j < slots.length; j++) {
+    const n = slots[j];
+    if (!n.target || n.quad < 0 || n.o <= 0) continue;
+    sideBox(n, n.quad, w);
+    const [x0, y0, x1, y1] = sb;
+    // The words never give way: a label with nowhere to go but onto them stays out.
+    if (words) {
+      const ox = Math.min(x1, words[2]) - Math.max(x0, words[0]) + 2;
+      const oy = Math.min(y1, words[3]) - Math.max(y0, words[1]) + 2;
+      if (ox > 0 && oy > 0) n.o *= 1 - Math.min(1, Math.min(ox, oy) / 4);
+    }
+    const t = n.o;
+    let wait = 0;
+    for (let i = 0; i < j; i++) {
+      const o = slots[i];
+      if (!o.target || o.quad < 0 || o.o <= 0) continue;
+      sideBox(o, o.quad, w);
+      const ox = Math.min(x1, sb[2]) - Math.max(x0, sb[0]) + 2;
+      const oy = Math.min(y1, sb[3]) - Math.max(y0, sb[1]) + 2;
+      if (ox <= 0 || oy <= 0) continue;
+      // Boxes sliding into each other hand over within a few pixels, smoothly.
+      const c = Math.min(1, Math.min(ox, oy) / 4);
+      wait = Math.max(wait, c * o.o);
+      o.o *= 1 - c * Math.min(1, 2 * t);
+    }
+    n.o = t - wait * (t - Math.max(0, 2 * t - 1));
+  }
 }
 
 /** The callouts while apart: dots left of the middle get the left column, the rest the right; each column keeps its
@@ -714,8 +894,10 @@ function blendCamera(out: THREE.PerspectiveCamera, a: THREE.PerspectiveCamera, b
   look.copy(la).lerp(lb, k);
   out.lookAt(look);
   const fov = a.fov + (b.fov - a.fov) * k;
-  if (Math.abs(out.fov - fov) > 1e-3) {
+  const film = a.filmOffset + (b.filmOffset - a.filmOffset) * k;
+  if (Math.abs(out.fov - fov) > 1e-3 || Math.abs(out.filmOffset - film) > 1e-4) {
     out.fov = fov;
+    out.filmOffset = film;
     out.updateProjectionMatrix();
   }
 }
@@ -747,6 +929,42 @@ function syncAspect(c: THREE.PerspectiveCamera, from: THREE.PerspectiveCamera) {
   c.aspect = from.aspect;
 }
 
+/** While the lid stands, how much the laptop keeps clear of the words (in after the turn, out toward the drawer). */
+const CLEAR_IN: readonly [number, number] = [0.48, 0.55];
+const CLEAR_OUT: readonly [number, number] = [0.72, 0.8];
+const corner = new THREE.Vector3();
+
+/**
+ * On a wide stage the words sit on the left, and the lid, standing, would reach over them. So, while it stands, the
+ * laptop moves into the room right of them: the camera backs off if the laptop is too wide for that room, and its lens
+ * shifts the picture right (a shift, not a turn, so the laptop is seen from the same side). Measured on the shot
+ * without the pointer's sway (`still`), applied to the one with it (`cam`, about `look`); k says how much applies.
+ */
+function clearWords(cam: THREE.PerspectiveCamera, look: THREE.Vector3, still: THREE.PerspectiveCamera, box: THREE.Box3, model: THREE.Matrix4, w: number, words: number, k: number) {
+  cam.filmOffset = 0;
+  if (k <= 0 || words <= 0) return;
+  still.updateMatrixWorld();
+  const t = Math.tan((still.fov * Math.PI) / 360) * still.aspect;
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);
+    corner.applyMatrix4(model).applyMatrix4(still.matrixWorldInverse);
+    const x = (0.5 + (0.5 * corner.x) / Math.max(1e-3, -corner.z) / t) * w;
+    lo = Math.min(lo, x);
+    hi = Math.max(hi, x);
+  }
+  const left = words + 32;
+  const right = w - 32;
+  // Back off (about the look point) until it fits the room; its distances from the middle shrink with it, near enough.
+  const fit = Math.min(1, (right - left) / Math.max(1, hi - lo));
+  const back = 1 + k * (1 / fit - 1);
+  cam.position.sub(look).multiplyScalar(back).add(look);
+  const mid = w / 2 + ((lo + hi) / 2 - w / 2) / back;
+  const shift = (k * Math.max(0, (left + right) / 2 - mid)) / w;
+  cam.filmOffset = -shift * 2 * t * cam.getFilmWidth();
+}
+
 /* ---------------------------------------------------------------- the world */
 
 function World({ stage, fonts, store, onOpen, now }: Props) {
@@ -768,7 +986,12 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
   const fromPose = useMemo(() => ({ pos: new THREE.Vector3(), quat: new THREE.Quaternion() }), []);
   const ray = useMemo(() => new THREE.Raycaster(), []);
   const ndc = useMemo(() => new THREE.Vector2(), []);
-  const cams = useMemo(() => ({ a: new THREE.PerspectiveCamera(), b: new THREE.PerspectiveCamera(), la: new THREE.Vector3(), lb: new THREE.Vector3() }), []);
+  const cams = useMemo(
+    () => ({ a: new THREE.PerspectiveCamera(), b: new THREE.PerspectiveCamera(), c: new THREE.PerspectiveCamera(), la: new THREE.Vector3(), lb: new THREE.Vector3(), lc: new THREE.Vector3() }),
+    [],
+  );
+  /** The words' box on the stage (left, top, right, bottom, in canvas pixels): on the left of a wide one, on top of a phone's. */
+  const words = useRef<number[] | null>(null);
   const shown = useRef(-1);
   const apartK = useRef(0);
   const t = useRef(0);
@@ -780,6 +1003,7 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
   const [nowFxState] = useState(createNowFx);
   const nowFx = useRef<NowFx>(nowFxState);
   const labels = useRef<LabelSlot[]>([]);
+  const sizedAt = useRef(0);
   const rig = useRef<THREE.Group>(null);
   const [artReady, setArtReady] = useState(0);
 
@@ -810,6 +1034,25 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     io.observe(el);
     return () => io.disconnect();
   }, [stage, invalidate, laptop.scene, pl]);
+
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const copy = el.querySelector<HTMLElement>(".lpc-copy");
+    if (!copy) return;
+    const measure = () => {
+      const c = gl.domElement.getBoundingClientRect();
+      const r = copy.getBoundingClientRect();
+      words.current = [r.left - c.left, r.top - c.top, r.right - c.left, r.bottom - c.top];
+      invalidate();
+    };
+    measure();
+    // The stage's size, and the words' own (they fold away once the cards come out).
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    ro.observe(copy);
+    return () => ro.disconnect();
+  }, [stage, gl, invalidate]);
 
   // The album art, loaded when the track changes (it comes through the site, so the canvas can draw it).
   const artUrl = now?.spotify?.art ?? "";
@@ -934,6 +1177,12 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     syncAspect(cams.a, camera);
     syncAspect(cams.b, camera);
     placeCamera(cams.a, phone ? PHONE_SHOTS : SHOTS, p, orbit, cams.la);
+    const clear = phone || reduced ? 0 : span(p, CLEAR_IN) * (1 - span(p, CLEAR_OUT));
+    if (clear > 0) {
+      syncAspect(cams.c, camera);
+      placeCamera(cams.c, SHOTS, p, STILL, cams.lc);
+    }
+    clearWords(cams.a, cams.la, cams.c, pl.openBox, laptop.scene.matrixWorld, state.size.width, words.current?.[2] ?? 0, clear);
     placeCamera(cams.b, phone ? PHONE_APART_SHOT : APART_SHOT, 0, orbit, cams.lb);
     blendCamera(camera, cams.a, cams.b, cams.la, cams.lb, e, look);
     if (pointer.current.active) moving = true;
@@ -970,7 +1219,11 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     setCursor(gl.domElement, (hovered !== null && DRAWER_ITEMS[hovered].kind === "card") || half >= 0 ? "pointer" : "");
 
     laptop.scene.updateWorldMatrix(true, true);
-    placeLabels(labels.current, camera, state.size.width, state.size.height, b, e);
+    if (state.size.width !== sizedAt.current) {
+      sizedAt.current = state.size.width;
+      measureLabels(labels.current);
+    }
+    placeLabels(labels.current, camera, state.size.width, state.size.height, b, e, words.current);
 
     parts.tickSlash(reduced ? 0.6 : t.current);
     if (!reduced && onScreen.current && b > pl.win.Keyboard[1] - 0.05) moving = true;

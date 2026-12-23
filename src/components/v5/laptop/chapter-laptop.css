@@ -328,6 +328,12 @@
   right: 12px;
 }
 
+/* Where another label already sits above the dot, the box hangs below it instead. */
+.lpc-label[data-below="1"] .lpc-label__box {
+  bottom: auto;
+  top: 8px;
+}
+
 /* Taken apart: the labels line up in two columns beside the laptop, each tied to its dot by a leader line. The scene
    writes the box's offset and the line's length and angle. */
 .lpc-label__lead {
