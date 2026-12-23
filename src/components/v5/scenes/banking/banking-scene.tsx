@@ -9,7 +9,7 @@ import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/sta
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
 import { span, type StoryClock } from "@/components/v5/story/clock";
-import { AROUND, declutter, makeTags, measureTags, retext, type Tag, type TagSpec } from "@/components/v5/story/declutter";
+import { AROUND, Place, declutter, makeTags, measureTags, retext, type Tag, type TagSpec } from "@/components/v5/story/declutter";
 import { BANKING, PER_SLIP, fmt } from "@/lib/v5/banking";
 import { buildArchive, inDrawer, lease, poseArchive, warmArchive, type Kit, type Part } from "./archive";
 import { BOX_BOT, CAB, COUNTS, FRONT_Z, N, PENALTY_Z, SLIP, TD, WF, filled, runZ } from "./archive-layout";
@@ -139,7 +139,8 @@ function specOf(el: HTMLElement): TagSpec {
     case "sum":
       return { rank: 2, places: AROUND };
     case "bank":
-      return { rank: 0 };
+      // A row of names under the drawers: one that would run into its neighbour drops to a second row, 20 px lower.
+      return { rank: 0, gap: 20, places: [Place.Below] };
     default:
       return { rank: 1, places: AROUND };
   }
