@@ -3,7 +3,7 @@ import { KRILLION_TIERS } from "@/lib/now/krillion";
 import { KRILLION_MAX, clock, n, progressNow, shortDate, type Now, type NowKrillion, type NowSpotify } from "./now-data";
 
 /** Each round's tier as a shade of the sea, light near the surface to gold for one in a krillion. */
-const TIER_SHADE: Record<string, string> = {
+export const TIER_SHADE: Record<string, string> = {
   plankton: "#9fd8ff",
   tooclever: "#7fb6ea",
   schooler: "#4f97e0",
@@ -12,6 +12,8 @@ const TIER_SHADE: Record<string, string> = {
   krillion: "#ffd21f",
 };
 const TIER_POINTS = new Map(KRILLION_TIERS.map((t) => [t.id as string, t.points]));
+/** A round's points: its tier's, or 0 for a miss. */
+export const roundPoints = (r: string) => (r === "miss" ? 0 : (TIER_POINTS.get(r) ?? 0));
 
 /*
  * The home page laptop's screen, split in two: on the left what I'm listening to on Spotify, on the right my
@@ -25,6 +27,35 @@ const H = 800;
 export const SPLIT = 0.545;
 const PAD = 36;
 const GAP = 22;
+
+/**
+ * The screen's layout in its 1280 x 800 units (y down), shared with the shader that draws what moves on it (the record,
+ * the equaliser, Krillion's line and hook), so those never cost a repaint of the whole canvas.
+ */
+export const NOW_LAYOUT = (() => {
+  const spotify = { x: PAD, y: PAD, w: W * SPLIT - PAD - GAP / 2, h: H - 2 * PAD };
+  // The cover, untouched as Spotify asks, stands as the record's sleeve; the record is ours, and turns behind it.
+  const sleeve = { x: spotify.x + 34, y: spotify.y + 92, s: 276 };
+  const r = sleeve.s * 0.47;
+  const kx = W * SPLIT + GAP / 2;
+  const krillion = { x: kx, y: PAD, w: W - PAD - kx, h: H - 2 * PAD };
+  return {
+    size: { w: W, h: H },
+    spotify,
+    sleeve,
+    /** The record: its radius, its centre's height, where it sits tucked in, and how far it slides out. */
+    record: { r, cy: sleeve.y + sleeve.s / 2, tucked: sleeve.x + sleeve.s - r + 4, travel: r * 1.08 },
+    krillion,
+    /** The depth gauge: the surface to 7,000 m. */
+    gauge: { x: krillion.x + krillion.w - 58, top: krillion.y + 150, bottom: krillion.y + krillion.h - 60 },
+  } as const;
+})();
+
+/** Where a depth in metres sits on the gauge. */
+export function gaugeY(depth: number) {
+  const { top, bottom } = NOW_LAYOUT.gauge;
+  return top + ((bottom - top) * Math.min(KRILLION_MAX.depth, Math.max(0, depth))) / KRILLION_MAX.depth;
+}
 const SPOTIFY_GREEN = "#1ed760";
 /** Spotify's icon (Simple Icons, CC0), on a 24 x 24 grid. */
 const SPOTIFY_PATH =
@@ -37,10 +68,10 @@ export type NowPaint = {
   now: Now | null;
   /** The album art, once it has loaded. */
   art: HTMLImageElement | null;
-  /** Seconds, for the equaliser and the bubbles. */
-  t: number;
   /** Which half the pointer is over: -1 none, 0 Spotify, 1 Krillion. */
   hover: -1 | 0 | 1;
+  /** While the dive plays: how many of Krillion's rounds have landed (left out: all of them). */
+  reveal?: number;
 };
 
 function rounded(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -101,11 +132,9 @@ function tracked(g: CanvasRenderingContext2D, text: string, x: number, y: number
 
 /* ---------------------------------------------------------------- Spotify */
 
-function paintSpotify(g: CanvasRenderingContext2D, f: DeskFonts, s: NowSpotify | null, art: HTMLImageElement | null, t: number, hover: boolean) {
-  const x0 = PAD;
-  const y0 = PAD;
-  const w = W * SPLIT - PAD - GAP / 2;
-  const h = H - 2 * PAD;
+/** Paints the Spotify half; returns where the label ends, for the equaliser the shader draws beside it. */
+function paintSpotify(g: CanvasRenderingContext2D, f: DeskFonts, s: NowSpotify | null, art: HTMLImageElement | null, hover: boolean) {
+  const { x: x0, y: y0, w, h } = NOW_LAYOUT.spotify;
   rounded(g, x0, y0, w, h, 26);
   g.fillStyle = hover ? "#202020" : "#181818";
   g.fill();
@@ -119,74 +148,52 @@ function paintSpotify(g: CanvasRenderingContext2D, f: DeskFonts, s: NowSpotify |
   g.fillStyle = SPOTIFY_GREEN;
   g.fill(icon());
   g.restore();
-  const label = !s ? "SPOTIFY" : s.status === "playing" ? "LISTENING NOW" : s.status === "paused" ? "PAUSED" : "LAST PLAYED";
+  const label = !s ? "SPOTIFY" : s.status === "playing" ? "CURRENTLY PLAYING" : s.status === "paused" ? "PAUSED" : "LAST PLAYED";
   g.font = `600 21px ${f.mono}`;
   g.fillStyle = s?.status === "playing" ? SPOTIFY_GREEN : "#b3b3b3";
   const lx = tracked(g, label, ix + 64, iy + 31, 2.2);
-  if (s?.status === "playing") {
-    // A small equaliser beside the label.
-    for (let i = 0; i < 4; i++) {
-      const a = 0.35 + 0.65 * Math.abs(Math.sin(t * (3.1 + i * 0.9) + i * 1.7));
-      const bh = 22 * a;
-      g.fillRect(lx + 14 + i * 9, iy + 31 - bh, 5, bh);
-    }
+
+  // The sleeve: the cover as Spotify sends it (square, corners rounded), or an empty one.
+  const { x: ax, y: ay, s: as } = NOW_LAYOUT.sleeve;
+  rounded(g, ax, ay, as, as, 8);
+  if (s && art) {
+    g.save();
+    g.clip();
+    g.drawImage(art, ax, ay, as, as);
+    g.restore();
+  } else {
+    g.fillStyle = "#262626";
+    g.fill();
   }
 
-  const artX = x0 + 34;
-  const artY = y0 + 108;
-  const artS = 312;
+  // The words, under the sleeve and its record.
+  const tx = ax;
+  const tw = x0 + w - 34 - tx;
+  let y = ay + as + 56;
   if (!s) {
-    // Nothing to show: a record's outline where the cover would be.
-    g.strokeStyle = "#3a3a3a";
-    g.lineWidth = 3;
-    for (const r of [artS * 0.47, artS * 0.3, artS * 0.07]) {
-      g.beginPath();
-      g.arc(artX + artS / 2, artY + artS / 2, r, 0, Math.PI * 2);
-      g.stroke();
-    }
+    g.fillStyle = "#ffffff";
+    g.font = `800 38px ${f.display}`;
+    g.fillText("Not playing right now", tx, y);
+    g.fillStyle = "#b3b3b3";
+    g.font = `500 23px ${f.display}`;
+    lines(g, "When I'm listening, the song shows up here.", tw, 2).forEach((ln, i) => g.fillText(ln, tx, y + 44 + i * 32));
+  } else {
     g.fillStyle = "#ffffff";
     g.font = `800 40px ${f.display}`;
-    g.fillText("Not playing", artX + artS + 34, artY + 46);
-    g.fillText("right now", artX + artS + 34, artY + 92);
-    g.fillStyle = "#b3b3b3";
-    g.font = `500 24px ${f.display}`;
-    lines(g, "When I'm listening, the song shows up here.", w - artS - 102, 3).forEach((ln, i) => g.fillText(ln, artX + artS + 34, artY + 146 + i * 34));
-  } else {
-    if (art) {
-      g.save();
-      rounded(g, artX, artY, artS, artS, 8);
-      g.clip();
-      g.drawImage(art, artX, artY, artS, artS);
-      g.restore();
-    } else {
-      rounded(g, artX, artY, artS, artS, 8);
-      g.fillStyle = "#282828";
-      g.fill();
-    }
-    const tx = artX + artS + 34;
-    const tw = x0 + w - 34 - tx;
-    g.fillStyle = "#ffffff";
-    g.font = `800 44px ${f.display}`;
-    const title = lines(g, s.track, tw, 3);
-    title.forEach((ln, i) => g.fillText(ln, tx, artY + 42 + i * 50));
-    let y = artY + 42 + (title.length - 1) * 50 + 52;
+    const title = lines(g, s.track, tw, 2);
+    title.forEach((ln, i) => g.fillText(ln, tx, y + i * 46));
+    y += (title.length - 1) * 46 + 42;
     g.fillStyle = "#d6d6d6";
-    g.font = `600 27px ${f.display}`;
-    lines(g, s.artists.join(", "), tw, 2).forEach((ln) => {
-      g.fillText(ln, tx, y);
-      y += 36;
-    });
+    g.font = `600 26px ${f.display}`;
+    g.fillText(lines(g, s.artists.join(", "), tw, 1)[0] ?? "", tx, y);
     g.fillStyle = "#8f8f8f";
-    g.font = `500 23px ${f.display}`;
-    lines(g, s.album, tw, 2).forEach((ln) => {
-      g.fillText(ln, tx, y + 4);
-      y += 32;
-    });
+    g.font = `500 22px ${f.display}`;
+    g.fillText(lines(g, s.album, tw, 1)[0] ?? "", tx, y + 34);
   }
 
   // Progress, when Spotify gives it.
-  const barY = artY + artS + 58;
-  const barX = artX;
+  const barY = y0 + h - 150;
+  const barX = ax;
   const barW = w - 68;
   const at = s ? progressNow(s) : null;
   if (s && at !== null && s.durationMs) {
@@ -198,22 +205,20 @@ function paintSpotify(g: CanvasRenderingContext2D, f: DeskFonts, s: NowSpotify |
     g.fill();
     g.font = `500 20px ${f.mono}`;
     g.fillStyle = "#a7a7a7";
-    g.fillText(clock(at), barX, barY + 40);
+    g.fillText(clock(at), barX, barY + 36);
     const end = clock(s.durationMs);
-    g.fillText(end, barX + barW - g.measureText(end).width, barY + 40);
+    g.fillText(end, barX + barW - g.measureText(end).width, barY + 36);
   }
 
   // What a click does.
-  pill(g, f, "OPEN SPOTIFY", artX, y0 + h - 92, hover ? SPOTIFY_GREEN : "#ffffff", "#121212");
+  pill(g, f, "OPEN SPOTIFY", ax, y0 + h - 92, hover ? SPOTIFY_GREEN : "#ffffff", "#121212");
+  return lx;
 }
 
 /* ---------------------------------------------------------------- Krillion */
 
-function paintKrillion(g: CanvasRenderingContext2D, f: DeskFonts, k: NowKrillion | null, t: number, hover: boolean) {
-  const x0 = W * SPLIT + GAP / 2;
-  const y0 = PAD;
-  const w = W - PAD - x0;
-  const h = H - 2 * PAD;
+function paintKrillion(g: CanvasRenderingContext2D, f: DeskFonts, k: NowKrillion | null, hover: boolean, reveal?: number) {
+  const { x: x0, y: y0, w, h } = NOW_LAYOUT.krillion;
   g.save();
   rounded(g, x0, y0, w, h, 26);
   g.clip();
@@ -224,20 +229,9 @@ function paintKrillion(g: CanvasRenderingContext2D, f: DeskFonts, k: NowKrillion
   sea.addColorStop(1, "#030d24");
   g.fillStyle = sea;
   g.fillRect(x0, y0, w, h);
-  // A few bubbles, rising.
-  g.fillStyle = "rgba(255,255,255,0.10)";
-  for (let i = 0; i < 9; i++) {
-    const bx = x0 + 40 + ((i * 97) % (w - 120));
-    const by = y0 + h - (((t * (14 + (i % 3) * 6) + i * 83) % (h + 40)) - 20);
-    g.beginPath();
-    g.arc(bx, by, 3 + (i % 4), 0, Math.PI * 2);
-    g.fill();
-  }
 
-  // The depth gauge down the right edge: the surface to 7,000 m.
-  const gx = x0 + w - 58;
-  const top = y0 + 150;
-  const bottom = y0 + h - 60;
+  // The depth gauge down the right edge: the surface to 7,000 m. The line and hook sink down it in the shader.
+  const { x: gx, top, bottom } = NOW_LAYOUT.gauge;
   g.strokeStyle = "rgba(255,255,255,0.5)";
   g.lineWidth = 2;
   g.beginPath();
@@ -263,19 +257,12 @@ function paintKrillion(g: CanvasRenderingContext2D, f: DeskFonts, k: NowKrillion
   tracked(g, sub, x0 + 34, y0 + 96, 1.6);
 
   if (k) {
-    const depth = Math.min(KRILLION_MAX.depth, Math.max(0, k.depth));
-    const my = top + ((bottom - top) * depth) / KRILLION_MAX.depth;
-    // The marker on the gauge, and a line from the surface to it.
-    g.strokeStyle = "#ffd21f";
-    g.lineWidth = 3;
-    g.beginPath();
-    g.moveTo(gx, top);
-    g.lineTo(gx, my);
-    g.stroke();
-    g.fillStyle = "#ffd21f";
-    g.beginPath();
-    g.arc(gx, my + Math.sin(t * 1.6) * 2, 9, 0, Math.PI * 2);
-    g.fill();
+    // While the dive plays, the numbers count only the rounds that have landed.
+    const rounds = k.rounds ?? [];
+    const shown = reveal === undefined || !rounds.length ? rounds.length : Math.max(0, Math.min(rounds.length, reveal));
+    const all = shown >= rounds.length;
+    const points = all ? k.points : rounds.slice(0, shown).reduce((a, r) => a + roundPoints(r), 0);
+    const depth = Math.min(KRILLION_MAX.depth, Math.max(0, all ? k.depth : points * 10));
 
     g.fillStyle = "#ffffff";
     g.font = `900 108px ${f.display}`;
@@ -286,7 +273,7 @@ function paintKrillion(g: CanvasRenderingContext2D, f: DeskFonts, k: NowKrillion
     g.fillText("m", x0 + 40 + bw, y0 + 270);
     g.font = `600 27px ${f.display}`;
     g.fillStyle = "rgba(255,255,255,0.88)";
-    g.fillText(`${n(k.points)} of ${n(KRILLION_MAX.points)} points`, x0 + 34, y0 + 318);
+    g.fillText(`${n(points)} of ${n(KRILLION_MAX.points)} points`, x0 + 34, y0 + 318);
     let textY = y0 + 372;
     if (k.rounds && k.rounds.length) {
       // The seven rounds, as the share's row of seven: a bar per answer, as deep as its tier scored.
@@ -297,15 +284,16 @@ function paintKrillion(g: CanvasRenderingContext2D, f: DeskFonts, k: NowKrillion
       const tall = 100;
       g.font = `600 15px ${f.mono}`;
       k.rounds.forEach((r, i) => {
-        const pts = r === "miss" ? 0 : (TIER_POINTS.get(r) ?? 0);
-        const hgt = Math.max(4, (tall * pts) / 100);
+        const hgt = Math.max(4, (tall * roundPoints(r)) / 100);
         const x = bx + i * (bw + gap);
         rounded(g, x, base - tall, bw, tall, 6);
         g.fillStyle = "rgba(255,255,255,0.10)";
         g.fill();
-        rounded(g, x, base - hgt, bw, hgt, 6);
-        g.fillStyle = r === "miss" ? "rgba(255,255,255,0.25)" : (TIER_SHADE[r] ?? "#ffffff");
-        g.fill();
+        if (i < shown) {
+          rounded(g, x, base - hgt, bw, hgt, 6);
+          g.fillStyle = r === "miss" ? "rgba(255,255,255,0.25)" : (TIER_SHADE[r] ?? "#ffffff");
+          g.fill();
+        }
         g.fillStyle = "rgba(255,255,255,0.75)";
         const lbl = String(i + 1);
         g.fillText(lbl, x + (bw - g.measureText(lbl).width) / 2, base + 24);
@@ -337,16 +325,18 @@ function paintKrillion(g: CanvasRenderingContext2D, f: DeskFonts, k: NowKrillion
   g.restore();
 }
 
-/** Paint the whole screen. `g`'s canvas may be any size with the screen's 16:10 shape. */
+/** Paint the whole screen. `g`'s canvas may be any size with the screen's 16:10 shape. Returns where the shader's
+ * equaliser goes (just after the Spotify label), in the layout's units. */
 export function paintNow(g: CanvasRenderingContext2D, f: DeskFonts, p: NowPaint) {
   const k = g.canvas.width / W;
   g.setTransform(k, 0, 0, k, 0, 0);
   g.textBaseline = "alphabetic";
   g.fillStyle = "#0b0b0c";
   g.fillRect(0, 0, W, H);
-  paintSpotify(g, f, p.now?.spotify ?? null, p.art, p.t, p.hover === 0);
-  paintKrillion(g, f, p.now?.krillion ?? null, p.t, p.hover === 1);
+  const labelEnd = paintSpotify(g, f, p.now?.spotify ?? null, p.art, p.hover === 0);
+  paintKrillion(g, f, p.now?.krillion ?? null, p.hover === 1, p.reveal);
   g.setTransform(1, 0, 0, 1, 0, 0);
+  return { eq: { x: labelEnd + 14, y: NOW_LAYOUT.spotify.y + 63 } };
 }
 
 /** Which half a point of the screen is on (u from the left, 0 to 1). */

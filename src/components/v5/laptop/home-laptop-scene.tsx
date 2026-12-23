@@ -14,8 +14,8 @@ import { LAPTOP, OPEN, prepare } from "./laptop-scene";
 import { PART_LABELS } from "./laptop-parts";
 import { PAGE } from "./home-plan";
 import { paintKeys } from "./paint";
-import { paintNow, halfAt } from "./now/paint-now";
-import { KRILLION_URL, SPOTIFY_PROFILE_URL, type Now } from "./now/now-data";
+import { NOW_LAYOUT, TIER_SHADE, gaugeY, paintNow, halfAt, roundPoints } from "./now/paint-now";
+import { KRILLION_URL, SPOTIFY_PROFILE_URL, type Now, type NowKrillion } from "./now/now-data";
 import { ProjectDrawer, createDrawerControl, type DrawerControl, type DrawerPick } from "./drawer/project-drawer";
 import { DRAWER_ALL, DRAWER_ITEMS } from "./drawer/drawer-data";
 
@@ -412,10 +412,166 @@ function markDirty(...ts: THREE.Texture[]) {
   for (const t of ts) t.needsUpdate = true;
 }
 
-/** Paint the split screen and mark it for upload. */
-function paintHomeScreen(parts: Prepared, fonts: DeskFonts, now: Now | null, art: HTMLImageElement | null, t: number, hover: -1 | 0 | 1) {
-  paintNow(parts.canvases.screen.getContext("2d")!, fonts, { now, art, t, hover });
+/** Paint the split screen and mark it for upload; the dive's progress decides how many rounds it shows. */
+function paintHomeScreen(parts: Prepared, fonts: DeskFonts, now: Now | null, art: HTMLImageElement | null, hover: -1 | 0 | 1, fx: NowFx) {
+  const out = paintNow(parts.canvases.screen.getContext("2d")!, fonts, { now, art, hover, reveal: fx.reveal });
+  fx.eq.x = out.eq.x;
+  fx.eq.y = out.eq.y;
   markDirty(parts.textures.screen);
+}
+
+/* ---------------------------------------------------------------- what moves on the screen */
+
+/** Seconds each Krillion round takes to sink; the record turns at 33 1/3 rpm. */
+const DIVE_STEP = 0.85;
+const RECORD_SPEED = (33.333 / 60) * Math.PI * 2;
+
+/** The record's and the dive's state between frames. The helpers below change it, never a render. */
+type NowFx = {
+  /** How far the record has slid out of its sleeve (0 to 1), how fast it turns (0 to 1), and its angle. */
+  out: number;
+  spin: number;
+  angle: number;
+  /** The dive playing: when it started, the depth after each round, and each round's tier. */
+  dive: { start: number; depths: number[]; tiers: string[] } | null;
+  /** Rounds landed while the dive plays; undefined once it is done (the painting shows all of them). */
+  reveal: number | undefined;
+  /** Which dive was last played, so a new day's dive plays when it arrives. */
+  shownKey: string;
+  lastStart: number;
+  /** The last round's landing: when, where, and its tier's colour. */
+  pulseAt: number;
+  pulseY: number;
+  pulseTier: string;
+  /** Where the equaliser goes, from the last painting. */
+  eq: { x: number; y: number };
+};
+
+function createNowFx(): NowFx {
+  return { out: 0, spin: 0, angle: 0, dive: null, reveal: undefined, shownKey: "", lastStart: -99, pulseAt: -99, pulseY: 0, pulseTier: "", eq: { x: 0, y: 0 } };
+}
+
+const diveKey = (k: NowKrillion | null) => (k ? `${k.dive}:${k.points}` : "");
+
+/** A little overshoot, as a weighted hook settles on its line. */
+function hookSettle(x: number) {
+  const c = 1.35;
+  return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2;
+}
+
+/** Starts the dive: the hook sinks round by round, each round as deep as its tier scored, to the day's depth. */
+function startDive(fx: NowFx, k: NowKrillion, t: number) {
+  const rounds = k.rounds ?? [];
+  const depths: number[] = [];
+  let at = 0;
+  for (const r of rounds) {
+    at += roundPoints(r) * 10;
+    depths.push(at);
+  }
+  if (!depths.length) depths.push(k.depth);
+  // The log has the last word, if the share's row did not add up.
+  depths[depths.length - 1] = k.depth;
+  fx.dive = { start: t, depths: depths.map((d) => Math.min(7000, Math.max(0, d))), tiers: rounds.length ? [...rounds] : ["krillion"] };
+  fx.reveal = rounds.length ? 0 : undefined;
+  fx.shownKey = diveKey(k);
+  fx.lastStart = t;
+}
+
+/** Moves the dive on; returns the hook's depth now and whether a round has just landed (the painting must catch up). */
+function stepDive(fx: NowFx, k: NowKrillion, t: number): { depth: number; landed: boolean } {
+  const d = fx.dive;
+  if (!d) return { depth: k.depth, landed: false };
+  const n = d.depths.length;
+  const i = Math.floor((t - d.start) / DIVE_STEP);
+  if (i >= n) {
+    fx.dive = null;
+    fx.reveal = undefined;
+    fx.pulseAt = t;
+    fx.pulseY = gaugeY(d.depths[n - 1]);
+    fx.pulseTier = d.tiers[n - 1] ?? "";
+    return { depth: d.depths[n - 1], landed: true };
+  }
+  let landed = false;
+  if (fx.reveal !== undefined && i > fx.reveal) {
+    fx.reveal = i;
+    fx.pulseAt = t;
+    fx.pulseY = gaugeY(d.depths[i - 1]);
+    fx.pulseTier = d.tiers[i - 1] ?? "";
+    landed = true;
+  }
+  const from = i === 0 ? 0 : d.depths[i - 1];
+  const k01 = Math.min(1, (t - d.start - i * DIVE_STEP) / (DIVE_STEP * 0.8));
+  return { depth: from + (d.depths[i] - from) * hookSettle(k01), landed };
+}
+
+/**
+ * One frame of the screen's moving parts, into the shader's uniforms. `on`: the screen is lit and in view; `off`: it is
+ * dark again (the dive plays afresh next time it lights). Returns whether the painting must catch up with the dive.
+ */
+function driveNowFx(fx: NowFx, u: Prepared["nowFx"], now: Now | null, t: number, dt: number, on: boolean, off: boolean, reduced: boolean, hoverKrillion: boolean) {
+  const L = NOW_LAYOUT;
+  u.uNowOn.value = 1;
+  u.uNowT.value = reduced ? 0 : t;
+  u.uSpCard.value.set(L.spotify.x, L.spotify.y, L.spotify.w, L.spotify.h);
+  u.uSleeve.value.set(L.sleeve.x, L.sleeve.y, L.sleeve.s, 0);
+  u.uKrCard.value.set(L.krillion.x, L.krillion.y, L.krillion.w, L.krillion.h);
+
+  // The record: out and turning while a song plays, half out when paused, nearly tucked in otherwise.
+  const sp = now?.spotify ?? null;
+  const playing = sp?.status === "playing";
+  const out = !sp ? 0.12 : playing ? 1 : sp.status === "paused" ? 0.6 : 0.35;
+  fx.out = reduced ? out : fx.out + (out - fx.out) * Math.min(1, dt * 2.2);
+  fx.spin = reduced ? 0 : fx.spin + ((playing ? 1 : 0) - fx.spin) * Math.min(1, dt * (playing ? 1.2 : 0.8));
+  fx.angle = (fx.angle + dt * RECORD_SPEED * fx.spin) % (Math.PI * 2);
+  u.uRec.value.set(L.record.tucked + fx.out * L.record.travel, L.record.cy, L.record.r, 1);
+  u.uRecAngle.value = fx.angle;
+  u.uEq.value.set(fx.eq.x, fx.eq.y, playing && !reduced ? 1 : 0, 0);
+
+  // Krillion: the hook sinks through the day's rounds when the screen lights, again on a pointer's visit.
+  const k = now?.krillion ?? null;
+  let repaint = false;
+  if (off && fx.shownKey) {
+    fx.shownKey = "";
+    fx.dive = null;
+    if (fx.reveal !== undefined) repaint = true;
+    fx.reveal = undefined;
+  }
+  if (k && on && !reduced && (fx.shownKey !== diveKey(k) || (hoverKrillion && !fx.dive && t - fx.lastStart > 6))) {
+    startDive(fx, k, t);
+    repaint = true;
+  }
+  const bob = reduced ? 0 : Math.sin(t * 1.6) * 2;
+  let hookY = L.gauge.top + 46 + bob;
+  if (k) {
+    const step = stepDive(fx, k, t);
+    if (step.landed) repaint = true;
+    hookY = gaugeY(step.depth) + (fx.dive ? 0 : bob);
+  }
+  u.uHook.value.set(L.gauge.x, L.gauge.top, Math.max(L.gauge.top + 36, hookY), 1);
+  const age = (t - fx.pulseAt) / 0.7;
+  u.uPulse.value.set(fx.pulseY, Math.min(1, Math.max(0, age)), !reduced && age >= 0 && age < 1 ? 1 : 0, 0);
+  u.uPulseColor.value.set(TIER_SHADE[fx.pulseTier] ?? "#ffffff");
+  u.uBubbles.value = reduced ? 0 : 1;
+  return repaint;
+}
+
+/** The record's label takes the cover's average colour, kept light enough to read on the black vinyl. */
+function labelFromArt(img: HTMLImageElement | null, out: THREE.Color) {
+  out.set("#d9d4c7");
+  if (!img) return;
+  try {
+    const c = document.createElement("canvas");
+    c.width = c.height = 1;
+    const g = c.getContext("2d", { willReadFrequently: true })!;
+    g.drawImage(img, 0, 0, 1, 1);
+    const [r, gg, b] = g.getImageData(0, 0, 1, 1).data;
+    out.setRGB(r / 255, gg / 255, b / 255, THREE.SRGBColorSpace);
+    const hsl = { h: 0, s: 0, l: 0 };
+    out.getHSL(hsl);
+    out.setHSL(hsl.h, Math.min(1, hsl.s * 1.25), Math.min(0.62, Math.max(0.34, hsl.l)));
+  } catch {
+    out.set("#d9d4c7");
+  }
 }
 
 /** Where a link from the screen goes: the left half opens my Spotify profile, the right my Krillion friend invite. */
@@ -500,12 +656,16 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
   const nowRef = useRef<Now | null>(now);
   const art = useRef<HTMLImageElement | null>(null);
   const screenLook = useRef<ScreenLook>({ hover: -1, painted: -1 });
+  const [nowFxState] = useState(createNowFx);
+  const nowFx = useRef<NowFx>(nowFxState);
   const labels = useRef<LabelSlot[]>([]);
   const rig = useRef<THREE.Group>(null);
   const [artReady, setArtReady] = useState(0);
 
   useEffect(() => store.subscribe(() => invalidate()), [store, invalidate]);
   useEffect(() => () => restore(pl, parts), [pl, parts]);
+  // The screen's moving parts are the home page's: off again when it goes (the /projects laptop shares the material).
+  useEffect(() => () => void (parts.nowFx.uNowOn.value = 0), [parts]);
   useEffect(() => {
     // The scene is 40 to 100 cm away: a near plane of 2 cm keeps the lid's thin layers apart in depth.
     const cam = get().camera as THREE.PerspectiveCamera;
@@ -534,18 +694,20 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     img.decoding = "async";
     img.onload = () => {
       art.current = img;
+      labelFromArt(img, parts.nowFx.uRecLabel.value);
       setArtReady((k) => k + 1);
     };
     img.src = artUrl;
     return () => {
       img.onload = null;
     };
-  }, [artUrl]);
+  }, [artUrl, parts]);
 
   // The screen: Spotify beside Krillion, repainted when either changes.
   useEffect(() => {
     nowRef.current = now;
-    paintHomeScreen(parts, fonts, now, art.current, t.current, screenLook.current.hover);
+    if (!now?.spotify?.art) labelFromArt(null, parts.nowFx.uRecLabel.value);
+    paintHomeScreen(parts, fonts, now, art.current, screenLook.current.hover, nowFx.current);
     invalidate();
   }, [parts, fonts, now, artReady, invalidate]);
 
@@ -654,11 +816,14 @@ function World({ stage, fonts, store, onOpen, now }: Props) {
     }
     const L = screenLook.current;
     const playing = nowRef.current?.spotify?.status === "playing";
-    const due = playing && onScreen.current && b >= LID.screen[0] && t.current - L.painted > 0.25;
-    if (half !== L.hover || due) {
+    // The dive waits for the cards to land in the drawer, so nothing flies across it.
+    const lit = onScreen.current && b >= LID.screen[1] - 1e-3 && p >= PAGE.cards[1] - 0.01;
+    const caught = driveNowFx(nowFx.current, parts.nowFx, nowRef.current, t.current, dt, lit, b < LID.screen[0], reduced, half === 1);
+    const due = playing && onScreen.current && b >= LID.screen[0] && t.current - L.painted > 1;
+    if (half !== L.hover || due || caught) {
       L.hover = half;
       L.painted = t.current;
-      paintHomeScreen(parts, fonts, nowRef.current, art.current, t.current, half);
+      paintHomeScreen(parts, fonts, nowRef.current, art.current, half, nowFx.current);
       moving = true;
     }
     setCursor(gl.domElement, (hovered !== null && DRAWER_ITEMS[hovered].kind === "card") || half >= 0 ? "pointer" : "");

@@ -189,18 +189,17 @@
   }
 }
 
-/* What the screen shows, in words. */
+/* What the screen shows, in words: for screen readers (the screen itself is a picture), with Spotify's links back.
+   Sighted visitors read it on the laptop, so it is not shown twice. */
 .v4 .lpc-now {
-  margin: 0.6rem 0 0;
-  max-width: 34rem;
-  font-size: 0.9rem;
-  line-height: 1.45;
-  color: var(--muted, #55534d);
-}
-.v4 .lpc-now a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* The parts' names, pinned to the model by the scene (it writes each one's transform and opacity). */
@@ -277,8 +276,7 @@
 
 /* Once the cards come out, the title and the words fold away; the buttons rise under the kicker, out of the way. */
 .lpc-title,
-.lpc-lede,
-.lpc-now {
+.lpc-lede {
   max-height: 22em;
   overflow: hidden;
   transition:
@@ -288,8 +286,7 @@
 }
 
 .lpc-stage[data-late] .lpc-title,
-.lpc-stage[data-late] .lpc-lede,
-.lpc-stage[data-late] .lpc-now {
+.lpc-stage[data-late] .lpc-lede {
   opacity: 0;
   max-height: 0;
   margin-top: 0;
