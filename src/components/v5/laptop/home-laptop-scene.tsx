@@ -11,6 +11,7 @@ import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/sta
 import { warmUp } from "@/components/v5/kit/warm-up";
 import { whenPaused } from "@/components/v5/kit/mount-ahead";
 import { onTap } from "@/components/v5/kit/on-tap";
+import { setCursor } from "@/components/v5/kit/cursor";
 import { framesHeld } from "@/components/v4/desk/kit/frame-hold";
 import { staleShadows } from "@/components/v4/desk/kit/moved";
 import { sendTextures } from "@/components/v4/desk/kit/send-textures";
@@ -760,11 +761,6 @@ function pickItem(pick: DrawerPick | null, ray: THREE.Raycaster) {
   if (!pick) return null;
   const hit = ray.intersectObjects(pick.meshes, false).find((h) => isShown(h.object));
   return hit ? (pick.itemOf.get(hit.object) ?? null) : null;
-}
-
-/** The hand goes on the stage, not the canvas: the canvas lets the pointer through, so a cursor on it never shows. */
-function setCursor(el: HTMLElement | null, v: string) {
-  if (el && el.style.cursor !== v) el.style.cursor = v;
 }
 
 /** Blend two cameras' poses (the scroll's shot and the apart shot). */

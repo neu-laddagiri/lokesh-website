@@ -10,6 +10,7 @@ import { printTexture } from "@/components/v4/desk/kit/materials";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { sendTextures } from "@/components/v4/desk/kit/send-textures";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
+import { setCursor } from "@/components/v5/kit/cursor";
 import { placeCamera, type Shot } from "@/components/v5/story/camera";
 import type { StoryClock } from "@/components/v5/story/clock";
 import { START, describe, display, press, type Calc, type Display, type KeyId } from "./calculator";
@@ -109,10 +110,6 @@ function noteHalfWidth(el: HTMLElement, text: string) {
     noteWidths.set(text, w);
   }
   return w;
-}
-
-function setCursor(el: HTMLElement, v: string) {
-  if (el.style.cursor !== v) el.style.cursor = v;
 }
 
 /** How far a scripted press holds its key down at story time t (0 to 1). */
@@ -421,7 +418,7 @@ function World({ stage, clock, fonts, onReady }: Props) {
     };
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      setCursor(get().gl.domElement, keyAt(e) ? "pointer" : "");
+      setCursor(el, keyAt(e) ? "pointer" : "");
     };
     const typing = () => {
       const a = document.activeElement;
@@ -463,6 +460,7 @@ function World({ stage, clock, fonts, onReady }: Props) {
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointermove", onMove);
+      setCursor(el, "");
       removeEventListener("keydown", onKey, { capture: true });
     };
   }, [stage, get, parts, invalidate]);

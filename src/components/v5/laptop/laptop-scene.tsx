@@ -11,6 +11,7 @@ import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { placeCamera, turnToward, type Shot } from "@/components/v5/story/camera";
 import { onTap } from "@/components/v5/kit/on-tap";
+import { setCursor } from "@/components/v5/kit/cursor";
 import { useCardObjects } from "@/components/v4/chapters/deck/deck-objects";
 import { FKEYS, ROWS } from "./laptop-data";
 import type { LaptopStore } from "./laptop-store";
@@ -123,11 +124,6 @@ function aimSim(s: Sim, ray: THREE.Raycaster, screen: THREE.Object3D, desk: THRE
     s.u = (s.tx - PAD.minX) / (PAD.maxX - PAD.minX);
     s.v = 1 - (s.tz - PAD.minZ) / (PAD.maxZ - PAD.minZ);
   }
-}
-
-/** The hand goes on the stage, not the canvas: the canvas lets the pointer through, so a cursor on it never shows. */
-function setCursorStyle(el: HTMLElement | null, v: string) {
-  if (el && el.style.cursor !== v) el.style.cursor = v;
 }
 
 function markDirty(t: THREE.Texture) {
@@ -248,7 +244,7 @@ function World({ stage, fonts, store, onOpen }: Props) {
     });
     return () => {
       off();
-      setCursorStyle(el, "");
+      setCursor(el, "");
     };
   }, [stage, get, ndc, ray, desk, hit, parts, store, onOpen, invalidate]);
 
@@ -342,7 +338,7 @@ function World({ stage, fonts, store, onOpen }: Props) {
     const hover = rowAt(s.u, s.v);
     if (hover !== store.read().hover) {
       store.setHover(hover);
-      setCursorStyle(stage.current, hover >= 0 ? "pointer" : "");
+      setCursor(stage.current, hover >= 0 ? "pointer" : "");
     }
 
     // Keys going down and coming back up.

@@ -1,5 +1,10 @@
 /* ACCT 2301's balance: the keyboard's way in, the hint, and the examples, formulas and list in the copy. */
 
+/* Up and down stay the page's, so a swipe that starts on the rail scrolls; along the rail is the slider's. */
+.mdl-stage:has(> .af-keys) {
+  touch-action: pan-y pinch-zoom;
+}
+
 /* Over the whole stage, for focus only: the pointer goes through to the balance. */
 .af-keys {
   position: absolute;

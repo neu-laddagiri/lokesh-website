@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useReducedMotion, writeStyle } from "@/components/v4/desk/kit/hooks";
 import { metal } from "@/components/v4/desk/kit/materials";
+import { setCursor } from "@/components/v5/kit/cursor";
 import type { StoryClock } from "@/components/v5/story/clock";
 import { bandGeometry, writeBand } from "./bands";
 import { PEG_COUNT, bandHeight, edgesOf, graphSentence, graphStats, type BandPose, type Drag, type Edge, type GraphStore } from "./graph";
@@ -249,10 +250,6 @@ function setText(el: HTMLElement | null, text: string) {
   if (el && el.textContent !== text) el.textContent = text;
 }
 
-function setCursor(el: HTMLElement, v: string) {
-  if (el.style.cursor !== v) el.style.cursor = v;
-}
-
 /**
  * The reader's turn, from the graph step on: drag a band's end to another peg (or off the pegs, to take it off), drag
  * from a cap to stretch a new band, or, with the board focused, type two peg numbers to add or take off the band
@@ -309,7 +306,7 @@ function useReader({ stage, clock, store, get, invalidate }: ReaderArgs) {
     };
     const onMove = (e: PointerEvent) => {
       if (!pending) {
-        if (e.pointerType === "mouse") setCursor(get().gl.domElement, take(e, false) ? "grab" : "");
+        if (e.pointerType === "mouse") setCursor(el, take(e, false) ? "grab" : "");
         return;
       }
       if (e.pointerId !== pending.id) return;
@@ -324,7 +321,7 @@ function useReader({ stage, clock, store, get, invalidate }: ReaderArgs) {
       // A peg lifts to take the band only where the band may go.
       const k = under(e, pending.drag);
       store.state.over = k >= 0 && store.canJoin(pending.drag.fixed, k, pending.drag.band) ? k : -1;
-      setCursor(get().gl.domElement, "grabbing");
+      setCursor(el, "grabbing");
       invalidate();
     };
     const onUp = (e: PointerEvent) => {
@@ -335,7 +332,7 @@ function useReader({ stage, clock, store, get, invalidate }: ReaderArgs) {
       const s = store.state;
       s.over = -1;
       s.drag = null;
-      setCursor(get().gl.domElement, "");
+      setCursor(el, "");
       if (!p.live || !s.edges) return invalidate();
       const d = p.drag;
       const near = e.type === "pointercancel" ? -1 : under(e, d);
@@ -421,6 +418,7 @@ function useReader({ stage, clock, store, get, invalidate }: ReaderArgs) {
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onUp);
       el.removeEventListener("touchstart", onTouch);
+      setCursor(el, "");
       keys?.removeEventListener("keydown", onKey);
     };
   }, [stage, clock, store, get, invalidate]);

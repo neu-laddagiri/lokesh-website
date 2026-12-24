@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useDarkTheme, useDeskFonts, useNarrow, useReducedMotion, writeStyle } from "@/components/v4/desk/kit/hooks";
 import { DeskCanvas, DeskLights } from "@/components/v4/desk/kit/stage";
+import { setCursor } from "@/components/v5/kit/cursor";
 import { warmUp } from "@/components/v5/kit/warm-up";
 import { hold, type Pose as CameraPose, type Shot } from "@/components/v5/story/camera";
 import type { StoryClock } from "@/components/v5/story/clock";
@@ -278,10 +279,6 @@ function setText(el: HTMLElement | null, text: string) {
   if (el && el.textContent !== text) el.textContent = text;
 }
 
-function setCursor(el: HTMLElement, v: string) {
-  if (el.style.cursor !== v) el.style.cursor = v;
-}
-
 /** The sentence a screen reader hears after a change. */
 const sentence = (n: number) => `${units(n)} sold. ${resultText(n)}.`;
 
@@ -324,38 +321,58 @@ function useReader({ stage, clock, store, pose, get, invalidate }: ReaderArgs) {
       invalidate();
     };
 
-    let drag: { id: number; touch: boolean } | null = null;
+    /** The pointer that moves the slider. */
+    let drag: number | null = null;
+    /** A finger on the rail that has not moved along it yet: it may be starting a scroll (touch-action in the CSS). */
+    let resting: { id: number; x: number } | null = null;
+    const take = (e: PointerEvent, u: number) => {
+      drag = e.pointerId;
+      resting = null;
+      el.setPointerCapture?.(e.pointerId);
+      set(u);
+      setCursor(el, "grabbing");
+    };
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0 || !open() || (e.target as Element).closest("button, a, input")) return;
-      const touch = e.pointerType !== "mouse";
-      const u = onRail(e, touch ? 1.5 : 0);
+      const mouse = e.pointerType === "mouse";
+      const u = onRail(e, mouse ? 0 : 1.5);
       if (u === null) return;
-      drag = { id: e.pointerId, touch };
-      el.setPointerCapture?.(e.pointerId);
-      if (!touch) e.preventDefault();
-      set(u);
-      setCursor(get().gl.domElement, "grabbing");
-    };
-    const onMove = (e: PointerEvent) => {
-      if (!drag) {
-        if (e.pointerType === "mouse") setCursor(get().gl.domElement, open() && onRail(e, 0) !== null ? "grab" : "");
+      if (!mouse) {
+        resting = { id: e.pointerId, x: e.clientX };
         return;
       }
-      if (e.pointerId !== drag.id) return;
+      e.preventDefault();
+      take(e, u);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (resting?.id === e.pointerId && Math.abs(e.clientX - resting.x) > 5) {
+        const u = onRail(e, 40);
+        if (u !== null) take(e, u);
+        return;
+      }
+      if (drag === null) {
+        if (e.pointerType === "mouse") setCursor(el, open() && onRail(e, 0) !== null ? "grab" : "");
+        return;
+      }
+      if (e.pointerId !== drag) return;
       const u = onRail(e, 40);
       if (u !== null) set(u);
     };
     const onUp = (e: PointerEvent) => {
-      if (!drag || e.pointerId !== drag.id) return;
+      if (resting?.id === e.pointerId) {
+        // A tap on the rail sends the slider there; a finger that went off to scroll (pointercancel) changes nothing.
+        resting = null;
+        const u = e.type === "pointerup" ? onRail(e, 1.5) : null;
+        if (u === null) return;
+        set(u);
+        announce(current());
+        return;
+      }
+      if (drag === null || e.pointerId !== drag) return;
       drag = null;
       el.releasePointerCapture?.(e.pointerId);
-      setCursor(get().gl.domElement, "");
+      setCursor(el, "");
       announce(current());
-    };
-    // A touch that starts on the rail moves the slider instead of scrolling the page.
-    const onTouch = (e: TouchEvent) => {
-      const tt = e.touches[0];
-      if (e.touches.length === 1 && tt && open() && onRail(tt, 1.5) !== null) e.preventDefault();
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || !open()) return;
@@ -374,14 +391,13 @@ function useReader({ stage, clock, store, pose, get, invalidate }: ReaderArgs) {
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerup", onUp);
     el.addEventListener("pointercancel", onUp);
-    el.addEventListener("touchstart", onTouch, { passive: false });
     keys?.addEventListener("keydown", onKey);
     return () => {
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onUp);
-      el.removeEventListener("touchstart", onTouch);
+      setCursor(el, "");
       keys?.removeEventListener("keydown", onKey);
     };
   }, [stage, clock, store, pose, get, invalidate]);
