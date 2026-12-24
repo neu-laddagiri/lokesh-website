@@ -61,6 +61,10 @@ export function ScrollStory({
       const base = el.getBoundingClientRect().top;
       rel = items.map((it) => it.getBoundingClientRect().top - base);
       ends = items.map((it, i) => (i + 1 < items.length ? rel[i + 1] : rel[i] + it.offsetHeight));
+      // How tall each text is: stacked, that decides where it holds its place (story.css).
+      const cards = items.map((it) => it.querySelector<HTMLElement>(".sty-card"));
+      const tall = cards.map((c) => c?.offsetHeight ?? 0);
+      cards.forEach((c, i) => c?.style.setProperty("--sty-h", `${tall[i]}px`));
     };
     let raf = 0;
     const read = () => {

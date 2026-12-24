@@ -9,7 +9,7 @@ import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { hold, placeCamera, type Shot } from "@/components/v5/story/camera";
 import { span, type StoryClock } from "@/components/v5/story/clock";
-import { ABOVE, AROUND, LEFT, RIGHT, declutter, makeTags, measureTags, retext, type Tag, type TagSpec } from "@/components/v5/story/declutter";
+import { ABOVE, AROUND, LEFT, RIGHT, declutter, makeTags, measureTags, retext, showLabel, type Tag, type TagSpec } from "@/components/v5/story/declutter";
 import { dateText } from "@/lib/v5/shms";
 import { Board, WarmUp } from "./board";
 import { useRoles, useShmsKit } from "./kit";
@@ -177,7 +177,7 @@ function aimLabels(list: readonly LabelEl[], t: number, day: number, camera: THR
       tag.y = y;
       tag.o = shows;
     } else {
-      writeStyle(el, "opacity", shows ? shows.toFixed(2) : "0", "0");
+      showLabel(el, shows);
       writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
     }
     if (o <= 0) continue;

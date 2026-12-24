@@ -221,6 +221,14 @@ function depthPlaced() {
 }
 
 /**
+ * Shows a label or hides it. How far in it is (0 to 1) follows the scroll, and a reader who stopped half way was left with
+ * a half-faded label: so from half on it is shown, before that hidden, and the CSS fades between the two (.mdl-label).
+ */
+export function showLabel(el: HTMLElement, o: number) {
+  writeStyle(el, "opacity", o >= 0.5 ? "1" : "0", "0");
+}
+
+/**
  * Place every label for this frame on a stage w x h px, and write its transform and opacity. Returns true while a
  * label is still moving to a new place or fading as it gives way (the scene draws another frame).
  */
@@ -231,7 +239,7 @@ export function declutter(tags: readonly Tag[], w: number, h: number) {
   for (const t of tags) {
     // An anchor off the stage takes its label with it, fading over the last few px.
     const out = Math.max(-t.x, t.x - w, -t.y, t.y - h, 0);
-    shown.push(t.w ? t.o * (1 - Math.min(1, out / 16)) : 0);
+    shown.push(t.w && t.o * (1 - Math.min(1, out / 16)) >= 0.5 ? 1 : 0);
     onStage(t, left(t, Place.Home), top(t, Place.Home), w, h);
     home.push(box[0], box[1], box[2], box[3]);
   }
@@ -239,8 +247,8 @@ export function declutter(tags: readonly Tag[], w: number, h: number) {
   for (let i = 0; i < tags.length; i++) {
     const t = tags[i];
     let o = shown[i];
-    if (o <= 0.01) {
-      writeStyle(t.el, "opacity", "0", "0");
+    if (!o) {
+      showLabel(t.el, 0);
       t.gone = 0;
       // Marked when it is in its window but its anchor is off the stage (for the label checks).
       const off = t.o > 0.5 && t.w ? "off" : "";
@@ -279,10 +287,10 @@ export function declutter(tags: readonly Tag[], w: number, h: number) {
     o *= 1 - Math.max(t.gone, Math.min(1, depth / 6));
     const gave = goal ? "1" : "";
     if ((t.el.dataset.gave ?? "") !== gave) t.el.dataset.gave = gave;
-    if (o > 0.01) placed.push(box[0], box[1], box[2], box[3]);
+    if (o >= 0.5) placed.push(box[0], box[1], box[2], box[3]);
     // The CSS puts the box at (ox, oy) from the point it is given: give it the point that puts the box where it was placed.
     writeStyle(t.el, "transform", `translate3d(${(box[0] - t.ox).toFixed(1)}px, ${(box[1] - t.oy).toFixed(1)}px, 0)`);
-    writeStyle(t.el, "opacity", o > 0.01 ? o.toFixed(2) : "0", "0");
+    showLabel(t.el, o);
   }
   return busy;
 }

@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
 import { useDarkTheme, useDeskFonts, useNarrow, writeStyle, yieldToMain } from "@/components/v4/desk/kit/hooks";
+import { showLabel } from "@/components/v5/story/declutter";
 import { metal, plastic, printTexture, withFibres } from "@/components/v4/desk/kit/materials";
 import { DeskCanvas, DeskLights } from "@/components/v4/desk/kit/stage";
 import { warmUp } from "@/components/v5/kit/warm-up";
@@ -367,7 +368,7 @@ function placeMover(el: HTMLElement | null, t: number, camera: THREE.Camera, w: 
   if (!el) return;
   const m = mover(t);
   if (!m || m.o <= 0.01) {
-    writeStyle(el, "opacity", "0", "0");
+    showLabel(el, 0);
     return;
   }
   if (el.textContent !== m.text) el.textContent = m.text;
@@ -379,7 +380,7 @@ function placeMover(el: HTMLElement | null, t: number, camera: THREE.Camera, w: 
   v.set(m.at[0], m.at[1], m.at[2]).project(camera);
   const x = Math.min(Math.max((v.x * 0.5 + 0.5) * w, half + 6), w - half - 6);
   const y = (-v.y * 0.5 + 0.5) * h;
-  writeStyle(el, "opacity", v.z < 1 ? m.o.toFixed(2) : "0", "0");
+  showLabel(el, v.z < 1 ? m.o : 0);
   writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
 }
 

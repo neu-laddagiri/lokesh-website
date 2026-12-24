@@ -146,6 +146,7 @@ html.dark .sty-card {
   font: 650 13px/1.1 var(--font-v4-display), sans-serif;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
+  transition: opacity 0.22s ease;
   will-change: transform, opacity;
 }
 
@@ -360,12 +361,22 @@ html.dark .sty-card {
   .sty-step:first-child {
     min-height: 40svh;
   }
+  /* The card is as wide as the screen, its words on the page's own margins (.wrap), in lines of a readable length. */
   .sty-card,
   html.dark .sty-card {
     --sty-text: var(--ink);
-    padding: 16px 18px;
+    width: 100%;
+    max-width: none;
+    padding: 16px 20px;
     background: var(--mat);
     border-top: 1px solid var(--line-strong);
+    /* A step's text holds its place under the stage while the model shows that step, until the next one pushes it on. A
+       text longer than the room there holds once its end is in view (--sty-h, its height: scroll-story.tsx). */
+    position: sticky;
+    top: min(var(--sty-top) + max(54svh, 300px), 100svh - var(--sty-h, 0px) - 8px);
+  }
+  .sty-card__body {
+    max-width: 60ch;
   }
   .sty-rail {
     top: auto;
@@ -398,6 +409,20 @@ html.dark .sty-card {
   }
   .sty-rail__btn[aria-current] .sty-rail__tick {
     height: 4px;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 760px), (min-width: 640px) and (max-width: 1099px) and (orientation: portrait) {
+  .sty-card,
+  html.dark .sty-card {
+    padding-inline: 32px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1099px) and (orientation: portrait) {
+  .sty-card,
+  html.dark .sty-card {
+    padding-inline: 48px;
   }
 }
 

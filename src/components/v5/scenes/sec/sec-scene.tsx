@@ -6,6 +6,7 @@ import { useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
 import { rectSlab } from "@/components/v4/desk/kit/geometry";
 import { useDarkTheme, useDeskFonts, writeStyle } from "@/components/v4/desk/kit/hooks";
+import { showLabel } from "@/components/v5/story/declutter";
 import { pen } from "@/components/v4/desk/kit/pen";
 import { metal, plastic, printTexture, withFibres } from "@/components/v4/desk/kit/materials";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
@@ -140,7 +141,7 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
       const def = LABELS.find((l) => l.id === id);
       const at = anchors.get(id);
       if (!def || !at) {
-        writeStyle(el, "opacity", "0", "0");
+        showLabel(el, 0);
         continue;
       }
       const o = Math.min(span(t, def.from - 0.05, def.from + 0.2), 1 - span(t, def.until - 0.25, def.until - 0.05));
@@ -148,7 +149,7 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
       const half = halves.current.get(el) ?? 0;
       const x = Math.min(Math.max((v.x * 0.5 + 0.5) * size.width, half + 6), size.width - half - 6);
       const y = (-v.y * 0.5 + 0.5) * size.height;
-      writeStyle(el, "opacity", o > 0.01 && v.z < 1 ? o.toFixed(2) : "0", "0");
+      showLabel(el, v.z < 1 ? o : 0);
       writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
     }
 
