@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
 import { guarded } from "../../desk/kit/scene-guard";
-import { DECK, FILTERS, KIND_COUNT, capitalize, countOf, matches, numberWord, type FilterId } from "./deck-data";
+import { DECK, FILTERS, KIND_COUNT, capitalize, countOf, matches, numberWord, type FilterId, printLength } from "./deck-data";
 import { deckFootprint, readSpec, slotCenter, type DeckGeometry, type Spec } from "./deck-layout";
 import type { DeckGate, DeckSceneApi } from "./deck-scene";
 import { fig, sectionLabel } from "../order";
@@ -270,7 +270,7 @@ export function ChapterDeck({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) 
                   <div key={d.entry.id} className="dck-flat__card">
                     <span className="dck-flat__kicker">{d.print.kicker}</span>
                     <span className="dck-flat__title">{d.print.title}</span>
-                    <span className="dck-flat__value" style={{ "--len": d.print.value.length } as CSSProperties}>
+                    <span className="dck-flat__value" style={{ "--len": printLength(d.print.value) } as CSSProperties}>
                       {d.print.value}
                     </span>
                     <span className="dck-flat__unit">{d.print.unit}</span>

@@ -21,6 +21,9 @@ export type FilterId = "all" | CaseKind;
 /** Card face text, in the shape paintProjectCard takes. */
 export type CardPrint = { kicker: string; title: string; value: string; unit: string };
 
+/** How long the card's big value runs, in digits: a capital is wider than a figure (flat-card.css sizes it by this). */
+export const printLength = (value: string) => [...value].reduce((n, c) => n + (/[A-Z]/.test(c) ? 1.18 : 1), 0);
+
 export type DeckEntry = {
   entry: CaseEntry;
   print: CardPrint;

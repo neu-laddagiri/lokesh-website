@@ -163,7 +163,7 @@ html.dark .sec-table tr[data-now] td {
   .sec-table figcaption {
     display: none;
   }
-  .sec-table tr:not([data-now][data-key]) {
+  .sec-table tr:not([data-line]) {
     display: none;
   }
   .sec-label {

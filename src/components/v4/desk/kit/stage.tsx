@@ -10,7 +10,7 @@ import { drew, outOfSight, watchView } from "./in-view";
 import { CASTERS, PARTS, moved, staleShadows } from "./moved";
 import { LATE, UNREADY, compileContact, compileInTurns, compileShadows, readyAll, readyLate, releaseRenderer, unready } from "./compile-ahead";
 import { detailTexturesReady } from "./materials";
-import { markWebGLFailed, useNarrow } from "./hooks";
+import { awaitingFonts, markWebGLFailed, useNarrow } from "./hooks";
 import { sendTextures, texturesUnder } from "./send-textures";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 
@@ -330,6 +330,8 @@ function drawFrame(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Ca
 function CompileGate({ onFirstFrame }: { onFirstFrame?: () => void }) {
   const ready = useCompiled();
   const first = useRef(true);
+  /** Whether a frame with the scene in it has been drawn: the first can come before its model or its printed parts. */
+  const seen = useRef(false);
   /** The frame after a catch-up compile draws whatever is left (so nothing can hold the canvas for good). */
   const caughtUp = useRef(false);
   const get = useThree((s) => s.get);
@@ -364,13 +366,16 @@ function CompileGate({ onFirstFrame }: { onFirstFrame?: () => void }) {
     // Also held while a scene that came later is still warming up (holdFrames).
     if (!ready.current || framesHeld(gl)) return;
     // The first frame draws wherever the canvas is: it shows itself after it.
-    if (!first.current && outOfSight(gl)) return;
+    if (seen.current && outOfSight(gl)) return;
     caughtUp.current = false;
     drawFrame(gl, scene as THREE.Scene, camera);
     drew(gl);
     if (first.current) {
       first.current = false;
       canvasDrew(gl);
+    }
+    if (!seen.current && scene.children.length > 0 && !awaitingFonts()) {
+      seen.current = true;
       onFirstFrame?.();
     }
   }, 1);

@@ -23,8 +23,8 @@ const ROWS = [
   { id: "r2", label: "R²", value: F.r2.toFixed(4) },
 ] as const;
 
-/** On a phone only the figure each step turns on shows. */
-const KEY_ROWS = new Set<string>(["p", "se", "r2"]);
+/** On a phone the table is one line: the last figure the story has turned on. */
+const lineAt = (active: number) => (active >= STEP.share ? "r2" : active >= STEP.miss ? "se" : "p");
 
 /** The pinned stage: the board, the words on it, and Table 3 lighting up as the story reaches each figure. */
 export function SecStage({ clock, active }: { clock: StoryClock; active: number }) {
@@ -60,7 +60,7 @@ export function SecStage({ clock, active }: { clock: StoryClock; active: number 
                   key={r.id}
                   data-on={active >= at || undefined}
                   data-now={active === at || undefined}
-                  data-key={KEY_ROWS.has(r.id) || undefined}
+                  data-line={r.id === lineAt(active) || undefined}
                 >
                   <th scope="row">{r.label}</th>
                   <td>{r.value}</td>

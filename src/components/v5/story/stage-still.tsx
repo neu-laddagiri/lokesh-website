@@ -45,9 +45,11 @@ const STILLS: Record<string, Still> = {
   "tesla-vs-ford": { fit: 1.15 },
   "tshirt-campaign": { fit: 0.72 },
   "vibe-check": { fit: 1.25 },
+  af3116: { fit: 1.1 },
   cs1200: { fit: 1 },
   cs1210: { fit: 1.05 },
   cs1800: { fit: 1.19 },
+  fina2201: { fit: 1.1 },
 };
 
 /** The stills' pixels: each stage at twice its size, 390 by 455.75 and 390 by 358.5. The short one is drawn centred. */

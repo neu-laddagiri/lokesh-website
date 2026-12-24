@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
 /*
  * Plain React hooks for desk pages. No three.js here, so the eager page
@@ -193,9 +193,22 @@ export function useFailed(part: object): boolean {
   );
 }
 
+/** The scenes and chapters on the page still waiting for their faces: what is printed with them is not there yet. */
+let faceless = 0;
+export const awaitingFonts = () => faceless > 0;
+
 /** The faces printed on objects, read from the v4 wrapper's CSS variables once loaded. */
 export function useDeskFonts(probe: RefObject<HTMLElement | null>) {
   const [fonts, setFonts] = useState<{ display: string; mono: string } | null>(null);
+  const waiting = fonts === null;
+  // Its cleanup runs in the commit that brings the printed parts.
+  useLayoutEffect(() => {
+    if (!waiting) return;
+    faceless++;
+    return () => {
+      faceless--;
+    };
+  }, [waiting]);
   useEffect(() => {
     const root = (probe.current?.closest(".v4") as HTMLElement | null) ?? document.documentElement;
     const cs = getComputedStyle(root);

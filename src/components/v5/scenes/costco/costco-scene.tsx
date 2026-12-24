@@ -338,8 +338,10 @@ function Region({ clock, anchors }: { clock: StoryClock; anchors: Map<string, TH
     if (routeMesh) {
       const g = routeMesh.geometry as THREE.BufferGeometry;
       const a = g.attributes.aRoute;
+      // Partway along the road; on a phone further from the cross-dock, whose name would cover it.
+      const along = window.innerWidth < 761 ? 0.3 : 0.42;
       let best = 0;
-      for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i) - 0.42) < Math.abs(a.getX(best) - 0.42)) best = i;
+      for (let i = 0; i < a.count; i++) if (Math.abs(a.getX(i) - along) < Math.abs(a.getX(best) - along)) best = i;
       anchors.set("ruta68", new THREE.Vector3().fromBufferAttribute(g.attributes.position, best).add(new THREE.Vector3(0, 0.9, 0)));
     }
   }, [route, routeMesh, anchors]);
