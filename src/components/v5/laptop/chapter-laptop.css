@@ -76,6 +76,69 @@
   opacity: 1;
 }
 
+/* The laptop's plan on the desk (laptop-plan.tsx), under the canvas: laid in perspective by a matrix, first by the page
+   and then by the scene, which fades it as the parts land on it. */
+.lpc-plan {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  visibility: hidden;
+  pointer-events: none;
+  color: color-mix(in srgb, var(--ink) 58%, transparent);
+}
+
+.lpc-plan[data-laid],
+.lpc-stage[data-live] .lpc-plan {
+  visibility: visible;
+}
+
+.lpc-plan[hidden] {
+  display: none;
+}
+
+.lpc-plan svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.lpc-plan__edge {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.lpc-plan__under {
+  stroke-dasharray: 12 7;
+}
+
+.lpc-plan__centre {
+  stroke-dasharray: 38 7 5 7;
+  opacity: 0.7;
+}
+
+.lpc-plan__words {
+  fill: color-mix(in srgb, var(--ink) 76%, transparent);
+  stroke: none;
+  font: 500 16px/1 var(--font-v4-mono), monospace;
+  text-anchor: middle;
+}
+
+@media (max-width: 760px) {
+  /* Seen from three times as far: heavier lines, and no words (they would be 6 px tall). */
+  .lpc-plan svg {
+    stroke-width: 2.4;
+  }
+  .lpc-plan__edge {
+    stroke-width: 4;
+  }
+  .lpc-plan__words {
+    display: none;
+  }
+}
+
 /* The words sit high on the left, small enough to leave the laptop the stage. */
 .lpc-copy {
   position: absolute;

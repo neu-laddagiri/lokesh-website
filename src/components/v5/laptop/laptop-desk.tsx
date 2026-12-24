@@ -59,7 +59,7 @@ export function LaptopDesk() {
 
   // The opener is pinned while it scrolls: 0 at the top, 1 when the cards are all out on the desk, where they stay.
   const pin = useRef<HTMLDivElement>(null);
-  const play = usePlayOnce("projects", section, pin, store.setOut, { on: !none });
+  const play = usePlayOnce("projects", section, pin, store.setOut, { on: !none, wait: !live });
 
   return (
     <section ref={section} className="lp" style={{ "--told": play.told } as CSSProperties} aria-labelledby="lp-title" data-live={live || undefined} data-none={none || undefined}>

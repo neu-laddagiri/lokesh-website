@@ -148,7 +148,8 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
       wake.current?.();
       setState(Math.round(t));
     },
-    { on: scroll },
+    // Until the box is there, nothing flips by unseen.
+    { on: scroll, wait: webgl !== false && !ready },
   );
 
   // Without scroll, the buttons set the state directly.

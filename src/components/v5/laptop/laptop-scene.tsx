@@ -150,8 +150,8 @@ function World({ stage, fonts, store, onOpen }: Props) {
     io.observe(el);
     return () => io.disconnect();
   }, [stage, invalidate]);
-  const laptop = useGLTF(LAPTOP, false, true);
-  const mouse = useGLTF(MOUSE, false, true);
+  // Both at once: the home page's laptop shares this file, and has no mouse to fetch ahead.
+  const [laptop, mouse] = useGLTF([LAPTOP, MOUSE], false, true);
 
   const parts = useMemo(() => prepare(laptop.scene, mouse.scene, get().gl), [laptop.scene, mouse.scene, get]);
   useEffect(() => {
@@ -800,7 +800,6 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
 }
 
 useGLTF.preload(LAPTOP, false, true);
-useGLTF.preload(MOUSE, false, true);
 
 /* ---------------------------------------------------------------- the cards that come out of the screen */
 

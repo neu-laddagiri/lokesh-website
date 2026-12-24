@@ -60,6 +60,37 @@ export function whenPaused(cb: () => void, latest = 4000): () => void {
 
 const PHONE = "(max-width: 760px)";
 
+/** How long a phone's page has been loaded before the first scenes' files come down, in ms. */
+const READING = 1500;
+
+/**
+ * On a phone the 3D waits for the first touch (usePhoneWake), and by then its files are late: on a first visit the
+ * reader was at the section before its code, let alone its models. So once the page has loaded and the reader is at
+ * its top, the files come down in a quiet moment; `fetchIt` imports the scene (whose module fetches its models).
+ */
+export function useFetchAhead(fetchIt: () => Promise<unknown>) {
+  useEffect(() => {
+    const link = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (!matchMedia(PHONE).matches || link?.saveData) return;
+    let timer = 0;
+    let cancel: (() => void) | null = null;
+    // A file that doesn't come is asked for again when the scene mounts.
+    const go = () => {
+      cancel = whenPaused(() => void fetchIt().catch(() => {}), 60000);
+    };
+    const start = () => {
+      timer = window.setTimeout(go, READING);
+    };
+    if (document.readyState === "complete") start();
+    else addEventListener("load", start, { once: true });
+    return () => {
+      removeEventListener("load", start);
+      window.clearTimeout(timer);
+      cancel?.();
+    };
+  }, [fetchIt]);
+}
+
 /**
  * True once the element is within `ahead` screens and a pause has come (or within `near` screens, at once); false
  * again beyond `far` screens, also in a pause (letting go destroys a WebGL context, itself a long task on some GPUs:

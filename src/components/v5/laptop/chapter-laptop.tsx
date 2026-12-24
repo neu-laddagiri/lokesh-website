@@ -8,18 +8,20 @@ import { useDeskFonts, useReducedMotion, useWebGL } from "@/components/v4/desk/k
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { usePhoneWake } from "@/components/v4/desk/kit/canvas-still";
 import { fig, sectionLabel } from "@/components/v4/chapters/order";
-import { useMountAhead, whenPaused } from "@/components/v5/kit/mount-ahead";
+import { useFetchAhead, useMountAhead, whenPaused } from "@/components/v5/kit/mount-ahead";
 import { usePlayOnce } from "@/components/v5/kit/play-once";
 import { DECK } from "@/components/v4/chapters/deck/deck-data";
 import type { CaseKind } from "@/lib/project-cases";
 import { createLaptopStore } from "./laptop-store";
 import { APART_LABELS, APART_NUMBER, PART_LABELS } from "./laptop-parts";
 import { PAGE } from "./home-plan";
+import { LaptopPlan } from "./laptop-plan";
+import { layOpening } from "./plan-view";
 import { KRILLION_HANDLE, KRILLION_URL, SPOTIFY_GREEN, SPOTIFY_PATH, n, share, shortDate, useNow, type Now } from "./now/now-data";
 import "./chapter-laptop.css";
 
-const HomeLaptopScene = guarded(dynamic(() => import("./home-laptop-scene"), { ssr: false }));
-
+const fetchLaptop = () => import("./home-laptop-scene");
+const HomeLaptopScene = guarded(dynamic(fetchLaptop, { ssr: false }));
 
 /** The screen's two halves in words: the song (linked to Spotify, as its rules ask) and the dive. */
 function NowLine({ now }: { now: Now | null }) {
@@ -79,6 +81,7 @@ export function ChapterLaptop() {
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const plan = useRef<HTMLDivElement>(null);
   const store = useMemo(() => createLaptopStore(), []);
   const fonts = useDeskFonts(section);
   const webgl = useWebGL(HomeLaptopScene);
@@ -91,6 +94,7 @@ export function ChapterLaptop() {
   // after it, or for the visitor to scroll it into view (it starts right under the hero, so "close by" is always true).
   const close = useMountAhead(section, { near: -0.04, ahead: -0.04 });
   const [awake] = usePhoneWake();
+  useFetchAhead(fetchLaptop);
   const [settled, setSettled] = useState(false);
   useEffect(() => {
     if (!awake || settled) return;
@@ -101,7 +105,8 @@ export function ChapterLaptop() {
   const [apart, setApart] = useState(false);
   const router = useRouter();
 
-  // Scroll through the pinned track drives the build, 0 to 1, once: built, it stays built.
+  // Scroll through the pinned track drives the build, 0 to 1, once: built, it stays built. It waits for the laptop: on a
+  // slow phone the reader can be here first, and the build would have played before it could be seen.
   const play = usePlayOnce(
     "laptop",
     track,
@@ -111,8 +116,28 @@ export function ChapterLaptop() {
       // Built once the screen is on.
       setProgress({ built: out >= PAGE.build[1] - 0.002, late: out >= PAGE.cards[0] - 0.01 });
     },
-    { on: !reduced && !none },
+    { on: !reduced && !none, wait: !live },
   );
+  const planned = !reduced && !none;
+
+  // Until the scene draws, the plan lies where its first shot will have the laptop; then the scene keeps it there.
+  useEffect(() => {
+    const el = stage.current;
+    const sheet = plan.current;
+    const copy = el?.querySelector(".lpc-copy");
+    if (!planned || live || !el || !sheet || !copy) return;
+    const lay = () => {
+      const s = el.getBoundingClientRect();
+      const c = copy.getBoundingClientRect();
+      const top = s.top + el.clientTop;
+      layOpening(sheet, el.clientWidth, el.clientHeight, [c.left - s.left, c.top - top, c.right - s.left, c.bottom - top, Math.min(el.clientHeight, innerHeight)]);
+      sheet.toggleAttribute("data-laid", true);
+    };
+    const ro = new ResizeObserver(lay);
+    ro.observe(el);
+    ro.observe(copy);
+    return () => ro.disconnect();
+  }, [planned, live]);
   // With reduced motion it stands finished from the start, and the words sit above the stage, so they stay.
   const built = reduced || progress.built;
   // Once the cards come out, the words step back and leave the drawer the stage.
@@ -130,6 +155,7 @@ export function ChapterLaptop() {
         {/* Late (the cards out) or taken apart, the words fold away and leave the laptop the stage. */}
         <div ref={stage} className="lpc-stage" data-live={live || undefined} data-late={(!none && (late || (apart && !reduced))) || undefined} data-apart={apart || undefined}>
           <div className="dk-mat" aria-hidden="true" />
+          {planned ? <LaptopPlan ref={plan} /> : null}
           {scene ? <HomeLaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onOpenKind={onOpenKind} onReady={() => setLive(true)} now={now} /> : null}
           <div className="lpc-labels" aria-hidden="true">
             {PART_LABELS.map((l) => (

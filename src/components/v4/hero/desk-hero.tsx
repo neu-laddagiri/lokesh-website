@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { preload } from "react-dom";
 import { DESK_BY_ID, DESK_OBJECTS, type DeskObjectId } from "../desk/objects-data";
 import type { DeskApi, DeskLayout, Slot } from "../desk/desk-scene";
@@ -9,13 +9,16 @@ import { useDarkTheme, useDeskFonts, useNarrow, useReducedMotion, useWebGL } fro
 import { guarded } from "../desk/kit/scene-guard";
 import { CanvasStill, type StillSources } from "../desk/kit/canvas-still";
 import { canvasDue } from "../desk/kit/frame-hold";
+import { sinceScroll } from "../desk/kit/scrolling";
+import { useFetchAhead } from "@/components/v5/kit/mount-ahead";
 import { PROFILE_LINKS } from "@/lib/profile-links";
 import { CoopPlayButton } from "@/components/coop/coop-play-button";
 import { SOCIAL } from "@/components/shell/social-marks";
 import { useWidthWave } from "../shell/width-wave";
 import { fig, sectionLabel } from "../chapters/order";
 
-const DeskScene = guarded(dynamic(() => import("../desk/desk-scene"), { ssr: false }));
+const fetchDesk = () => import("../desk/desk-scene");
+const DeskScene = guarded(dynamic(fetchDesk, { ssr: false }));
 
 /** Resting places on the desk, in centimetres inside the desk region. */
 const SLOTS: Record<DeskObjectId, { x: number; y: number; w: number; h: number }> = {
@@ -35,15 +38,20 @@ const REGION_W = 30;
 
 const NAME = ["Lokesh", "Addagiri"] as const;
 
+/** How long a reader has been still with the phone's desk on screen before its 3D is set up, in ms. */
+const STAY = 600;
+
 /**
  * When the live desk mounts. Wide screens: once the browser is idle after load, so the 3D never
  * competes with first paint, and the objects drop in. Phones show the desk as a still from the
- * first paint (most of it starts below the fold) and wake the 3D on the first scroll, touch or
- * key: a phone's first seconds go to the page, not to fetching three.js and building a scene.
- * `request` wakes it early (a tap on Make a mess, keyboard focus on the desk).
+ * first paint (most of it starts below the fold), and nothing 3D before the first scroll, touch or
+ * key: a phone's first seconds go to the page. That first touch is mostly the swipe that leaves the
+ * desk, so its 3D is set up once someone stays with it; for a reader who goes on, the laptop under it
+ * is next. `request` wakes it early (a tap on Make a mess, keyboard focus on the desk).
  */
-function useDeskWake() {
+function useDeskWake(desk: RefObject<HTMLElement | null>) {
   const [wake, setWake] = useState(false);
+  const [touched, setTouched] = useState(false);
   const request = useCallback(() => setWake(true), []);
   useEffect(() => {
     if (wake) return;
@@ -61,13 +69,44 @@ function useDeskWake() {
       const t = window.setTimeout(() => setWake(true), 250);
       return () => window.clearTimeout(t);
     }
-    const go = () => setWake(true);
+    const go = () => setTouched(true);
     const events = ["scroll", "touchstart", "pointerdown", "keydown", "wheel"] as const;
     for (const e of events) addEventListener(e, go, { passive: true, once: true });
     return () => {
       for (const e of events) removeEventListener(e, go);
     };
   }, [wake]);
+  useEffect(() => {
+    const el = desk.current;
+    if (!touched || wake || !el) return;
+    // The scenes under it wait a moment, in case the reader stays.
+    let free: (() => void) | null = canvasDue();
+    const letOthers = window.setTimeout(() => {
+      free?.();
+      free = null;
+    }, 2 * STAY);
+    let timer = 0;
+    const from = performance.now();
+    sinceScroll();
+    const look = () => {
+      if (Math.min(sinceScroll(), performance.now() - from) >= STAY) setWake(true);
+      else timer = window.setTimeout(look, 100);
+    };
+    const io = new IntersectionObserver(
+      ([e]) => {
+        window.clearTimeout(timer);
+        if (e.isIntersecting) timer = window.setTimeout(look, 100);
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(timer);
+      window.clearTimeout(letOthers);
+      free?.();
+    };
+  }, [touched, wake, desk]);
   return [wake, request] as const;
 }
 
@@ -118,7 +157,8 @@ export function DeskHero() {
   // Printing on objects waits for the real fonts.
   const fonts = useDeskFonts(stage);
   const narrow = useNarrow();
-  const [wake, requestWake] = useDeskWake();
+  const [wake, requestWake] = useDeskWake(region);
+  useFetchAhead(fetchDesk);
   // The live desk has drawn its first frame (the phone still fades out then, and goes).
   const [live, setLive] = useState(false);
   const [stillGone, setStillGone] = useState(false);

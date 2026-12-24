@@ -19,7 +19,9 @@ import { placeCamera, turnToward, type Shot } from "@/components/v5/story/camera
 import type { LaptopStore } from "./laptop-store";
 import { LAPTOP, OPEN, prepare, seeKeys, showInsides } from "./laptop-scene";
 import { PART_LABELS, UNDER_WHEN_APART } from "./laptop-parts";
-import { PAGE } from "./home-plan";
+import { LAPTOP_X, OPENING, PAGE, PHONE_OPENING } from "./home-plan";
+import { hasRoom, makeRoom, pts } from "./keep-clear";
+import { layPlan, planShows } from "./plan-view";
 import { paintKeys } from "./paint";
 import { paintNow, type NowFonts } from "./now/paint-now";
 import { halfAt } from "./now/now-layout";
@@ -99,7 +101,7 @@ function windows(present: (id: string) => boolean) {
  * then across to the drawer.
  */
 const SHOTS: readonly Shot[] = [
-  { at: 0.0, pos: [-20, 58, 38], look: [11, 0, 0], fov: 30, fit: 1.6 },
+  { at: 0.0, ...OPENING },
   { at: 0.16, pos: [-16, 50, 34], look: [11, 1, 0], fov: 30, fit: 1.6 },
   { at: 0.33, pos: [-18, 48, 36], look: [11, 1, 0], fov: 30, fit: 1.6 },
   { at: 0.36, pos: [-26, 40, 52], look: [11, 4, 0], fov: 30, fit: 1.6 },
@@ -117,7 +119,8 @@ const SHOTS: readonly Shot[] = [
 ];
 /** Phones: the words sit at the top, so the model sits low in the frame and comes closer. */
 const PHONE_SHOTS: readonly Shot[] = [
-  ...SHOTS.filter((s) => s.at <= 0.72).map((s) => ({
+  { at: 0.0, ...PHONE_OPENING },
+  ...SHOTS.filter((s) => s.at > 0 && s.at <= 0.72).map((s) => ({
     ...s,
     pos: [s.pos[0] * 0.8, s.pos[1] * 1.05, s.pos[2] * 0.9] as const,
     look: [s.look[0], s.look[1] + 8, s.look[2]] as const,
@@ -131,13 +134,15 @@ const APART_SHOT: readonly Shot[] = [{ at: 0, pos: [-4, 50, 66], look: [11, 11, 
 const PHONE_APART_SHOT: readonly Shot[] = [{ at: 0, pos: [-2, 56, 70], look: [11, 17, -2], fov: 30, fit: 1.3 }];
 
 /** The laptop stands left of the desk's middle; the drawer to its right, turned to the camera. */
-const LAPTOP_AT: [number, number, number] = [11, 0, 0];
+const LAPTOP_AT: [number, number, number] = [LAPTOP_X, 0, 0];
 const DRAWER_AT: [number, number, number] = [47, 0, 14];
 const DRAWER_YAW = Math.PI - 0.62;
 const PHONE_DRAWER_AT: [number, number, number] = [6, 0, 32];
 const PHONE_DRAWER_YAW = Math.PI - 0.12;
 
 const STILL = { yaw: 0, pitch: 0 } as const;
+/** The fastest the build goes, in sections a second (it eases after the scroll; see the frame loop). */
+const FASTEST = 0.55;
 const span = (p: number, [a, b]: readonly [number, number]) => Math.min(1, Math.max(0, (p - a) / (b - a)));
 const ease = (x: number) => x * x * (3 - 2 * x);
 const settle = (x: number) => 1 - (1 - x) ** 3;
@@ -775,6 +780,16 @@ function blendCamera(out: THREE.PerspectiveCamera, a: THREE.PerspectiveCamera, b
   }
 }
 
+/** The plan drawing on the desk (an element under the canvas), as this frame's camera sees it, until parts lie on it. */
+function showPlan(el: HTMLElement, o: number, cam: THREE.PerspectiveCamera, w: number, h: number) {
+  const on = o > 0;
+  if (el.hidden !== !on) el.hidden = !on;
+  if (!on) return;
+  el.style.opacity = String(o);
+  const m = cam.matrixWorld.elements;
+  layPlan(el, { right: [m[0], m[1], m[2]], up: [m[4], m[5], m[6]], back: [m[8], m[9], m[10]], at: [m[12], m[13], m[14]] }, cam.fov, w, h, applied.x, applied.y);
+}
+
 /** The picture's shift (px) as last applied, so the projection is only rebuilt when it changes. */
 const applied = { x: 0, y: 0 };
 
@@ -822,10 +837,6 @@ function syncAspect(c: THREE.PerspectiveCamera, from: THREE.PerspectiveCamera) {
 }
 
 const corner = new THREE.Vector3();
-/** The outline's corners this frame (x, y pairs in stage px), and its convex hull. */
-const pts = new Float64Array(32);
-const hull = new Float64Array(68);
-let hullN = 0;
 
 /** Projects the laptop's outline through `still` (the shot without the pointer's sway) into pts; returns the count. */
 function projectOutline(still: THREE.PerspectiveCamera, o: { base: THREE.Box3; lid: THREE.Box3 }, model: THREE.Matrix4, hinge: THREE.Matrix4, lid: number, w: number, h: number) {
@@ -853,74 +864,6 @@ function projectOutline(still: THREE.PerspectiveCamera, o: { base: THREE.Box3; l
   return n / 2;
 }
 
-/** The convex hull of the first n points of pts, counter-clockwise, into hull (monotone chain). */
-function convexHull(n: number) {
-  const idx = Array.from({ length: n }, (_, i) => i).sort((p, q) => pts[2 * p] - pts[2 * q] || pts[2 * p + 1] - pts[2 * q + 1]);
-  const cross = (o: number, a: number, b: number) =>
-    (hull[2 * a] - hull[2 * o]) * (pts[2 * b + 1] - hull[2 * o + 1]) - (hull[2 * a + 1] - hull[2 * o + 1]) * (pts[2 * b] - hull[2 * o]);
-  let k = 0;
-  const push = (i: number) => {
-    hull[2 * k] = pts[2 * i];
-    hull[2 * k + 1] = pts[2 * i + 1];
-    k++;
-  };
-  for (const i of idx) {
-    while (k >= 2 && cross(k - 2, k - 1, i) <= 0) k--;
-    push(i);
-  }
-  for (let j = idx.length - 2, t = k + 1; j >= 0; j--) {
-    const i = idx[j];
-    while (k >= t && cross(k - 2, k - 1, i) <= 0) k--;
-    push(i);
-  }
-  hullN = Math.max(0, k - 1);
-}
-
-/** Whether the hull, scaled by s about (cx, cy) and moved by (dx, dy), overlaps the rectangle r (separating axes). */
-function hullHits(s: number, cx: number, cy: number, dx: number, dy: number, r: readonly number[]) {
-  const X = (i: number) => cx + (hull[2 * i] - cx) * s + dx;
-  const Y = (i: number) => cy + (hull[2 * i + 1] - cy) * s + dy;
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (let i = 0; i < hullN; i++) {
-    x0 = Math.min(x0, X(i));
-    x1 = Math.max(x1, X(i));
-    y0 = Math.min(y0, Y(i));
-    y1 = Math.max(y1, Y(i));
-  }
-  if (x1 <= r[0] || x0 >= r[2] || y1 <= r[1] || y0 >= r[3]) return false;
-  for (let i = 0; i < hullN; i++) {
-    const j = (i + 1) % hullN;
-    const nx = Y(i) - Y(j);
-    const ny = X(j) - X(i);
-    let lo = Infinity, hi = -Infinity;
-    for (let k = 0; k < hullN; k++) {
-      const d = X(k) * nx + Y(k) * ny;
-      lo = Math.min(lo, d);
-      hi = Math.max(hi, d);
-    }
-    // The rectangle's corners on the same axis: its extremes are the corners picked by the axis's signs.
-    const rlo = (nx >= 0 ? r[0] : r[2]) * nx + (ny >= 0 ? r[1] : r[3]) * ny;
-    const rhi = (nx >= 0 ? r[2] : r[0]) * nx + (ny >= 0 ? r[3] : r[1]) * ny;
-    if (hi <= rlo || lo >= rhi) return false;
-  }
-  return true;
-}
-
-/** The smallest move along x (right) or y (down), in px, that takes the hull off r; `max` if none will. */
-function leastMove(s: number, cx: number, cy: number, r: readonly number[], alongX: boolean, max: number) {
-  const at = (d: number) => hullHits(s, cx, cy, alongX ? d : 0, alongX ? 0 : d, r);
-  if (!at(0)) return 0;
-  if (at(max)) return max;
-  let lo = 0;
-  let hi = max;
-  for (let i = 0; i < 14; i++) {
-    const mid = (lo + hi) / 2;
-    if (at(mid)) lo = mid;
-    else hi = mid;
-  }
-  return hi;
-}
-
 const clear = { x: 0, y: 0 };
 
 /**
@@ -931,39 +874,11 @@ const clear = { x: 0, y: 0 };
  */
 function keepClear(cam: THREE.PerspectiveCamera, look: THREE.Vector3, still: THREE.PerspectiveCamera, o: { base: THREE.Box3; lid: THREE.Box3 }, model: THREE.Matrix4, hinge: THREE.Matrix4, lid: number, w: number, h: number, words: readonly number[] | null) {
   clear.x = clear.y = 0;
-  if (!words || words[2] <= 0 || words[3] <= 0) return;
-  const m = 20;
-  const column = words[2] < w * 0.55;
-  // The room the laptop may use, within what shows of the stage: right of the column, or under the words.
-  const shown = Math.min(h, words[4] ?? h);
-  const room = column ? [words[2] + m, 72, w - m, shown - m] : [m, words[3] + m, w - m, shown - m];
-  if (room[2] - room[0] < w * 0.3 || room[3] - room[1] < shown * 0.3) return;
-  const r = [words[0] - m, words[1] - m, words[2] + m, words[3] + m];
-  convexHull(projectOutline(still, o, model, hinge, lid, w, h));
-  if (hullN < 3) return;
-  const cx = w / 2;
-  const cy = h / 2;
-  let s = 1;
-  let d = 0;
-  for (let pass = 0; pass < 3; pass++) {
-    d = leastMove(s, cx, cy, r, column, column ? w : h);
-    if (d === 0) break;
-    // Moved clear, does it still fit? If not, back off (smaller about the middle) and look again.
-    let lo = Infinity;
-    let hi = -Infinity;
-    for (let i = 0; i < hullN; i++) {
-      const v = column ? cx + (hull[2 * i] - cx) * s : cy + (hull[2 * i + 1] - cy) * s;
-      lo = Math.min(lo, v);
-      hi = Math.max(hi, v);
-    }
-    const end = column ? room[2] : room[3];
-    if (hi + d <= end + 1) break;
-    const span = column ? room[2] - room[0] : room[3] - room[1];
-    s *= Math.min(1, span / Math.max(1, hi - lo)) * 0.98;
-  }
-  if (s < 1) cam.position.sub(look).multiplyScalar(1 / s).add(look);
-  if (column) clear.x = d;
-  else clear.y = d;
+  if (!words || !hasRoom(w, h, words)) return;
+  const by = makeRoom(projectOutline(still, o, model, hinge, lid, w, h), w, h, words);
+  if (by.s < 1) cam.position.sub(look).multiplyScalar(1 / by.s).add(look);
+  clear.x = by.x;
+  clear.y = by.y;
 }
 
 /* ---------------------------------------------------------------- the world */
@@ -994,6 +909,8 @@ function World({ stage, fonts, store, onOpen, onOpenKind, now }: Props) {
   /** The words' box on the stage (left, top, right, bottom, in canvas pixels; then the stage's visible height): on the
    * left of a wide one, on top of a phone's. */
   const words = useRef<number[] | null>(null);
+  /** The plan drawing on the desk, under the canvas (laptop-plan.tsx). */
+  const sheet = useRef<HTMLElement | null>(null);
   const shown = useRef(-1);
   const apartK = useRef(0);
   const t = useRef(0);
@@ -1047,6 +964,7 @@ function World({ stage, fonts, store, onOpen, onOpenKind, now }: Props) {
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
+    sheet.current = el.querySelector<HTMLElement>(".lpc-plan");
     const copy = el.querySelector<HTMLElement>(".lpc-copy");
     if (!copy) return;
     const measure = () => {
@@ -1164,7 +1082,8 @@ function World({ stage, fonts, store, onOpen, onOpenKind, now }: Props) {
     let moving = false;
     if (shown.current < 0) shown.current = want;
     const d = want - shown.current;
-    shown.current += Math.abs(d) < 1e-4 ? d : d * (1 - Math.exp(-dt * 7));
+    // Never faster than the eye can follow: a flick through the section, or a scene that came late, still shows it build.
+    shown.current += Math.abs(d) < 1e-4 ? d : Math.sign(d) * Math.min(Math.abs(d) * (1 - Math.exp(-dt * 7)), Math.min(dt, 0.05) * FASTEST);
     if (Math.abs(want - shown.current) > 1e-4) moving = true;
     const p = shown.current;
     const b = span(p, PAGE.build);
@@ -1202,6 +1121,7 @@ function World({ stage, fonts, store, onOpen, onOpenKind, now }: Props) {
     // Taken apart, the apart shot has no shift: it eases out with the blend.
     shiftView(camera, clear.x * (1 - e), clear.y * (1 - e), state.size.width, state.size.height);
     camera.updateMatrixWorld();
+    if (sheet.current) showPlan(sheet.current, planShows(p), camera, state.size.width, state.size.height);
 
     // The card under the pointer lifts out of the drawer; the screen's halves light up under it.
     let hovered: number | null = null;

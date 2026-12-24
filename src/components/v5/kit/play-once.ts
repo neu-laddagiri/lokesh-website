@@ -173,12 +173,15 @@ export function usePlayOnce(
   onPlace: (p: number) => void,
   {
     on = true,
+    wait = false,
     lead = 0,
     tail = 1,
     glide = 0,
   }: {
     /** False while there is no scroll to play (reduced motion, no WebGL). */
     on?: boolean;
+    /** True until the scene is there to play: until then nothing counts as played, and no scroll is given back. */
+    wait?: boolean;
     lead?: number;
     tail?: number;
     /** For a scene that draws exactly what it is told: jumps ease in at this rate per second. */
@@ -190,9 +193,10 @@ export function usePlayOnce(
   const place = useEffectEvent(onPlace);
 
   useEffect(() => {
-    if (!on || !track.current || !stage.current) return;
+    // A section someone comes back to has played already: it stands finished, whatever its scene is doing.
+    if (!on || (wait && start.far === 0) || !track.current || !stage.current) return;
     return run.attach({ id, el: track.current, stage: stage.current, lead, tail, glide, place: (p) => place(p) });
-  }, [run, on, id, track, stage, lead, tail, glide]);
+  }, [run, start, on, wait, id, track, stage, lead, tail, glide]);
 
   const [api] = useState<PlayOnce>(() => ({ told: start.told, units: run.units, scrollAt: run.scrollAt, show: run.show }));
   return api;
@@ -246,7 +250,9 @@ function createRun(start: { far: number; told: number }) {
     if (t.told < 1) {
       const m = measure(t);
       const here = m.whole > 1 ? clamp01(1 - (m.bottom - t.pin - m.stage) / m.whole) : 0;
-      if (here > far + 1e-5) {
+      // Only what is on screen plays. Past the section already (a link further down, or its scene came late), it is
+      // left to play when the reader comes back up to it.
+      if (here > far + 1e-5 && m.bottom > t.pin && m.top < innerHeight) {
         far = here;
         t.far = here;
         picked = null;
@@ -276,6 +282,8 @@ function createRun(start: { far: number; told: number }) {
       const unwatch = watch(me);
       const key = `${location.pathname} ${a.id}`;
       read();
+      // A scene that came late can find the reader well into its section: that scroll is used too.
+      if (far > told) waitForRest();
       addEventListener("scroll", queue, { passive: true });
       addEventListener("resize", onResize);
       return () => {

@@ -378,7 +378,8 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       const f = flightAt(draw);
       setFlight((prev) => (prev.done === f.done && prev.current === f.current ? prev : f));
     },
-    { on: mode === "track", lead: plan.slide, tail: onceOf(plan), glide: 7 },
+    // On the trip's own page the desk opens it, and on a slow phone the scroll can be ahead of it.
+    { on: mode === "track", wait: tripOnly && webgl !== false && !tripLive, lead: plan.slide, tail: onceOf(plan), glide: 7 },
   );
 
   /* The track: one scroll listener drives the slide and which desks are live. */
