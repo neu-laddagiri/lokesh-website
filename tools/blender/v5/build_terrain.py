@@ -4,6 +4,9 @@ A region as a laser-cut contour model: stacked card layers cut from real elevati
 Data comes from tools/v5/geo/terrain.mjs (elevation grid) and tools/v5/geo/osm-route.mjs (the road).
 Run from the repo root:
     blender --background --factory-startup --python tools/blender/v5/build_terrain.py -- chile 68
+    blender --background --factory-startup --python tools/blender/v5/build_terrain.py -- athens
+
+A region with no road (the places on /greece-2026) comes out as one mesh, all its layers joined, with its anchors.
 
 Model scale: 1 cm = KM_PER_CM km across, one STEP_M contour interval per LAYER_CM of card. Blender Z-up, 1 unit = 1 cm;
 the exporter writes glTF Y-up. Each layer is its own mesh ("Layer_00" up) with two materials: "Print" on its top
@@ -25,20 +28,32 @@ from desk_common import REPO, args, assign, export_glb, link, material, reset, s
 
 A = args()
 NAME = A[0] if A else "chile"
-REF = A[1] if len(A) > 1 else "68"
+REF = A[1] if len(A) > 1 and not A[1].startswith("--") else None
 CACHE = os.path.join(REPO, ".cache", "v5", NAME)
 META = json.load(open(os.path.join(CACHE, "terrain.json")))
 
-KM_PER_CM = 2.0
-STEP_M = 250.0
-LAYER_CM = 0.3
-DOWN = 2  # contour on a 2x coarser grid (240 m cells): finer than the model can show
-SPACING = 0.2  # cm between contour vertices
-MIN_LOOP_CM2 = 0.06  # drop specks smaller than this
+# km across per cm, metres per layer, cm per layer, contour on every n-th cell, cm between contour vertices, and the
+# smallest loop kept (cm2).
+REGIONS = {
+    "chile": (2.0, 250.0, 0.3, 2, 0.2, 0.06),
+    "athens": (0.2, 10.0, 0.16, 1, 0.16, 0.08),
+    "santorini": (0.8, 35.0, 0.16, 1, 0.13, 0.03),
+    "crete": (3.0, 160.0, 0.16, 1, 0.13, 0.03),
+    "rome": (0.34, 8.0, 0.16, 1, 0.16, 0.12),
+}
+KM_PER_CM, STEP_M, LAYER_CM, DOWN, SPACING, MIN_LOOP_CM2 = REGIONS[NAME]
 
 # Places marked on the model (lon, lat). The warehouse and cross-dock are schematic: the plan names western Greater
 # Santiago and the Ruta 68 corridor, not a parcel.
-ANCHORS = {
+GREECE = {
+    "athens": {"acropolis": (23.7265, 37.9715), "plaka": (23.7272, 37.9750), "lycabettus": (23.7431, 37.9819),
+               "filopappou": (23.7214, 37.9675), "areopagus": (23.7235, 37.9723)},
+    "santorini": {"oia": (25.3753, 36.4615)},
+    "crete": {"chania": (24.0177, 35.5170), "seitan": (24.1935, 35.5515), "elafonissi": (23.5415, 35.2720)},
+    "rome": {"colosseum": (12.4922, 41.8902), "forum": (12.4853, 41.8925), "pantheon": (12.4769, 41.8986),
+             "navona": (12.4731, 41.8992), "angelo": (12.4663, 41.9031), "peters": (12.4539, 41.9022)},
+}
+ANCHORS = GREECE.get(NAME) or {
     "Warehouse": (-70.765, -33.478),
     "CrossDock": (-70.872, -33.432),
     "Port": (-71.626, -33.036),
@@ -126,7 +141,10 @@ def contours(level):
                             (~hi, [("T", "R"), ("L", "B")] if case == 5 else [("T", "L"), ("B", "R")])):
             for p, q in pairs:
                 segs.append(np.stack([fn[p](ii[mask], jj[mask]), fn[q](ii[mask], jj[mask])], axis=1))
-    segs = np.concatenate([s for s in segs if len(s)]) if segs else np.zeros((0, 2), dtype=np.int64)
+    segs = [s for s in segs if len(s)]
+    if not segs:
+        return []
+    segs = np.concatenate(segs)
 
     def point(eid):
         if eid < R * C:
@@ -260,6 +278,38 @@ for f in bm.faces:
         lp[uv].uv = ((co.x + W_CM / 2) / W_CM, (co.y + H_CM / 2) / H_CM)
 bm.to_mesh(board.data)
 bm.free()
+
+# ---------- no road: one mesh and its anchors ----------
+
+if REF is None:
+    anchors = []
+    for key, (lon, lat) in ANCHORS.items():
+        c, r = lonlat_to_grid(lon, lat)
+        x, y = to_model(c, r)
+        e = link(bpy.data.objects.new(f"Anchor_{key}", None))
+        e.location = (x, y, layer_top_at(c, r))
+        anchors.append(e)
+        print(f"anchor {key}: ({x:.2f}, {y:.2f}, {e.location.z:.2f}) elevation {height_at(c, r):.0f} m")
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in layers:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = layers[0]
+    bpy.ops.object.transform_apply(location=True)
+    bpy.ops.object.join()
+    land = bpy.context.active_object
+    land.name = "Land"
+    out = os.path.join(REPO, ".cache", "v5", "models", f"{NAME}-terrain.glb")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in [land, board] + anchors:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = land
+    bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", use_selection=True, export_apply=True, export_yup=True,
+                              export_materials="EXPORT", export_texcoords=False, export_normals=False)
+    print("EXPORTED", out, os.path.getsize(out), "bytes")
+    if "--preview" in sys.argv:
+        studio_preview(os.path.join(CACHE, "terrain-render.png"), [land, board], size=(1200, 800), samples=24, zoom=0.62)
+    sys.exit(0)
 
 # ---------- the route as tape ----------
 
