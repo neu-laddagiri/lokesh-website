@@ -1,0 +1,460 @@
+/* The five weeks as a wall calendar (greece-weeks.tsx). Sizes come from the calendar's own width (cqi), so one set of
+   rules serves a phone and a wide screen; from 56rem on, the text moves into the calendar's empty days. */
+
+@property --roll {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+.gw {
+  container-type: inline-size;
+}
+.gw-board {
+  --sheet: #fbfaf6;
+  --edge: #cdc9bd;
+  --rule: #dcd8cc;
+  --print: #67645c;
+  --weekend: rgba(19, 19, 19, 0.035);
+  --photo: #fff;
+  --pad: clamp(8px, 2.4cqi, 26px);
+  --row: clamp(74px, 19cqi, 128px);
+  --num: clamp(15px, 3.2cqi, 34px);
+  --tape-top: calc(var(--num) + clamp(6px, 1.4cqi, 14px));
+  --tape-h: clamp(15px, 2.8cqi, 29px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+html.dark .gw-board {
+  --sheet: #1c1d20;
+  --edge: #090a0b;
+  --rule: #35373c;
+  --print: #a3a19b;
+  --weekend: rgba(255, 255, 255, 0.032);
+  --photo: #d9d6cd;
+}
+
+/* The sheets, and the bar that binds them. */
+.gw-paper {
+  position: relative;
+  grid-area: 1 / 1 / 3 / 2;
+  border-radius: 2px;
+  background: var(--sheet);
+  box-shadow:
+    0 3px 0 -1px var(--edge),
+    0 5px 0 -1px var(--sheet),
+    0 6px 0 -1px var(--edge),
+    0 8px 0 -1px var(--sheet),
+    0 9px 0 -1px var(--edge),
+    0 30px 50px -28px rgba(0, 0, 0, 0.45);
+}
+.gw-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(9px, 1.4cqi, 15px);
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(#2c2c2c, #131313 55%, #0c0c0c);
+}
+html.dark .gw-paper::before {
+  background: linear-gradient(#4a4c51, #2c2e32 55%, #232528);
+}
+
+.gw-top {
+  grid-area: 1 / 1;
+  position: relative;
+  padding: clamp(22px, 3.6cqi, 40px) var(--pad) 0;
+}
+.gw-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 24px;
+}
+.gw-head p {
+  margin: 0;
+}
+.gw-head__title {
+  font-size: clamp(33px, 7.4cqi, 82px);
+  font-weight: 900;
+  font-variation-settings: "wdth" 62;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.gw-head__note {
+  font-size: clamp(14px, 1.7cqi, 18px);
+  font-weight: 600;
+  color: var(--print);
+}
+.gw-names {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-top: clamp(12px, 2cqi, 22px);
+  padding-bottom: 5px;
+  font-size: clamp(11px, 1.3cqi, 14px);
+  font-weight: 700;
+}
+.gw-names i {
+  display: none;
+  font-style: normal;
+}
+.gw-names span {
+  padding-left: clamp(3px, 0.8cqi, 9px);
+}
+
+.gw-weeks {
+  grid-area: 2 / 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: var(--row);
+  margin: 0 var(--pad) calc(var(--pad) + 2px);
+  border: solid var(--rule);
+  border-width: 2px 0 0 1px;
+}
+.gw-week {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: minmax(0, 1fr);
+}
+.gw-week > * {
+  grid-row: 1;
+  grid-column: var(--c) / span var(--n, 1);
+}
+
+.gw-day {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(2px, 0.6cqi, 7px);
+  padding: clamp(3px, 0.7cqi, 8px) 2px 0 clamp(3px, 0.8cqi, 9px);
+  border: solid var(--rule);
+  border-width: 0 1px 1px 0;
+}
+.gw-day[data-weekend] {
+  background: var(--weekend);
+}
+.gw-day__num {
+  font-size: var(--num);
+  font-weight: 900;
+  font-variation-settings: "wdth" 62;
+  line-height: 0.86;
+  font-feature-settings: "tnum";
+}
+.gw-day__month {
+  font-size: clamp(10.5px, 1.2cqi, 13px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.gw-day__text {
+  display: none;
+}
+/* Too small for the words: a class day keeps a mark. */
+.gw-day[data-class]::after {
+  content: "";
+  position: absolute;
+  top: calc(0.45 * var(--num));
+  right: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #e0b400;
+}
+
+/* ---------- Tape ---------- */
+
+.gw-tape {
+  --tape: var(--ink);
+  --on: var(--mat);
+  --l: 3px;
+  --r: 3px;
+  z-index: 2;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--tape-h);
+  margin: var(--tape-top) clamp(1px, 0.4cqi, 4px) 0;
+  padding: 0 clamp(4px, 0.9cqi, 10px);
+  overflow: hidden;
+  background: linear-gradient(rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.07)) var(--tape);
+  color: var(--on);
+  font-size: clamp(10.5px, 1.42cqi, 15px);
+  line-height: 1;
+  white-space: nowrap;
+  transform: rotate(-0.35deg);
+  /* Torn ends; --roll is how far the strip has been laid. */
+  clip-path: polygon(
+    0 0,
+    var(--roll) 0,
+    calc(var(--roll) - var(--r)) 16%,
+    var(--roll) 33%,
+    calc(var(--roll) - var(--r)) 50%,
+    var(--roll) 66%,
+    calc(var(--roll) - var(--r)) 83%,
+    var(--roll) 100%,
+    0 100%,
+    var(--l) 83%,
+    0 66%,
+    var(--l) 50%,
+    0 33%,
+    var(--l) 16%
+  );
+}
+.gw-tape:nth-of-type(even) {
+  transform: rotate(0.3deg);
+}
+/* The Crete strip runs over the end of one week into the next, and class carries on past the first. */
+.gw-tape[data-open="right"] {
+  --r: 0px;
+  margin-right: 0;
+}
+.gw-tape[data-open="left"] {
+  --l: 0px;
+  margin-left: 0;
+}
+.gw-tape b {
+  font-weight: 800;
+  font-variation-settings: "wdth" 80;
+}
+.gw-tape__label,
+.gw-tape__time {
+  display: none;
+}
+.gw-tape__time {
+  font-size: clamp(11px, 1.15cqi, 12.5px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 75;
+  font-feature-settings: "tnum";
+}
+
+[data-kind="flight"] {
+  --tint: 7%;
+  --tape: #131313;
+  --on: #fff;
+}
+html.dark [data-kind="flight"] {
+  --tape: #efece5;
+  --on: #131313;
+}
+[data-kind="school"] {
+  --tint: 26%;
+  --tape: #ffd21f;
+  --on: #131313;
+}
+[data-kind="athens"] {
+  --tape: #d9a441;
+  --on: #131313;
+}
+[data-kind="santorini"] {
+  --tape: #1c52b8;
+  --on: #fff;
+}
+[data-kind="crete"] {
+  --tape: #0d6f6b;
+  --on: #fff;
+}
+[data-kind="rome"] {
+  --tape: #c8281f;
+  --on: #fff;
+}
+
+/* ---------- Photos ---------- */
+
+.gw-print {
+  z-index: 1;
+  align-self: end;
+  justify-self: var(--at);
+  width: calc(100% / var(--n, 1) * var(--w));
+  margin: 0 0 clamp(2px, 0.5cqi, 5px);
+  padding: clamp(1.5px, 0.45cqi, 5px);
+  background: var(--photo);
+  box-shadow:
+    0 1px 1.5px rgba(0, 0, 0, 0.3),
+    0 9px 14px -8px rgba(0, 0, 0, 0.5);
+  transform: rotate(var(--tilt));
+}
+.gw-print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ar);
+  object-fit: cover;
+}
+.gw-print figcaption {
+  display: none;
+}
+html.dark .gw-print img {
+  filter: brightness(0.92);
+}
+
+/* ---------- The stops, as a list under the calendar ---------- */
+
+.gw-notes {
+  grid-area: 3 / 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 24px 32px;
+  margin: 38px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gw-note {
+  position: relative;
+  padding-left: 20px;
+}
+.gw-note::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 3px;
+  bottom: 3px;
+  width: 7px;
+  background: var(--tape);
+}
+.gw-note p,
+.gw-note h3 {
+  margin: 0;
+}
+.gw-note__date {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.gw-note__label {
+  font-size: 20px;
+  font-weight: 800;
+  font-variation-settings: "wdth" 88;
+  line-height: 1.25;
+}
+.gw-note__text {
+  padding-top: 3px;
+  max-width: 52ch;
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* ---------- Wide: the text goes into the calendar ---------- */
+
+@container (min-width: 56rem) {
+  .gw-board {
+    --row: 180px;
+  }
+  .gw-names i {
+    display: inline;
+  }
+  .gw-day[data-class]::after {
+    display: none;
+  }
+  .gw-day__text {
+    display: block;
+    padding-top: 1px;
+    font-size: 12.5px;
+    font-weight: 500;
+    font-variation-settings: "wdth" 78;
+    line-height: 1.16;
+    color: var(--print);
+  }
+  .gw-tape__label,
+  .gw-tape__time {
+    display: block;
+  }
+  .gw-tape__short {
+    display: none;
+  }
+  .gw-tape:has(.gw-tape__time) {
+    justify-content: space-between;
+  }
+  .gw-print figcaption {
+    display: block;
+    padding: 4px 1px 1px;
+    font-size: 12px;
+    font-weight: 600;
+    font-variation-settings: "wdth" 78;
+    line-height: 1.1;
+    color: #131313;
+  }
+
+  .gw-notes {
+    grid-area: 2 / 1;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: repeat(5, var(--row));
+    gap: 0;
+    margin: 2px var(--pad) 0 calc(var(--pad) + 1px);
+    pointer-events: none;
+  }
+  .gw-note {
+    grid-row: var(--r);
+    grid-column: var(--c) / span var(--n);
+    align-self: start;
+    padding: calc(var(--tape-top) + var(--tape-h) + 7px) 9px 0 7px;
+  }
+  .gw-note::before {
+    display: none;
+  }
+  .gw-note__date,
+  .gw-note__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* A slip of paper in its tape's colour. */
+  .gw-note__text {
+    max-width: none;
+    padding: 8px 10px 9px;
+    background: color-mix(in srgb, var(--tape) var(--tint, 14%), var(--sheet));
+    box-shadow:
+      0 1px 1px rgba(0, 0, 0, 0.16),
+      0 8px 12px -8px rgba(0, 0, 0, 0.45);
+    font-size: clamp(13px, 1.27cqi, 14px);
+    font-weight: 500;
+    line-height: 1.38;
+    pointer-events: auto;
+  }
+}
+
+/* ---------- Each week fills once as it comes in ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .gw-tape {
+    transition: --roll 0.6s cubic-bezier(0.35, 0.6, 0.25, 1) calc(0.1s + var(--i) * 0.16s);
+  }
+  .gw-print {
+    transition:
+      opacity 0.2s linear calc(0.4s + var(--i) * 0.14s),
+      transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) calc(0.4s + var(--i) * 0.14s);
+  }
+  .gw-note {
+    transition:
+      opacity 0.45s ease-out 0.35s,
+      transform 0.45s ease-out 0.35s;
+  }
+  .js .gw-week:not([data-in]) .gw-tape {
+    --roll: 0%;
+  }
+  .js .gw-week:not([data-in]) .gw-print {
+    opacity: 0;
+    transform: translateY(-20px) rotate(calc(var(--tilt) * 3)) scale(1.16);
+  }
+  .js .gw-note:not([data-in]) {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Pick a photo up to look at it. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gw-week[data-in] .gw-print:hover {
+    z-index: 4;
+    transform: rotate(0deg) scale(1.7);
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+}

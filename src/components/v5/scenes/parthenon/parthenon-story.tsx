@@ -81,7 +81,7 @@ const STEPS: readonly StoryStep[] = [
   },
   {
     id: "night",
-    label: "May 20",
+    label: "May 21",
     title: "Lit up over the city",
     body: (
       <>
@@ -91,7 +91,7 @@ const STEPS: readonly StoryStep[] = [
           alt="The Acropolis floodlit against a deep blue night sky"
           width={788}
           height={416}
-          caption="From Areopagus, May 20"
+          caption="From Areopagus, May 21"
         />
       </>
     ),

@@ -2,7 +2,7 @@ import { GreeceAcademics } from "@/components/greece-2026/greece-academics";
 import { GreeceGallery } from "@/components/greece-2026/greece-gallery";
 import { GreeceParthenon } from "@/components/greece-2026/greece-parthenon";
 import { GreecePlaces } from "@/components/greece-2026/greece-places";
-import { GreeceTimeline } from "@/components/greece-2026/greece-timeline";
+import { GreeceWeeks } from "@/components/greece-2026/greece-weeks";
 import { ChapterField } from "@/components/v4/chapters/field/chapter-field";
 import "@/components/greece-2026/greece-2026.css";
 
@@ -18,7 +18,7 @@ export default function Greece2026Page() {
       <GreeceAcademics />
       <GreeceParthenon />
       <GreeceGallery />
-      <GreeceTimeline />
+      <GreeceWeeks />
       <GreecePlaces />
     </main>
   );

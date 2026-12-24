@@ -136,17 +136,24 @@ export const greeceTimeline: readonly GreeceTimelineMilestone[] = [
   },
   {
     id: "classes",
-    date: "May 18 onward",
+    date: "May 20 onward",
     label: "Classes start at Deree",
     description:
       "Project Management and Management Accounting on campus, Business Statistics remote across the seven-hour difference.",
+  },
+  {
+    id: "athens",
+    date: "May 23",
+    label: "A night in Athens",
+    description:
+      "Plaka first, sunset from Areopagus, then a table on Lycabettus with the whole city lit up below.",
   },
   {
     id: "santorini",
     date: "May 30 to Jun 1",
     label: "Santorini",
     description:
-      "Two nights in Oia for the caldera sunset, and a full moon over the Aegean on the way back down the steps.",
+      "Two nights above the caldera, dinner beside the blue domes in Oia, and a full moon over the Aegean on the way back down the steps.",
   },
   {
     id: "crete",
@@ -215,7 +222,7 @@ export const greecePlaces: readonly GreecePlace[] = [
     id: "oia",
     name: "Oia",
     region: "Santorini",
-    note: "Caldera sunset, blue domes, and the moon over the water after.",
+    note: "Dinner beside the blue domes, with a full moon over the water.",
   },
   {
     id: "chania",
@@ -325,8 +332,8 @@ export const galleryEntries: readonly GalleryEntry[] = [
   {
     slug: "santorini-caldera-sunset",
     group: "islands",
-    alt: "Sunset over the Santorini caldera, Oia terraces, and a full moon over the Aegean",
-    caption: "Caldera sunset from Oia, and the moon an hour later",
+    alt: "Sunset over the Santorini caldera, white terraces above it, and a full moon over the Aegean",
+    caption: "Sunset over the caldera, and the moon an hour later",
   },
   {
     slug: "santorini-oia-night",
