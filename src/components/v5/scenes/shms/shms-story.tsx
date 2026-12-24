@@ -28,6 +28,8 @@ const STEPS: readonly StoryStep[] = [
   {
     id: "case",
     label: "The case",
+    // The ten wards standing; the camera goes on to the title block from here.
+    rest: 0.44,
     title: `${WARDS.length} inpatient wards at a fictional hospital`,
     body: (
       <>
@@ -87,6 +89,8 @@ const STEPS: readonly StoryStep[] = [
   {
     id: "planning",
     label: "Planning",
+    // The playhead at the end of planning.
+    rest: 0.86,
     title: `${noYear(SHMS_PHASES[0].start)} to ${noYear(SHMS_PHASES[1].end)}: initiation and planning`,
     body: (
       <p>
@@ -117,6 +121,8 @@ const STEPS: readonly StoryStep[] = [
   {
     id: "golive",
     label: "Go-live",
+    // The wards on.
+    rest: 0.8,
     title: "Testing, training, a pilot, then go-live",
     body: (
       <>

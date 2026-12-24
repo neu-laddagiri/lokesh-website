@@ -4,7 +4,8 @@ export type Passage = readonly [from: number, to: number];
 /**
  * Story time for a scroll story: `target` is where the reader's scroll puts the story (step index plus progress
  * through that step, 0 to steps), `shown` is what the scene draws, eased toward the target each frame. The scene
- * reads both in its frame loop; React never re-renders for either.
+ * reads both in its frame loop; React never re-renders for either. When the reader stops, the story goes on by itself
+ * to the step's finished state (`play`), so nobody reads "114 genres" beside a count that stopped at 55.
  */
 export type StoryClock = {
   readonly steps: number;
@@ -20,6 +21,8 @@ export type StoryClock = {
    */
   passages: readonly Passage[];
   set(t: number, snap?: boolean): void;
+  /** Goes on to `t` by itself, at the story's own pace, until `set` leads it somewhere else. */
+  play(t: number): void;
   /** Eases `shown` toward `target`; returns true while still moving. */
   advance(dt: number): boolean;
   subscribe(fn: () => void): () => void;
@@ -29,6 +32,11 @@ export type StoryClock = {
 const PASSAGE_TIME = 0.7;
 /** How fast `shown` follows `target`, per second. */
 const FOLLOW = 7.5;
+/** How fast the story goes on by itself, in steps a second, and how long it takes to get up to that, in seconds. */
+const PLAY = 0.4;
+const PLAY_IN = 0.35;
+/** The fastest a step is taken back when the reader scrolls up into the one before it, in steps a second. */
+const BACK = 2.6;
 
 /** Where the scene heads: the reader's place, or the nearer end of a passage it falls in. */
 function headed(t: number, passages: readonly Passage[]) {
@@ -43,6 +51,9 @@ function crossing(shown: number, d: number, passages: readonly Passage[]) {
 
 export function createStoryClock(steps: number): StoryClock {
   const listeners = new Set<() => void>();
+  /** Going on by itself, and how fast right now. */
+  let playing = false;
+  let pace = 0;
   const clock: StoryClock = {
     steps,
     target: 0,
@@ -53,10 +64,18 @@ export function createStoryClock(steps: number): StoryClock {
       const v = Math.min(steps, Math.max(0, t));
       if (v === clock.target && !snap) return;
       clock.target = v;
+      playing = false;
       if (snap) clock.snap = true;
       for (const fn of listeners) fn();
     },
-    advance(dt) {
+    play(t) {
+      clock.set(t);
+      playing = true;
+      pace = 0;
+    },
+    advance(since) {
+      // The first frame after a rest counts as one frame, not as the whole rest.
+      const dt = Math.min(since, 0.05);
       const goal = headed(clock.target, clock.passages);
       if (clock.snap) {
         clock.snap = false;
@@ -70,6 +89,10 @@ export function createStoryClock(steps: number): StoryClock {
       }
       // Critically damped toward the scroll position: fast enough to feel attached, smooth on a wheel's steps.
       let by = d * (1 - Math.exp(-dt * FOLLOW));
+      if (playing && d > 0) {
+        pace = Math.min(PLAY, pace + (PLAY / PLAY_IN) * dt);
+        by = Math.min(by, pace * dt);
+      } else if (d < 0 && d > -1.5) by = Math.max(by, -BACK * dt);
       // A passage plays at its own pace, unless the reader is already well past it.
       const p = crossing(clock.shown, d, clock.passages);
       if (p) {

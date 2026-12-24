@@ -9,19 +9,27 @@ import "./story.css";
 /** The stacked layout (the stage on top, the steps under it): phones, and tablets held upright (story.css). */
 const STACKED = "(max-width: 760px), (max-width: 1099px) and (orientation: portrait)";
 
+/** Where in a step its story is told: builds done, counts at their number, the camera still on them. */
+const REST = 0.97;
+/** How long the scroll has to be still before the story goes on by itself, in milliseconds. */
+const STILL = 180;
+
 export type StoryStep = {
   id: string;
   /** A word or two for the step rail and the step's small label (sentence case). */
   label: string;
   title: string;
   body: ReactNode;
+  /** Where in the step (0 to 1) the scene stands finished, for a step that is not at its very end (REST). */
+  rest?: number;
 };
 
 /**
  * A scroll story: the steps are ordinary text that scrolls; beside them (above them on phones) a pinned stage
  * shows the scene for wherever the reader is. Scrolling sets the story clock to "step index + progress through
- * that step"; the scene eases toward it each frame. Buttons on the step rail reach every step without scrolling.
- * Reduced motion shows each step's finished state. Without scripts the steps are a plain list and the stage is
+ * that step"; the scene eases toward it each frame. When the reader stops to read, the step plays itself out, and it
+ * stays finished until they are in another one; a step reached from below is finished already. Buttons on the step
+ * rail reach every step without scrolling. Reduced motion shows each step's finished state. Without scripts the steps are a plain list and the stage is
  * not drawn.
  */
 export function ScrollStory({
@@ -66,6 +74,11 @@ export function ScrollStory({
       const tall = cards.map((c) => c?.offsetHeight ?? 0);
       cards.forEach((c, i) => c?.style.setProperty("--sty-h", `${tall[i]}px`));
     };
+    const pin = el.querySelector<HTMLElement>(".sty-stage");
+    const restOf = (i: number) => i + Number(items[i]?.dataset.rest ?? REST);
+    // The step being read, and whether it has played out.
+    let at = 0;
+    let told = false;
     let raf = 0;
     const read = () => {
       raf = 0;
@@ -74,12 +87,27 @@ export function ScrollStory({
       let i = 0;
       while (i < items.length - 1 && mid >= rel[i + 1]) i++;
       const p = Math.min(1, Math.max(0, (mid - rel[i]) / Math.max(1, ends[i] - rel[i])));
+      if (i !== at) {
+        told = i < at;
+        at = i;
+      }
       // Reduced motion: each step's finished state, never the frames in between.
-      clock.set(reduced ? i + 0.999 : i + p, reduced);
+      clock.set(reduced ? restOf(i) : told ? Math.max(i + p, restOf(i)) : i + p, reduced);
       setActive((prev) => (prev === i ? prev : i));
+    };
+    // The reader has stopped: if most of the stage is on screen, the step they are at plays itself out.
+    let still: ReturnType<typeof setTimeout> | undefined;
+    const goOn = () => {
+      if (reduced || told || !pin) return;
+      const r = pin.getBoundingClientRect();
+      if (Math.min(innerHeight, r.bottom) - Math.max(0, r.top) < 0.6 * Math.min(innerHeight, r.height)) return;
+      told = true;
+      clock.play(Math.max(clock.target, restOf(at)));
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(read);
+      clearTimeout(still);
+      still = setTimeout(goOn, STILL);
     };
     const onResize = () => {
       measure();
@@ -87,6 +115,7 @@ export function ScrollStory({
     };
     measure();
     read();
+    onScroll();
     const ro = new ResizeObserver(onResize);
     ro.observe(el);
     addEventListener("scroll", onScroll, { passive: true });
@@ -96,6 +125,7 @@ export function ScrollStory({
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
+      clearTimeout(still);
     };
   }, [clock, reduced]);
 
@@ -137,7 +167,7 @@ export function ScrollStory({
       </div>
       <ol className="sty-steps">
         {steps.map((s, i) => (
-          <li key={s.id} className="sty-step" data-story-step={i} data-on={i === active || undefined}>
+          <li key={s.id} className="sty-step" data-story-step={i} data-rest={s.rest} data-on={i === active || undefined}>
             <div className="sty-card">
               <p className="sty-card__label">{s.label}</p>
               <Title className="sty-card__title" tabIndex={-1}>

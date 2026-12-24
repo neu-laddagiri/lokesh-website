@@ -35,6 +35,8 @@ const STEPS: readonly StoryStep[] = [
   {
     id: "where",
     label: "Where",
+    // Before the camera dives into the pin.
+    rest: 0.7,
     title: "Western Santiago, on the road to the port",
     body: (
       <>
@@ -81,6 +83,8 @@ const STEPS: readonly StoryStep[] = [
   {
     id: "inside",
     label: "Inside",
+    // Before the roof comes back.
+    rest: 0.84,
     title: "Racking, refrigeration, kitchens, checkouts",
     body: (
       <p>
@@ -119,6 +123,8 @@ const STEPS: readonly StoryStep[] = [
   {
     id: "stock",
     label: "Stock",
+    // Before the roof comes back.
+    rest: 0.87,
     title: "Opening stock",
     body: (
       <p>
@@ -151,6 +157,8 @@ const STEPS: readonly StoryStep[] = [
   {
     id: "scale",
     label: "Scale",
+    // Before the iris closes on the way back to the region.
+    rest: 0.85,
     title: "Under 1% of a year's cash flow",
     body: (
       <p>
