@@ -2,9 +2,9 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { useDarkTheme, useDeskFonts, useNarrow, useReducedMotion, useServerRender, useWebGL } from "../../desk/kit/hooks";
 import { guarded } from "../../desk/kit/scene-guard";
-import { usePhoneWake } from "../../desk/kit/canvas-still";
+import { CanvasStill, type StillSources } from "../../desk/kit/canvas-still";
 import { fig } from "../order";
 import { IX_COURSES } from "./index-data";
 import type { CardLayout } from "./course-card-scene";
@@ -14,6 +14,13 @@ const CourseCardScene = guarded(dynamic(() => import("./course-card-scene"), { s
 
 /** The cut of mat the card lies on: 16.5 x 12.5 cm (course-card.css sizes it). */
 const MAT_W = 16.5;
+
+/** Each card at rest, for phones: tools/v5/card-stills.mjs captures them from the scene, at this size. */
+const STILL = { width: 824, height: 700 };
+const STILLS: readonly StillSources[] = IX_COURSES.map((c) => {
+  const at = `/v5/stills/cards/${c.href.split("/").pop()}`;
+  return { light: `${at}-light.webp`, dark: `${at}-dark.webp` };
+});
 
 /** True once the browser is idle after load, so the 3D never competes with first paint. */
 function useIdle(enabled: boolean) {
@@ -52,13 +59,13 @@ export function CourseCard({ href, children }: { href: string; children: ReactNo
   const reduced = useReducedMotion();
   const dark = useDarkTheme();
   const fonts = useDeskFonts(wrap);
-  // Phones wait for the first scroll, touch or key to build the card: its three.js was most of a course page's
-  // phone load (v4.5 findings). Wide screens are always awake. The layout is the card's from the start either way
-  // (the mat), so nothing moves when it arrives; until then a phone shows the flat tile on the mat (course-card.css).
-  const [awake] = usePhoneWake();
-  const idle = useIdle(awake);
+  // A phone shows a still of the card and builds no scene: the card only lies there (it leans to a mouse), and its
+  // three.js was most of a course page's phone load. Until the width is known (server and hydration), no scene either.
+  const phone = useNarrow();
+  const early = useServerRender();
+  const idle = useIdle(!early && !phone);
   const [ready, setReady] = useState(false);
-  const mode = course && webgl !== false ? "card" : "tile";
+  const mode = course && (phone || webgl !== false) ? "card" : "tile";
 
   const readLayout = useCallback((): CardLayout | null => {
     const m = mat.current;
@@ -83,8 +90,9 @@ export function CourseCard({ href, children }: { href: string; children: ReactNo
       {mode === "card" && course ? (
         <>
           <div ref={mat} className="crs-card-mat">
+            <CanvasStill sources={STILLS[index]} width={STILL.width} height={STILL.height} className="crs-card-still" />
             <div ref={layer} className="crs-card-gl" data-ready={ready || undefined}>
-              {idle && fonts ? (
+              {idle && !phone && fonts ? (
                 <CourseCardScene
                   stageRef={wrap}
                   readLayout={readLayout}

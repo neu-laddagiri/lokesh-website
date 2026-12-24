@@ -569,6 +569,17 @@ html.dark .v4f {
   .v4f a {
     white-space: nowrap;
   }
+  /* The address is as wide as a phone's column and a half: it takes a row, and the two lists of links share the next. */
+  .v4f__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 20px;
+  }
+  .v4f__col:first-child {
+    grid-column: 1 / -1;
+  }
+  .v4f__top {
+    padding: 12px 14px !important;
+  }
 }
 
 /* Width wave (see width-wave.ts): a hidden ghost holds layout at the resting
