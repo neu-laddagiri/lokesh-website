@@ -42,7 +42,9 @@ function measure(t: Track) {
 }
 
 let timer = 0;
+/** Fingers on the screen, and how many sections on the page have asked to know. */
 let fingers = 0;
+let feeling = 0;
 /** Scroll given back above the reader, in px, for the page's progress line (`pagePlace`); and where the page was then. */
 let given = 0;
 let lastY = 0;
@@ -52,9 +54,21 @@ function waitForRest() {
   timer = window.setTimeout(giveBack, REST);
 }
 
+const TOUCHES = ["touchstart", "touchend", "touchcancel"] as const;
+
 function onTouch(e: TouchEvent) {
   fingers = e.touches.length;
-  waitForRest();
+  if (tracks.size > 0) waitForRest();
+}
+
+/** Counts fingers from now on: a section whose scene comes late may start under one that is already down. */
+function feel() {
+  if (feeling++ === 0) for (const e of TOUCHES) addEventListener(e, onTouch, { passive: true });
+  return () => {
+    if (--feeling > 0) return;
+    for (const e of TOUCHES) removeEventListener(e, onTouch);
+    fingers = 0;
+  };
 }
 
 /** The page rests: every track gives back what has played, all in one go. */
@@ -99,9 +113,6 @@ function watch(t: Track) {
   tracks.add(t);
   if (tracks.size === 1) {
     addEventListener("scroll", waitForRest, { passive: true });
-    addEventListener("touchstart", onTouch, { passive: true });
-    addEventListener("touchend", onTouch, { passive: true });
-    addEventListener("touchcancel", onTouch, { passive: true });
     document.documentElement.toggleAttribute("data-tracks", true);
   }
   return () => {
@@ -110,9 +121,6 @@ function watch(t: Track) {
     given = lastY = 0;
     window.clearTimeout(timer);
     removeEventListener("scroll", waitForRest);
-    removeEventListener("touchstart", onTouch);
-    removeEventListener("touchend", onTouch);
-    removeEventListener("touchcancel", onTouch);
     document.documentElement.toggleAttribute("data-tracks", false);
   };
 }
@@ -192,6 +200,7 @@ export function usePlayOnce(
   const [run] = useState(() => createRun(start));
   const place = useEffectEvent(onPlace);
 
+  useEffect(() => (on ? feel() : undefined), [on]);
   useEffect(() => {
     // A section someone comes back to has played already: it stands finished, whatever its scene is doing.
     if (!on || (wait && start.far === 0) || !track.current || !stage.current) return;
