@@ -14,7 +14,7 @@ import type { CaseKind } from "@/lib/project-cases";
 import { createLaptopStore } from "./laptop-store";
 import { APART_LABELS, APART_NUMBER, PART_LABELS } from "./laptop-parts";
 import { PAGE } from "./home-plan";
-import { KRILLION_HANDLE, KRILLION_URL, SPOTIFY_GREEN, SPOTIFY_PATH, n, shortDate, useNow, type Now } from "./now/now-data";
+import { KRILLION_HANDLE, KRILLION_URL, SPOTIFY_GREEN, SPOTIFY_PATH, n, share, shortDate, useNow, type Now } from "./now/now-data";
 import "./chapter-laptop.css";
 
 const HomeLaptopScene = guarded(dynamic(() => import("./home-laptop-scene"), { ssr: false }));
@@ -56,7 +56,8 @@ function NowLine({ now }: { now: Now | null }) {
       {kr ? (
         <span>
           Krillion dive #{kr.dive}
-          {kr.isToday ? " today" : `, ${shortDate(kr.date)}`}: {n(kr.depth)} m, {n(kr.points)} points (
+          {kr.isToday ? " today" : `, ${shortDate(kr.date)}`}: {n(kr.depth)} m, {n(kr.points)} points
+          {kr.betterThan !== null ? `, better than ${share(kr.betterThan)} of that day's players` : null} (
           <a href={KRILLION_URL} target="_blank" rel="noopener noreferrer">
             add me, @{KRILLION_HANDLE}
           </a>

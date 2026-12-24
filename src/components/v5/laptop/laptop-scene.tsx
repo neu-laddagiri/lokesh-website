@@ -14,6 +14,7 @@ import { onTap } from "@/components/v5/kit/on-tap";
 import { useCardObjects } from "@/components/v4/chapters/deck/deck-objects";
 import { FKEYS, ROWS } from "./laptop-data";
 import type { LaptopStore } from "./laptop-store";
+import { addNowShader, nowUniforms } from "./now/now-shader";
 import { KEYS, ROW_UV, SCREEN, SCREEN_PX, paintKeys, paintScreen, rowAt } from "./paint";
 
 export const LAPTOP = "/v5/models/laptop.glb";
@@ -124,8 +125,9 @@ function aimSim(s: Sim, ray: THREE.Raycaster, screen: THREE.Object3D, desk: THRE
   }
 }
 
-function setCursorStyle(el: HTMLElement, v: string) {
-  if (el.style.cursor !== v) el.style.cursor = v;
+/** The hand goes on the stage, not the canvas: the canvas lets the pointer through, so a cursor on it never shows. */
+function setCursorStyle(el: HTMLElement | null, v: string) {
+  if (el && el.style.cursor !== v) el.style.cursor = v;
 }
 
 function markDirty(t: THREE.Texture) {
@@ -221,7 +223,7 @@ function World({ stage, fonts, store, onOpen }: Props) {
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    return onTap(el, (e) => {
+    const off = onTap(el, (e) => {
       const { camera, gl } = get();
       const r = gl.domElement.getBoundingClientRect();
       ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -244,6 +246,10 @@ function World({ stage, fonts, store, onOpen }: Props) {
       }
       invalidate();
     });
+    return () => {
+      off();
+      setCursorStyle(el, "");
+    };
   }, [stage, get, ndc, ray, desk, hit, parts, store, onOpen, invalidate]);
 
   // Typing presses the same keys on the model; arrows and Enter drive the list.
@@ -280,7 +286,7 @@ function World({ stage, fonts, store, onOpen }: Props) {
   }, [stage, store, onOpen, invalidate]);
 
   useFrame((_, dt) => {
-    const { camera, gl } = get();
+    const { camera } = get();
     const s = sim.current;
     let moving = repaint();
     s.t += dt;
@@ -336,7 +342,7 @@ function World({ stage, fonts, store, onOpen }: Props) {
     const hover = rowAt(s.u, s.v);
     if (hover !== store.read().hover) {
       store.setHover(hover);
-      setCursorStyle(gl.domElement, hover >= 0 ? "pointer" : "");
+      setCursorStyle(stage.current, hover >= 0 ? "pointer" : "");
     }
 
     // Keys going down and coming back up.
@@ -397,110 +403,6 @@ function World({ stage, fonts, store, onOpen }: Props) {
 /** One preparation per loaded laptop: a rerun (React's dev double-render) must not add a second cursor. */
 const preparedFor = new WeakMap<THREE.Group, ReturnType<typeof prepareOnce>>();
 
-/** The home page's split screen: what moves on it, in the screen's shader (see nowUniforms in prepareOnce). */
-const NOW_GLSL_HEAD = /* glsl */ `
-uniform float uNowOn;
-uniform float uNowT;
-uniform vec4 uSpCard;
-uniform vec4 uSleeve;
-uniform vec4 uRec;
-uniform float uRecAngle;
-uniform vec3 uRecLabel;
-uniform vec4 uEq;
-uniform vec4 uKrCard;
-uniform vec4 uHook;
-uniform vec4 uPulse;
-uniform vec3 uPulseColor;
-uniform float uBubbles;
-float nowSeg(vec2 p, vec2 a, vec2 b) {
-  vec2 pa = p - a, ba = b - a;
-  return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0));
-}
-bool nowIn(vec2 p, vec4 r) { return p.x > r.x && p.x < r.x + r.z && p.y > r.y && p.y < r.y + r.w; }`;
-
-const NOW_GLSL_BODY = /* glsl */ `
-#ifdef USE_MAP
-if (uNowOn > 0.5) {
-  // The screen's layout units (1280 x 800, y down), and how many of them one pixel covers, for soft edges. Colours here
-  // are linear, like the painting once its texture is decoded: #121212 vinyl is 0.006, Krillion gold #ffd21f is
-  // (1, 0.645, 0.014), Spotify green #1ed760 is (0.013, 0.680, 0.117).
-  vec2 P = vMapUv * vec2(1280.0, 800.0);
-  float px = max(length(fwidth(P)), 0.5);
-  vec3 lit = diffuse;
-  // The record: ours, turning behind the cover's sleeve, never drawn over it.
-  if (uRec.w > 0.5 && nowIn(P, uSpCard) && !nowIn(P, vec4(uSleeve.xy - 0.5, uSleeve.zz + 1.0))) {
-    vec2 d = P - uRec.xy;
-    float r = length(d);
-    if (r < uRec.z + px) {
-      float ca = cos(uRecAngle), sa = sin(uRecAngle);
-      vec2 q = vec2(ca * d.x + sa * d.y, -sa * d.x + ca * d.y);
-      float rn = r / uRec.z;
-      vec3 col = vec3(0.006) + 0.003 * sin(rn * 240.0);
-      col += 0.006 * (smoothstep(0.90, 0.92, rn) - smoothstep(0.95, 0.97, rn));
-      // The sheen stays with the room's light while the grooves turn under it.
-      float th = atan(d.y, d.x);
-      col += 0.05 * pow(abs(cos(th + 0.9)), 16.0) * smoothstep(0.36, 0.7, rn) * (1.0 - smoothstep(0.9, 1.0, rn));
-      float lab = 0.34;
-      vec3 labCol = uRecLabel;
-      float qa = atan(q.y, q.x);
-      labCol = mix(labCol, vec3(1.0), 0.6 * smoothstep(0.012, 0.0, abs(rn - lab * 0.84)));
-      labCol = mix(labCol, vec3(1.0), 0.75 * step(abs(qa - 1.1), 0.55) * smoothstep(0.016, 0.0, abs(rn - lab * 0.6)));
-      labCol = mix(labCol, vec3(0.002), smoothstep(0.05, 0.035, rn));
-      col = mix(col, labCol, smoothstep(lab + px / uRec.z, lab - px / uRec.z, rn));
-      // The sleeve's shadow on the record, just past its edge.
-      col *= 1.0 - 0.6 * smoothstep(16.0, 0.0, P.x - (uSleeve.x + uSleeve.z));
-      diffuseColor.rgb = mix(diffuseColor.rgb, col * lit, smoothstep(uRec.z + px, uRec.z - px, r));
-    }
-  }
-  // The equaliser beside the label, while a song plays.
-  if (uEq.z > 0.5) {
-    for (int i = 0; i < 4; i++) {
-      float fi = float(i);
-      float hgt = 22.0 * (0.35 + 0.65 * abs(sin(uNowT * (3.1 + fi * 0.9) + fi * 1.7)));
-      float bx = uEq.x + fi * 9.0;
-      if (P.x > bx && P.x < bx + 5.0 && P.y > uEq.y - hgt && P.y < uEq.y) diffuseColor.rgb = vec3(0.013, 0.680, 0.117) * lit;
-    }
-  }
-  // Krillion: bubbles rising, the float, the line and the hook, and a ring where a round lands.
-  if (nowIn(P, uKrCard)) {
-    if (uBubbles > 0.5) {
-      for (int i = 0; i < 9; i++) {
-        float fi = float(i);
-        float bx = uKrCard.x + 40.0 + mod(fi * 97.0, uKrCard.z - 120.0) + 4.0 * sin(uNowT * 0.7 + fi * 2.1);
-        float by = uKrCard.y + uKrCard.w - (mod(uNowT * (14.0 + mod(fi, 3.0) * 6.0) + fi * 83.0, uKrCard.w + 40.0) - 20.0);
-        float br = 3.0 + mod(fi, 4.0);
-        diffuseColor.rgb = mix(diffuseColor.rgb, lit, 0.06 * smoothstep(br + px, br - px, length(P - vec2(bx, by))));
-      }
-    }
-    if (uHook.w > 0.5) {
-      vec3 gold = vec3(1.0, 0.645, 0.014);
-      float fy = uHook.y - 6.0 + 2.0 * sin(uNowT * 1.9);
-      // The float: red over white, with a short stick.
-      vec2 fp = P - vec2(uHook.x, fy);
-      float fl = length(fp);
-      vec3 floatCol = fp.y < 0.0 ? vec3(0.807, 0.055, 0.047) : vec3(0.92);
-      diffuseColor.rgb = mix(diffuseColor.rgb, floatCol * lit, smoothstep(9.0 + px, 9.0 - px, fl));
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92) * lit, smoothstep(1.2 + px, 1.2 - px, nowSeg(P, vec2(uHook.x, fy - 9.0), vec2(uHook.x, fy - 19.0))));
-      // The line, from the float down to the hook's eye.
-      float ld = nowSeg(P, vec2(uHook.x, fy + 9.0), vec2(uHook.x, uHook.z - 27.0));
-      diffuseColor.rgb = mix(diffuseColor.rgb, gold * lit, 0.9 * smoothstep(1.3 + px, 1.3 - px, ld));
-      // The hook: eye, shank, the bend round the bottom and up, and the barb.
-      vec2 h = P - vec2(uHook.x, uHook.z);
-      float dd = abs(length(h - vec2(0.0, -24.0)) - 3.0);
-      dd = min(dd, nowSeg(h, vec2(0.0, -21.0), vec2(0.0, 0.0)));
-      vec2 hc = h - vec2(8.0, 0.0);
-      if (atan(hc.y, hc.x) > -0.75) dd = min(dd, abs(length(hc) - 8.0));
-      dd = min(dd, nowSeg(h, vec2(13.85, -5.45), vec2(10.6, -1.2)));
-      diffuseColor.rgb = mix(diffuseColor.rgb, gold * lit, smoothstep(1.8 + px, 1.8 - px, dd));
-    }
-    if (uPulse.z > 0.0) {
-      float ring = abs(length(P - vec2(uHook.x, uPulse.x)) - (10.0 + uPulse.y * 70.0));
-      diffuseColor.rgb = mix(diffuseColor.rgb, uPulseColor * lit, uPulse.z * (1.0 - uPulse.y) * smoothstep(2.5 + px, 2.5 - px, ring));
-    }
-  }
-}
-#endif`;
-
 /**
  * The keys and their glow have a layer of their own: the camera draws it (both laptop scenes enable it), the shadow
  * and contact-shadow passes do not. 164 small draws a pass, for shadows inside the key wells nobody sees.
@@ -553,6 +455,8 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
     return t;
   };
   const textures = { screen: unflipped(canvases.screen), keys: unflipped(canvases.keys), glow: unflipped(canvases.glow) };
+  // The home page prints Krillion's page with nothing behind it (now-shader draws that), so its edges must stay clean.
+  textures.screen.premultiplyAlpha = true;
   const keysTex = textures.keys;
   const m = {
     shell: new THREE.MeshPhysicalMaterial({ color: "#e9e9e6", metalness: 0.45, roughness: 0.38, clearcoat: 0.25, clearcoatRoughness: 0.4 }),
@@ -666,29 +570,9 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance = emissive * cycle(uTime);");
   };
 
-  // What moves on the home page's split screen, drawn over the painting so the big canvas never re-uploads each frame:
-  // the record turning behind its sleeve, the equaliser, Krillion's bubbles, float, line and hook. Off elsewhere.
-  const nowUniforms = {
-    uNowOn: { value: 0 },
-    uNowT: { value: 0 },
-    uSpCard: { value: new THREE.Vector4() },
-    uSleeve: { value: new THREE.Vector4() },
-    uRec: { value: new THREE.Vector4() },
-    uRecAngle: { value: 0 },
-    uRecLabel: { value: new THREE.Color("#d9d4c7") },
-    uEq: { value: new THREE.Vector4() },
-    uKrCard: { value: new THREE.Vector4() },
-    uHook: { value: new THREE.Vector4() },
-    uPulse: { value: new THREE.Vector4() },
-    uPulseColor: { value: new THREE.Color("#ffd21f") },
-    uBubbles: { value: 0 },
-  };
-  m.screen.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, nowUniforms);
-    sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", `#include <common>\n${NOW_GLSL_HEAD}`)
-      .replace("#include <map_fragment>", `#include <map_fragment>\n${NOW_GLSL_BODY}`);
-  };
+  // The home page's split screen (Spotify beside Krillion): what moves on it is drawn in this material. Off elsewhere.
+  const nowFx = nowUniforms();
+  addNowShader(m.screen, nowFx);
 
   const byName: Record<string, THREE.Material> = {
     Shell: m.shell,
@@ -899,8 +783,8 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
     setSlashLevel(k: number) {
       slashUniforms.uLevel.value = k;
     },
-    /** The home page's moving screen parts (see nowUniforms); everything is off until the home page sets uNowOn. */
-    nowFx: nowUniforms,
+    /** The home page's moving screen parts (now-shader); everything is off until the home page sets uNowOn. */
+    nowFx,
     /** Screen brightness, 0 (off) to 1. */
     setScreenLevel(k: number) {
       m.screen.color.setScalar(k);

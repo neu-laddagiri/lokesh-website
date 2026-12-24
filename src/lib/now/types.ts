@@ -65,4 +65,8 @@ export type KrillionNow = {
   isToday: boolean;
   /** The seven rounds in order, read from the share text's emoji row. Null when he typed only his points. */
   rounds: KrillionRound[] | null;
+  /** The share of that day's players he beat (0 to 100), when it was logged from the results screen. */
+  betterThan: number | null;
+  /** That day's curve of scores: heights from 0 to 100, evenly spaced from 0 to 700 points. Null when it isn't known. */
+  curve: number[] | null;
 };

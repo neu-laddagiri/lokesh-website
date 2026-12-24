@@ -176,6 +176,8 @@ export type KrillionParsed = {
   date: string;
   /** The seven rounds from the emoji row, when it was pasted and agrees with the points. */
   rounds: KrillionRound[] | null;
+  /** The share of the day's players it beat (0 to 100), which only the results screen says. */
+  betterThan: number | null;
   /** Things worth a second look that don't block saving. */
   warnings: string[];
 };
@@ -219,17 +221,19 @@ const SCREEN_UNLIMITED = /\u221E\s*dive\b/iu;
 const SCREEN_DEEP = new RegExp(String.raw`(?<![\p{L}\p{N}.,])(\d)\s?[,.]\s?(\d{3})\s?m(?![\p{L}\p{N}])`, "giu");
 /** A depth under 1,000 m: "-850m". The minus tells it from other lengths. */
 const SCREEN_SHALLOW = new RegExp(String.raw`${DASH}\s?(\d{1,3})\s?m(?![\p{L}\p{N}])`, "giu");
+/** "Better than 86% of today's players", to two decimals near the top. */
+const SCREEN_BETTER = /\bbetter\s*than\s*(\d{1,3}(?:[.,]\d{1,2})?)\s?%/iu;
 /** Numbers standing on their own: the points, among the chart's axis and the phone's clock. */
 const SCREEN_NUMBER = /(?<![\p{L}\p{N}.,:#/-])\d{1,3}(?![\p{L}\p{N}%]|[.,:/]\d)/gu;
 
 /**
  * The result on a screenshot of Krillion's results screen; null when the text isn't from one. The screen says
  * "DIVE #161 COMPLETE", the points in large type and the depth beside them ("-4,350m"), between a chart's axis, an ad
- * and the phone's clock. Text read off a picture is loose, so the points and the depth have to agree, or the depth has
- * to be the only one there, and the dive has to be today's or yesterday's (an Unlimited run or a replay has another
- * number).
+ * and the phone's clock, and how many of the day's players that beats. Text read off a picture is loose, so the points
+ * and the depth have to agree, or the depth has to be the only one there, and the dive has to be today's or
+ * yesterday's (an Unlimited run or a replay has another number).
  */
-function readScreen(text: string, today: string): { dive: number; points: number } | { error: string } | null {
+function readScreen(text: string, today: string): { dive: number; points: number; betterThan: number | null } | { error: string } | null {
   const heading = text.match(SCREEN_HEADING);
   if (!heading) return null;
   if (SCREEN_UNLIMITED.test(text)) return { error: "That's an Unlimited round. Only the daily dive is logged here." };
@@ -249,7 +253,9 @@ function readScreen(text: string, today: string): { dive: number; points: number
   if (depth === null) {
     return { error: "Couldn't read your points off the screen. Scroll to the top of your results and try again, or tap Copy result first." };
   }
-  return { dive, points: depth / KRILLION_METRES_PER_POINT };
+  const better = text.match(SCREEN_BETTER);
+  const share = better ? Number(better[1].replace(",", ".")) : NaN;
+  return { dive, points: depth / KRILLION_METRES_PER_POINT, betterThan: share <= 100 ? share : null };
 }
 
 function toNumber(digits: string): number {
@@ -422,6 +428,7 @@ export function parseKrillion(input: string, options: KrillionParseOptions): Kri
     depth: points * KRILLION_METRES_PER_POINT,
     date,
     rounds: savedRounds,
+    betterThan: null,
     warnings,
   };
 }

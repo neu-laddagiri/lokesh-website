@@ -1,5 +1,5 @@
 import { describeDive, krillionToday, parseKrillion } from "@/lib/now/krillion";
-import { saveKrillionEntry, type KrillionEntry } from "@/lib/now/krillion-store";
+import { isCurve, isShare, saveKrillionEntry, type KrillionEntry } from "@/lib/now/krillion-store";
 import { isOwnerKey, ownerKeySet } from "@/lib/now/owner";
 import { redisConfigured } from "@/lib/now/redis";
 
@@ -11,6 +11,8 @@ import { redisConfigured } from "@/lib/now/redis";
  *   text  Krillion's share text, or just the points ("435", "435 pts", "4,350 m"),
  *         or the text on a screenshot of the results screen
  *   dive  optional dive number, when the text has none
+ *   betterThan, curve  optional, off the results screen: the share of the day's players it beat (0 to 100), and the
+ *         day's curve of scores (8 to 141 heights from 0 to 100, evenly spaced from 0 to 700 points)
  *
  * Every answer is JSON with `ok` and a `message` worth showing as is.
  * 200: saved (also `entry`, `previous` and `warnings`). 400: couldn't read the
@@ -56,6 +58,12 @@ function readDive(value: unknown): number | null | undefined {
   return Number.isSafeInteger(dive) && dive >= 1 ? dive : undefined;
 }
 
+/** An optional field: null when absent, undefined when it isn't what it should be. */
+function readOptional<T>(value: unknown, is: (value: unknown) => value is T): T | null | undefined {
+  if (value === undefined || value === null || value === "") return null;
+  return is(value) ? value : undefined;
+}
+
 export async function POST(request: Request) {
   const body = await readBody(request);
 
@@ -74,6 +82,11 @@ export async function POST(request: Request) {
   const dive = readDive(body.dive);
   if (dive === undefined) return reply(400, { ok: false, message: "The dive should be a whole number, like 160." });
 
+  const betterThan = readOptional(body.betterThan, isShare);
+  if (betterThan === undefined) return reply(400, { ok: false, message: "betterThan should be a number from 0 to 100." });
+  const curve = readOptional(body.curve, isCurve);
+  if (curve === undefined) return reply(400, { ok: false, message: "The curve should be 8 to 141 numbers from 0 to 100." });
+
   const parsed = parseKrillion(text, { today: krillionToday(), dive });
   if (!parsed.ok) return reply(400, { ok: false, message: parsed.error });
 
@@ -84,6 +97,8 @@ export async function POST(request: Request) {
     date: parsed.date,
     loggedAt: new Date().toISOString(),
     rounds: parsed.rounds,
+    betterThan: betterThan ?? parsed.betterThan,
+    curve,
   };
 
   let saved: Awaited<ReturnType<typeof saveKrillionEntry>>;

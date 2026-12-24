@@ -82,5 +82,8 @@ export function shortDate(iso: string) {
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
+/** "86%", to two decimals near the top as Krillion writes it. */
+export const share = (p: number) => `${p >= 99.5 ? p.toFixed(2) : Math.round(p)}%`;
+
 /** "4,230" */
 export const n = (v: number) => v.toLocaleString("en-US");
