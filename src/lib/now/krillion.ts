@@ -18,6 +18,9 @@
  *
  * Archive replays ("Krillion ⟲ #158"), Shuffle and Unlimited rounds share in
  * the same shape. They aren't the day's dive, so the parser turns them away.
+ *
+ * An iPhone's Action Button can send the results screen itself: a Shortcut takes
+ * a screenshot and sends the text on it (readScreen).
  */
 
 export const KRILLION_TIME_ZONE = "America/New_York";
@@ -205,6 +208,50 @@ const SCORE_PATTERN = /\bscore\s*[:=]?\s*(\d{1,3})(?![\d,])/giu;
 /** Any other number standing on its own, like the score line of the share text. */
 const BARE_PATTERN = new RegExp(String.raw`(^|[^\p{L}\p{N}_.,:/#])${NUMBER}(?![\p{L}\p{N}_%]|[.,:/]\d)`, "gu");
 
+// ---------- The results screen ----------
+
+const DASH = String.raw`[-\u2010-\u2015\u2212]`;
+/** "Dive #161 complete", with the "#" read as whatever it was taken for: "0161", "H161", "# 161". */
+const SCREEN_HEADING = /\bdive\s*([#\p{L}\p{N}]{0,2}\s?\d{1,6})\s*complete\b/iu;
+/** The same for an Unlimited run: "\u221E Dive #12 complete". */
+const SCREEN_UNLIMITED = /\u221E\s*dive\b/iu;
+/** The depth beside the points: "-4,350m", also "-4, 350m" and "-4.350 m". */
+const SCREEN_DEEP = new RegExp(String.raw`(?<![\p{L}\p{N}.,])(\d)\s?[,.]\s?(\d{3})\s?m(?![\p{L}\p{N}])`, "giu");
+/** A depth under 1,000 m: "-850m". The minus tells it from other lengths. */
+const SCREEN_SHALLOW = new RegExp(String.raw`${DASH}\s?(\d{1,3})\s?m(?![\p{L}\p{N}])`, "giu");
+/** Numbers standing on their own: the points, among the chart's axis and the phone's clock. */
+const SCREEN_NUMBER = /(?<![\p{L}\p{N}.,:#/-])\d{1,3}(?![\p{L}\p{N}%]|[.,:/]\d)/gu;
+
+/**
+ * The result on a screenshot of Krillion's results screen; null when the text isn't from one. The screen says
+ * "DIVE #161 COMPLETE", the points in large type and the depth beside them ("-4,350m"), between a chart's axis, an ad
+ * and the phone's clock. Text read off a picture is loose, so the points and the depth have to agree, or the depth has
+ * to be the only one there, and the dive has to be today's or yesterday's (an Unlimited run or a replay has another
+ * number).
+ */
+function readScreen(text: string, today: string): { dive: number; points: number } | { error: string } | null {
+  const heading = text.match(SCREEN_HEADING);
+  if (!heading) return null;
+  if (SCREEN_UNLIMITED.test(text)) return { error: "That's an Unlimited round. Only the daily dive is logged here." };
+  const digits = heading[1].replace(/\D/g, "");
+  const newest = diveForDate(today);
+  const dive = [newest, newest - 1].find((n) => digits.endsWith(String(n)));
+  if (dive === undefined) {
+    return { error: `That screen shows Dive #${Number(digits)}. Only today's dive (#${newest}) or yesterday's can be logged from the screen.` };
+  }
+
+  const fits = (depth: number) => depth % KRILLION_METRES_PER_POINT === 0 && REACHABLE_POINTS.has(depth / KRILLION_METRES_PER_POINT);
+  const deep = [...new Set([...text.matchAll(SCREEN_DEEP)].map((m) => Number(m[1] + m[2])))].filter(fits);
+  const shallow = [...new Set([...text.matchAll(SCREEN_SHALLOW)].map((m) => Number(m[1])))].filter(fits);
+  const numbers = new Set([...text.matchAll(SCREEN_NUMBER)].map((m) => Number(m[0])));
+  const agreed = [...deep, ...shallow].filter((depth) => numbers.has(depth / KRILLION_METRES_PER_POINT));
+  const depth = agreed.length === 1 ? agreed[0] : agreed.length === 0 && deep.length === 1 ? deep[0] : null;
+  if (depth === null) {
+    return { error: "Couldn't read your points off the screen. Scroll to the top of your results and try again, or tap Copy result first." };
+  }
+  return { dive, points: depth / KRILLION_METRES_PER_POINT };
+}
+
 function toNumber(digits: string): number {
   return Number(digits.replace(/,/g, ""));
 }
@@ -230,6 +277,20 @@ export function parseKrillion(input: string, options: KrillionParseOptions): Kri
 
   if (!isIsoDate(options.today)) return fail("Today's date is missing.");
   if (!text.trim()) return fail("Paste Krillion's share text, or type your points.");
+
+  const screen = readScreen(text, options.today);
+  if (screen) {
+    if ("error" in screen) return fail(screen.error);
+    return {
+      ok: true,
+      ...screen,
+      depth: screen.points * KRILLION_METRES_PER_POINT,
+      date: dateForDive(screen.dive),
+      rounds: null,
+      warnings: [],
+    };
+  }
+
   if (/\u27F2/u.test(text)) return fail("That's an archive replay. Only the day's own dive is logged here.");
   if (/\u221E/u.test(text) || /\bshuffle\b/iu.test(text)) {
     return fail("That's a Shuffle or Unlimited round. Only the daily dive is logged here.");
@@ -280,6 +341,11 @@ export function parseKrillion(input: string, options: KrillionParseOptions): Kri
     const value = toNumber(match[2]);
     if (value <= KRILLION_MAX_POINTS) bare.add(value);
     else tooBig.add(value);
+  }
+
+  // Whatever was copied last, with a number in it somewhere ("Room 214"), is not a score.
+  if (!stated.size && !depths.size && !rounds.length && !/krillion/iu.test(text) && /\p{L}{2}/u.test(rest)) {
+    return fail("That isn't a Krillion result. On your results, tap Copy result, then try again.");
   }
 
   // Points: a stated score first, then a lone number, then the depth, then the emoji row.

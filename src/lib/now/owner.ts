@@ -18,6 +18,11 @@ function digest(value: string): Buffer {
   return createHash("sha256").update(value, "utf8").digest();
 }
 
+/** Whether the server has a key at all: without one, no key can match. */
+export function ownerKeySet(): boolean {
+  return ownerKey() !== "";
+}
+
 /** Constant-time check of a submitted key. False whenever OWNER_KEY isn't set. */
 export function isOwnerKey(candidate: unknown): boolean {
   const expected = ownerKey();

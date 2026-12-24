@@ -1,6 +1,6 @@
 import { describeDive, krillionToday, parseKrillion } from "@/lib/now/krillion";
 import { saveKrillionEntry, type KrillionEntry } from "@/lib/now/krillion-store";
-import { isOwnerKey } from "@/lib/now/owner";
+import { isOwnerKey, ownerKeySet } from "@/lib/now/owner";
 import { redisConfigured } from "@/lib/now/redis";
 
 /**
@@ -8,12 +8,14 @@ import { redisConfigured } from "@/lib/now/redis";
  * Shortcut. Takes JSON (or a form) with:
  *
  *   key   OWNER_KEY
- *   text  Krillion's share text, or just the points ("435", "435 pts", "4,350 m")
+ *   text  Krillion's share text, or just the points ("435", "435 pts", "4,350 m"),
+ *         or the text on a screenshot of the results screen
  *   dive  optional dive number, when the text has none
  *
  * Every answer is JSON with `ok` and a `message` worth showing as is.
  * 200: saved (also `entry`, `previous` and `warnings`). 400: couldn't read the
- * text. 401: wrong key. 503: storage not set up. 502: storage didn't answer.
+ * text. 401: wrong key. 503: the site has no key or no storage yet. 502: storage
+ * didn't answer.
  */
 
 const MAX_BODY_CHARS = 16_000;
@@ -57,6 +59,10 @@ function readDive(value: unknown): number | null | undefined {
 export async function POST(request: Request) {
   const body = await readBody(request);
 
+  // Said on its own, or a right key looks wrong.
+  if (!ownerKeySet()) {
+    return reply(503, { ok: false, message: "The site has no key yet: add OWNER_KEY to the Vercel project and redeploy." });
+  }
   // The key comes first, so nothing else is revealed without it.
   if (!isOwnerKey(body?.key)) return reply(401, { ok: false, message: "That key doesn't match." });
   if (!body) return reply(400, { ok: false, message: 'Send JSON like {"key": "...", "text": "435"}.' });
@@ -89,7 +95,9 @@ export async function POST(request: Request) {
   }
 
   const notes = [`Saved ${describeDive(entry)}.`];
-  if (saved.previous) notes.push(`It replaces the ${saved.previous.points} logged earlier for that dive.`);
+  if (saved.previous && saved.previous.points !== entry.points) {
+    notes.push(`It replaces the ${saved.previous.points} logged earlier for that dive.`);
+  }
   if (!saved.isLatest) notes.push("A newer dive is already logged, so the laptop keeps showing that one.");
   notes.push(...parsed.warnings);
 

@@ -46,7 +46,10 @@ function isEntry(value: unknown): value is KrillionEntry {
   );
 }
 
-/** Saves a dive under its day and moves "latest" to it unless a newer day is already there. */
+/**
+ * Saves a dive under its day and moves "latest" to it unless a newer day is already there. A result without its rounds
+ * (read off the screen) keeps the ones logged earlier for the same dive and the same points.
+ */
 export async function saveKrillionEntry(entry: KrillionEntry): Promise<{ previous: KrillionEntry | null; isLatest: boolean }> {
   const dayKey = `${DAY_PREFIX}${entry.date}`;
   const [previousRaw, latestRaw] = await redisPipeline([
@@ -59,7 +62,8 @@ export async function saveKrillionEntry(entry: KrillionEntry): Promise<{ previou
 
   // Gone once the dive is 60 days old: a little after midnight in New York on that day.
   const expiresAt = Math.floor((dateStartUtc(addDays(entry.date, KRILLION_KEEP_DAYS)) + 6 * 3_600_000) / 1000);
-  const json = JSON.stringify(entry);
+  const rounds = entry.rounds ?? (previous?.points === entry.points ? (previous.rounds ?? null) : null);
+  const json = JSON.stringify({ ...entry, rounds });
   const commands: (string | number)[][] = [["SET", dayKey, json, "EXAT", expiresAt]];
   if (isLatest) commands.push(["SET", LATEST_KEY, json]);
   await redisPipeline(commands);
