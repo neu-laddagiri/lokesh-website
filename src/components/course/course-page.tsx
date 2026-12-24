@@ -547,31 +547,45 @@ export function CoursePage({ course }: { course: CourseData }) {
                     }. ${course.deliverables.length === 1 ? "It opens" : "Each opens"} in a new tab.`)}
             </p>
           </header>
+          {/* On phones each row lays itself out as a block, which takes a table's roles away: so they are written out. */}
           <div className="crs-table-wrap">
-            <table className="crs-table">
-              <thead>
-                <tr>
-                  <th scope="col">Document</th>
-                  <th scope="col">Type</th>
-                  <th scope="col" className="crs-num">
+            <table className="crs-table" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">
+                    Document
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Type
+                  </th>
+                  <th scope="col" role="columnheader" className="crs-num">
                     Pages
                   </th>
-                  <th scope="col" className="crs-num">
+                  <th scope="col" role="columnheader" className="crs-num">
                     Size
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {course.deliverables.map((d) => (
-                  <tr key={d.id}>
-                    <td>
+                  <tr key={d.id} role="row">
+                    <td role="cell">
                       <DocLink doc={d} />
                       {d.description ? <span className="crs-doc-desc">{d.description}</span> : null}
                       {d.authorship === "instructor" ? <span className="crs-doc-desc">Course material</span> : null}
                     </td>
-                    <td>{KIND_LABEL[d.kind]}</td>
-                    <td className="crs-num pnum">{d.pages ?? ""}</td>
-                    <td className="crs-num pnum">{d.sizeBytes ? formatBytes(d.sizeBytes) : ""}</td>
+                    <td role="cell">{KIND_LABEL[d.kind]}</td>
+                    <td role="cell" className="crs-num pnum">
+                      {d.pages ? (
+                        <>
+                          {d.pages}
+                          <span className="crs-unit">{d.pages === 1 ? " page" : " pages"}</span>
+                        </>
+                      ) : null}
+                    </td>
+                    <td role="cell" className="crs-num pnum">
+                      {d.sizeBytes ? formatBytes(d.sizeBytes) : null}
+                    </td>
                   </tr>
                 ))}
               </tbody>

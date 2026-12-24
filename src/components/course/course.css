@@ -519,6 +519,48 @@
   font-size: 14px;
   line-height: 1.5;
 }
+.crs-unit {
+  display: none;
+}
+/* Phones: a file's title and description take the whole width, then its type, pages and size share a line. */
+@media (max-width: 599px) {
+  .crs-table,
+  .crs-table tbody {
+    display: block;
+  }
+  .crs-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .crs-table tbody {
+    border-top: 1px solid var(--ink);
+  }
+  .crs-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .crs-table td {
+    padding: 0;
+    border: 0;
+    font-size: 14px;
+  }
+  .crs-table td:first-child {
+    flex: 0 0 100%;
+    font-size: 16px;
+  }
+  .crs-table td:empty {
+    display: none;
+  }
+  .crs-unit {
+    display: inline;
+  }
+}
 .crs-previews {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

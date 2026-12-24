@@ -107,7 +107,7 @@ export const acct1201 = {
     },
     {
       id: "deliverable-2",
-      title: "Deliverable 2: AI report",
+      title: "Deliverable 2: debt and lending report",
       description:
         "Assigned prompt-engineering exercise: structured prompts on Tesla vs Ford debt-to-equity and short-term lending, with a written reflection.",
       href: "/documents/acct1201-deliverable-2.pdf",
