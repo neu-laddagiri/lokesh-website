@@ -1,7 +1,8 @@
 "use client";
 
 import "lenis/dist/lenis.css";
-import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { setSmoother } from "./scroll-place";
 
 /**
@@ -15,6 +16,7 @@ import { setSmoother } from "./scroll-place";
  * frames for it.
  */
 export function SmoothScroll() {
+  useStraightBack();
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -33,4 +35,36 @@ export function SmoothScroll() {
     };
   }, []);
   return null;
+}
+
+/** How long a page someone goes back to has to be put where it was, in ms. */
+const BACK = 3000;
+
+/**
+ * Links within a page glide to their section (scroll-behavior in globals.css). The browser would glide the same way
+ * when it puts a page someone goes back to where it was left: a ride from its top through every section, waking each
+ * one's 3D. So for going back and forward between pages the page is simply there.
+ */
+function useStraightBack() {
+  const path = usePathname();
+  const at = useRef(path);
+  useEffect(() => {
+    at.current = path;
+  }, [path]);
+  useEffect(() => {
+    const root = document.documentElement;
+    let timer = 0;
+    const onPop = () => {
+      if (location.pathname === at.current) return;
+      root.style.scrollBehavior = "auto";
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => (root.style.scrollBehavior = ""), BACK);
+    };
+    addEventListener("popstate", onPop);
+    return () => {
+      removeEventListener("popstate", onPop);
+      window.clearTimeout(timer);
+      root.style.scrollBehavior = "";
+    };
+  }, []);
 }
