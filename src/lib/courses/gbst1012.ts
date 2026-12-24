@@ -10,8 +10,7 @@ import type { CourseData } from "@/lib/course-schema";
  *
  * The page's "Project Preview" showed the paper and the deck as PDF previews
  * with captions, so they are deliverables (the captions are their
- * descriptions) with thumbnail embeds, and the preview heading heads the
- * documents. The badge above the title repeated the title word for word, so
+ * descriptions), and the preview heading heads the documents. The badge above the title repeated the title word for word, so
  * there is no kicker. The page states no conclusion, so no action title, and
  * it does not say which part of the project was Lokesh's, so `role` is empty.
  *
@@ -113,20 +112,6 @@ export const gbst1012 = {
     },
   ],
 
-  embeds: [
-    {
-      kind: "pdf",
-      deliverable: "research-paper",
-      title: "First page of the GBST tourism comparative research paper",
-      size: "thumbnail",
-    },
-    {
-      kind: "pdf",
-      deliverable: "presentation",
-      title: "First page of the GBST tourism group presentation",
-      size: "thumbnail",
-    },
-  ],
 
   refs: { instructors: "gbst1012", team: "gbst1012" },
 

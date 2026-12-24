@@ -10,8 +10,7 @@ import type { CourseData } from "@/lib/course-schema";
  * Every sentence below is the page's own, with these changes:
  *   - The spending variable is total athletic department spending (the
  *     report's title says so), not football spending. The project title, the
- *     regression output's alt text, the report preview's title and the
- *     "Largest Athletic Budget" metric now say athletic or athletic
+ *     regression output's alt text and the "Largest Athletic Budget" metric now say athletic or athletic
  *     department spending.
  *   - Labels, link text and document titles are in sentence case, and
  *     negative figures use a true minus sign.
@@ -22,8 +21,7 @@ import type { CourseData } from "@/lib/course-schema";
  *   - The three image sections are one gallery under the first one's heading.
  *     The scatterplot and the regression output carry their old section
  *     headings as titles.
- *   - The "Full project report" intro line describes the report, and its PDF
- *     reader is a full-size embed.
+ *   - The "Full project report" intro line describes the report.
  *   - The page had no button on the project. "View the final report" links the
  *     report that its own section showed in full.
  *   - Three labels in "Course deliverables and outputs" (Regression Analysis,
@@ -150,14 +148,6 @@ export const mgsc2301 = {
     },
   ],
 
-  embeds: [
-    {
-      kind: "pdf",
-      deliverable: "final-report",
-      title: "SEC Football Spending vs. Performance Analysis Report",
-      size: "full",
-    },
-  ],
 
   refs: { instructors: "mgsc2301", team: "mgsc2301" },
 

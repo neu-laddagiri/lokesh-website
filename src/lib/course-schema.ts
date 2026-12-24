@@ -94,7 +94,7 @@ export type DeliverableKind =
 export type Authorship = "mine" | "instructor";
 
 export type Deliverable = {
-  /** Unique within the course. Projects, links and embeds refer to it. */
+  /** Unique within the course. Projects and links refer to it. */
   id: string;
   title: string;
   description?: string;
@@ -276,16 +276,6 @@ export type GalleryImage = {
   orientation?: "landscape" | "portrait" | "square";
 };
 
-export type PdfEmbed = {
-  kind: "pdf";
-  /** Id of a deliverable. The embed shows that file. */
-  deliverable: string;
-  /** Accessible title. Defaults to "Preview of <deliverable title>". */
-  title?: string;
-  /** "thumbnail" is a card preview. "full" is a scrollable reader. */
-  size: "thumbnail" | "full";
-};
-
 export type StoryMapEmbed = {
   kind: "storymap";
   title: string;
@@ -302,7 +292,7 @@ export type FrameEmbed = {
   src: string;
 };
 
-export type Embed = PdfEmbed | StoryMapEmbed | FrameEmbed;
+export type Embed = StoryMapEmbed | FrameEmbed;
 
 /* -------------------------------------------------------------------------- */
 /* Prose sections                                                             */

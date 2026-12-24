@@ -225,13 +225,7 @@ function checkCourse(slug: string, course: CourseData) {
   /* Embeds and gallery */
   for (const [i, embed] of (course.embeds ?? []).entries()) {
     const where = `embeds[${i}]`;
-    if (embed.kind === "pdf") {
-      const d = course.deliverables.find((x) => x.id === embed.deliverable);
-      if (!d) fail(c, where, `unknown deliverable "${embed.deliverable}"`);
-      else if (!/\.pdf$/i.test(d.href)) fail(c, where, `"${d.id}" is not a PDF`);
-    } else if (!embed.src.startsWith("https://")) {
-      fail(c, where, "embed src must be https");
-    }
+    if (!embed.src.startsWith("https://")) fail(c, where, "embed src must be https");
   }
   for (const [i, image] of (course.gallery ?? []).entries()) {
     if (!image.alt.trim()) fail(c, `gallery[${i}]`, "empty alt");

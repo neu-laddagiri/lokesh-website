@@ -17,8 +17,7 @@ import type { CourseData } from "@/lib/course-schema";
  * `findings`, untitled, which the template draws as a plain list.
  *
  * The "Optimization Result" paragraph is the `result`. The "Full project
- * slideshow" intro is the deck's description, and the slideshow reader is a
- * full-size PDF embed. Three labels in the old Documents grid had no file
+ * slideshow" intro is the deck's description. Three labels in the old Documents grid had no file
  * (Demand Analysis, Optimization Graph, Pricing Recommendation); they name
  * parts of the deck that the page covers elsewhere, so they are left out.
  *
@@ -136,14 +135,6 @@ export const math1231 = {
     },
   ],
 
-  embeds: [
-    {
-      kind: "pdf",
-      deliverable: "tshirt-campaign",
-      title: "Northeastern Hockey T-Shirt Sales Campaign presentation",
-      size: "full",
-    },
-  ],
 
   refs: { instructors: "math1231", team: "math1231" },
 

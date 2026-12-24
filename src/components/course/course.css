@@ -561,22 +561,87 @@
     display: inline;
   }
 }
-.crs-previews {
+/* The documents' pages, laid on the desk: the sheets of a row stand on one line, their captions under it. */
+.crs-sheets {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 20px;
-  margin: 32px 0 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+  margin: 40px 0 0;
   padding: 0;
   list-style: none;
 }
-.crs-preview {
-  /* A dark viewer tray in both themes: the PDF preview card is drawn for it. */
-  height: 300px;
-  overflow: hidden;
-  border-radius: 12px;
-  border: 1px solid #2d3236;
-  background: #16191d;
-  color: #a5acb3;
+.crs-sheet,
+.crs-sheet > a {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 12px;
+}
+.crs-sheet {
+  margin-bottom: 28px;
+}
+.crs-sheet-page {
+  align-self: end;
+  width: 100%;
+  height: auto;
+  border-radius: 1px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.06),
+    0 1px 2px rgb(0 0 0 / 0.1),
+    0 14px 24px -14px rgb(0 0 0 / 0.4);
+  transition:
+    translate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s ease;
+}
+html.dark .crs-sheet-page {
+  filter: brightness(0.86);
+}
+.crs-sheet-cap {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.crs-sheet-title {
+  display: block;
+  font-weight: 700;
+  text-wrap: pretty;
+}
+.crs-sheet-n {
+  color: var(--graphite);
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) {
+  .crs-sheet > a:hover .crs-sheet-page {
+    translate: 0 -5px;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.06),
+      0 2px 4px rgb(0 0 0 / 0.1),
+      0 24px 34px -16px rgb(0 0 0 / 0.42);
+  }
+  .crs-sheet > a:hover .crs-sheet-title {
+    text-decoration: underline;
+    text-decoration-color: rgba(var(--c-rgb), 0.8);
+    text-underline-offset: 4px;
+  }
+}
+@media (min-width: 640px) {
+  .crs-sheets {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 28px;
+  }
+  .crs-sheet-cap {
+    font-size: 15px;
+  }
+}
+/* A poster on its own: wide enough to read its headings. */
+.crs-sheet[data-wide]:only-child {
+  grid-column: span 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .crs-sheet-page {
+    transition: none;
+  }
 }
 
 /* Pager */
@@ -985,12 +1050,6 @@
   text-decoration: underline;
   text-decoration-color: rgba(var(--c-rgb), 0.8);
   text-underline-offset: 4px;
-}
-
-/* Full-size PDF previews */
-.crs-preview-full {
-  grid-column: 1 / -1;
-  height: min(80vh, 820px);
 }
 
 /* Extras: notes and callouts */

@@ -330,28 +330,6 @@ export const mktg2201 = {
     },
   ],
 
-  embeds: [
-    { kind: "pdf", deliverable: "calyx-case-study", size: "thumbnail" },
-    { kind: "pdf", deliverable: "dunkin-vs-starbucks", size: "thumbnail" },
-    { kind: "pdf", deliverable: "super-bowl-ad", size: "thumbnail" },
-    { kind: "pdf", deliverable: "digital-marketing-audit", size: "thumbnail" },
-    { kind: "pdf", deliverable: "apple-promotion-place", size: "thumbnail" },
-    {
-      kind: "pdf",
-      deliverable: "spotify-match",
-      title: "Spotify Match marketing strategy presentation preview",
-      size: "thumbnail",
-    },
-    { kind: "pdf", deliverable: "simulation-summary-1", size: "thumbnail" },
-    { kind: "pdf", deliverable: "simulation-summary-2", size: "thumbnail" },
-    { kind: "pdf", deliverable: "simulation-summary-3", size: "thumbnail" },
-    {
-      kind: "pdf",
-      deliverable: "defense-presentation",
-      title: "Marketing Strategy Defense presentation preview",
-      size: "thumbnail",
-    },
-  ],
 
   refs: { instructors: "mktg2201", team: "mktg2201" },
 

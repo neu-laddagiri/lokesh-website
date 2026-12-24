@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ViewTransition } from "react";
 import type { CourseAccent } from "@/components/coursework/artifact-cards";
 import { TeamCredits } from "@/components/coursework/course-credits";
-import { PdfClickPreview } from "@/components/coursework/pdf-click-preview";
 import { CountUp } from "@/components/motion/count-up";
 import { SplitWords } from "@/components/motion/split-words";
 import { courseColors } from "@/lib/course-colors";
@@ -21,6 +20,7 @@ import {
 import { academicSemesters } from "@/lib/coursework-archive";
 import { courseTeams } from "@/lib/teams";
 import { CourseCard } from "@/components/v4/chapters/index-box/course-card";
+import { DocSheets } from "./doc-sheets";
 import { FrameEmbed } from "./frame-embed";
 import { CourseProjectModel } from "@/components/v5/scenes/course-model";
 import { FeaturedModel } from "@/components/v5/scenes/featured-model";
@@ -509,7 +509,7 @@ export function CoursePage({ course }: { course: CourseData }) {
       ) : null}
 
       {/* Interactive embeds (StoryMaps and other frames) */}
-      {course.embeds?.some((e) => e.kind !== "pdf") ? (
+      {course.embeds?.length ? (
         <section className="section-pad wrap" aria-labelledby="crs-embeds">
           <header className="section-head">
             <h2 id="crs-embeds" className="section-title">
@@ -517,16 +517,14 @@ export function CoursePage({ course }: { course: CourseData }) {
             </h2>
           </header>
           <div className="crs-frames">
-            {course.embeds.map((e) =>
-              e.kind === "pdf" ? null : (
-                <FrameEmbed
-                  key={e.src}
-                  title={e.title}
-                  src={e.src}
-                  publicUrl={e.kind === "storymap" ? e.publicUrl : undefined}
-                />
-              ),
-            )}
+            {course.embeds.map((e) => (
+              <FrameEmbed
+                key={e.src}
+                title={e.title}
+                src={e.src}
+                publicUrl={e.kind === "storymap" ? e.publicUrl : undefined}
+              />
+            ))}
           </div>
         </section>
       ) : null}
@@ -591,20 +589,7 @@ export function CoursePage({ course }: { course: CourseData }) {
               </tbody>
             </table>
           </div>
-          {course.embeds?.some((e) => e.kind === "pdf") ? (
-            <ul className="crs-previews">
-              {course.embeds.map((e) => {
-                if (e.kind !== "pdf") return null;
-                const d = docs.get(e.deliverable);
-                if (!d) return null;
-                return (
-                  <li key={e.deliverable} className={e.size === "full" ? "crs-preview crs-preview-full" : "crs-preview"}>
-                    <PdfClickPreview src={d.href} title={e.title ?? `Preview of ${d.title}`} label={d.title} />
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
+          <DocSheets docs={mine} />
         </section>
       ) : null}
 

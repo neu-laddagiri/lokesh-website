@@ -24,7 +24,7 @@ import type { CourseData } from "@/lib/course-schema";
  * was solo), the Analysis insights are its titled `findings`, the WBS, Gantt
  * and two matrix images are the `gallery` (the Project Structure and Schedule
  * and Timeline section labels title the first two), and the Full Project
- * Report is a deliverable with a full-size PDF embed. The Governance and Risk
+ * Report is a deliverable. The Governance and Risk
  * section's heading and lead sentence, which describe the two matrices, have
  * no field and sit in a `note` extra. Dropped: the "Scroll through..." line,
  * which told readers how to use the old inline reader, and the three
@@ -167,14 +167,6 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
     },
   ],
 
-  embeds: [
-    {
-      kind: "pdf",
-      deliverable: "final-report",
-      title: "SHMS implementation final report",
-      size: "full",
-    },
-  ],
 
   refs: { instructors: "mg4057" },
 

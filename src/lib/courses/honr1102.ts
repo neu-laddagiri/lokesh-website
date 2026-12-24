@@ -131,12 +131,6 @@ export const honr1102 = {
       src: HONR1102_STORYMAP_EMBED_URL,
       publicUrl: HONR1102_STORYMAP_PUBLIC_URL,
     },
-    {
-      kind: "pdf",
-      deliverable: "reflection-essay",
-      title: "First page of the HONR 1102 Honors Discovery reflection essay",
-      size: "thumbnail",
-    },
   ],
 
   refs: { instructors: "honr1102" },

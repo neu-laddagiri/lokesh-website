@@ -157,20 +157,6 @@ export const acct1201 = {
     },
   ],
 
-  embeds: [
-    {
-      kind: "pdf",
-      deliverable: "financial-report",
-      title: "First page of the Tesla vs Ford financial reporting analysis",
-      size: "thumbnail",
-    },
-    {
-      kind: "pdf",
-      deliverable: "alumni-panel",
-      title: "First page of the Northeastern Accounting Alumni Panel event flyer",
-      size: "thumbnail",
-    },
-  ],
 
   refs: { instructors: "acct1201", team: "acct1201" },
 

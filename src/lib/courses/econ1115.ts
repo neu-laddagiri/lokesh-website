@@ -13,10 +13,9 @@ import type { CourseData } from "@/lib/course-schema";
  * IMF series the page does not print. The page names the partner but not who
  * did what, so `role` is empty; the partner comes from teams.ts.
  *
- * The "Visual Story" previews are the three `pdf` embeds, titled with the
- * page's alt text. Their captions repeated the Documents cards (the 2000 to
- * 2026 span is in the project title), so each document keeps its card
- * description. The gold and navy tints of the old page are not carried over;
+ * The captions of the "Visual Story" previews repeated the Documents cards
+ * (the 2000 to 2026 span is in the project title), so each document keeps its
+ * card description. The gold and navy tints of the old page are not carried over;
  * the template uses one accent per course.
  */
 export const econ1115 = {
@@ -111,26 +110,6 @@ export const econ1115 = {
     },
   ],
 
-  embeds: [
-    {
-      kind: "pdf",
-      deliverable: "poster",
-      title: "First page of the Malaysia macroeconomic analysis poster",
-      size: "thumbnail",
-    },
-    {
-      kind: "pdf",
-      deliverable: "instructions",
-      title: "First page of the Malaysia macroeconomics project instructions",
-      size: "thumbnail",
-    },
-    {
-      kind: "pdf",
-      deliverable: "syllabus",
-      title: "First page of the ECON 1115 course syllabus",
-      size: "thumbnail",
-    },
-  ],
 
   refs: { instructors: "econ1115", team: "econ1115" },
 
