@@ -1,0 +1,47 @@
+/* The Parthenon story on /greece-2026: the page around the model goes dark with it for the night step. */
+
+.pt-story {
+  background: var(--mat);
+  transition: background-color 0.7s ease;
+}
+
+.pt-story[data-night] {
+  --mat: #0b0e16;
+  --ink: #f0ece2;
+  --muted: #a9a59b;
+}
+
+/* ---------- a print of the real thing in the copy ---------- */
+
+.pt-print {
+  width: min(100%, 340px);
+  margin: 18px 0 0;
+}
+
+.pt-print img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 7px solid #fbfaf6;
+  border-radius: 2px;
+  box-shadow:
+    0 1px 2px rgba(20, 16, 8, 0.22),
+    0 10px 24px rgba(20, 16, 8, 0.16);
+}
+
+.pt-print figcaption {
+  margin-top: 9px;
+  font: 500 12.5px/1.3 var(--font-v4-mono), monospace;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .pt-print {
+    width: min(100%, 238px);
+    margin-top: 12px;
+  }
+
+  .pt-print img {
+    border-width: 5px;
+  }
+}

@@ -1,5 +1,6 @@
 import { GreeceAcademics } from "@/components/greece-2026/greece-academics";
 import { GreeceGallery } from "@/components/greece-2026/greece-gallery";
+import { GreeceParthenon } from "@/components/greece-2026/greece-parthenon";
 import { GreecePlaces } from "@/components/greece-2026/greece-places";
 import { GreeceTimeline } from "@/components/greece-2026/greece-timeline";
 import { ChapterField } from "@/components/v4/chapters/field/chapter-field";
@@ -15,6 +16,7 @@ export default function Greece2026Page() {
     <main className="gr-page">
       <ChapterField variant="trip" />
       <GreeceAcademics />
+      <GreeceParthenon />
       <GreeceGallery />
       <GreeceTimeline />
       <GreecePlaces />
