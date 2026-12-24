@@ -201,6 +201,7 @@ export function usePlayOnce(
   const place = useEffectEvent(onPlace);
 
   useEffect(() => (on ? feel() : undefined), [on]);
+  useEffect(() => run.listen((p) => place(p)), [run]);
   useEffect(() => {
     // A section someone comes back to has played already: it stands finished, whatever its scene is doing.
     if (!on || (wait && start.far === 0) || !track.current || !stage.current) return;
@@ -218,6 +219,8 @@ function createRun(start: { far: number; told: number }) {
   let far = start.far;
   let told = start.told;
   let owner: Attach | null = null;
+  /** Who hears of a place while the track waits for its scene: a button works before the 3D is there. */
+  let idle: ((p: number) => void) | null = null;
   /** A place a button asked for, behind the reader. */
   let picked: number | null = null;
   let shown = -1;
@@ -228,7 +231,7 @@ function createRun(start: { far: number; told: number }) {
   const say = (p: number) => {
     if (Math.abs(p - shown) < 1e-5) return;
     shown = p;
-    owner?.place(p);
+    (owner?.place ?? idle)?.(p);
   };
 
   const step = (now: number) => {
@@ -275,6 +278,12 @@ function createRun(start: { far: number; told: number }) {
   };
 
   return {
+    listen(fn: (p: number) => void) {
+      idle = fn;
+      return () => {
+        idle = null;
+      };
+    },
     attach(a: Attach) {
       owner = a;
       shown = -1;
