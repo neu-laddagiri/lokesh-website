@@ -2,20 +2,23 @@
 
 
 
+/* The words are in the flow, so a short window (a phone held sideways) makes the stage taller instead of sliding
+   them under the header. */
 .dk-stage {
   position: relative;
+  display: grid;
+  align-content: center;
   min-height: max(100svh, calc(46 * var(--cm)));
+  padding: 84px 0;
   overflow: hidden;
   isolation: isolate;
   touch-action: pan-y;
 }
 
 .dk-copy {
-  position: absolute;
-  left: calc(3.6 * var(--cm));
-  top: 50%;
-  transform: translateY(-50%);
+  position: relative;
   width: calc(40 * var(--cm));
+  margin-left: calc(3.6 * var(--cm));
   z-index: 1;
 }
 
@@ -200,15 +203,13 @@
 
 @media (max-width: 760px) {
   .dk-stage {
+    display: block;
     min-height: 0;
-    padding-bottom: calc(43 * var(--cm));
+    padding: 0 0 calc(43 * var(--cm));
   }
   .dk-copy {
-    position: relative;
-    left: auto;
-    top: auto;
-    transform: none;
     width: auto;
+    margin-left: 0;
     padding: 76px 20px 8px;
   }
   .dk-name {

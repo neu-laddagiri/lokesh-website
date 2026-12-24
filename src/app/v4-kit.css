@@ -75,19 +75,26 @@ html.dark .dk-mat {
     transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.dk-btn:hover {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .dk-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .dk-btn--primary:hover {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: #131313;
+  }
+
+  .dk-btn--mark:hover {
+    background: var(--ink);
+    color: var(--mat);
+  }
 }
 
 .dk-btn--primary {
   background: var(--ink);
   color: var(--mat);
-}
-
-.dk-btn--primary:hover {
-  background: var(--yellow);
-  border-color: var(--yellow);
-  color: #131313;
 }
 
 .dk-btn--ghost {
@@ -108,11 +115,6 @@ html.dark .dk-mat {
   justify-content: center;
   width: 50px;
   padding: 0;
-}
-
-.dk-btn--mark:hover {
-  background: var(--ink);
-  color: var(--mat);
 }
 
 .dk-btn:focus-visible {
