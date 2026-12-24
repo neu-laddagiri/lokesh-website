@@ -1,0 +1,959 @@
+/*
+ * What the co-op film ends on: its own desk, full screen, with the badge still on it. Loaded with the card
+ * (code-split). Class prefix ce-. The mat, the kicker and the buttons are the desk kit's (v4-kit.css).
+ *
+ * Wide screens get one screen, three parts: the words, the lanyard with the badge, the map and the rule.
+ * Everything there is sized in --cm, so it fits any window from 1100 x 620 up. Smaller ones stack and scroll.
+ */
+
+.ce {
+  --cm: min(clamp(8px, calc(100vw / 76), 26px), calc((100svh - 40px) / 42));
+  --pad: calc(3.6 * var(--cm));
+  /* The badge: one --e is a hundredth of its width. */
+  --badge: calc(13.4 * var(--cm));
+  --e: calc(var(--badge) / 100);
+  --strap: calc(2.5 * var(--cm));
+  --sheet: #f6f3ea;
+  /* The night lamp shines on the badge. */
+  --mx: 52%;
+  --my: 46%;
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--mat);
+  color: var(--ink);
+  outline: none;
+  transition: opacity 0.22s ease;
+}
+
+html.dark .ce {
+  --sheet: #1b1c1f;
+}
+
+.ce[data-leaving] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ce-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+}
+
+.ce-top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 0;
+}
+
+.ce-close {
+  position: absolute;
+  top: 24px;
+  right: max(var(--pad), calc((100% - 76 * var(--cm)) / 2 + var(--pad)));
+  background: var(--mat);
+}
+
+.ce-desk {
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  width: min(100%, calc(76 * var(--cm)));
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 0 var(--pad);
+  grid-template-columns: calc(24.4 * var(--cm)) calc(20.6 * var(--cm)) minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto auto 1fr;
+  grid-template-areas:
+    ".       lanyard side"
+    "copy    lanyard side"
+    "figures lanyard side"
+    "actions lanyard side"
+    ".       lanyard side";
+}
+
+/* ---------- the words ---------- */
+
+.ce-copy {
+  grid-area: copy;
+}
+
+.ce-title {
+  margin: calc(1.1 * var(--cm)) 0 calc(1.2 * var(--cm)) calc(-0.15 * var(--cm));
+  font-size: calc(5 * var(--cm));
+  font-weight: 900;
+  line-height: 0.87;
+  letter-spacing: -0.004em;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 62;
+  text-wrap: balance;
+}
+
+.ce-lede {
+  max-width: 27em;
+  margin: 0;
+  font-size: clamp(16px, calc(1 * var(--cm)), 22px);
+  font-weight: 450;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--ink) 84%, transparent);
+  text-wrap: pretty;
+}
+
+.ce-figures {
+  grid-area: figures;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  column-gap: calc(1 * var(--cm));
+  margin: calc(1.9 * var(--cm)) 0 0;
+  padding-top: calc(1.3 * var(--cm));
+  border-top: 1.5px solid var(--ink);
+}
+
+.ce-figures div {
+  display: grid;
+  align-content: start;
+  gap: calc(0.5 * var(--cm));
+}
+
+.ce-figures dt {
+  order: 2;
+  max-width: 12ch;
+  font: 500 11px/1.35 var(--font-v4-mono), monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ce-figures dd {
+  order: 1;
+  margin: 0;
+  font-size: calc(3.5 * var(--cm));
+  font-weight: 900;
+  line-height: 0.82;
+  font-variation-settings: "wdth" 62;
+}
+
+.ce-figures [data-yes] dd {
+  width: fit-content;
+  margin: -0.07em 0 -0.07em -0.02em;
+  padding: 0.07em 0.16em;
+  background: var(--yellow);
+  color: #131313;
+}
+
+/* One row at every size: the buttons narrow with the desk. */
+.ce-actions {
+  grid-area: actions;
+  display: flex;
+  width: max-content;
+  gap: min(10px, calc(0.58 * var(--cm)));
+  margin-top: calc(2.2 * var(--cm));
+}
+
+.ce-actions .dk-btn {
+  padding: 0 min(22px, calc(1.12 * var(--cm)));
+}
+
+/* ---------- the lanyard ---------- */
+
+.ce-steps {
+  --fill: 1;
+  /* Plain pixels: planLabels reads these. */
+  --first: 44px;
+  --tail: 18px;
+  --axis: calc(9.3 * var(--cm));
+  grid-area: lanyard;
+  position: relative;
+  /* The strap ends in the clip's ring. */
+  margin-bottom: calc(1.9 * var(--cm) + 172.9 * var(--e));
+}
+
+.ce-strap,
+.ce-badge__strap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--axis) - var(--strap) / 2);
+  width: var(--strap);
+  background:
+    linear-gradient(to right, rgba(140, 95, 0, 0.36) 0 2px, transparent 2px calc(100% - 2px), rgba(140, 95, 0, 0.36) calc(100% - 2px)),
+    repeating-linear-gradient(118deg, rgba(255, 250, 215, 0.14) 0 1px, transparent 1px 2px, rgba(150, 100, 0, 0.07) 2px 3px, transparent 3px 4px),
+    #ffcd12;
+  box-shadow:
+    2px 1px 2px rgba(0, 0, 0, 0.14),
+    calc(0.7 * var(--cm)) calc(0.5 * var(--cm)) calc(0.9 * var(--cm)) rgba(0, 0, 0, 0.16);
+}
+
+/* One tick a day, and a longer one where something happened. */
+.ce-strap__days,
+.ce-strap i {
+  position: absolute;
+  right: 0;
+  background-color: #17150e;
+}
+
+.ce-strap__days {
+  top: var(--first-day);
+  width: 30%;
+  background: repeating-linear-gradient(to bottom, #17150e 0 1.5px, transparent 1.5px var(--day, 10px));
+}
+
+.ce-strap i {
+  top: calc(var(--first-day) + var(--at) * var(--day, 10px) - 0.5px);
+  width: 62%;
+  height: 2.5px;
+}
+
+.ce-steps__list {
+  position: absolute;
+  inset: 0 calc(0.4 * var(--cm)) 0 calc(var(--axis) + var(--strap) / 2 + 30px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ce-steps__list li {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: grid;
+  gap: 2px;
+  font: 600 14px/1.28 var(--font-v4-display), sans-serif;
+  text-wrap: pretty;
+}
+
+.ce-steps__list span + span {
+  margin-top: 5px;
+}
+
+.ce-steps__list time {
+  font: 600 11px/16px var(--font-v4-mono), monospace;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* The yes, marked the way the desk marks one. */
+.ce-steps__list li:last-child span {
+  width: fit-content;
+  padding: 0 0.3em;
+  margin-left: -0.3em;
+  background: var(--yellow);
+  color: #131313;
+}
+
+.ce-leaders {
+  position: absolute;
+  left: calc(var(--axis) + var(--strap) / 2);
+  top: 0;
+  width: 26px;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.25;
+  opacity: 0.6;
+}
+
+/* From the application to the offer, measured like a drawing. */
+.ce-span {
+  position: absolute;
+  top: var(--first-day);
+  right: calc(100% - var(--axis) + var(--strap) / 2 + 30px);
+  width: 9px;
+  height: calc(var(--at) * var(--day, 10px) + 1.5px);
+  margin: 0;
+  border: solid color-mix(in srgb, var(--ink) 60%, transparent);
+  border-width: 1.25px 0 1.25px 1.25px;
+}
+
+.ce-span span {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  padding: 5px 0;
+  background: var(--mat);
+  font: 600 11px/1 var(--font-v4-mono), monospace;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+/* ---------- the badge ---------- */
+
+.ce-badge {
+  grid-area: lanyard;
+  align-self: end;
+  position: relative;
+  z-index: 2;
+  width: var(--badge);
+  height: calc(179.9 * var(--e));
+  margin: 0 0 calc(1.9 * var(--cm)) calc(9.3 * var(--cm) - var(--badge) / 2);
+}
+
+.ce-badge__strap {
+  display: none;
+}
+
+/* Carries the badge in from the film (coop-arrival.ts). */
+.ce-fly {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+}
+
+.ce-hang {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--swing, 0rad));
+  transform-origin: 50% calc(7.4 * var(--e));
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ce-hang[data-held] {
+  cursor: grabbing;
+}
+
+.ce-clip {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 1;
+  width: calc(33 * var(--e));
+  height: calc(24 * var(--e));
+  margin-left: calc(-16.5 * var(--e));
+  filter: drop-shadow(calc(0.8 * var(--e)) calc(1.2 * var(--e)) calc(1 * var(--e)) rgba(0, 0, 0, 0.3));
+}
+
+.ce-lean {
+  position: absolute;
+  inset: calc(20.6 * var(--e)) 0 0;
+  transform: perspective(calc(420 * var(--e))) rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg));
+  transform-origin: 50% 0;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ce-hang[data-near] .ce-lean {
+  transition-duration: 0.14s;
+}
+
+.ce-id {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(5.6 * var(--e));
+  background: #f7f6f1;
+  color: #161616;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.12),
+    calc(0.6 * var(--e)) calc(0.9 * var(--e)) calc(1 * var(--e)) rgba(0, 0, 0, 0.2),
+    calc(4.5 * var(--e)) calc(6 * var(--e)) calc(9 * var(--e)) rgba(0, 0, 0, 0.24);
+}
+
+html.dark .ce-id,
+html.dark .ce-strap,
+html.dark .ce-badge__strap,
+html.dark .ce-clip {
+  filter: brightness(0.9);
+}
+
+.ce-id > * {
+  position: absolute;
+  margin: 0;
+}
+
+.ce-id__band {
+  inset: 0 0 auto;
+  height: calc(33 * var(--e));
+  padding-top: calc(17.6 * var(--e));
+  background: #ffcd12;
+  font: 700 calc(8.2 * var(--e)) / 1 var(--font-v4-mono), monospace;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.ce-id__slot {
+  position: absolute;
+  left: 50%;
+  top: calc(6.8 * var(--e));
+  width: calc(29 * var(--e));
+  height: calc(5.4 * var(--e));
+  border-radius: 99px;
+  background: var(--mat);
+  box-shadow: inset calc(0.5 * var(--e)) calc(0.8 * var(--e)) calc(1 * var(--e)) rgba(0, 0, 0, 0.36);
+  transform: translateX(-50%);
+}
+
+.ce-id__la {
+  left: calc(8 * var(--e));
+  top: calc(42.5 * var(--e));
+  display: grid;
+  place-items: center;
+  width: calc(27 * var(--e));
+  height: calc(27 * var(--e));
+  border-radius: calc(3 * var(--e));
+  background: #161616;
+  color: #ffcd12;
+  font-size: calc(15.5 * var(--e));
+  font-weight: 900;
+  line-height: 1;
+  font-variation-settings: "wdth" 100;
+}
+
+.ce-id__logo {
+  left: calc(7.6 * var(--e));
+  top: calc(77 * var(--e));
+  width: calc(60 * var(--e));
+  height: auto;
+}
+
+.ce-id__role {
+  left: calc(8 * var(--e));
+  right: calc(8 * var(--e));
+  top: calc(101 * var(--e));
+  font-size: calc(7.7 * var(--e));
+  font-weight: 750;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+
+.ce-id__meta {
+  left: calc(8 * var(--e));
+  right: calc(4 * var(--e));
+  top: calc(123.6 * var(--e));
+  color: #4d4b45;
+  font: 600 calc(5.25 * var(--e)) / 1.36 var(--font-v4-mono), monospace;
+}
+
+.ce-id__bars {
+  left: calc(8 * var(--e));
+  top: calc(142.4 * var(--e));
+  width: calc(84 * var(--e));
+  height: calc(9.4 * var(--e));
+}
+
+/* Light on the plastic, following the pointer. */
+.ce-id__sheen {
+  inset: 0;
+  background: radial-gradient(circle calc(90 * var(--e)) at var(--sheen-x, 20%) var(--sheen-y, 0%), rgba(255, 255, 255, 0.5), transparent);
+  opacity: 0.4;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.ce-hang[data-near] .ce-id__sheen {
+  opacity: 0.85;
+}
+
+/* ---------- the map ---------- */
+
+.ce-side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: calc(1.8 * var(--cm));
+  min-height: 0;
+  padding: 98px 0 calc(2.4 * var(--cm));
+}
+
+.ce-map {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(34 * var(--cm));
+  padding: 10px 10px 0;
+  border-radius: 2px;
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent),
+    2px 3px 3px rgba(0, 0, 0, 0.12),
+    calc(0.7 * var(--cm)) calc(0.9 * var(--cm)) calc(1.6 * var(--cm)) rgba(0, 0, 0, 0.2);
+}
+
+/* The neatline: the drawn edge of a printed map. */
+.ce-map__view {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  background: var(--paper-2);
+}
+
+.ce-map__btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  height: 44px;
+  padding: 0 14px;
+  background: var(--sheet);
+  font-size: 14px;
+}
+
+.ce-map__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 16px;
+  min-height: 42px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 2px;
+  font: 600 11px/1.3 var(--font-v4-mono), monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ce-map__hint {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* ---------- the rule ---------- */
+
+.ce-count__title {
+  margin: 0;
+  font-size: calc(2.7 * var(--cm));
+  font-weight: 900;
+  line-height: 0.9;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 64;
+}
+
+/* The figure's own box is the span from its first day to its last; the steel runs a little past both. */
+.ce-count__figure {
+  --edge: 12px;
+  position: relative;
+  margin: calc(0.7 * var(--cm)) var(--edge) 0;
+  padding: 22px 0 24px;
+}
+
+.ce-rule {
+  position: relative;
+  height: 48px;
+}
+
+.ce-rule::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--edge));
+  border-radius: 1.5px;
+  background: linear-gradient(to bottom, #c4c8cd, #a9aeb4 48%, #b9bec3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    2px 3px 3px rgba(0, 0, 0, 0.16),
+    calc(0.5 * var(--cm)) calc(0.6 * var(--cm)) calc(1 * var(--cm)) rgba(0, 0, 0, 0.2);
+}
+
+html.dark .ce-rule::before {
+  background: linear-gradient(to bottom, #9a9ea4, #7f848a 48%, #8d9298);
+}
+
+.ce-rule > * {
+  position: absolute;
+}
+
+.ce-rule__week,
+.ce-rule__month {
+  top: 0;
+  left: var(--at);
+  width: 1.25px;
+  height: 9px;
+  margin-left: -0.6px;
+  background: #15161a;
+}
+
+.ce-rule__month {
+  width: 1.75px;
+  height: 18px;
+  margin-left: -0.9px;
+  font: 700 10.5px/1 var(--font-v4-mono), monospace;
+  color: #15161a;
+  text-indent: 5px;
+}
+
+/* The month's name sits beside its mark, under the week marks. */
+.ce-rule__month {
+  display: flex;
+  align-items: flex-end;
+  text-transform: uppercase;
+}
+
+.ce-rule__span {
+  bottom: 0;
+  height: 17px;
+  background: #ffcd12;
+  border-top: 1.5px solid #15161a;
+}
+
+.ce-rule__today {
+  top: -9px;
+  bottom: 0;
+  left: var(--at);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+
+.ce-rule__today::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -1px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--yellow);
+  transform: translate(-50%, -50%);
+}
+
+.ce-count__label {
+  position: absolute;
+  bottom: 0;
+  left: var(--at);
+  font: 600 11px/1 var(--font-v4-mono), monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ce-count__label--today {
+  top: 0;
+  bottom: auto;
+  padding-left: 9px;
+}
+
+.ce-count__label[data-side="end"] {
+  transform: translateX(-100%);
+}
+
+.ce-count__label--today[data-side="end"] {
+  padding: 0 9px 0 0;
+}
+
+/* ---------- the map's own parts ---------- */
+
+/* MapLibre's credit line, in the site's type and colors instead of its translucent white bar. */
+.ce-map__view .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  margin: 0;
+  padding: 2px 8px;
+  background: color-mix(in oklab, var(--sheet) 92%, transparent);
+  color: var(--muted);
+  font: 500 11px/1.5 var(--font-v4-display), "Helvetica Neue", Arial, sans-serif;
+}
+
+.ce-map__view .maplibregl-ctrl-attrib a {
+  color: var(--ink);
+}
+
+.ce-map__view .maplibregl-ctrl-attrib a:hover {
+  color: var(--ink);
+  text-decoration-color: var(--yellow);
+}
+
+.ce-map__view .maplibregl-canvas:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+/* The drawn Boston for browsers without WebGL: the live map's colors, from the tokens. */
+.coop-fallback {
+  --fb-land: var(--paper-2);
+  --fb-water: color-mix(in oklab, var(--rule) 75%, var(--rule-strong));
+  --fb-park: color-mix(in oklab, var(--paper-2) 40%, var(--paper-3));
+  --fb-block: var(--paper-3);
+}
+
+.dark .coop-fallback {
+  --fb-land: var(--paper-3);
+  --fb-water: var(--paper-2);
+  --fb-park: color-mix(in oklab, var(--paper-3) 75%, var(--rule));
+  --fb-block: color-mix(in oklab, var(--paper-3) 55%, var(--rule));
+}
+
+/* ---------- smaller windows: two columns that scroll ---------- */
+
+@media (max-width: 1099px), (max-height: 619px) {
+  .ce {
+    --cm: clamp(8px, calc(100vw / 76), 26px);
+    --pad: clamp(20px, 5vw, 48px);
+    --badge: clamp(200px, 31vw, 280px);
+    --strap: 34px;
+    --mx: 74%;
+    --my: 260px;
+  }
+
+  .ce-close {
+    top: 16px;
+    right: 16px;
+  }
+
+  .ce-desk {
+    width: min(100%, 940px);
+    padding-bottom: 48px;
+    column-gap: clamp(28px, 6vw, 64px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+    grid-template-rows: auto auto auto auto;
+    grid-template-areas:
+      "copy    badge"
+      "figures badge"
+      "steps   side"
+      "actions actions";
+  }
+
+  .ce-copy {
+    padding-top: 84px;
+  }
+
+  .ce-title {
+    margin: 20px 0 20px -2px;
+    font-size: clamp(48px, 8.4vw, 88px);
+  }
+
+  .ce-lede {
+    font-size: 17px;
+  }
+
+  .ce-figures {
+    align-self: start;
+    margin-top: 32px;
+    padding-top: 22px;
+    column-gap: 14px;
+  }
+
+  .ce-figures div {
+    gap: 10px;
+  }
+
+  .ce-figures dd {
+    font-size: clamp(42px, 6vw, 60px);
+  }
+
+  .ce-badge {
+    grid-area: badge;
+    align-self: start;
+    justify-self: center;
+    height: calc(172.5 * var(--e) + 96px);
+    margin: 0 0 56px;
+  }
+
+  /* The lanyard above the clip; the day scale is a piece of its own further down. */
+  .ce-badge__strap {
+    display: block;
+    left: calc(50% - var(--strap) / 2);
+    bottom: auto;
+    height: 96px;
+  }
+
+  .ce-hang {
+    top: calc(96px - 7.4 * var(--e));
+    bottom: auto;
+    height: calc(179.9 * var(--e));
+  }
+
+  .ce-steps {
+    --fill: 0;
+    --first: 16px;
+    --tail: 16px;
+    --per-day: 10px;
+    --axis: 44px;
+    grid-area: steps;
+    height: var(--tall, 300px);
+    margin: 8px 0 0;
+  }
+
+  .ce-strap {
+    border-radius: 1px;
+  }
+
+  .ce-steps__list {
+    right: 0;
+  }
+
+  .ce-steps__list li {
+    font-size: 15px;
+  }
+
+  .ce-span {
+    right: auto;
+    left: 7px;
+    width: 8px;
+  }
+
+  .ce-span span {
+    padding: 0 6px;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+
+  .ce-side {
+    gap: 32px;
+    padding: 0;
+  }
+
+  .ce-map__view {
+    flex: none;
+    aspect-ratio: 1;
+  }
+
+  .ce-count__title {
+    font-size: 40px;
+  }
+
+  .ce-count__figure {
+    margin-top: 12px;
+  }
+
+  .ce-actions {
+    width: auto;
+    gap: 10px;
+    margin-top: 40px;
+  }
+
+  .ce-actions .dk-btn {
+    padding: 0 22px;
+  }
+}
+
+/* ---------- phones: one column, the badge first ---------- */
+
+@media (max-width: 620px) {
+  .ce {
+    --cm: calc(100vw / 33.5);
+    --badge: min(62vw, 268px);
+    --mx: 50%;
+  }
+
+  .ce-desk {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: "badge" "copy" "figures" "steps" "side" "actions";
+    padding-bottom: 32px;
+  }
+
+  .ce-badge {
+    margin-bottom: 44px;
+    height: calc(172.5 * var(--e) + 64px);
+  }
+
+  .ce-badge__strap {
+    height: 64px;
+  }
+
+  .ce-hang {
+    top: calc(64px - 7.4 * var(--e));
+  }
+
+  .ce-copy {
+    padding-top: 0;
+  }
+
+  .ce-title {
+    margin: 16px 0 18px -2px;
+    font-size: min(17.2vw, 92px);
+  }
+
+  .ce-steps {
+    margin-top: 44px;
+  }
+
+  .ce-side {
+    margin-top: 48px;
+  }
+
+  .ce-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 44px;
+  }
+
+  .ce-actions .dk-btn {
+    justify-content: center;
+    padding: 0 12px;
+  }
+
+  .ce-actions .dk-btn:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- how it arrives ---------- */
+
+/*
+ * The lanyard comes down with the badge on it; after the film the badge flies in and only the strap comes down, to
+ * meet it. Then the days are called in order, and the rule is painted from the first day to the last.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .ce {
+    --hung: 0.75s;
+  }
+
+  .ce[data-landing] {
+    --hung: 1.3s;
+  }
+
+  .ce-strap,
+  .ce-badge__strap,
+  .ce-fly {
+    animation: ce-lower 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards;
+  }
+
+  .ce[data-landing] .ce-strap,
+  .ce[data-landing] .ce-badge__strap {
+    animation: ce-lower 0.7s cubic-bezier(0.3, 0.9, 0.4, 1) 0.62s backwards;
+  }
+
+  .ce[data-landing] .ce-fly {
+    animation: none;
+  }
+
+  .ce-steps__list li,
+  .ce-leaders path,
+  .ce-span {
+    animation: ce-appear 0.35s ease-out calc(var(--hung) + var(--i, 4) * 0.11s) backwards;
+  }
+
+  .ce-rule__span {
+    transform-origin: 0 50%;
+    animation: ce-paint 1s cubic-bezier(0.45, 0, 0.15, 1) calc(var(--hung) - 0.1s) backwards;
+  }
+}
+
+@keyframes ce-lower {
+  from {
+    transform: translateY(-100svh);
+  }
+}
+
+@keyframes ce-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ce-paint {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ce,
+  .ce-lean,
+  .ce-id__sheen {
+    transition: none;
+  }
+}

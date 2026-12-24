@@ -16,6 +16,17 @@
   }
 }
 
+/* Over: the last frame stays, without its controls, and fades into the card once that is up behind it. */
+.cf-root[data-done] .cf-skip {
+  visibility: hidden;
+}
+
+.cf-root[data-leaving] {
+  opacity: 0;
+  animation: none;
+  transition: opacity 0.45s ease;
+}
+
 .cf-video {
   display: block;
   width: 100%;
@@ -61,7 +72,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cf-root {
+  .cf-root,
+  .cf-root[data-leaving] {
     animation: none;
+    transition: none;
   }
 }

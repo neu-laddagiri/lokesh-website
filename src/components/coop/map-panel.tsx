@@ -3,58 +3,37 @@
 import type { Map as MaplibreMap } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { COOP_MAP } from "@/lib/coop";
-import { COOP_MAP_STYLE, OFFICE, applyCoopStyle, webglSupport, zooms, type Camera } from "./intro/coop-map";
+import { COOP_MAP_STYLE, OFFICE, applyCoopStyle, webglSupport, zooms } from "./intro/coop-map";
 import { BostonCity } from "./intro/map-fallback";
 import { readPalette, watchPalette } from "./palette";
+import { useReducedMotion } from "@/components/v4/desk/kit/hooks";
 
 /**
- * The live map beside the card: Lafayette City Center in 3D, slowly turning
- * until someone drags it. After the intro it picks up the intro's camera, so
- * the full-screen map appears to shrink straight into it. Its colors are the
+ * The live map on the desk, printed as a sheet: Lafayette City Center in 3D,
+ * slowly turning until someone drags it or pauses it. Its colors are the
  * page's, and follow a theme change while it is open.
  */
 
-/** The pin, in the estimate red with a paper rim (CSS variables, so it follows the theme). */
-const PIN_SVG = `<svg width="26" height="36" viewBox="0 0 30 42" aria-hidden="true"><path d="M15 41C15 41 28 25.6 28 15A13 13 0 0 0 2 15C2 25.6 15 41 15 41Z" style="fill:var(--estimate);stroke:var(--paper)" stroke-width="2"/><circle cx="15" cy="15" r="5" style="fill:var(--paper)"/></svg>`;
+/** The pin: the desk's yellow, outlined in ink (CSS variables, so it follows the theme). */
+const PIN_SVG = `<svg width="32" height="44" viewBox="0 0 32 44" aria-hidden="true"><path d="M16 42.5C16 42.5 30 26.4 30 15.8A14 14 0 0 0 2 15.8C2 26.4 16 42.5 16 42.5Z" fill="#ffd21f" stroke="#131313" stroke-width="2.4"/><circle cx="16" cy="15.8" r="5" fill="#131313"/></svg>`;
 const ORBIT_DEG_PER_S = 3.2;
 const VIEW = { pitch: 50, bearing: -20 } as const;
 
-type Props = {
-  paused: boolean;
-  /** The intro's camera at the handoff; absent when the card opens on its own. */
-  handoff: Camera | null;
-  /** Hide the map until the intro has finished shrinking onto this panel. */
-  reveal: boolean;
-  onReady: () => void;
-  className?: string;
-};
-
-export function MapPanel({ paused, handoff, reveal, onReady, className = "" }: Props) {
+export function MapPanel() {
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MaplibreMap | null>(null);
-  const pausedRef = useRef(paused);
-  /** The map stays still under the intro's map until the intro lets go of this panel. */
-  const revealRef = useRef(reveal);
+  const still = useReducedMotion();
+  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
   const [mode, setMode] = useState<"loading" | "map" | "fallback">("loading");
+  const [touch, setTouch] = useState(false);
   const [moved, setMoved] = useState(false);
   const movedRef = useRef(false);
-  const onReadyRef = useRef(onReady);
-  const handoffRef = useRef(handoff);
   const homeZoomRef = useRef(zooms("desktop").panel);
 
   useEffect(() => {
     pausedRef.current = paused;
-    onReadyRef.current = onReady;
-    revealRef.current = reveal;
-  }, [paused, onReady, reveal]);
-
-  // Coming from the intro the camera is flat; once revealed, tilt back up into the 3D view.
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!reveal || mode !== "map" || !map || !handoffRef.current) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    map.easeTo({ pitch: VIEW.pitch, duration: 1700 });
-  }, [reveal, mode]);
+  }, [paused]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -64,9 +43,7 @@ export function MapPanel({ paused, handoff, reveal, onReady, className = "" }: P
     let stopWatching = () => {};
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fallback = () => {
-      if (cancelled) return;
-      setMode("fallback");
-      onReadyRef.current();
+      if (!cancelled) setMode("fallback");
     };
     if (webglSupport() !== "hardware") {
       fallback();
@@ -75,8 +52,8 @@ export function MapPanel({ paused, handoff, reveal, onReady, className = "" }: P
       };
     }
     const timer = window.setTimeout(fallback, 6000);
+    // Under a finger the page still scrolls over the map, so moving the map takes two.
     const touch = window.matchMedia("(pointer: coarse)").matches;
-    const start = handoffRef.current;
     homeZoomRef.current = zooms(window.innerWidth < 640 ? "phone" : "desktop").panel;
 
     void import("maplibre-gl")
@@ -86,9 +63,9 @@ export function MapPanel({ paused, handoff, reveal, onReady, className = "" }: P
           container: host,
           style: COOP_MAP_STYLE,
           center: [OFFICE[0], OFFICE[1]],
-          zoom: start?.zoom ?? homeZoomRef.current,
-          pitch: start ? start.pitch : VIEW.pitch,
-          bearing: start ? start.bearing : VIEW.bearing,
+          zoom: homeZoomRef.current,
+          pitch: VIEW.pitch,
+          bearing: VIEW.bearing,
           maxPitch: 70,
           minZoom: 11.5,
           maxZoom: 18,
@@ -127,13 +104,13 @@ export function MapPanel({ paused, handoff, reveal, onReady, className = "" }: P
           if (cancelled) return;
           window.clearTimeout(timer);
           setMode("map");
-          onReadyRef.current();
+          setTouch(touch);
           let last = performance.now();
           const spin = (now: number) => {
             raf = requestAnimationFrame(spin);
             const dt = Math.min(0.05, (now - last) / 1000);
             last = now;
-            if (!revealRef.current || pausedRef.current || movedRef.current || reduceMotion || document.hidden || map.isEasing()) return;
+            if (pausedRef.current || movedRef.current || reduceMotion || document.hidden || map.isEasing()) return;
             map.setBearing(map.getBearing() + ORBIT_DEG_PER_S * dt);
           };
           raf = requestAnimationFrame(spin);
@@ -160,11 +137,8 @@ export function MapPanel({ paused, handoff, reveal, onReady, className = "" }: P
   };
 
   return (
-    <section
-      aria-label={`Map of ${COOP_MAP.officeLabel}`}
-      className={`rounded-xl border border-rule bg-paper p-2 shadow-pop ${className}`}
-    >
-      <div data-coop-slot="map" className="coop-map relative aspect-[4/3] overflow-hidden rounded-[4px] bg-paper-2 md:aspect-square">
+    <section aria-label={`Map of ${COOP_MAP.officeLabel}`} className="ce-map">
+      <div className="ce-map__view">
         {mode === "fallback" && (
           <>
             <BostonCity labelSize={36} />
@@ -180,20 +154,22 @@ export function MapPanel({ paused, handoff, reveal, onReady, className = "" }: P
         <div className="absolute inset-0 transition-opacity duration-300" style={{ opacity: mode === "map" ? 1 : 0 }}>
           <div ref={hostRef} className="h-full w-full" />
         </div>
-        {mode === "map" && reveal && moved && (
+        {/* One control at a time: stop the turning, or, once someone has moved the map, bring it back. */}
+        {mode === "map" && (moved || !still) && (
           <button
             type="button"
-            onClick={recenter}
-            className="press absolute top-2 right-2 inline-flex h-11 items-center rounded-lg border border-rule bg-paper px-3.5 text-[14px] font-bold text-ink transition-colors duration-150 hover:bg-paper-2"
+            className="dk-btn ce-map__btn"
+            onClick={moved ? recenter : () => setPaused((now) => !now)}
           >
-            Recenter
+            {moved ? "Recenter" : paused ? "Play" : "Pause"}
+            <span className="sr-only">{moved ? " the map" : " the map's turn"}</span>
           </button>
         )}
       </div>
-      <div className="flex items-baseline justify-between gap-3 px-2 pt-2.5 pb-1">
-        <p className="text-[14px] leading-snug font-bold text-ink">{COOP_MAP.officeLabel}</p>
-        {mode === "map" && <p className="shrink-0 text-[13px] text-graphite">Drag to look around</p>}
-      </div>
+      <p className="ce-map__caption">
+        <span>{COOP_MAP.officeLabel}</span>
+        {mode === "map" && <span className="ce-map__hint">{touch ? "Two fingers move it" : "Drag to look around"}</span>}
+      </p>
     </section>
   );
 }

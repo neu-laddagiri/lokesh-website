@@ -34,6 +34,12 @@ export function shortDate(iso: string): string {
   return `${MONTHS[month - 1].slice(0, 3)} ${day}`;
 }
 
+/** Whole days since 1970 for an ISO date, so gaps between dates count calendar days. */
+export function dayNumber(iso: string): number {
+  const { year, month, day } = dateParts(iso);
+  return Math.round(Date.UTC(year, month - 1, day) / 86_400_000);
+}
+
 /** "2026-10" to "October". */
 function monthName(key: string): string {
   return MONTHS[Number(key.split("-")[1]) - 1];
@@ -53,6 +59,7 @@ export const COOP = {
   company: coop.company,
   title: coop.title,
   location: coop.location,
+  city,
   summary: coop.summary,
   heading: `I'm joining ${coop.company} this spring`,
   placeAndDates: `${city}, ${coopDates}`,
@@ -131,6 +138,12 @@ export const CARD_STATS: readonly CoopStat[] = present([
   },
   { kind: "number", value: search.accepted, label: "yes" },
 ]);
+
+/** The one figure the card's lanyard measures: from the day I applied to the day of the offer. */
+export const DAYS_TO_OFFER = search.daysFromVeriskApplicationToOffer;
+
+/** The search it came out of, as a caption: "The co-op search, fall 2026". */
+export const SEARCH_CAPTION = `The co-op search, fall ${dateParts(search.firstApplication).year}`;
 
 /** The map scene's two captions: one sentence, read across the trip from Athens to the office. */
 export const COOP_CAPTIONS = {

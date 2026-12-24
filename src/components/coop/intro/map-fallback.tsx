@@ -89,7 +89,7 @@ function Label({
 }
 
 /**
- * Downtown Boston, drawn in the map's colors (coop.css): water, the Common, blocks, and the office block outlined
+ * Downtown Boston, drawn in the map's colors (coop-card.css): water, the Common, blocks, and the office block outlined
  * in red. `labelSize` is in drawing units (1000 across): the card's small panel needs larger ones to stay at 12 px or more.
  */
 export function BostonCity({

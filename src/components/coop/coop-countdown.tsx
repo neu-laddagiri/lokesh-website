@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useId, useState, type CSSProperties } from "react";
-import { COOP, longDate, shortDate } from "@/lib/coop";
+import { COOP, dayNumber, longDate, shortDate } from "@/lib/coop";
 
 /**
- * Where today sits against the co-op's dates (coop-data.json), as a small
- * figure: the co-op is the interval, today is the point. Before the start it
- * counts the days, during the co-op it names the week, and afterwards it is
- * just the dates. Days are counted on Boston's calendar, where the co-op is,
+ * Where today sits against the co-op's dates (coop-data.json), on a steel rule marked in weeks and months: the
+ * co-op is the painted stretch, today is the pointer. Before the start it counts the days, during the co-op it
+ * names the week, and afterwards it is just the dates. Days are counted on Boston's calendar, where the co-op is,
  * and only after mount, so the server and the browser never disagree.
  */
 
@@ -24,14 +23,9 @@ function bostonToday(): string {
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
-/** Whole days since 1970 for an ISO date. */
-function dayNumber(iso: string): number {
-  const [year, month, day] = iso.split("-").map(Number);
-  return Math.round(Date.UTC(year, month - 1, day) / 86_400_000);
-}
-
 const START = dayNumber(COOP.startDate);
 const END = dayNumber(COOP.endDate);
+const DAY_MS = 86_400_000;
 
 type Status = { kind: "before"; days: number } | { kind: "during"; week: number } | { kind: "after" };
 
@@ -47,10 +41,23 @@ function headline(status: Status | null): string {
   return status.days === 1 ? "Starts tomorrow" : `Starts in ${status.days} days`;
 }
 
-/** A label pinned to a point on the axis: its start, middle, or end sits on the point. */
-function pinned(percent: number, anchor: "start" | "middle" | "end"): CSSProperties {
-  const shift = anchor === "start" ? "-6px" : anchor === "end" ? "calc(-100% + 6px)" : "-50%";
-  return { left: `${percent}%`, transform: `translateX(${shift})` };
+/** The first of every month inside the span, with its short name. */
+function monthsIn(from: number, to: number) {
+  const months: { day: number; name: string }[] = [];
+  const first = new Date(from * DAY_MS);
+  for (let m = 1; ; m++) {
+    const at = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + m, 1));
+    const day = at.getTime() / DAY_MS;
+    if (day > to) return months;
+    months.push({ day, name: at.toLocaleString("en-US", { month: "short", timeZone: "UTC" }) });
+  }
+}
+
+/** One mark a week, counted from the first day of the co-op. */
+function weeksIn(from: number, to: number) {
+  const weeks: number[] = [];
+  for (let day = START - Math.floor((START - from) / 7) * 7; day <= to; day += 7) weeks.push(day);
+  return weeks;
 }
 
 export function CoopCountdown() {
@@ -68,14 +75,11 @@ export function CoopCountdown() {
   const today = todayIso ? dayNumber(todayIso) : null;
   const status = today === null ? null : statusOn(today);
 
-  // The axis runs from whichever comes first, today or the start, to whichever comes last.
+  // The rule runs from whichever comes first, today or the start, to whichever comes last.
   const from = today === null ? START : Math.min(today, START);
   const to = today === null ? END : Math.max(today, END);
   const at = (day: number) => ((day - from) / (to - from)) * 100;
-  const start = at(START);
-  const end = at(END);
-  const now = today === null ? null : at(today);
-  const nowAnchor = now === null ? "middle" : now < 10 ? "start" : now > 90 ? "end" : "middle";
+  const place = (day: number) => ({ "--at": `${at(day)}%` }) as CSSProperties;
 
   const label =
     todayIso === null || status === null
@@ -87,50 +91,32 @@ export function CoopCountdown() {
           : `The co-op ran ${COOP.dates}. Today is ${longDate(todayIso)}.`;
 
   return (
-    <section aria-labelledby={titleId} className="rounded-xl border border-rule bg-paper px-5 pt-4 pb-3.5 shadow-pop">
-      <h3 id={titleId} className="text-[20px] leading-tight font-bold text-ink">
+    <section aria-labelledby={titleId} className="ce-count">
+      <h3 id={titleId} className="ce-count__title">
         {headline(status)}
       </h3>
-      {/* The figure: labels stay 13 px at any panel width, so it is laid out in HTML, not a scaled SVG. */}
-      <div role="img" aria-label={label} className="relative mx-2 mt-2 h-[60px] text-[13px] leading-none">
-        {now !== null && (now < start || now > end) ? (
-          <span
-            aria-hidden
-            className="absolute top-[30px] border-t-[1.5px] border-dashed border-rule-strong"
-            style={{ left: `${Math.min(now, end)}%`, width: `${Math.abs(now < start ? start - now : now - end)}%` }}
-          />
+      <div role="img" aria-label={label} className="ce-count__figure">
+        <div aria-hidden className="ce-rule">
+          {weeksIn(from, to).map((day) => (
+            <i key={day} className="ce-rule__week" style={place(day)} />
+          ))}
+          {monthsIn(from, to).map(({ day, name }) => (
+            <i key={day} className="ce-rule__month" style={place(day)}>
+              {name}
+            </i>
+          ))}
+          <span className="ce-rule__span" style={{ left: `${at(START)}%`, width: `${at(END) - at(START)}%` }} />
+          {today !== null ? <span className="ce-rule__today" style={place(today)} /> : null}
+        </div>
+        {today !== null ? (
+          <span aria-hidden className="ce-count__label ce-count__label--today" data-side={at(today) > 80 ? "end" : undefined} style={place(today)}>
+            Today
+          </span>
         ) : null}
-        <span
-          aria-hidden
-          className="absolute top-[23px] h-[16px] border-x-[2.5px] border-estimate"
-          style={{ left: `${start}%`, width: `${end - start}%` }}
-        >
-          <span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 bg-estimate" />
-        </span>
-        {now !== null ? (
-          <>
-            <span
-              aria-hidden
-              className="absolute top-[31px] h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] border-paper bg-ink box-content"
-              style={{ left: `${now}%` }}
-            />
-            <span aria-hidden className="absolute top-0 font-bold whitespace-nowrap text-ink" style={pinned(now, nowAnchor)}>
-              Today
-            </span>
-          </>
-        ) : null}
-        <span
-          aria-hidden
-          className="absolute bottom-0 whitespace-nowrap text-graphite"
-          style={pinned(start, now !== null && now < start ? "middle" : "start")}
-        >
+        <span aria-hidden className="ce-count__label" data-side={at(START) > 80 ? "end" : undefined} style={place(START)}>
           {shortDate(COOP.startDate)}
         </span>
-        <span
-          aria-hidden
-          className="absolute bottom-0 whitespace-nowrap text-graphite"
-          style={pinned(end, now !== null && now > end ? "middle" : "end")}
-        >
+        <span aria-hidden className="ce-count__label" data-side={at(END) > 20 ? "end" : undefined} style={place(END)}>
           {shortDate(COOP.endDate)}
         </span>
       </div>
