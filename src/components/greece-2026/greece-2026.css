@@ -131,10 +131,8 @@
   margin: 0;
   padding: 0 0 0 36px;
   list-style: none;
-  view-timeline: --gr-timeline block;
 }
-.gr-timeline::before,
-.gr-timeline::after {
+.gr-timeline::before {
   content: "";
   position: absolute;
   left: 7px;
@@ -143,12 +141,6 @@
   width: 2px;
   border-radius: 2px;
   background: var(--rule);
-}
-/* The red fill only exists where a scroll timeline can drive it. */
-.gr-timeline::after {
-  background: var(--estimate);
-  transform-origin: 50% 0;
-  transform: scaleY(0);
 }
 .gr-stop {
   position: relative;
@@ -202,36 +194,36 @@
   }
 }
 
-@supports (animation-timeline: view()) {
-  /* The rail fills to the middle of the screen as you read. */
-  .gr-timeline::after {
-    animation: gr-rail linear both;
-    animation-timeline: --gr-timeline;
-    animation-range: cover 50vh cover calc(100% - 50vh);
-  }
-  /* Each stop lights as it crosses the middle of the screen. */
+/* Each stop lights as it comes in, and the rail fills from it down to the next one. Once: scrolling back up leaves
+   them lit. */
+.gr-stop:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: -29px;
+  top: 13px;
+  bottom: -13px;
+  width: 2px;
+  background: var(--estimate);
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  transition: transform 0.9s cubic-bezier(0.3, 0.6, 0.3, 1) 0.25s;
+}
+.gr-stop[data-in]::before {
+  transform: scaleY(1);
+}
+.gr-stop__dot {
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease;
+}
+.gr-stop[data-in] .gr-stop__dot {
+  background: var(--estimate);
+  border-color: var(--estimate);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gr-stop::before,
   .gr-stop__dot {
-    animation: gr-stop linear both;
-    animation-timeline: view();
-    animation-range: cover calc(50vh - 8px) cover calc(50vh + 8px);
-  }
-}
-@keyframes gr-rail {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-@keyframes gr-stop {
-  from {
-    background: var(--paper);
-    border-color: var(--rule-strong);
-  }
-  to {
-    background: var(--estimate);
-    border-color: var(--estimate);
+    transition: none;
   }
 }
 

@@ -5,9 +5,10 @@
   border-top: 1px solid var(--line-strong);
 }
 
-/* Tall while scroll flips through the box; the stage stays pinned. */
+/* Tall while scroll flips through the box; the stage stays pinned. --told of that scroll has been used and given back
+   (play-once.ts). */
 .v4 .ix[data-scroll="true"] {
-  height: calc(100svh + var(--ix-units, 6.9) * 58svh);
+  height: calc(1px + max(100svh, 600px) + var(--ix-units, 6.9) * 58svh * (1 - var(--told, 0)));
 }
 
 .v4 .ix-stage {
@@ -563,8 +564,9 @@ html.dark .v4 .ix-tip__kicker {
 /* ---------- phones: one term at a time, the box in the middle ---------- */
 
 @media (max-width: 760px) {
+  /* (The stage is that much taller than the screen, and pinned that much above it.) */
   .v4 .ix[data-scroll="true"] {
-    height: calc(100svh + var(--ix-units, 6.9) * 52svh);
+    height: calc(1px + 100svh - 76px + (45px + 3 * 0.9 * 7.9vw) + var(--ix-units, 6.9) * 52svh * (1 - var(--told, 0)));
   }
 
   /* The title (its three lines, the line over it and the gap under it) scrolls away under the header; the counts, the

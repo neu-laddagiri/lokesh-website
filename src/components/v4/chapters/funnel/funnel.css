@@ -2,7 +2,8 @@
 
 .v4 .fn {
   position: relative;
-  --fn-track: 420svh;
+  /* The scroll the screening takes; --told of it has been used and given back (play-once.ts). */
+  --fn-play: 320svh;
 }
 
 .v4 .fn-head--flow {
@@ -11,7 +12,7 @@
 
 .v4 .fn-track {
   position: relative;
-  height: var(--fn-track);
+  height: calc(100svh + var(--fn-play) * (1 - var(--told, 0)));
 }
 
 /* The pinned desk. Its centimetre also fits the height, so the grid, rule, and tray always show. */
@@ -410,7 +411,7 @@
 
 @media (max-width: 760px) {
   .v4 .fn {
-    --fn-track: 440svh;
+    --fn-play: 340svh;
   }
 
   .v4 .fn-head--flow {

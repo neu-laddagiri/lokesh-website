@@ -1,0 +1,317 @@
+"use client";
+
+import { useEffect, useEffectEvent, useState, type RefObject } from "react";
+import { scrollWas } from "@/components/v4/shell/scroll-place";
+
+/*
+ * Scroll animations play once. A pinned section has a track: the scroll it takes to play. What has played stays played,
+ * so on the way back up that scroll has nothing left to do, and the section would sit still under the wheel for
+ * screens on end. So when the page rests, the track gives the used scroll back: it gets shorter above the reader, who
+ * stays exactly where they are. Scrolling up then leaves the section at once, as it stands; scrolling down takes it
+ * on from there. The track's height reads --told (0 to 1), how much of it has been given back.
+ */
+
+type Track = {
+  el: HTMLElement;
+  stage: HTMLElement;
+  /** Scroll before the part that plays once (it goes both ways), then that part, in the same units. */
+  lead: number;
+  tail: number;
+  /** Where the stage is pinned, in px from the top of the screen. */
+  pin: number;
+  /** The furthest the reader has got, and how much of that the track has given back: 0 to 1. */
+  far: number;
+  told: number;
+};
+
+const tracks = new Set<Track>();
+
+/** How long the page has to be still, in ms, and the least a track gives back at a time, in px. */
+const REST = 160;
+const LEAST = 24;
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/** The track as it is laid out now: `unit` px of scroll to one of its units. */
+function measure(t: Track) {
+  const r = t.el.getBoundingClientRect();
+  const stage = t.stage.offsetHeight;
+  const units = t.lead + t.tail * (1 - t.told);
+  const unit = units > 1e-4 ? Math.max(0, r.height - stage) / units : 0;
+  return { top: r.top, bottom: r.bottom, stage, unit, whole: unit * t.tail };
+}
+
+let timer = 0;
+let fingers = 0;
+/** Scroll given back above the reader, in px, for the page's progress line (`pagePlace`); and where the page was then. */
+let given = 0;
+let lastY = 0;
+
+function waitForRest() {
+  window.clearTimeout(timer);
+  timer = window.setTimeout(giveBack, REST);
+}
+
+function onTouch(e: TouchEvent) {
+  fingers = e.touches.length;
+  waitForRest();
+}
+
+/** The page rests: every track gives back what has played, all in one go. */
+function giveBack() {
+  // Not under a finger; lifting it starts the wait again.
+  if (fingers > 0) return;
+  const cuts: { t: Track; told: number }[] = [];
+  const y = scrollY;
+  let back = 0;
+  for (const t of tracks) {
+    if (t.told >= 1) continue;
+    const m = measure(t);
+    if (m.whole < 1) continue;
+    const all = t.far > 0.998;
+    // Whole pixels, so nothing on screen moves by a part of one.
+    const cut = all ? m.whole * (1 - t.told) : Math.floor(m.whole * (t.far - t.told));
+    if (cut < (all ? 0.5 : LEAST)) continue;
+    // How far into the part that plays once the reader is; someone above it stays put.
+    const into = t.pin - m.top - m.unit * t.lead;
+    back += Math.min(Math.max(0, into), cut);
+    cuts.push({ t, told: all ? 1 : t.told + cut / m.whole });
+  }
+  if (!cuts.length) return;
+  // The browser's own scroll anchoring would make the same correction a second time.
+  const root = document.documentElement;
+  root.style.overflowAnchor = "none";
+  for (const { t, told } of cuts) {
+    t.told = told;
+    t.el.style.setProperty("--told", String(told));
+  }
+  if (back > 0) {
+    scrollWas(y - back);
+    given += back;
+    lastY = scrollY;
+  }
+  requestAnimationFrame(() => {
+    root.style.overflowAnchor = "";
+  });
+}
+
+function watch(t: Track) {
+  tracks.add(t);
+  if (tracks.size === 1) {
+    addEventListener("scroll", waitForRest, { passive: true });
+    addEventListener("touchstart", onTouch, { passive: true });
+    addEventListener("touchend", onTouch, { passive: true });
+    addEventListener("touchcancel", onTouch, { passive: true });
+    document.documentElement.toggleAttribute("data-tracks", true);
+  }
+  return () => {
+    tracks.delete(t);
+    if (tracks.size > 0) return;
+    given = lastY = 0;
+    window.clearTimeout(timer);
+    removeEventListener("scroll", waitForRest);
+    removeEventListener("touchstart", onTouch);
+    removeEventListener("touchend", onTouch);
+    removeEventListener("touchcancel", onTouch);
+    document.documentElement.toggleAttribute("data-tracks", false);
+  };
+}
+
+/** True while a page has sections whose tracks give scroll back. */
+export const hasTracks = () => tracks.size > 0;
+
+/**
+ * Where the reader is on the page, in px of scroll, and how much there is in all, with the scroll given back above them
+ * counted in: the header's progress line would jump back otherwise. On the way up that part runs out as the page does,
+ * so the top of the page is still its start. Call it once a frame.
+ */
+export function pagePlace() {
+  const y = scrollY;
+  if (y < lastY) given *= y / lastY;
+  lastY = y;
+  return { y: y + given, all: document.documentElement.scrollHeight - innerHeight + given };
+}
+
+/* ---------- going back to a page ---------- */
+
+/*
+ * The browser puts a page someone goes back to at the scroll it was left at, and that was measured with the tracks as
+ * they stood. So going back (not a fresh visit) finds them, and what they had played, as they were.
+ */
+const kept = new Map<string, { far: number; told: number }>();
+let wentBack = -Infinity;
+if (typeof window !== "undefined") {
+  addEventListener("popstate", () => {
+    wentBack = performance.now();
+  });
+}
+
+function recall(id: string) {
+  if (typeof window === "undefined" || performance.now() - wentBack > 5000) return { far: 0, told: 0 };
+  return kept.get(`${location.pathname} ${id}`) ?? { far: 0, told: 0 };
+}
+
+export type PlayOnce = {
+  /** How much of the track has been given back when the section mounts: put it on the track as --told. */
+  told: number;
+  /** Units of scroll into the track, counted from its start as if nothing had been given back (for the part before). */
+  units(): number;
+  /** The page scroll at which the track is that many units in (within the part before). */
+  scrollAt(units: number): number;
+  /** Goes to a point by itself (a button): ahead of the reader it counts as played, behind it shows until they scroll on. */
+  show(p: number): void;
+};
+
+/**
+ * Plays a pinned section once as the reader scrolls through its track. `onPlace` gets the furthest point reached, 0 to
+ * 1, and never less than before (unless a button asks for less, see `show`).
+ */
+export function usePlayOnce(
+  id: string,
+  track: RefObject<HTMLElement | null>,
+  stage: RefObject<HTMLElement | null>,
+  onPlace: (p: number) => void,
+  {
+    on = true,
+    lead = 0,
+    tail = 1,
+    glide = 0,
+  }: {
+    /** False while there is no scroll to play (reduced motion, no WebGL). */
+    on?: boolean;
+    lead?: number;
+    tail?: number;
+    /** For a scene that draws exactly what it is told: jumps ease in at this rate per second. */
+    glide?: number;
+  } = {},
+): PlayOnce {
+  const [start] = useState(() => recall(id));
+  const [run] = useState(() => createRun(start));
+  const place = useEffectEvent(onPlace);
+
+  useEffect(() => {
+    if (!on || !track.current || !stage.current) return;
+    return run.attach({ id, el: track.current, stage: stage.current, lead, tail, glide, place: (p) => place(p) });
+  }, [run, on, id, track, stage, lead, tail, glide]);
+
+  const [api] = useState<PlayOnce>(() => ({ told: start.told, units: run.units, scrollAt: run.scrollAt, show: run.show }));
+  return api;
+}
+
+type Attach = { id: string; el: HTMLElement; stage: HTMLElement; lead: number; tail: number; glide: number; place: (p: number) => void };
+
+function createRun(start: { far: number; told: number }) {
+  let t: Track | null = null;
+  let far = start.far;
+  let told = start.told;
+  let owner: Attach | null = null;
+  /** A place a button asked for, behind the reader. */
+  let picked: number | null = null;
+  let shown = -1;
+  let raf = 0;
+  let gliding = 0;
+  let last = 0;
+
+  const say = (p: number) => {
+    if (Math.abs(p - shown) < 1e-5) return;
+    shown = p;
+    owner?.place(p);
+  };
+
+  const step = (now: number) => {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const d = (picked ?? far) - shown;
+    if (Math.abs(d) < 6e-4 || !owner) {
+      gliding = 0;
+      if (owner) say(picked ?? far);
+      return;
+    }
+    say(shown + d * (1 - Math.exp(-dt * owner.glide)));
+    gliding = requestAnimationFrame(step);
+  };
+
+  const settle = () => {
+    if (gliding) return;
+    const goal = picked ?? far;
+    if (owner?.glide && shown >= 0 && Math.abs(goal - shown) > 0.02) {
+      last = performance.now();
+      gliding = requestAnimationFrame(step);
+    } else say(goal);
+  };
+
+  const read = () => {
+    raf = 0;
+    if (!t) return;
+    if (t.told < 1) {
+      const m = measure(t);
+      const here = m.whole > 1 ? clamp01(1 - (m.bottom - t.pin - m.stage) / m.whole) : 0;
+      if (here > far + 1e-5) {
+        far = here;
+        t.far = here;
+        picked = null;
+      }
+    }
+    settle();
+  };
+
+  const queue = () => {
+    if (!raf) raf = requestAnimationFrame(read);
+  };
+
+  return {
+    attach(a: Attach) {
+      owner = a;
+      shown = -1;
+      const me: Track = { el: a.el, stage: a.stage, lead: a.lead, tail: a.tail, pin: 0, far, told };
+      t = me;
+      const pin = () => {
+        me.pin = parseFloat(getComputedStyle(a.stage).top) || 0;
+      };
+      const onResize = () => {
+        pin();
+        queue();
+      };
+      pin();
+      const unwatch = watch(me);
+      const key = `${location.pathname} ${a.id}`;
+      read();
+      addEventListener("scroll", queue, { passive: true });
+      addEventListener("resize", onResize);
+      return () => {
+        unwatch();
+        removeEventListener("scroll", queue);
+        removeEventListener("resize", onResize);
+        cancelAnimationFrame(raf);
+        cancelAnimationFrame(gliding);
+        raf = gliding = 0;
+        told = me.told;
+        kept.set(key, { far, told });
+        t = null;
+        owner = null;
+      };
+    },
+    units() {
+      if (!t) return 0;
+      const m = measure(t);
+      if (m.unit <= 0) return t.lead + t.tail * t.told;
+      const at = (t.pin - m.top) / m.unit;
+      return Math.max(0, at > t.lead ? at + t.tail * t.told : at);
+    },
+    scrollAt(units: number) {
+      if (!t) return scrollY;
+      const m = measure(t);
+      return scrollY + m.top - t.pin + units * m.unit;
+    },
+    show(p: number) {
+      const to = clamp01(p);
+      if (to >= far) {
+        far = to;
+        if (t) t.far = to;
+        picked = null;
+        waitForRest();
+      } else picked = to;
+      settle();
+    },
+  };
+}

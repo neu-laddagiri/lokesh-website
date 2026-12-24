@@ -2,8 +2,8 @@
 export type Passage = readonly [from: number, to: number];
 
 /**
- * Story time for a scroll story: `target` is where the reader's scroll puts the story (step index plus progress
- * through that step, 0 to steps), `shown` is what the scene draws, eased toward the target each frame. The scene
+ * Story time for a scroll story: `target` is the furthest the reader's scroll has put the story (step index plus
+ * progress through that step, 0 to steps), `shown` is what the scene draws, eased toward the target each frame. The scene
  * reads both in its frame loop; React never re-renders for either. When the reader stops, the story goes on by itself
  * to the step's finished state (`play`), so nobody reads "114 genres" beside a count that stopped at 55.
  */

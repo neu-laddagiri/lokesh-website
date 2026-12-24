@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-const SELECTOR = "[data-reveal]:not([data-in]), [data-split]:not([data-in])";
+const SELECTOR = "[data-reveal]:not([data-in]), [data-split]:not([data-in]), [data-mark]:not([data-in])";
 
 /**
  * One observer for the whole site. Anything marked data-reveal or data-split

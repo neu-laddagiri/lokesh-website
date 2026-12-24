@@ -26,11 +26,11 @@ export type StoryStep = {
 
 /**
  * A scroll story: the steps are ordinary text that scrolls; beside them (above them on phones) a pinned stage
- * shows the scene for wherever the reader is. Scrolling sets the story clock to "step index + progress through
- * that step"; the scene eases toward it each frame. When the reader stops to read, the step plays itself out, and it
- * stays finished until they are in another one; a step reached from below is finished already. Buttons on the step
- * rail reach every step without scrolling. Reduced motion shows each step's finished state. Without scripts the steps are a plain list and the stage is
- * not drawn.
+ * shows the scene. Scrolling sets the story clock to "step index + progress through that step"; the scene eases
+ * toward it each frame. The story is told once: the clock keeps to the furthest point reached, so scrolling back up
+ * leaves the stage as it stands. When the reader stops to read, the step plays itself out. Buttons on the step rail
+ * reach every step without scrolling, and an earlier one brings its finished scene back. Reduced motion shows each
+ * step's finished state. Without scripts the steps are a plain list and the stage is not drawn.
  */
 export function ScrollStory({
   id,
@@ -42,7 +42,7 @@ export function ScrollStory({
   /** Accessible name for the story region. */
   label: string;
   steps: readonly StoryStep[];
-  /** The pinned stage: the scene and its overlays, given the clock and the step being read. */
+  /** The pinned stage: the scene and its overlays, given the clock and the step the scene is at. */
   stage: (clock: StoryClock, active: number) => ReactNode;
 }) {
   const section = useRef<HTMLElement>(null);
@@ -53,7 +53,11 @@ export function ScrollStory({
   }
   const reduced = useReducedMotion();
   const Title = useStoryHeadingLevel() === 2 ? "h2" : "h3";
+  /** The step being read, and the furthest one the story has been told to: the stage's. */
   const [active, setActive] = useState(0);
+  const [reached, setReached] = useState(0);
+  /** Brings an earlier step's finished scene back (its button on the rail). */
+  const bringBack = useRef<(i: number) => void>(() => {});
 
   useEffect(() => {
     const el = section.current;
@@ -76,10 +80,15 @@ export function ScrollStory({
     };
     const pin = el.querySelector<HTMLElement>(".sty-stage");
     const restOf = (i: number) => i + Number(items[i]?.dataset.rest ?? REST);
-    // The step being read, and whether it has played out.
-    let at = 0;
-    let told = false;
+    // The furthest the story has been told, in steps, and the step a button is taking the reader back to.
+    let far = 0;
+    let going = -1;
     let raf = 0;
+    const tell = (t: number, snap: boolean) => {
+      far = t;
+      clock.set(t, snap);
+      setReached(Math.min(items.length - 1, Math.floor(t)));
+    };
     const read = () => {
       raf = 0;
       // One layout read per frame: where the section is now.
@@ -87,22 +96,28 @@ export function ScrollStory({
       let i = 0;
       while (i < items.length - 1 && mid >= rel[i + 1]) i++;
       const p = Math.min(1, Math.max(0, (mid - rel[i]) / Math.max(1, ends[i] - rel[i])));
-      if (i !== at) {
-        told = i < at;
-        at = i;
-      }
+      setActive(i);
+      // On the way back to an earlier step, the ones in between do not count as told again.
+      if (going >= 0 && i !== going) return;
+      going = -1;
       // Reduced motion: each step's finished state, never the frames in between.
-      clock.set(reduced ? restOf(i) : told ? Math.max(i + p, restOf(i)) : i + p, reduced);
-      setActive((prev) => (prev === i ? prev : i));
+      const here = reduced ? restOf(i) : i + p;
+      if (here > far) tell(here, reduced);
     };
-    // The reader has stopped: if most of the stage is on screen, the step they are at plays itself out.
+    bringBack.current = (i) => {
+      going = i;
+      tell(restOf(i), true);
+    };
+    // The reader has stopped: if most of the stage is on screen, the step the story is at plays itself out.
     let still: ReturnType<typeof setTimeout> | undefined;
     const goOn = () => {
-      if (reduced || told || !pin) return;
+      going = -1;
+      const end = restOf(Math.min(items.length - 1, Math.floor(far)));
+      if (reduced || !pin || far >= end) return;
       const r = pin.getBoundingClientRect();
       if (Math.min(innerHeight, r.bottom) - Math.max(0, r.top) < 0.6 * Math.min(innerHeight, r.height)) return;
-      told = true;
-      clock.play(Math.max(clock.target, restOf(at)));
+      far = end;
+      clock.play(end);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(read);
@@ -126,6 +141,7 @@ export function ScrollStory({
       removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
       clearTimeout(still);
+      bringBack.current = () => {};
     };
   }, [clock, reduced]);
 
@@ -136,6 +152,7 @@ export function ScrollStory({
     // Land a little into the step, so its build has played and its copy is in place.
     const r = el.getBoundingClientRect();
     const y = scrollY + r.top + Math.min(r.height * 0.6, innerHeight * 0.5) - innerHeight * anchor;
+    if (i < reached) bringBack.current(i);
     const far = Math.abs(i - active) > 2;
     scrollTo({ top: y, behavior: reduced || far ? "auto" : "smooth" });
     // Its title, whatever level the page gives it (h2 on a project page, h3 on a course page).
@@ -145,7 +162,7 @@ export function ScrollStory({
   return (
     <section ref={section} id={id} className="sty" aria-label={label} data-active={active}>
       <div className="sty-stage">
-        {stage(clock, active)}
+        {stage(clock, reached)}
         <nav className="sty-rail" aria-label={`${label}: steps`}>
           <ol>
             {steps.map((s, i) => (
@@ -154,7 +171,7 @@ export function ScrollStory({
                   type="button"
                   className="sty-rail__btn"
                   aria-current={i === active ? "step" : undefined}
-                  data-done={i < active || undefined}
+                  data-done={i <= reached || undefined}
                   onClick={() => goTo(i)}
                 >
                   <span className="sty-rail__tick" aria-hidden="true" />
@@ -167,7 +184,7 @@ export function ScrollStory({
       </div>
       <ol className="sty-steps">
         {steps.map((s, i) => (
-          <li key={s.id} className="sty-step" data-story-step={i} data-rest={s.rest} data-on={i === active || undefined}>
+          <li key={s.id} className="sty-step" data-story-step={i} data-rest={s.rest} data-on={i <= reached || i === active || undefined}>
             <div className="sty-card">
               <p className="sty-card__label">{s.label}</p>
               <Title className="sty-card__title" tabIndex={-1}>

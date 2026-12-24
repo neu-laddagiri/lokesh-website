@@ -25,6 +25,9 @@ export type WorkSceneProps = {
   activeRole: string | null;
   onHoverRole(id: string | null): void;
   onPickRole(id: string): void;
+  /** The cards have dropped before: a scene set up again (it lets go far away) finds them on the rule. */
+  landed: boolean;
+  onLand(): void;
 };
 
 type WorkLayout = { S: number; rule: M.Rect; ruleVertical: boolean; cards: M.Rect[] };
@@ -80,7 +83,7 @@ function placeCards(sim: Sim, groups: (THREE.Group | null)[], Lt: WorkLayout, ac
   return moving;
 }
 
-function World({ section, work, fonts, dark, reduced, activeRole, onHoverRole, onPickRole }: WorkSceneProps) {
+function World({ section, work, fonts, dark, reduced, activeRole, onHoverRole, onPickRole, landed, onLand }: WorkSceneProps) {
   const kit = useBadgeKit(fonts);
   const { invalidate, get, setEvents, size } = useThree();
   const [layout, setLayout] = useState<WorkLayout | null>(null);
@@ -88,10 +91,10 @@ function World({ section, work, fonts, dark, reduced, activeRole, onHoverRole, o
   useTopDownCamera(layout?.S ?? 19);
   const workG = useRef<THREE.Group>(null);
   const cardGs = useRef<(THREE.Group | null)[]>([]);
-  const sim = useRef<Sim>({ seen: false, dropT0: 0, lift: ROLES.map(() => 0), hovered: -1, lastT: 0 });
-  const cb = useRef({ activeRole, onHoverRole, onPickRole, reduced });
+  const sim = useRef<Sim>({ seen: landed, dropT0: 0, lift: ROLES.map(() => 0), hovered: -1, lastT: 0 });
+  const cb = useRef({ activeRole, onHoverRole, onPickRole, onLand, reduced });
   useEffect(() => {
-    cb.current = { activeRole, onHoverRole, onPickRole, reduced };
+    cb.current = { activeRole, onHoverRole, onPickRole, onLand, reduced };
   });
 
   // The canvas is sticky inside the section, so pointer rays use the canvas's own box.
@@ -192,6 +195,7 @@ function World({ section, work, fonts, dark, reduced, activeRole, onHoverRole, o
     if (!s.seen && wg.visible && wr.top < vh * 0.85) {
       s.seen = true;
       s.dropT0 = cb.current.reduced ? 0 : now;
+      cb.current.onLand();
     }
     if (placeCards(s, cardGs.current, Lt, cb.current.activeRole, now, dt)) moving = true;
     if (moving) invalidate();

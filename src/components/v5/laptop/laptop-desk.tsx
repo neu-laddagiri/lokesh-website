@@ -2,10 +2,11 @@
 
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { usePhoneWake } from "@/components/v4/desk/kit/canvas-still";
 import { useDeskFonts, useWebGL } from "@/components/v4/desk/kit/hooks";
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
+import { usePlayOnce } from "@/components/v5/kit/play-once";
 import { DATA_SKILLS, ROWS, usesSkill } from "./laptop-data";
 import { createLaptopStore } from "./laptop-store";
 import "./laptop.css";
@@ -56,33 +57,13 @@ export function LaptopDesk() {
   const pick = (s: string) => store.setSkill(skill === s ? null : s);
   const count = skill ? ROWS.filter((r) => usesSkill(r.entry.id, skill)).length : ROWS.length;
 
-  // The opener is pinned while it scrolls: 0 at the top, 1 when the cards are all out on the desk.
-  useEffect(() => {
-    const el = section.current;
-    if (!el) return;
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      const r = el.getBoundingClientRect();
-      const span = r.height - innerHeight;
-      store.setOut(span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0);
-    };
-    const on = () => {
-      if (!raf) raf = requestAnimationFrame(read);
-    };
-    read();
-    addEventListener("scroll", on, { passive: true });
-    addEventListener("resize", on);
-    return () => {
-      removeEventListener("scroll", on);
-      removeEventListener("resize", on);
-      cancelAnimationFrame(raf);
-    };
-  }, [store]);
+  // The opener is pinned while it scrolls: 0 at the top, 1 when the cards are all out on the desk, where they stay.
+  const pin = useRef<HTMLDivElement>(null);
+  const play = usePlayOnce("projects", section, pin, store.setOut, { on: !none });
 
   return (
-    <section ref={section} className="lp" aria-labelledby="lp-title" data-live={live || undefined} data-none={none || undefined}>
-      <div className="lp-pin">
+    <section ref={section} className="lp" style={{ "--told": play.told } as CSSProperties} aria-labelledby="lp-title" data-live={live || undefined} data-none={none || undefined}>
+      <div ref={pin} className="lp-pin">
       <div className={none ? "wrap" : "lp-copy"}>
         <h1 id="lp-title" className="lp-title">
           Projects
@@ -94,8 +75,9 @@ export function LaptopDesk() {
         ) : (
           <>
             <p className="lp-lede">
-              This is my laptop, and my projects are on its screen. Push the mouse or point at the screen, and click one
-              to open it. The function keys are the skills behind them.
+              This is my laptop, and my projects are on its screen.{" "}
+              <span className="lp-mouse">Push the mouse or point at the screen, and click one to open it.</span>
+              <span className="lp-touch">Tap one to open it.</span> The function keys are the skills behind them.
             </p>
             <p className="lp-status" aria-live="polite">
               {skill ? `${skill}: ${count} ${count === 1 ? "project" : "projects"}` : "F1 to F12: the skills behind them"}

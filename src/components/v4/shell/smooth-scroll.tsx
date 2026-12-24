@@ -2,6 +2,7 @@
 
 import "lenis/dist/lenis.css";
 import { useEffect } from "react";
+import { setSmoother } from "./scroll-place";
 
 /**
  * Momentum scrolling for the v4 pages. It drives the real window scroll, so
@@ -20,10 +21,14 @@ export function SmoothScroll() {
     let lenis: { destroy(): void } | null = null;
     let live = true;
     void import("lenis").then(({ default: Lenis }) => {
-      if (live) lenis = new Lenis({ lerp: 0.11, smoothWheel: true, wheelMultiplier: 1, autoRaf: true });
+      if (!live) return;
+      const l = new Lenis({ lerp: 0.11, smoothWheel: true, wheelMultiplier: 1, autoRaf: true });
+      lenis = l;
+      setSmoother(l);
     });
     return () => {
       live = false;
+      setSmoother(null);
       lenis?.destroy();
     };
   }, []);

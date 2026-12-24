@@ -7,6 +7,7 @@ import { CanvasStill, PHONE, usePhoneWake, type StillSources } from "../../desk/
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
 import { guarded } from "../../desk/kit/scene-guard";
 import { useMountAhead } from "@/components/v5/kit/mount-ahead";
+import { usePlayOnce } from "@/components/v5/kit/play-once";
 import {
   ALL_STATE,
   HEADLINE,
@@ -135,33 +136,20 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
   }
   const [stageW, setStageW] = useState(0);
 
-  // Scroll position to a continuous state; the page shows the nearest whole one.
-  useEffect(() => {
-    if (!scroll) return;
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      const el = section.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const range = r.height - innerHeight;
-      const t = progressToState(range > 0 ? -r.top / range : 0);
+  // Scroll position to a continuous state; the page shows the nearest whole one. The box flips through its terms once:
+  // on the way back up it stays as it stands, and the buttons reach any term.
+  const play = usePlayOnce(
+    "index",
+    section,
+    stage,
+    (p) => {
+      const t = progressToState(p);
       view.current.t = t;
       wake.current?.();
       setState(Math.round(t));
-    };
-    const on = () => {
-      if (!raf) raf = requestAnimationFrame(read);
-    };
-    raf = requestAnimationFrame(read);
-    addEventListener("scroll", on, { passive: true });
-    addEventListener("resize", on);
-    return () => {
-      cancelAnimationFrame(raf);
-      removeEventListener("scroll", on);
-      removeEventListener("resize", on);
-    };
-  }, [scroll]);
+    },
+    { on: scroll },
+  );
 
   // Without scroll, the buttons set the state directly.
   useEffect(() => {
@@ -229,14 +217,10 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
 
   const goTo = useCallback(
     (k: number) => {
-      const el = section.current;
-      if (scroll && el) {
-        const r = el.getBoundingClientRect();
-        const top = scrollY + r.top + stateToProgress(k) * (r.height - innerHeight);
-        scrollTo({ top, behavior: "smooth" });
-      } else setState(k);
+      if (scroll) play.show(stateToProgress(k));
+      else setState(k);
     },
-    [scroll],
+    [scroll, play],
   );
 
   const onHover = useCallback((target: HoverTarget | null, x: number, y: number, touch: boolean) => {
@@ -324,7 +308,7 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
       data-scroll={scroll ? "true" : "false"}
       data-webgl={webgl === false ? "false" : undefined}
       aria-labelledby="ix-title"
-      style={{ "--ix-units": SCROLL_UNITS } as CSSProperties}
+      style={{ "--ix-units": SCROLL_UNITS, "--told": play.told } as CSSProperties}
     >
       <div
         ref={stage}

@@ -2,12 +2,13 @@
 
 .lpc {
   position: relative;
-  --lpc-track: 560svh;
+  /* The scroll the build takes; --told of it has been used and given back (play-once.ts). */
+  --lpc-play: 460svh;
 }
 
 .lpc-track {
   position: relative;
-  height: var(--lpc-track);
+  height: calc(max(100svh, 560px) + var(--lpc-play) * (1 - var(--told, 0)));
 }
 
 /* Reduced motion: no long scroll; the stage shows the finished laptop once. */
@@ -190,7 +191,7 @@
 
 @media (max-width: 760px) {
   .lpc {
-    --lpc-track: 380svh;
+    --lpc-play: 280svh;
   }
   .lpc-copy {
     left: 20px;

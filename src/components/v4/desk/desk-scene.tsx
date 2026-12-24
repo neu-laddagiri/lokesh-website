@@ -10,7 +10,7 @@ import * as P from "./paint";
 import { DECK } from "../chapters/deck/deck-data";
 import { dividerShape, rectSlab, roundedRect, slab } from "./kit/geometry";
 import { DESK_COLORS, coatedCard, matte, metal, paper, plastic, printTexture, withFibres, withGrain } from "./kit/materials";
-import { DeskCanvas, DeskLights, cssToDesk, useCompiled, usePointer, useScrollProgress, useTopDownCamera } from "./kit/stage";
+import { DeskCanvas, DeskLights, cssToDesk, useCompiled, usePointer, useTopDownCamera } from "./kit/stage";
 import { useNarrow, yieldToMain } from "./kit/hooks";
 
 export type Slot = { cx: number; cy: number; w: number; h: number };
@@ -408,9 +408,6 @@ function World(props: DeskSceneProps & { prepared: Promise<Prepared> }) {
   const assets = useDeskAssets(prepared);
   const { camera, size, invalidate } = useThree();
   const pointer = usePointer(stage);
-  // 0.5 while the hero fills the screen, 1 once it has scrolled away.
-  const scroll = useScrollProgress(stage);
-  const exit = useRef(0);
   // The drop starts once every material has compiled, so nothing stutters mid-fall.
   const compiled = useCompiled();
   const groups = useRef<Partial<Record<DeskObjectId, THREE.Group | null>>>({});
@@ -515,24 +512,11 @@ function World(props: DeskSceneProps & { prepared: Promise<Prepared> }) {
       left -= dt;
     }
 
-    // Leaving the hero, the objects lift off the desk at different rates and
-    // tilt, as if picked up; their shadows stretch away with the height.
-    // Measured from the desk's bottom edge, so on a phone (where the desk sits below
-    // the fold) nothing lifts until the whole desk has been on screen.
-    let out = 0;
-    const el = stage.current;
-    if (intro && el && scroll.current > 0) {
-      const r = el.getBoundingClientRect();
-      out = Math.min(1, Math.max(0, (innerHeight - r.bottom) / (innerHeight * 0.75)));
-    }
-    const lift = out * out * (3 - 2 * out);
-    exit.current = lift;
-
-    bodies.current.forEach((b, i) => {
+    bodies.current.forEach((b) => {
       const grp = groups.current[b.id as DeskObjectId];
       if (!grp) return;
       grp.visible = b.mode !== "wait";
-      grp.position.set(b.x, b.y + b.liftNow + lift * (5 + (i % 5) * 3.2), b.z);
+      grp.position.set(b.x, b.y + b.liftNow, b.z);
       if (b.id === "ball") {
         grp.rotation.set(0, 0, 0);
         const d = Math.hypot(b.rollX, b.rollZ);
@@ -542,8 +526,7 @@ function World(props: DeskSceneProps & { prepared: Promise<Prepared> }) {
           ballRef.current.quaternion.premultiply(roll);
         }
       } else {
-        const sway = lift * (i % 2 ? 0.22 : -0.18);
-        grp.rotation.set(b.tiltX + sway, b.yaw + lift * ((i % 3) - 1) * 0.12, b.tiltZ - sway * 0.6, "YXZ");
+        grp.rotation.set(b.tiltX, b.yaw, b.tiltZ, "YXZ");
       }
     });
 
@@ -578,7 +561,7 @@ function World(props: DeskSceneProps & { prepared: Promise<Prepared> }) {
 
   return (
     <>
-      <DeskLights dark={dark} pointer={pointer} areaW={size.width / scale} areaH={size.height / scale} lampRest={lampRest} fade={exit} />
+      <DeskLights dark={dark} pointer={pointer} areaW={size.width / scale} areaH={size.height / scale} lampRest={lampRest} />
       {DESK_OBJECTS.map((o) => (
         <group
           key={o.id}

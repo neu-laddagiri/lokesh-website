@@ -14,6 +14,7 @@ import type { KitText, CourtText } from "./field-objects";
 import type { MapText } from "./field-paint";
 import { CanvasStill, PHONE, usePhoneWake, type StillSources } from "../../desk/kit/canvas-still";
 import { useMountAhead, whenPaused } from "@/components/v5/kit/mount-ahead";
+import { usePlayOnce } from "@/components/v5/kit/play-once";
 import "./field.css";
 import { CHAPTERS, fig, sectionLabel } from "../order";
 
@@ -70,44 +71,39 @@ const TRIP_STILL: StillSources = {
  * page the trip is the small Greece desk of the hobbies: its flights draw quickly; /greece-2026 has the full trip.
  */
 const SEG = { kit: 0.45, pan1: 0.75, court: 0.5, pan2: 0.75, draw: 1.1, hold: 0.3 } as const;
-const TOTAL = SEG.kit + SEG.pan1 + SEG.court + SEG.pan2 + SEG.draw + SEG.hold;
 const DRAW_AT = SEG.kit + SEG.pan1 + SEG.court + SEG.pan2;
 /** Where each desk's step button lands, in screens. */
 const PANEL_AT = [0, SEG.kit + SEG.pan1 + SEG.court * 0.3, DRAW_AT] as const;
 
 const easePan = (t: number) => t * t * (3 - 2 * t);
 
-function timeline(s: number) {
+/** Which desk is in front after `s` screens: 0, 1 or 2, and in between while the track slides. */
+function deskAt(s: number) {
   let t = s;
-  if (t < SEG.kit) return { pos: 0, draw: 0 };
+  if (t < SEG.kit) return 0;
   t -= SEG.kit;
-  if (t < SEG.pan1) return { pos: easePan(t / SEG.pan1), draw: 0 };
+  if (t < SEG.pan1) return easePan(t / SEG.pan1);
   t -= SEG.pan1;
-  if (t < SEG.court) return { pos: 1, draw: 0 };
+  if (t < SEG.court) return 1;
   t -= SEG.court;
-  if (t < SEG.pan2) return { pos: 1 + easePan(t / SEG.pan2), draw: 0 };
-  t -= SEG.pan2;
-  return { pos: 2, draw: Math.min(1, t / SEG.draw) };
+  if (t < SEG.pan2) return 1 + easePan(t / SEG.pan2);
+  return 2;
 }
 
-/** How a variant spends its scroll: total screens, the state at each point, and where the drawing runs. */
-type Plan = {
-  total: number;
-  timeline(s: number): { pos: number; draw: number };
-  drawAt: number;
-  drawLen: number;
-};
+/**
+ * How a variant spends its scroll, in screens: `slide` goes from desk to desk, both ways; `once` is the trip, whose
+ * flights are drawn once and stay drawn (a breath at rest, the ten flights, a short hold).
+ */
+type Plan = { slide: number; breath: number; draw: number; hold: number };
 
-const HOME_PLAN: Plan = { total: TOTAL, timeline, drawAt: DRAW_AT, drawLen: SEG.draw };
+const HOME_PLAN: Plan = { slide: DRAW_AT, breath: 0, draw: SEG.draw, hold: SEG.hold };
+/** The trip alone: it opens /greece-2026. */
+const TRIP_PLAN: Plan = { slide: 0, breath: 0.15, draw: 1.8, hold: 0.3 };
 
-/** The trip alone (it opens /greece-2026): a breath at rest, the ten flights, a short hold. */
-const TRIP_SEG = { lead: 0.15, draw: 1.8, hold: 0.3 } as const;
-const TRIP_PLAN: Plan = {
-  total: TRIP_SEG.lead + TRIP_SEG.draw + TRIP_SEG.hold,
-  timeline: (s) => ({ pos: 0, draw: Math.min(1, Math.max(0, (s - TRIP_SEG.lead) / TRIP_SEG.draw)) }),
-  drawAt: TRIP_SEG.lead,
-  drawLen: TRIP_SEG.draw,
-};
+const onceOf = (p: Plan) => p.breath + p.draw + p.hold;
+/** The trip's own scroll, 0 to 1, to how much of the plan is drawn, and back. */
+const drawnAt = (p: Plan, at: number) => Math.min(1, Math.max(0, (at * onceOf(p) - p.breath) / p.draw));
+const placeOf = (p: Plan, drawn: number) => (p.breath + drawn * p.draw) / onceOf(p);
 
 /** The scene spends its first and last 5% picking the pencil up and putting it down. */
 const PICK = 0.05;
@@ -369,7 +365,23 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
     bus.emit();
   }, [shown, mode, bus]);
 
-  /* The track: one scroll listener drives the slide, the drawing, and which desks are live. */
+  // The flights are drawn once: scrolling back up leaves them on the map.
+  const flights = usePlayOnce(
+    tripOnly ? "trip" : "field",
+    pin,
+    stage,
+    (p) => {
+      const draw = drawnAt(plan, p);
+      trip.current.draw = draw;
+      trip.current.scrolled = true;
+      bus.emit();
+      const f = flightAt(draw);
+      setFlight((prev) => (prev.done === f.done && prev.current === f.current ? prev : f));
+    },
+    { on: mode === "track", lead: plan.slide, tail: onceOf(plan), glide: 7 },
+  );
+
+  /* The track: one scroll listener drives the slide and which desks are live. */
   useEffect(() => {
     if (mode !== "track") return;
     let raf = 0;
@@ -380,17 +392,9 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       const tr = track.current;
       const sec = section.current;
       if (!p || !st || !tr || !sec) return;
-      const r = p.getBoundingClientRect();
-      const span = r.height - st.offsetHeight;
-      const raw = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
-      const { pos, draw } = plan.timeline(raw * plan.total);
+      const pos = tripOnly ? 0 : deskAt(flights.units());
       posRef.current = pos;
       writeStyle(tr, "transform", `translate3d(${((-pos * 100) / n).toFixed(4)}%, 0, 0)`, "translate3d(0.0000%, 0, 0)");
-      if (trip.current.draw !== draw || !trip.current.scrolled) {
-        trip.current.draw = draw;
-        trip.current.scrolled = true;
-        bus.emit();
-      }
       const sr = sec.getBoundingClientRect();
       const near = sr.bottom > -innerHeight * 0.5 && sr.top < innerHeight * 1.5;
       const inView = sr.top < innerHeight * 0.6 && sr.bottom > innerHeight * 0.4;
@@ -434,8 +438,6 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
         setLive(next);
       }
       if (inView) setSeen((prev) => (prev[idx] ? prev : prev.map((v, i) => v || i === idx)));
-      const f = flightAt(draw);
-      setFlight((prev) => (prev.done === f.done && prev.current === f.current ? prev : f));
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(read);
@@ -452,7 +454,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       releasing.current?.();
       releasing.current = null;
     };
-  }, [mode, bus, plan, n]);
+  }, [mode, flights, tripOnly, n]);
 
   // The first desk's head start, from a pause before the section is reached.
   useEffect(() => {
@@ -510,17 +512,10 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
     };
   }, [tripOnly, flipChoice, reduced, live]);
 
-  /* Scroll to a point on the track, in screens. */
+  /* Scroll to a desk, in screens from the start of the track. */
   const scrollToScreens = useCallback(
-    (s: number, smooth: boolean) => {
-      const p = pin.current;
-      const st = stage.current;
-      if (!p || !st) return;
-      const top = p.getBoundingClientRect().top + scrollY;
-      const span = p.offsetHeight - st.offsetHeight;
-      window.scrollTo({ top: top + (s / plan.total) * span + 1, behavior: smooth ? "smooth" : "auto" });
-    },
-    [plan],
+    (s: number, smooth: boolean) => window.scrollTo({ top: flights.scrollAt(s) + 1, behavior: smooth ? "smooth" : "auto" }),
+    [flights],
   );
 
   const goPanel = (i: number) => {
@@ -537,10 +532,8 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
   const shownFlights = mode === "track" ? flight.done : shown;
   const stepFlight = (dir: 1 | -1) => {
     const target = Math.min(LEGS.length, Math.max(0, shownFlights + dir));
-    if (mode === "track") {
-      const draw = target === 0 ? 0 : drawFor(progressAfterLeg(target - 1));
-      scrollToScreens(plan.drawAt + draw * plan.drawLen, true);
-    } else setShown(target);
+    if (mode === "track") flights.show(target === 0 ? 0 : placeOf(plan, drawFor(progressAfterLeg(target - 1))));
+    else setShown(target);
   };
 
   /* The night lamp's pool on the mat follows the pointer. */
@@ -568,7 +561,11 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       data-section={tripOnly ? `${CHAPTERS.field.n} / ${D.greeceTitle}` : sectionLabel("field")}
       aria-labelledby={tripOnly ? "greece-title" : "fd-title"}
     >
-      <div ref={pin} className="fd-pin" style={{ "--fd-screens": plan.total } as CSSProperties}>
+      <div
+        ref={pin}
+        className="fd-pin"
+        style={{ "--fd-slide": plan.slide, "--fd-once": onceOf(plan), "--told": flights.told } as CSSProperties}
+      >
         <div ref={stage} className="fd-stage">
           {!tripOnly && (
             <div ref={bar} className="fd-bar">

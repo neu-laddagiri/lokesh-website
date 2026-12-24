@@ -120,43 +120,6 @@ export function useCompiled() {
 }
 
 /**
- * Scroll progress of an element through the viewport: 0 when its top meets
- * the bottom of the screen, 1 when its bottom meets the top. Pinned sections
- * usually map a sub-range of this. Kept in a ref; asks its own canvas for a frame on change.
- */
-export function useScrollProgress(target: RefObject<HTMLElement | null>) {
-  const progress = useRef(0);
-  const invalidate = useThree((s) => s.invalidate);
-  useEffect(() => {
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      const el = target.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const total = r.height + innerHeight;
-      const p = Math.min(1, Math.max(0, (innerHeight - r.top) / total));
-      if (Math.abs(p - progress.current) > 1e-4) {
-        progress.current = p;
-        invalidate();
-      }
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(read);
-    };
-    read();
-    addEventListener("scroll", onScroll, { passive: true });
-    addEventListener("resize", onScroll);
-    return () => {
-      removeEventListener("scroll", onScroll);
-      removeEventListener("resize", onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, [target, invalidate]);
-  return progress;
-}
-
-/**
  * Lights for the desk. By day a low sun from the upper left casts long soft
  * shadows and leans a little with the pointer. By night (dark theme) a desk
  * lamp, hung up and to the left of where it points, follows the pointer.

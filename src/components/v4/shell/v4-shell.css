@@ -39,9 +39,10 @@ html[data-v4-scrolled] .v4h__progress {
   opacity: 1;
 }
 
-/* Where the browser can, the page's own scroll drives the line: no script per frame. */
+/* Where the browser can, the page's own scroll drives the line: no script per frame. Not on a page whose pinned sections
+   give scroll back once they have played (play-once.ts): there the script counts what they gave. */
 @supports (animation-timeline: scroll()) {
-  .v4h__progress {
+  html:not([data-tracks]) .v4h__progress {
     animation: v4h-progress linear both;
     animation-timeline: scroll(root block);
   }

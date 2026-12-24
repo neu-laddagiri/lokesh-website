@@ -35,6 +35,7 @@ export function ChapterWork() {
   const roles = narrow ? [...ROLES].reverse() : ROLES;
   const [picked, setPicked] = useState<string>(NEWEST);
   const [hovered, setHovered] = useState<string | null>(null);
+  const [landed, setLanded] = useState(false);
   const shown = hovered ?? picked;
   const shownRole = ROLES.find((r) => r.id === shown) ?? ROLES[ROLES.length - 1];
   const sceneOn = Boolean(webgl && fonts && near);
@@ -61,6 +62,8 @@ export function ChapterWork() {
               activeRole={shown}
               onHoverRole={setHovered}
               onPickRole={setPicked}
+              landed={landed}
+              onLand={() => setLanded(true)}
             />
           )}
         </div>

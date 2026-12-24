@@ -1,9 +1,10 @@
 /* /projects opener: his laptop on the desk. */
 
-/* Pinned while it scrolls: the cards come out of the screen over the first screen and a half. */
+/* Pinned while it scrolls: the cards come out of the screen over the first screen and a half. --told of that scroll has
+   been used and given back (play-once.ts). */
 .lp {
   position: relative;
-  height: 240svh;
+  height: calc(max(100svh, 600px) + 140svh * (1 - var(--told, 0)));
 }
 
 .lp-pin {
@@ -22,7 +23,7 @@
   z-index: 1;
   align-self: center;
   padding: 0 0 0 clamp(20px, 5vw, 72px);
-  max-width: 460px;
+  max-width: 480px;
 }
 
 .lp-title {
@@ -37,6 +38,20 @@
   margin: 0 0 18px;
   font: 450 17px/1.5 var(--font-v4-display), sans-serif;
   max-width: 36ch;
+}
+
+/* A finger has no mouse to push. */
+.lp-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .lp-mouse {
+    display: none;
+  }
+  .lp-touch {
+    display: inline;
+  }
 }
 
 .lp-status {
@@ -59,7 +74,7 @@
   align-items: flex-start;
   gap: 2px;
   min-height: 44px;
-  padding: 6px 8px;
+  padding: 6px 7px;
   border: 1px solid var(--line-strong);
   border-radius: 4px;
   background: color-mix(in srgb, var(--mat) 70%, #fff);
@@ -130,7 +145,7 @@ html.dark .lp-skill {
     grid-template-rows: auto minmax(0, 1fr);
   }
   .lp-copy {
-    padding: 24px 16px 0;
+    padding: 24px 20px 0;
   }
   .lp-stage {
     min-height: 0;
@@ -140,10 +155,11 @@ html.dark .lp-skill {
     display: flex;
     gap: 6px;
     max-width: none;
-    margin-inline: -16px;
-    padding: 0 16px 4px;
+    margin-inline: -20px;
+    padding: 0 20px 4px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
   }

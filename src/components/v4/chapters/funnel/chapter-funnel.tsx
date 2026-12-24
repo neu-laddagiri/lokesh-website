@@ -3,6 +3,7 @@
 import "./funnel.css";
 import dynamic from "next/dynamic";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { usePlayOnce } from "@/components/v5/kit/play-once";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL, writeStyle } from "../../desk/kit/hooks";
 import { guarded } from "../../desk/kit/scene-guard";
 import {
@@ -50,7 +51,7 @@ const FunnelScene = guarded(dynamic(() => import("./funnel-scene"), { ssr: false
 
 /** Where each state starts along the pinned scroll (0 to 1). The sweep gets the longest stretch. */
 const BANDS = [0, 0.15, 0.37, 0.57, 0.77];
-/** Where a step button scrolls to, inside its band. */
+/** The place a step button goes to, inside its band. */
 const STOPS = [0.02, 0.24, 0.46, 0.66, 0.9];
 
 function stateAt(p: number) {
@@ -308,7 +309,6 @@ export function ChapterFunnel({ head = true }: { head?: boolean } = {}) {
   const region = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const api = useRef<FunnelApi | null>(null);
-  const lock = useRef<{ until: number; y: number } | null>(null);
   const [state, setState] = useState(0);
   const [settled, setSettled] = useState(0);
   const [near, setNear] = useState(false);
@@ -320,46 +320,22 @@ export function ChapterFunnel({ head = true }: { head?: boolean } = {}) {
   const webgl = useWebGL(FunnelScene);
   const fonts = useDeskFonts(section);
 
-  // Scroll position picks the state; the progress bar follows it continuously.
+  // The furthest the scroll has got picks the state, so the screening runs once; the progress bar follows it.
+  const { told, show } = usePlayOnce("funnel", track, stage, (p) => {
+    if (bar.current) writeStyle(bar.current, "--p", p.toFixed(4), "0.0000");
+    setState(stateAt(p));
+  });
+
+  // The counters land once the desk is half way up the screen.
   useEffect(() => {
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      const tr = track.current;
-      const st = stage.current;
-      if (!tr || !st) return;
-      const r = tr.getBoundingClientRect();
-      const span = Math.max(1, r.height - st.offsetHeight);
-      const p = Math.min(1, Math.max(0, -r.top / span));
-      if (bar.current) writeStyle(bar.current, "--p", p.toFixed(4), "0.0000");
-      if (r.top < innerHeight * 0.5) setPlay(true);
-      const l = lock.current;
-      if (l) {
-        if (performance.now() < l.until && Math.abs(scrollY - l.y) > 3) return;
-        lock.current = null;
-      }
-      setState(stateAt(p));
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(read);
-    };
-    // Someone scrolling by hand takes over from a button's scroll.
-    const takeOver = () => {
-      lock.current = null;
-    };
-    raf = requestAnimationFrame(read);
-    addEventListener("scroll", onScroll, { passive: true });
-    addEventListener("resize", onScroll);
-    addEventListener("wheel", takeOver, { passive: true });
-    addEventListener("touchstart", takeOver, { passive: true });
-    return () => {
-      removeEventListener("scroll", onScroll);
-      removeEventListener("resize", onScroll);
-      removeEventListener("wheel", takeOver);
-      removeEventListener("touchstart", takeOver);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
+    const el = stage.current;
+    if (!el || play) return;
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setPlay(true), {
+      rootMargin: "100% 0px -50% 0px",
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [play]);
 
   // The canvas exists only while the chapter is near the screen.
   useEffect(() => {
@@ -374,18 +350,10 @@ export function ChapterFunnel({ head = true }: { head?: boolean } = {}) {
 
   const goTo = useCallback(
     (k: number) => {
-      const tr = track.current;
-      const st = stage.current;
-      if (!tr || !st) return;
-      const top = scrollY + tr.getBoundingClientRect().top;
-      const span = Math.max(1, tr.offsetHeight - st.offsetHeight);
-      const y = Math.round(top + span * STOPS[k]);
-      lock.current = { until: performance.now() + 1600, y };
-      setState(k);
       setPlay(true);
-      scrollTo({ top: y, behavior: reduced ? "instant" : "smooth" });
+      show(STOPS[k]);
     },
-    [reduced],
+    [show],
   );
 
   const readLayout = useCallback((): FunnelLayout | null => {
@@ -424,7 +392,7 @@ export function ChapterFunnel({ head = true }: { head?: boolean } = {}) {
       aria-label={head ? undefined : "The screen, step by step"}
     >
       {head && <Head variant="flow" />}
-      <div ref={track} className="fn-track">
+      <div ref={track} className="fn-track" style={{ "--told": told } as CSSProperties}>
         <div ref={stage} className="fn-stage">
           <div className="dk-mat" aria-hidden="true" />
           <div className="fn-col">

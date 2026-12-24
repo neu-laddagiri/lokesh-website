@@ -3,12 +3,13 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useDeskFonts, useReducedMotion, useWebGL } from "@/components/v4/desk/kit/hooks";
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { usePhoneWake } from "@/components/v4/desk/kit/canvas-still";
 import { fig, sectionLabel } from "@/components/v4/chapters/order";
 import { useMountAhead, whenPaused } from "@/components/v5/kit/mount-ahead";
+import { usePlayOnce } from "@/components/v5/kit/play-once";
 import { DECK } from "@/components/v4/chapters/deck/deck-data";
 import type { CaseKind } from "@/lib/project-cases";
 import { createLaptopStore } from "./laptop-store";
@@ -96,48 +97,26 @@ export function ChapterLaptop() {
     return whenPaused(() => setSettled(true), 6000);
   }, [awake, settled]);
   const [live, setLive] = useState(false);
-  const [built, setBuilt] = useState(false);
-  const [late, setLate] = useState(false);
+  const [progress, setProgress] = useState({ built: false, late: false });
   const [apart, setApart] = useState(false);
   const router = useRouter();
 
-  // Scroll through the pinned track drives the build, 0 to 1.
-  useEffect(() => {
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      const el = track.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      // The pinned stage is at least 560 px tall: on a shorter screen it lets go that much sooner, so the track ends
-      // when the stage does, not when the screen would.
-      const room = Math.max(1, r.height - Math.max(innerHeight, stage.current?.offsetHeight ?? 0));
-      const out = Math.min(1, Math.max(0, -r.top / room));
+  // Scroll through the pinned track drives the build, 0 to 1, once: built, it stays built.
+  const play = usePlayOnce(
+    "laptop",
+    track,
+    stage,
+    (out) => {
       store.setOut(out);
-      // Built once the screen is on (from the start with reduced motion); scrolling back into the build puts it back
-      // together.
-      const done = reduced || out >= PAGE.build[1] - 0.002;
-      setBuilt(done);
-      // Once the cards come out, the words step back and leave the drawer the stage (with reduced motion they sit
-      // above the stage, so they stay).
-      setLate(!reduced && out >= PAGE.cards[0] - 0.01);
-      if (!done && store.read().apart) {
-        store.setApart(false);
-        setApart(false);
-      }
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(read);
-    };
-    read();
-    addEventListener("scroll", onScroll, { passive: true });
-    addEventListener("resize", onScroll);
-    return () => {
-      removeEventListener("scroll", onScroll);
-      removeEventListener("resize", onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, [store, reduced]);
+      // Built once the screen is on.
+      setProgress({ built: out >= PAGE.build[1] - 0.002, late: out >= PAGE.cards[0] - 0.01 });
+    },
+    { on: !reduced && !none },
+  );
+  // With reduced motion it stands finished from the start, and the words sit above the stage, so they stay.
+  const built = reduced || progress.built;
+  // Once the cards come out, the words step back and leave the drawer the stage.
+  const late = !reduced && progress.late;
 
   const onOpen = useCallback((i: number) => router.push(DECK[i].entry.href), [router]);
   // The list on /projects reads the kind from the address (project-index.tsx).
@@ -147,7 +126,7 @@ export function ChapterLaptop() {
 
   return (
     <section ref={section} className="lpc" data-section={sectionLabel("deck")} aria-labelledby="lpc-title">
-      <div ref={track} className="lpc-track" data-static={reduced || none || undefined} data-none={none || undefined}>
+      <div ref={track} className="lpc-track" style={{ "--told": play.told } as CSSProperties} data-static={reduced || none || undefined} data-none={none || undefined}>
         {/* Late (the cards out) or taken apart, the words fold away and leave the laptop the stage. */}
         <div ref={stage} className="lpc-stage" data-live={live || undefined} data-late={(!none && (late || (apart && !reduced))) || undefined} data-apart={apart || undefined}>
           <div className="dk-mat" aria-hidden="true" />
@@ -216,7 +195,7 @@ export function ChapterLaptop() {
           </div>
           {none ? null : (
             <p className="lpc-fig" aria-hidden="true">
-              {fig("deck")} / My laptop, part by part{reduced ? "" : " / Scroll to build it"}
+              {fig("deck")} / My laptop, part by part{built ? "" : " / Scroll to build it"}
             </p>
           )}
         </div>

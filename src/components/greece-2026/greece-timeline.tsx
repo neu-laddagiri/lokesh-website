@@ -2,9 +2,8 @@ import { greeceTimeline } from "@/lib/greece-2026";
 import { GreeceSectionHead } from "./section-label";
 
 /**
- * The five weeks as a dated list. Where scroll timelines exist, the rail
- * fills and each stop lights as it reaches the middle of the screen (CSS
- * only, greece-2026.css); everywhere else it is a plain list.
+ * The five weeks as a dated list. Each stop lights as it comes in (data-mark, reveal-observer.tsx), and the rail
+ * fills from it to the next; both stay that way (greece-2026.css). Without scripts it is a plain list.
  */
 export function GreeceTimeline() {
   return (
@@ -13,7 +12,7 @@ export function GreeceTimeline() {
 
       <ol className="gr-timeline">
         {greeceTimeline.map((item) => (
-          <li key={item.id} className="gr-stop">
+          <li key={item.id} className="gr-stop" data-mark>
             <span className="gr-stop__dot" aria-hidden />
             <p className="gr-stop__date pnum">{item.date}</p>
             <div>

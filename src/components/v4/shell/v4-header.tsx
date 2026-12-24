@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
+import { hasTracks, pagePlace } from "@/components/v5/kit/play-once";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -157,15 +158,17 @@ export function V4Header() {
     let scrolled: boolean | null = null;
     const read = () => {
       raf = 0;
-      const now = scrollY > 24;
+      // Tracks give back the scroll they have used (play-once.ts): the line counts it, so it never jumps back.
+      const place = hasTracks() ? pagePlace() : null;
+      const now = (place?.y ?? scrollY) > 24;
       if (now !== scrolled) {
         scrolled = now;
         root.toggleAttribute("data-v4-scrolled", now);
       }
       const line = progressRef.current;
-      if (scripted && line) {
-        const max = root.scrollHeight - innerHeight;
-        line.style.setProperty("--v4-progress", String(max > 0 ? scrollY / max : 0));
+      if ((scripted || place) && line) {
+        const max = place?.all ?? root.scrollHeight - innerHeight;
+        line.style.setProperty("--v4-progress", String(max > 0 ? (place?.y ?? scrollY) / max : 0));
       }
     };
     const onScroll = () => {
