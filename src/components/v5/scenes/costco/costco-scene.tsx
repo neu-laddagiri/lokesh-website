@@ -9,7 +9,7 @@ import { metal, plastic, withFibres } from "@/components/v4/desk/kit/materials";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { warmUp } from "@/components/v5/kit/warm-up";
 import { hold, placeCamera, type Shot } from "@/components/v5/story/camera";
-import { ease, settle, span, type StoryClock } from "@/components/v5/story/clock";
+import { ease, passThrough, settle, span, type Passage, type StoryClock } from "@/components/v5/story/clock";
 import { ABOVE, AROUND, declutter, makeTags, measureTags, retext, type Tag, type TagSpec } from "@/components/v5/story/declutter";
 import { LABELS } from "./labels";
 import { SiteModel } from "./site-model";
@@ -26,6 +26,14 @@ const ROUTE = "/v5/models/chile-route.glb";
 
 const DIVE = STEP.land; // the cut from the region to the site
 const RISE = STEP.next; // the cut back
+/** The iris starts to close this long before each cut, and is open again this long after it. */
+const CLOSE = 0.14;
+const OPEN = 0.16;
+/** Nobody rests behind the closed iris: the story plays through both cuts by itself. */
+const CUTS: readonly Passage[] = [
+  [DIVE - CLOSE, DIVE + OPEN],
+  [RISE - CLOSE, RISE + OPEN],
+];
 
 /*
  * Site coordinates on the desk (cm, 1:500): the lot is 60 x 40, the building x -14.5 to 14.5, z -12.4 to 7.6, the
@@ -86,6 +94,7 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
   const tags = useRef<Tag[]>([]);
 
   useEffect(() => clock.subscribe(() => invalidate()), [clock, invalidate]);
+  useEffect(() => passThrough(clock, CUTS), [clock]);
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   // Compile everything once the world (and its late parts) is here, so nothing compiles mid-scroll.
@@ -149,20 +158,20 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
       let r = 0;
       let cx = size.width / 2;
       let cy = size.height / 2;
-      if (t > DIVE - 0.14 && t < DIVE) {
-        r = ease(t, DIVE - 0.14, DIVE) * cover;
+      if (t > DIVE - CLOSE && t < DIVE) {
+        r = ease(t, DIVE - CLOSE, DIVE) * cover;
         const pin = anchors.get("warehouse");
         if (pin) {
           v.copy(pin).project(camera);
           cx = (v.x * 0.5 + 0.5) * size.width;
           cy = (-v.y * 0.5 + 0.5) * size.height;
         }
-      } else if (t >= DIVE && t < DIVE + 0.16) {
-        r = (1 - ease(t, DIVE, DIVE + 0.16)) * cover;
-      } else if (t > RISE - 0.14 && t < RISE) {
-        r = ease(t, RISE - 0.14, RISE) * cover;
-      } else if (t >= RISE && t < RISE + 0.16) {
-        r = (1 - ease(t, RISE, RISE + 0.16)) * cover;
+      } else if (t >= DIVE && t < DIVE + OPEN) {
+        r = (1 - ease(t, DIVE, DIVE + OPEN)) * cover;
+      } else if (t > RISE - CLOSE && t < RISE) {
+        r = ease(t, RISE - CLOSE, RISE) * cover;
+      } else if (t >= RISE && t < RISE + OPEN) {
+        r = (1 - ease(t, RISE, RISE + OPEN)) * cover;
       }
       writeStyle(ir, "clip-path", r > 0.5 ? `circle(${r.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)` : "circle(0px at 50% 50%)", "circle(0px at 50% 50%)");
     }
