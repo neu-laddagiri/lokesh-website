@@ -168,17 +168,28 @@ export function sceneFailed(scene: object) {
   for (const listener of webglListeners) listener();
 }
 
+const onSceneChange = (onChange: () => void) => {
+  webglListeners.add(onChange);
+  return () => {
+    webglListeners.delete(onChange);
+  };
+};
+
 /** WebGL2 available, and `scene` (a guarded component) has not failed? null during server render. */
 export function useWebGL(scene?: object): boolean | null {
   return useSyncExternalStore(
-    (onChange) => {
-      webglListeners.add(onChange);
-      return () => {
-        webglListeners.delete(onChange);
-      };
-    },
+    onSceneChange,
     () => hasWebGL() && !(scene && failedScenes.has(scene)),
     () => null,
+  );
+}
+
+/** Has this guarded component failed, most often because its code never arrived? */
+export function useFailed(part: object): boolean {
+  return useSyncExternalStore(
+    onSceneChange,
+    () => failedScenes.has(part),
+    () => false,
   );
 }
 

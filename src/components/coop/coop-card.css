@@ -932,6 +932,14 @@ html.dark .ce-rule::before {
   }
 }
 
+/* Stacked, the scale of days is a piece of its own further down: it is simply there. */
+@media (max-width: 1099px), (max-height: 619px) {
+  .ce .ce-strap,
+  .ce[data-landing] .ce-strap {
+    animation: none;
+  }
+}
+
 @keyframes ce-lower {
   from {
     transform: translateY(-100svh);

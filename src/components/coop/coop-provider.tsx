@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useFailed } from "@/components/v4/desk/kit/hooks";
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -52,6 +53,15 @@ export function CoopProvider({ children }: { children: ReactNode }) {
   const [cardMounted, setCardMounted] = useState(false);
   if ((cardOpen || filmVisible) && !cardMounted) setCardMounted(true);
 
+  // The film's code never came: go straight to the card, which tells the same story in words.
+  const filmFailed = useFailed(CoopFilm);
+  const cardFailed = useFailed(CoopCard);
+  if (filmVisible && filmFailed) {
+    setFilmKey(null);
+    setFilmBadge(null);
+    setCardOpen(true);
+  }
+
   // A route change (the browser's back button still works under the overlay) closes everything.
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
@@ -97,9 +107,9 @@ export function CoopProvider({ children }: { children: ReactNode }) {
   // The card's code never came (a dropped connection, or a newer version of the site): give the page back.
   useEffect(() => {
     if (!cardOpen || cardShown) return;
-    const timer = window.setTimeout(closeCard, CARD_WAIT);
+    const timer = window.setTimeout(closeCard, cardFailed ? 0 : CARD_WAIT);
     return () => window.clearTimeout(timer);
-  }, [cardOpen, cardShown, closeCard]);
+  }, [cardOpen, cardShown, cardFailed, closeCard]);
 
   /** "Play the video" on the card: focus still returns to whatever opened it the first time. */
   const replay = useCallback(() => playIntro(), [playIntro]);
