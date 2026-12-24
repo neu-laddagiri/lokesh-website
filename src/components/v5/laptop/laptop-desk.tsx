@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePhoneWake } from "@/components/v4/desk/kit/canvas-still";
 import { useDeskFonts, useWebGL } from "@/components/v4/desk/kit/hooks";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { DATA_SKILLS, ROWS, usesSkill } from "./laptop-data";
 import { createLaptopStore } from "./laptop-store";
 import "./laptop.css";
 
-const LaptopScene = dynamic(() => import("./laptop-scene"), { ssr: false });
+const LaptopScene = guarded(dynamic(() => import("./laptop-scene"), { ssr: false }));
 
 /**
  * What is inside, read from the machine itself (processor, graphics, memory, drive, wireless) and from
@@ -35,7 +36,9 @@ export function LaptopDesk() {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const webgl = useWebGL();
+  const webgl = useWebGL(LaptopScene);
+  // No WebGL, or the laptop never arrived: the words say so, and the list under them follows at once.
+  const none = webgl === false;
   const fonts = useDeskFonts(section);
   // Phones wait for the first scroll, touch or key before fetching the 3D (the title stays the first paint).
   const [awake] = usePhoneWake();
@@ -78,45 +81,55 @@ export function LaptopDesk() {
   }, [store]);
 
   return (
-    <section ref={section} className="lp" aria-labelledby="lp-title" data-live={live || undefined}>
+    <section ref={section} className="lp" aria-labelledby="lp-title" data-live={live || undefined} data-none={none || undefined}>
       <div className="lp-pin">
-      <div className="lp-copy">
+      <div className={none ? "wrap" : "lp-copy"}>
         <h1 id="lp-title" className="lp-title">
           Projects
         </h1>
-        <p className="lp-lede">
-          This is my laptop, and my projects are on its screen. Push the mouse or point at the screen, and click one to
-          open it. The function keys are the skills behind them.
-        </p>
-        <p className="lp-status" aria-live="polite">
-          {skill ? `${skill}: ${count} ${count === 1 ? "project" : "projects"}` : "F1 to F12: the skills behind them"}
-        </p>
-        <button type="button" className="lp-apart" aria-pressed={apart} onClick={() => store.setApart(!apart)}>
-          {apart ? "Put it back together" : "Take it apart"}
-        </button>
-        <div className="lp-skills" role="group" aria-label="Filter the projects by skill">
-          {DATA_SKILLS.map((s, i) => (
-            <button key={s} type="button" aria-pressed={skill === s} onClick={() => pick(s)} className="lp-skill">
-              <span className="lp-skill__f" aria-hidden="true">
-                F{i + 1}
-              </span>
-              {s}
+        {none ? (
+          <p className="lp-lede">
+            The 3D laptop that belongs here didn&apos;t load. Every project is below, with its figure and its links.
+          </p>
+        ) : (
+          <>
+            <p className="lp-lede">
+              This is my laptop, and my projects are on its screen. Push the mouse or point at the screen, and click one
+              to open it. The function keys are the skills behind them.
+            </p>
+            <p className="lp-status" aria-live="polite">
+              {skill ? `${skill}: ${count} ${count === 1 ? "project" : "projects"}` : "F1 to F12: the skills behind them"}
+            </p>
+            <button type="button" className="lp-apart" aria-pressed={apart} onClick={() => store.setApart(!apart)}>
+              {apart ? "Put it back together" : "Take it apart"}
             </button>
-          ))}
-        </div>
+            <div className="lp-skills" role="group" aria-label="Filter the projects by skill">
+              {DATA_SKILLS.map((s, i) => (
+                <button key={s} type="button" aria-pressed={skill === s} onClick={() => pick(s)} className="lp-skill">
+                  <span className="lp-skill__f" aria-hidden="true">
+                    F{i + 1}
+                  </span>
+                  {s}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
-      <div ref={stage} className="lp-stage">
-        <div className="lp-parts" aria-hidden={!apart}>
-          {PARTS.map((p) => (
-            <span key={p.id} className="lp-part" data-part={p.id} data-side={p.side}>
-              <span className="lp-part__text">{p.text}</span>
-            </span>
-          ))}
+      {none ? null : (
+        <div ref={stage} className="lp-stage">
+          <div className="lp-parts" aria-hidden={!apart}>
+            {PARTS.map((p) => (
+              <span key={p.id} className="lp-part" data-part={p.id} data-side={p.side}>
+                <span className="lp-part__text">{p.text}</span>
+              </span>
+            ))}
+          </div>
+          {fonts && awake ? (
+            <LaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onReady={() => setLive(true)} />
+          ) : null}
         </div>
-        {webgl !== false && fonts && awake ? (
-          <LaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onReady={() => setLive(true)} />
-        ) : null}
-      </div>
+      )}
       </div>
     </section>
   );

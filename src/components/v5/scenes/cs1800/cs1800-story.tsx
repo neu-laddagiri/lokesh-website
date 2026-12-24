@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { useId, useState } from "react";
 import { createStoryClock, type StoryClock } from "@/components/v5/story/clock";
 import { ModelStage } from "@/components/v5/story/model-stage";
@@ -10,7 +11,7 @@ import { LABELS } from "./labels";
 import { STEP_COUNT } from "./steps";
 import "./cs1800.css";
 
-const Cs1800Scene = dynamic(() => import("./cs1800-scene"), { ssr: false });
+const Cs1800Scene = guarded(dynamic(() => import("./cs1800-scene"), { ssr: false }));
 
 const num = (v: string | number) => <span className="sty-num">{String(v)}</span>;
 const { a, b, both } = EXAMPLES.sets;

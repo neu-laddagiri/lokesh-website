@@ -27,14 +27,16 @@ export function ModelStage({
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const wake = useSceneWake(stage);
-  const webgl = useWebGL();
-  const [live, setLive] = useState(false);
+  const webgl = useWebGL(Scene);
+  const [drawn, setLive] = useState(false);
+  // A scene can fail after its first frame (a model that never comes): then the still has the stage again.
+  const live = drawn && webgl !== false;
   // One function for the scene's whole life: scenes run their setup again when it changes.
   const onReady = useCallback(() => setLive(true), []);
   return (
     <div ref={stage} className="mdl-stage" data-live={live || undefined}>
       {wake && webgl !== false ? <Scene stage={stage} clock={clock} onReady={onReady} /> : null}
-      <StageStill live={live} />
+      <StageStill live={live} stay={webgl === false} />
       <div className="mdl-labels" aria-hidden="true">
         {labels.map((l) => (
           <span key={l.id} className="mdl-label" data-label={l.id} data-kind={l.kind}>

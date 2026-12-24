@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { useWebGL } from "@/components/v4/desk/kit/hooks";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { RollNumber } from "@/components/v5/kit/roll-number";
 import type { StoryClock } from "@/components/v5/story/clock";
 import { StageStill, useSceneWake } from "@/components/v5/story/stage-still";
@@ -10,7 +11,7 @@ import { COSTCO_CHILE as C, money } from "@/lib/v5/costco-chile";
 import { LABELS } from "./labels";
 import { LEDGER_STEP, STEP } from "./steps";
 
-const CostcoScene = dynamic(() => import("./costco-scene"), { ssr: false });
+const CostcoScene = guarded(dynamic(() => import("./costco-scene"), { ssr: false }));
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -18,13 +19,15 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 export function CostcoStage({ clock, active }: { clock: StoryClock; active: number }) {
   const stage = useRef<HTMLDivElement>(null);
   const wake = useSceneWake(stage);
-  const webgl = useWebGL();
-  const [live, setLive] = useState(false);
+  const webgl = useWebGL(CostcoScene);
+  const [drawn, setLive] = useState(false);
+  // A scene can fail after its first frame (a model that never comes): then the still has the stage again.
+  const live = drawn && webgl !== false;
 
   return (
     <div ref={stage} className="cc-stage" data-live={live || undefined}>
       {wake && webgl !== false ? <CostcoScene stage={stage} clock={clock} onReady={() => setLive(true)} /> : null}
-      <StageStill live={live} />
+      <StageStill live={live} stay={webgl === false} />
       <div className="cc-labels" aria-hidden="true">
         {LABELS.map((l) => (
           <span key={l.id} className="cc-label" data-label={l.id} data-kind={l.kind}>

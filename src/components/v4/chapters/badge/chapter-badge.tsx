@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { guarded } from "../../desk/kit/scene-guard";
 import {
   COMPANIES,
   COOP_LINE,
@@ -28,7 +29,7 @@ import { RoleDetail, useNarrow } from "./role-detail";
 import { useCoop } from "@/components/coop/coop-provider";
 import { fig, sectionLabel } from "../order";
 
-const BadgeScene = dynamic(() => import("./badge-scene"), { ssr: false });
+const BadgeScene = guarded(dynamic(() => import("./badge-scene"), { ssr: false }));
 
 const NUMBER_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 const STEP_NAMES = ["The pile", "Sorted", "The yes", "Work"] as const;
@@ -91,7 +92,7 @@ export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
   const workTitle = useRef<HTMLHeadingElement>(null);
   const counts = useRef<(HTMLSpanElement | null)[]>([]);
 
-  const webgl = useWebGL();
+  const webgl = useWebGL(BadgeScene);
   const reduced = useReducedMotion();
   const dark = useDarkTheme();
   const fonts = useDeskFonts(section);

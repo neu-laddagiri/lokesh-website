@@ -6,11 +6,12 @@ import { AVAILABILITY, EMAIL } from "@/lib/site-facts";
 import { PROFILE_LINKS } from "@/lib/profile-links";
 import { useMountAhead } from "@/components/v5/kit/mount-ahead";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { guarded } from "../../desk/kit/scene-guard";
 import type { MoveLayout } from "./move-scene";
 import "./move.css";
 import { fig, sectionLabel } from "../order";
 
-const MoveScene = dynamic(() => import("./move-scene"), { ssr: false });
+const MoveScene = guarded(dynamic(() => import("./move-scene"), { ssr: false }));
 
 const SEASON = "Summer 2027";
 const OTHER = "Something else";
@@ -31,7 +32,7 @@ export function ChapterMove() {
   const [stampKey, setStampKey] = useState(0);
   const [copied, setCopied] = useState(false);
   const name = useId();
-  const webgl = useWebGL();
+  const webgl = useWebGL(MoveScene);
   const dark = useDarkTheme();
   const reduced = useReducedMotion();
   const fonts = useDeskFonts(stage);

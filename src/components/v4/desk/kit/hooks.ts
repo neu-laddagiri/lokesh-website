@@ -160,8 +160,16 @@ export function markWebGLFailed() {
   for (const listener of webglListeners) listener();
 }
 
-/** WebGL2 available? null during server render. */
-export function useWebGL(): boolean | null {
+const failedScenes = new Set<object>();
+
+/** One scene could not be drawn (scene-guard.tsx): its own chapter falls back, the others keep theirs. */
+export function sceneFailed(scene: object) {
+  failedScenes.add(scene);
+  for (const listener of webglListeners) listener();
+}
+
+/** WebGL2 available, and `scene` (a guarded component) has not failed? null during server render. */
+export function useWebGL(scene?: object): boolean | null {
   return useSyncExternalStore(
     (onChange) => {
       webglListeners.add(onChange);
@@ -169,7 +177,7 @@ export function useWebGL(): boolean | null {
         webglListeners.delete(onChange);
       };
     },
-    hasWebGL,
+    () => hasWebGL() && !(scene && failedScenes.has(scene)),
     () => null,
   );
 }

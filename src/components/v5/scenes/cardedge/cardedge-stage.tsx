@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useWebGL } from "@/components/v4/desk/kit/hooks";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import type { StoryClock } from "@/components/v5/story/clock";
 import { StageStill, useSceneWake } from "@/components/v5/story/stage-still";
 import { MAX_DEALS, MC_SPOT } from "@/lib/v5/cardedge";
@@ -11,14 +12,16 @@ import { LABELS } from "./labels";
 import { findReadout, writeReadout } from "./readout";
 import { dealsAt, landed } from "./steps";
 
-const CardedgeScene = dynamic(() => import("./cardedge-scene"), { ssr: false });
+const CardedgeScene = guarded(dynamic(() => import("./cardedge-scene"), { ssr: false }));
 
 /** The pinned stage: the table, the words on it, and the run's readout. */
 export function CardedgeStage({ clock, store }: { clock: StoryClock; store: DealStore }) {
   const stage = useRef<HTMLDivElement>(null);
   const wake = useSceneWake(stage);
-  const webgl = useWebGL();
-  const [live, setLive] = useState(false);
+  const webgl = useWebGL(CardedgeScene);
+  const [drawn, setLive] = useState(false);
+  // A scene can fail after its first frame (a model that never comes): then the still has the stage again.
+  const live = drawn && webgl !== false;
 
   // Without a scene (no WebGL), the readout still follows the story.
   useEffect(() => {
@@ -42,7 +45,7 @@ export function CardedgeStage({ clock, store }: { clock: StoryClock; store: Deal
   return (
     <div ref={stage} className="ce-stage" data-live={live || undefined}>
       {wake && webgl !== false ? <CardedgeScene stage={stage} clock={clock} store={store} onReady={() => setLive(true)} /> : null}
-      <StageStill live={live} />
+      <StageStill live={live} stay={webgl === false} />
       <div className="ce-labels" aria-hidden="true">
         {LABELS.map((l) => (
           <span key={l.id} className="ce-label" data-label={l.id} data-kind={l.kind} data-align={l.align} data-below={l.below || undefined}>

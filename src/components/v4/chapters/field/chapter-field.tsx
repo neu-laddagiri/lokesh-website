@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { preload } from "react-dom";
 import { useMounted } from "@/lib/use-mounted";
 import { useAfterIdle, useDarkTheme, useDeskFonts, useReducedMotion, useWebGL, writeStyle } from "../../desk/kit/hooks";
+import { guarded } from "../../desk/kit/scene-guard";
 import { LEGS, pencilAt, progressAfterLeg } from "./field-geo";
 import * as D from "./field-data";
 import type { CourtApi, FieldLayout, TripState } from "./field-scene";
@@ -16,9 +17,9 @@ import { useMountAhead, whenPaused } from "@/components/v5/kit/mount-ahead";
 import "./field.css";
 import { CHAPTERS, fig, sectionLabel } from "../order";
 
-const FieldScene = dynamic(() => import("./field-scene"), { ssr: false });
+const FieldScene = guarded(dynamic(() => import("./field-scene"), { ssr: false }));
 /** The trip's map as a flat print, fetched only when WebGL is missing. */
-const FieldStill = dynamic(() => import("./field-still"), { ssr: false });
+const FieldStill = guarded(dynamic(() => import("./field-still"), { ssr: false }));
 
 /* ---------- desks: where each object rests, in centimetres inside its region ---------- */
 
@@ -330,7 +331,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
   const mounted = useMounted();
   const reduced = useReducedMotion();
   const dark = useDarkTheme();
-  const webgl = useWebGL();
+  const webgl = useWebGL(FieldScene);
   const fonts = useDeskFonts(section);
   const mode: "track" | "stack" = mounted && !reduced ? "track" : "stack";
 

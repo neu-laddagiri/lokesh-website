@@ -3,12 +3,13 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL, writeStyle } from "../../desk/kit/hooks";
+import { guarded } from "../../desk/kit/scene-guard";
 import type { CallApi, CallLabels, CallLayout } from "./call-scene";
 import { AXIS, FACTS, PILES, STEPS, STEP_TARGETS, SUMMARY, signed, stepFor } from "./call-data";
 import "./call.css";
 import { fig, sectionLabel } from "../order";
 
-const CallScene = dynamic(() => import("./call-scene"), { ssr: false });
+const CallScene = guarded(dynamic(() => import("./call-scene"), { ssr: false }));
 
 const MOBILE = "(max-width: 760px)";
 
@@ -109,7 +110,7 @@ export function ChapterCall() {
   const [hoverPile, setHoverPile] = useState<0 | 1 | null>(null);
   const reduced = useReducedMotion();
   const dark = useDarkTheme();
-  const webgl = useWebGL();
+  const webgl = useWebGL(CallScene);
   const fonts = useDeskFonts(stage);
 
   // Scroll position: which step, whether the stage is in view, and progress for the step rail.

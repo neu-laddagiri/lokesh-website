@@ -5,12 +5,13 @@ import "./flat-card.css";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useDarkTheme, useDeskFonts, useNarrow, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { guarded } from "../../desk/kit/scene-guard";
 import { usePhoneWake } from "../../desk/kit/canvas-still";
 import { fig } from "../order";
 import { DECK } from "./deck-data";
 import type { CaseCardGeometry } from "./case-card-scene";
 
-const CaseCardScene = dynamic(() => import("./case-card-scene"), { ssr: false });
+const CaseCardScene = guarded(dynamic(() => import("./case-card-scene"), { ssr: false }));
 
 /** True once the browser is idle after load (and `enabled`), so the 3D never competes with the page's first paint. */
 function useIdle(enabled: boolean) {
@@ -51,7 +52,7 @@ export function CaseCard({ id }: { id: string }) {
   const wrap = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const dark = useDarkTheme();
-  const webgl = useWebGL();
+  const webgl = useWebGL(CaseCardScene);
   const fonts = useDeskFonts(root);
   // Phones build the card after the first scroll, touch or key (its three.js was a long task on a phone's load, about
   // seven seconds in); until it is drawn, the flat card lies where it will rest. Wide screens drop it in at once.

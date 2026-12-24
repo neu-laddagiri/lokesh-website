@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { useId } from "react";
 import type { StoryClock } from "@/components/v5/story/clock";
 import { FinalStage } from "@/components/v5/story/final-stage";
@@ -11,7 +12,7 @@ import { LABELS } from "./labels";
 import { STEP_COUNT } from "./steps";
 import "./af3116.css";
 
-const Af3116Scene = dynamic(() => import("./af3116-scene"), { ssr: false });
+const Af3116Scene = guarded(dynamic(() => import("./af3116-scene"), { ssr: false }));
 
 const num = (v: string | number) => <span className="sty-num">{typeof v === "number" ? fmt(v) : v}</span>;
 const topics = A.topics.map((t) => t.copy);

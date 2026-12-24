@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDeskFonts, useReducedMotion, useWebGL } from "@/components/v4/desk/kit/hooks";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { usePhoneWake } from "@/components/v4/desk/kit/canvas-still";
 import { fig, sectionLabel } from "@/components/v4/chapters/order";
 import { useMountAhead, whenPaused } from "@/components/v5/kit/mount-ahead";
@@ -16,7 +17,7 @@ import { PAGE } from "./home-plan";
 import { KRILLION_HANDLE, KRILLION_URL, SPOTIFY_GREEN, SPOTIFY_PATH, n, shortDate, useNow, type Now } from "./now/now-data";
 import "./chapter-laptop.css";
 
-const HomeLaptopScene = dynamic(() => import("./home-laptop-scene"), { ssr: false });
+const HomeLaptopScene = guarded(dynamic(() => import("./home-laptop-scene"), { ssr: false }));
 
 
 /** The screen's two halves in words: the song (linked to Spotify, as its rules ask) and the dive. */
@@ -69,8 +70,8 @@ function NowLine({ now }: { now: Now | null }) {
 /**
  * Chapter 01 on the home page: his laptop, built from its parts as the section scrolls, its screen showing what he is
  * playing on Spotify and his Krillion dive of the day, and his projects coming out of it into a card drawer. The same
- * laptop, with his mouse, opens /projects. Under it, every project as a plain list (what a screen reader, a phone
- * before its first touch, and a browser without WebGL get).
+ * laptop, with his mouse, opens /projects. Under it, every project as a plain list: for screen readers and keyboards,
+ * and for everyone when the laptop can't be drawn (no WebGL, or its model never arrived).
  */
 export function ChapterLaptop() {
   const section = useRef<HTMLElement>(null);
@@ -78,7 +79,8 @@ export function ChapterLaptop() {
   const stage = useRef<HTMLDivElement>(null);
   const store = useMemo(() => createLaptopStore(), []);
   const fonts = useDeskFonts(section);
-  const webgl = useWebGL();
+  const webgl = useWebGL(HomeLaptopScene);
+  const none = webgl === false;
   const reduced = useReducedMotion();
   // Sets up in a pause before the section is reached (a screen away at the latest); lets go far away, which phones
   // need for GPU memory further down the page.
@@ -144,9 +146,9 @@ export function ChapterLaptop() {
 
   return (
     <section ref={section} className="lpc" data-section={sectionLabel("deck")} aria-labelledby="lpc-title">
-      <div ref={track} className="lpc-track" data-static={reduced || undefined}>
+      <div ref={track} className="lpc-track" data-static={reduced || none || undefined} data-none={none || undefined}>
         {/* Late (the cards out) or taken apart, the words fold away and leave the laptop the stage. */}
-        <div ref={stage} className="lpc-stage" data-live={live || undefined} data-late={late || (apart && !reduced) || undefined} data-apart={apart || undefined}>
+        <div ref={stage} className="lpc-stage" data-live={live || undefined} data-late={(!none && (late || (apart && !reduced))) || undefined} data-apart={apart || undefined}>
           <div className="dk-mat" aria-hidden="true" />
           {scene ? <HomeLaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onOpenKind={onOpenKind} onReady={() => setLive(true)} now={now} /> : null}
           <div className="lpc-labels" aria-hidden="true">
@@ -177,7 +179,9 @@ export function ChapterLaptop() {
             <h2 id="lpc-title" className="lpc-title">
               Projects, out of my laptop
             </h2>
-            {reduced ? (
+            {none ? (
+              <p className="lpc-lede">The 3D laptop that belongs here didn&apos;t load, so here is every project as a list.</p>
+            ) : reduced ? (
               <p className="lpc-lede">
                 This is my laptop, a white ROG Zephyrus G14. Its screen shows what I&apos;m playing on Spotify and my
                 Krillion dive of the day, and my projects are filed in the drawer beside it. Click a card to open one.
@@ -192,7 +196,7 @@ export function ChapterLaptop() {
             <NowLine now={now} />
             <p className="lpc-actions">
               <Link href="/projects" className="dk-btn" transitionTypes={["nav-forward"]}>
-                Use the laptop
+                {none ? "All projects" : "Use the laptop"}
               </Link>
               {built && scene ? (
                 <button
@@ -209,14 +213,16 @@ export function ChapterLaptop() {
               ) : null}
             </p>
           </div>
-          <p className="lpc-fig" aria-hidden="true">
-            {fig("deck")} / My laptop, part by part{reduced ? "" : " / Scroll to build it"}
-          </p>
+          {none ? null : (
+            <p className="lpc-fig" aria-hidden="true">
+              {fig("deck")} / My laptop, part by part{reduced ? "" : " / Scroll to build it"}
+            </p>
+          )}
         </div>
       </div>
 
-      {/* The drawer's cards in plain links, for screen readers and keyboards; the drawer is what shows. */}
-      <div className="lpc-index sr-only">
+      {/* The drawer's cards in plain links, for screen readers and keyboards; the drawer is what shows, when it can. */}
+      <div className={none ? "lpc-index" : "lpc-index sr-only"}>
         <h3 className="lpc-index__title">Every project, as a list</h3>
         <ol className="lpc-list">
           {DECK.map((d, i) => (

@@ -3,13 +3,14 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { guarded } from "../../desk/kit/scene-guard";
 import { usePhoneWake } from "../../desk/kit/canvas-still";
 import { fig } from "../order";
 import { IX_COURSES } from "./index-data";
 import type { CardLayout } from "./course-card-scene";
 import "./course-card.css";
 
-const CourseCardScene = dynamic(() => import("./course-card-scene"), { ssr: false });
+const CourseCardScene = guarded(dynamic(() => import("./course-card-scene"), { ssr: false }));
 
 /** The cut of mat the card lies on: 16.5 x 12.5 cm (course-card.css sizes it). */
 const MAT_W = 16.5;
@@ -47,7 +48,7 @@ export function CourseCard({ href, children }: { href: string; children: ReactNo
   const wrap = useRef<HTMLDivElement>(null);
   const mat = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
-  const webgl = useWebGL();
+  const webgl = useWebGL(CourseCardScene);
   const reduced = useReducedMotion();
   const dark = useDarkTheme();
   const fonts = useDeskFonts(wrap);

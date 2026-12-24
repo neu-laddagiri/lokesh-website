@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import type { StoryClock } from "@/components/v5/story/clock";
 import { FinalStage } from "@/components/v5/story/final-stage";
 import { ModelStage } from "@/components/v5/story/model-stage";
@@ -9,7 +10,7 @@ import { INSIGHT, LAUNCH, MATCH, PRICES, SECTIONS, SIZING, millions, usd } from 
 import { LABELS } from "./labels";
 import { STEP_COUNT } from "./steps";
 
-const SpotifymatchScene = dynamic(() => import("./spotifymatch-scene"), { ssr: false });
+const SpotifymatchScene = guarded(dynamic(() => import("./spotifymatch-scene"), { ssr: false }));
 
 const num = (v: string) => <span className="sty-num">{v}</span>;
 const pct = (share: number) => `${Math.round(share * 100)}%`;

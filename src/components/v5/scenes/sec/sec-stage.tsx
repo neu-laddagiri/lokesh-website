@@ -3,13 +3,14 @@
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { useWebGL } from "@/components/v4/desk/kit/hooks";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import type { StoryClock } from "@/components/v5/story/clock";
 import { StageStill, useSceneWake } from "@/components/v5/story/stage-still";
 import { SEC_FIT as F } from "@/lib/project-figures";
 import { LABELS } from "./labels";
 import { STEP, TABLE_STEP } from "./steps";
 
-const SecScene = dynamic(() => import("./sec-scene"), { ssr: false });
+const SecScene = guarded(dynamic(() => import("./sec-scene"), { ssr: false }));
 
 /** Table 3 of the report, in its order. */
 const ROWS = [
@@ -29,14 +30,16 @@ const KEY_ROWS = new Set<string>(["p", "se", "r2"]);
 export function SecStage({ clock, active }: { clock: StoryClock; active: number }) {
   const stage = useRef<HTMLDivElement>(null);
   const wake = useSceneWake(stage);
-  const webgl = useWebGL();
-  const [live, setLive] = useState(false);
+  const webgl = useWebGL(SecScene);
+  const [drawn, setLive] = useState(false);
+  // A scene can fail after its first frame (a model that never comes): then the still has the stage again.
+  const live = drawn && webgl !== false;
   const shown = active >= STEP.fit;
 
   return (
     <div ref={stage} className="sec-stage" data-live={live || undefined}>
       {wake && webgl !== false ? <SecScene stage={stage} clock={clock} onReady={() => setLive(true)} /> : null}
-      <StageStill live={live} />
+      <StageStill live={live} stay={webgl === false} />
       <div className="sec-labels" aria-hidden="true">
         {LABELS.map((l) => (
           <span key={l.id} className="sec-label" data-label={l.id} data-kind={l.kind}>

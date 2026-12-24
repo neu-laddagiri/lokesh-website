@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { FinalStage } from "@/components/v5/story/final-stage";
 import { ModelStage } from "@/components/v5/story/model-stage";
 import { ScrollStory, type StoryStep } from "@/components/v5/story/scroll-story";
@@ -8,7 +9,7 @@ import { SEOUL_NYC as S } from "@/lib/v5/seoulnyc";
 import { LABELS } from "./labels";
 import { STEP_COUNT } from "./steps";
 
-const SeoulnycScene = dynamic(() => import("./seoulnyc-scene"), { ssr: false });
+const SeoulnycScene = guarded(dynamic(() => import("./seoulnyc-scene"), { ssr: false }));
 
 const num = (v: string) => <span className="sty-num">{v}</span>;
 const n = (v: number) => num(v.toLocaleString("en-US"));

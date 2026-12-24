@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import type { StoryClock } from "@/components/v5/story/clock";
 import { FinalStage } from "@/components/v5/story/final-stage";
 import { ModelStage } from "@/components/v5/story/model-stage";
@@ -9,7 +10,7 @@ import { MALAYSIA } from "@/lib/v5/malaysia";
 import { LABELS } from "./labels";
 import { STEP_COUNT } from "./steps";
 
-const MalaysiaScene = dynamic(() => import("./malaysia-scene"), { ssr: false });
+const MalaysiaScene = guarded(dynamic(() => import("./malaysia-scene"), { ssr: false }));
 
 const num = (v: string) => <span className="sty-num">{v}</span>;
 

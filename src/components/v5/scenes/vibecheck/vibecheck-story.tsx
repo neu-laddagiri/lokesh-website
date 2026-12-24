@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import type { StoryClock } from "@/components/v5/story/clock";
 import { FinalStage } from "@/components/v5/story/final-stage";
 import { ModelStage } from "@/components/v5/story/model-stage";
@@ -10,7 +11,7 @@ import { LABELS } from "./labels";
 import { GENRES, PORTS, TESTS } from "./layout";
 import { STEP_COUNT } from "./steps";
 
-const VibecheckScene = dynamic(() => import("./vibecheck-scene"), { ssr: false });
+const VibecheckScene = guarded(dynamic(() => import("./vibecheck-scene"), { ssr: false }));
 
 const num = (v: string | number) => <span className="sty-num">{typeof v === "number" ? n(v) : v}</span>;
 const [MOOD, PROFILE, EXPLORER] = VIBE.pages;

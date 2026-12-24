@@ -104,10 +104,11 @@ function paintStill(c: HTMLCanvasElement & { __still?: string }, src: string, wh
 }
 
 /**
- * Phones: the stage's opening frame, from the first paint until its scene has drawn (then the still fades into it), or
- * for good without WebGL. Place it after the scene and before the labels: it covers the canvas while that fades in.
+ * Phones: the stage's opening frame, from the first paint until its scene has drawn (then the still fades into it).
+ * Every screen, when the scene can't be drawn (`stay`): the still is what the stage shows, for good. Place it after the
+ * scene and before the labels: it covers the canvas while that fades in.
  */
-export function StageStill({ live }: { live: boolean }) {
+export function StageStill({ live, stay = false }: { live: boolean; stay?: boolean }) {
   const key = useContext(Key);
   const still = key ? STILLS[key] : undefined;
   // Gone once the fade is over, so the picture is not kept in memory.
@@ -117,14 +118,14 @@ export function StageStill({ live }: { live: boolean }) {
     const t = window.setTimeout(() => setGone(true), 1200);
     return () => window.clearTimeout(t);
   }, [live]);
-  if (!key || !still || gone) return null;
+  if (!key || !still || (gone && live)) return null;
   const style = {
     "--still-w": stillWidth(still.fit, H),
     "--still-w-short": stillWidth(still.shortFit ?? still.fit, H_SHORT),
   } as CSSProperties;
   return (
-    <div className="mdl-still" style={style} aria-hidden="true">
-      <StillCanvas src={`/v5/stills/${key}`} />
+    <div className="mdl-still" data-stay={stay || undefined} style={style} aria-hidden="true">
+      <StillCanvas src={`/v5/stills/${key}`} stay={stay} />
     </div>
   );
 }
@@ -134,14 +135,14 @@ export function StageStill({ live }: { live: boolean }) {
  * page's largest paint. After hydration the effect draws it for the stage's real shape and the theme, and again if
  * either changes (a client-side navigation runs no inline script; a phone turned on its side changes shape).
  */
-function StillCanvas({ src }: { src: string }) {
+function StillCanvas({ src, stay }: { src: string; stay: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const dark = useDarkTheme();
   const fromServer = useServerRender();
   useEffect(() => {
     const c = ref.current;
     const box = c?.parentElement;
-    if (!c || !box || !matchMedia(PHONE).matches) return;
+    if (!c || !box || !(stay || matchMedia(PHONE).matches)) return;
     let alive = true;
     const draw = () => {
       const r = box.getBoundingClientRect();
@@ -154,7 +155,7 @@ function StillCanvas({ src }: { src: string }) {
       alive = false;
       ro.disconnect();
     };
-  }, [dark, src]);
+  }, [dark, src, stay]);
   return (
     <>
       <canvas ref={ref} className="mdl-still__canvas" width={W} height={H} data-src={src} />

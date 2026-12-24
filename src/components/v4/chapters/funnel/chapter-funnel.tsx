@@ -4,6 +4,7 @@ import "./funnel.css";
 import dynamic from "next/dynamic";
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL, writeStyle } from "../../desk/kit/hooks";
+import { guarded } from "../../desk/kit/scene-guard";
 import {
   CASE_STUDY,
   HEADLINE,
@@ -45,7 +46,7 @@ import {
 import type { FunnelApi, FunnelLayout } from "./funnel-scene";
 import { fig, sectionLabel } from "../order";
 
-const FunnelScene = dynamic(() => import("./funnel-scene"), { ssr: false });
+const FunnelScene = guarded(dynamic(() => import("./funnel-scene"), { ssr: false }));
 
 /** Where each state starts along the pinned scroll (0 to 1). The sweep gets the longest stretch. */
 const BANDS = [0, 0.15, 0.37, 0.57, 0.77];
@@ -316,7 +317,7 @@ export function ChapterFunnel({ head = true }: { head?: boolean } = {}) {
   const [count] = useState(() => makeCount(SCHOOLS));
   const reduced = useReducedMotion();
   const dark = useDarkTheme();
-  const webgl = useWebGL();
+  const webgl = useWebGL(FunnelScene);
   const fonts = useDeskFonts(section);
 
   // Scroll position picks the state; the progress bar follows it continuously.

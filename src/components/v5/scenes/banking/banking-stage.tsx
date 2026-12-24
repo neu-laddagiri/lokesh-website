@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { useDeskFonts, useWebGL } from "@/components/v4/desk/kit/hooks";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import type { StoryClock } from "@/components/v5/story/clock";
 import { StageStill, useSceneWake } from "@/components/v5/story/stage-still";
 import { BANKING as B, PER_SLIP, fmt } from "@/lib/v5/banking";
@@ -10,22 +11,24 @@ import { TAB_COLORS } from "./tab-colors";
 import { LABELS } from "./labels";
 import { STEP } from "./steps";
 
-const BankingScene = dynamic(() => import("./banking-scene"), { ssr: false });
+const BankingScene = guarded(dynamic(() => import("./banking-scene"), { ssr: false }));
 
 /** The pinned stage: the archive, the words on it, and a key to the slips' tabs. */
 export function BankingStage({ clock, active }: { clock: StoryClock; active: number }) {
   const stage = useRef<HTMLDivElement>(null);
   const wake = useSceneWake(stage);
-  const webgl = useWebGL();
+  const webgl = useWebGL(BankingScene);
   const fonts = useDeskFonts(stage);
-  const [live, setLive] = useState(false);
+  const [drawn, setLive] = useState(false);
+  // A scene can fail after its first frame (a model that never comes): then the still has the stage again.
+  const live = drawn && webgl !== false;
 
   return (
     <div ref={stage} className="bk-stage" data-live={live || undefined} data-layout="wide">
       {wake && webgl !== false && fonts ? (
         <BankingScene stage={stage} clock={clock} fonts={fonts} onReady={() => setLive(true)} />
       ) : null}
-      <StageStill live={live} />
+      <StageStill live={live} stay={webgl === false} />
       <div className="bk-labels" aria-hidden="true">
         {LABELS.map((l) => (
           <span key={l.id} className="bk-label" data-label={l.id} data-kind={l.kind}>

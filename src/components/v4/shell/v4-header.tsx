@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -9,7 +10,7 @@ import { flushSync } from "react-dom";
 import { PROFILE_LINKS } from "@/lib/profile-links";
 import "./v4-shell.css";
 
-const CommandPalette = dynamic(() => import("@/components/shell/command-palette"), { ssr: false });
+const CommandPalette = guarded(dynamic(() => import("@/components/shell/command-palette"), { ssr: false }));
 
 type NavItem = { label: string; href: string; file?: boolean; match?: (p: string) => boolean };
 

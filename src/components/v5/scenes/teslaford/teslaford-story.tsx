@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { FinalStage } from "@/components/v5/story/final-stage";
 import { ModelStage } from "@/components/v5/story/model-stage";
 import { ScrollStory, type StoryStep } from "@/components/v5/story/scroll-story";
@@ -8,7 +9,7 @@ import { RATIOS, TESLA_FORD as T, money, ratioText } from "@/lib/v5/teslaford";
 import { LABELS } from "./labels";
 import { STEP_COUNT } from "./steps";
 
-const TeslafordScene = dynamic(() => import("./teslaford-scene"), { ssr: false });
+const TeslafordScene = guarded(dynamic(() => import("./teslaford-scene"), { ssr: false }));
 
 const num = (v: string) => <span className="sty-num">{v}</span>;
 const r = (id: string, side: "tesla" | "ford") => {

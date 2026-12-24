@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
 import { use, useEffect, useLayoutEffect, useMemo } from "react";
+import { fetchBytes } from "./again";
 
 /*
  * The desk's studio environment, baked (tools/v4/env-bake). It used to be
@@ -22,12 +23,7 @@ let pending: Promise<Uint16Array> | null = null;
 
 /** The baked levels as RGBA half floats: level-major, then the six cube faces. */
 function loadEnvironment(): Promise<Uint16Array> {
-  pending ??= fetch(URL)
-    .then((r) => {
-      if (!r.ok) throw new Error(`desk environment: ${r.status}`);
-      return r.arrayBuffer();
-    })
-    .then((b) => new Uint16Array(b));
+  pending ??= fetchBytes(URL).then((b) => new Uint16Array(b));
   return pending;
 }
 

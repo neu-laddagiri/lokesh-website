@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { useMemo } from "react";
 import { createStoryClock } from "@/components/v5/story/clock";
 import { ModelStage } from "@/components/v5/story/model-stage";
@@ -10,7 +11,7 @@ import { LABELS } from "./labels";
 import { STEP_COUNT } from "./steps";
 import "./cs1200.css";
 
-const Cs1200Scene = dynamic(() => import("./cs1200-scene"), { ssr: false });
+const Cs1200Scene = guarded(dynamic(() => import("./cs1200-scene"), { ssr: false }));
 
 const num = (v: string | number) => <span className="sty-num">{v}</span>;
 

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import Link from "next/link";
 import { ModelStage } from "@/components/v5/story/model-stage";
 import { ScrollStory, type StoryStep } from "@/components/v5/story/scroll-story";
@@ -8,7 +9,7 @@ import { documentsPublished, termsCompleted } from "@/lib/site-facts";
 import { LABELS } from "./labels";
 import { STEP_COUNT } from "./steps";
 
-const PortfolioScene = dynamic(() => import("./portfolio-scene"), { ssr: false });
+const PortfolioScene = guarded(dynamic(() => import("./portfolio-scene"), { ssr: false }));
 
 /** Copy for each step, from the project's own description; every count is read from site-facts. */
 const STEPS: readonly StoryStep[] = [

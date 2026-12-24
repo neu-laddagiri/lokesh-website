@@ -172,14 +172,28 @@ html.dark .lp-skill {
   }
 }
 
-/* Without scripts nothing comes out of the screen: no need to pin. */
-html:not(.js) .lp {
+/* Without scripts, or without the laptop, nothing comes out of the screen: no need to pin. */
+html:not(.js) .lp,
+.lp[data-none] {
   height: auto;
 }
 
-html:not(.js) .lp-pin {
+html:not(.js) .lp-pin,
+.lp[data-none] .lp-pin {
   position: relative;
   height: auto;
+}
+
+/* No laptop to show: the title and a line, and the list right under them. */
+.lp[data-none] .lp-pin {
+  display: block;
+  min-height: 0;
+  padding: calc(64px + clamp(32px, 7vw, 88px)) 0 0;
+}
+
+.lp[data-none] .lp-lede {
+  max-width: 52ch;
+  text-wrap: pretty;
 }
 
 /* Taking it apart. */

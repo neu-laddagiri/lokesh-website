@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useRef, useState, type CSSProperties } from "react";
 import { useDeskFonts, useWebGL } from "@/components/v4/desk/kit/hooks";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import type { StoryClock } from "@/components/v5/story/clock";
 import { StageStill, useSceneWake } from "@/components/v5/story/stage-still";
 import { SHMS_RISKS } from "@/lib/v5/shms";
@@ -13,20 +14,22 @@ import { STEP } from "./steps";
 /** A phase's label carries its bar's colour. */
 const swatch = (id: string) => (id.startsWith("phase") ? ({ "--sw": PHASE_COLORS[Number(id.slice(5))] } as CSSProperties) : undefined);
 
-const ShmsScene = dynamic(() => import("./shms-scene"), { ssr: false });
+const ShmsScene = guarded(dynamic(() => import("./shms-scene"), { ssr: false }));
 
 /** The pinned stage: the model, the words on it, and the risk register beside the risk card. */
 export function ShmsStage({ clock, active }: { clock: StoryClock; active: number }) {
   const stage = useRef<HTMLDivElement>(null);
   const wake = useSceneWake(stage);
-  const webgl = useWebGL();
+  const webgl = useWebGL(ShmsScene);
   const fonts = useDeskFonts(stage);
-  const [live, setLive] = useState(false);
+  const [drawn, setLive] = useState(false);
+  // A scene can fail after its first frame (a model that never comes): then the still has the stage again.
+  const live = drawn && webgl !== false;
 
   return (
     <div ref={stage} className="sh-stage" data-live={live || undefined}>
       {wake && webgl !== false && fonts ? <ShmsScene stage={stage} clock={clock} fonts={fonts} onReady={() => setLive(true)} /> : null}
-      <StageStill live={live} />
+      <StageStill live={live} stay={webgl === false} />
       <div className="sh-labels" aria-hidden="true">
         {LABELS.map((l) => (
           <span key={l.id} className="sh-label" data-label={l.id} data-kind={l.kind} data-side={l.side ?? "above"} style={swatch(l.id)}>

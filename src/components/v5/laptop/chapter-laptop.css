@@ -40,6 +40,15 @@
   padding-bottom: 100svh;
 }
 
+/* No laptop to show: the words, and the list right under them. */
+.lpc-track[data-none] .lpc-stage {
+  padding-bottom: clamp(24px, 3vw, 44px);
+}
+
+.lpc-track[data-none] + .lpc-index {
+  padding-top: clamp(28px, 4vw, 48px);
+}
+
 .lpc-track[data-static] .lpc-copy {
   position: relative;
   top: auto;
@@ -445,7 +454,7 @@
 
 /* Phones: the title and the buttons only, so the laptop has the screen. */
 @media (max-width: 760px) {
-  .lpc-lede {
+  .lpc-track:not([data-none]) .lpc-lede {
     display: none;
   }
 }

@@ -8,12 +8,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { guarded } from "../../desk/kit/scene-guard";
 import { DECK, FILTERS, KIND_COUNT, capitalize, countOf, matches, numberWord, type FilterId } from "./deck-data";
 import { deckFootprint, readSpec, slotCenter, type DeckGeometry, type Spec } from "./deck-layout";
 import type { DeckGate, DeckSceneApi } from "./deck-scene";
 import { fig, sectionLabel } from "../order";
 
-const DeckScene = dynamic(() => import("./deck-scene"), { ssr: false });
+const DeckScene = guarded(dynamic(() => import("./deck-scene"), { ssr: false }));
 
 const N = DECK.length;
 const HEADLINE = `${capitalize(numberWord(N))} projects, each with its numbers and where they come from.`;
@@ -55,7 +56,7 @@ export function ChapterDeck({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) 
   const [deckCount, setDeckCount] = useState(N);
   const reduced = useReducedMotion();
   const dark = useDarkTheme();
-  const webgl = useWebGL();
+  const webgl = useWebGL(DeckScene);
   const fonts = useDeskFonts(section);
   const router = useRouter();
 

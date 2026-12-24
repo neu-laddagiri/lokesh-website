@@ -1,13 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import type { StoryClock } from "@/components/v5/story/clock";
 import { ModelStage } from "@/components/v5/story/model-stage";
 import { LABELS } from "./labels";
 import { STEP } from "./steps";
 import "./engw.css";
 
-const EngwScene = dynamic(() => import("./engw-scene"), { ssr: false });
+const EngwScene = guarded(dynamic(() => import("./engw-scene"), { ssr: false }));
 
 /** What the flags are, once they are in. */
 function Key({ shown }: { shown: boolean }) {

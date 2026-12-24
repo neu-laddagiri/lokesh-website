@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import type { StoryClock } from "@/components/v5/story/clock";
 import { FinalStage } from "@/components/v5/story/final-stage";
 import { ModelStage } from "@/components/v5/story/model-stage";
@@ -9,7 +10,7 @@ import { TABLES, TSHIRT, money, price } from "@/lib/v5/tshirt";
 import { LABELS } from "./labels";
 import { STEP_COUNT } from "./steps";
 
-const TshirtScene = dynamic(() => import("./tshirt-scene"), { ssr: false });
+const TshirtScene = guarded(dynamic(() => import("./tshirt-scene"), { ssr: false }));
 
 const num = (v: string | number) => <span className="sty-num">{typeof v === "number" ? v.toLocaleString("en-US") : v}</span>;
 

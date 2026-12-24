@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CS
 import { preload } from "react-dom";
 import { CanvasStill, PHONE, usePhoneWake, type StillSources } from "../../desk/kit/canvas-still";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { guarded } from "../../desk/kit/scene-guard";
 import { useMountAhead } from "@/components/v5/kit/mount-ahead";
 import {
   ALL_STATE,
@@ -38,7 +39,7 @@ const IX_STILL: StillSources = {
   smallUpTo: 720,
 };
 
-const IndexScene = dynamic(() => import("./index-scene"), { ssr: false });
+const IndexScene = guarded(dynamic(() => import("./index-scene"), { ssr: false }));
 
 const MOBILE = "(max-width: 760px)";
 const COARSE = "(hover: none)";
@@ -100,7 +101,7 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
   const wake = useRef<(() => void) | null>(null);
   const reduced = useReducedMotion();
   const dark = useDarkTheme();
-  const webgl = useWebGL();
+  const webgl = useWebGL(IndexScene);
   const mobile = useMedia(MOBILE);
   const coarse = useMedia(COARSE);
   const fonts = useDeskFonts(stage);

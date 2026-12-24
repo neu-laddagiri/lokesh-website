@@ -4,13 +4,14 @@ import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { useCoop } from "@/components/coop/coop-provider";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
+import { guarded } from "../../desk/kit/scene-guard";
 import { useMountAhead } from "@/components/v5/kit/mount-ahead";
 import { COMPANIES, COOP_LINE, DAYS_TO_OFFER, FIRST_ROLE_YEAR, FIRST_YEAR, ROLES, TOTAL, WATCH } from "./badge-data";
 import { RoleDetail, useNarrow } from "./role-detail";
 import { fig, sectionLabel } from "../order";
 import "./badge.css";
 
-const WorkScene = dynamic(() => import("./work-scene"), { ssr: false });
+const WorkScene = guarded(dynamic(() => import("./work-scene"), { ssr: false }));
 
 const NUMBER_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 const NEWEST = ROLES[ROLES.length - 1].id;
@@ -24,7 +25,7 @@ export function ChapterWork() {
   const { playIntro } = useCoop();
   const section = useRef<HTMLElement>(null);
   const work = useRef<HTMLDivElement>(null);
-  const webgl = useWebGL();
+  const webgl = useWebGL(WorkScene);
   const reduced = useReducedMotion();
   const dark = useDarkTheme();
   const fonts = useDeskFonts(section);

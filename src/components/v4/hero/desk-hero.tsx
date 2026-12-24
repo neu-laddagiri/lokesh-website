@@ -6,6 +6,7 @@ import { preload } from "react-dom";
 import { DESK_BY_ID, DESK_OBJECTS, type DeskObjectId } from "../desk/objects-data";
 import type { DeskApi, DeskLayout, Slot } from "../desk/desk-scene";
 import { useDarkTheme, useDeskFonts, useNarrow, useReducedMotion, useWebGL } from "../desk/kit/hooks";
+import { guarded } from "../desk/kit/scene-guard";
 import { CanvasStill, type StillSources } from "../desk/kit/canvas-still";
 import { canvasDue } from "../desk/kit/frame-hold";
 import { PROFILE_LINKS } from "@/lib/profile-links";
@@ -14,7 +15,7 @@ import { SOCIAL } from "@/components/shell/social-marks";
 import { useWidthWave } from "../shell/width-wave";
 import { fig, sectionLabel } from "../chapters/order";
 
-const DeskScene = dynamic(() => import("../desk/desk-scene"), { ssr: false });
+const DeskScene = guarded(dynamic(() => import("../desk/desk-scene"), { ssr: false }));
 
 /** Resting places on the desk, in centimetres inside the desk region. */
 const SLOTS: Record<DeskObjectId, { x: number; y: number; w: number; h: number }> = {
@@ -113,7 +114,7 @@ export function DeskHero() {
   const [tidy, setTidy] = useState(true);
   const reduced = useReducedMotion();
   const dark = useDarkTheme();
-  const webgl = useWebGL();
+  const webgl = useWebGL(DeskScene);
   // Printing on objects waits for the real fonts.
   const fonts = useDeskFonts(stage);
   const narrow = useNarrow();

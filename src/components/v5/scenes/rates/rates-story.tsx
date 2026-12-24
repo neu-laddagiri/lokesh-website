@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import type { StoryClock } from "@/components/v5/story/clock";
 import { FinalStage } from "@/components/v5/story/final-stage";
 import { ModelStage } from "@/components/v5/story/model-stage";
@@ -9,8 +10,8 @@ import { RATES } from "@/lib/v5/rates";
 import { LABELS } from "./labels";
 import { STEP_COUNT } from "./steps";
 
-const RatesScene = dynamic(() => import("./rates-scene"), { ssr: false });
-const RatesFinalScene = dynamic(() => import("./rates-scene").then((m) => m.RatesFinalScene), { ssr: false });
+const RatesScene = guarded(dynamic(() => import("./rates-scene"), { ssr: false }));
+const RatesFinalScene = guarded(dynamic(() => import("./rates-scene").then((m) => m.RatesFinalScene), { ssr: false }));
 
 const num = (v: string | number) => <span className="sty-num">{typeof v === "number" ? v.toLocaleString("en-US") : v}</span>;
 const of = (p: { count: number; of: number }) => num(`${p.count} of ${p.of}`);

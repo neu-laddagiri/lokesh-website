@@ -1,13 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { ModelStage } from "@/components/v5/story/model-stage";
 import { ScrollStory, type StoryStep } from "@/components/v5/story/scroll-story";
 import { LABELS } from "./labels";
 import { GAMES } from "./layout";
 import { STEP_COUNT } from "./steps";
 
-const NflScene = dynamic(() => import("./nfl-scene"), { ssr: false });
+const NflScene = guarded(dynamic(() => import("./nfl-scene"), { ssr: false }));
 
 const num = (v: string) => <span className="sty-num">{v}</span>;
 
