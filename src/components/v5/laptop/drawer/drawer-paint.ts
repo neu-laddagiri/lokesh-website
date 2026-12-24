@@ -7,8 +7,8 @@ import {
   spaced,
   spacedWidth,
   speckle,
-  wrap,
 } from "@/components/v4/chapters/index-box/index-paint";
+import { fitLines } from "@/components/v4/desk/kit/text-fit";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import type { DeckEntry } from "@/components/v4/chapters/deck/deck-data";
 import type { DrawerKind } from "./drawer-data";
@@ -25,21 +25,13 @@ const RED_RULE = "rgba(206, 62, 58, 0.62)";
 const BLUE_RULE = "rgba(64, 112, 196, 0.30)";
 const cm = (v: number) => v * PX;
 
-/** Lines of `text` at the largest size up to `start` that fits `maxLines` lines in `maxW`. */
-function fitLines(g: CanvasRenderingContext2D, text: string, weight: number, family: string, start: number, min: number, maxW: number, maxLines: number) {
-  for (let px = start; px >= min; px -= 1) {
-    setFont(g, weight, px, family, "semi-condensed");
-    const lines = wrap(g, text, maxW);
-    if (lines.length <= maxLines) return { lines, px };
-  }
-  setFont(g, weight, min, family, "semi-condensed");
-  const lines = wrap(g, text, maxW);
-  if (lines.length > maxLines) {
-    const cut = lines.slice(0, maxLines);
-    cut[maxLines - 1] = `${cut[maxLines - 1].replace(/[\s,.;:]+\S*$/, "")}...`;
-    return { lines: cut, px: min };
-  }
-  return { lines, px: min };
+/** Lines of `text` at the largest size up to `start` that fits `maxLines` lines in `maxW`; cut short if even `min` is too large. */
+function fitName(g: CanvasRenderingContext2D, text: string, weight: number, family: string, start: number, min: number, maxW: number, maxLines: number) {
+  const { lines, px } = fitLines(g, text, (size) => setFont(g, weight, size, family, "semi-condensed"), start, min, maxW, maxLines);
+  if (lines.length <= maxLines) return { lines, px };
+  const cut = lines.slice(0, maxLines);
+  cut[maxLines - 1] = `${cut[maxLines - 1].replace(/[\s,.;:]+\S*$/, "")}...`;
+  return { lines: cut, px };
 }
 
 export function paintProjectCard(f: DeskFonts, d: DeckEntry, n: number, kind: DrawerKind, tabX: number, tab: string) {
@@ -70,7 +62,7 @@ export function paintProjectCard(f: DeskFonts, d: DeckEntry, n: number, kind: Dr
   const y0 = tabH;
   const margin = cm(0.5);
   const nameW = W - 2 * margin - cm(2.2);
-  const name = fitLines(g, d.print.title.toUpperCase(), 900, f.display, cm(0.92), cm(0.5), nameW, 2);
+  const name = fitName(g, d.print.title.toUpperCase(), 900, f.display, cm(0.92), cm(0.5), nameW, 2);
   g.fillStyle = INK;
   setFont(g, 900, name.px, f.display, "condensed");
   const nameTop = y0 + cm(0.4);
@@ -99,7 +91,7 @@ export function paintProjectCard(f: DeskFonts, d: DeckEntry, n: number, kind: Dr
   // The finding, on the ruled lines.
   const footY = cv.height - cm(0.42);
   const linesFit = Math.max(1, Math.floor((footY - cm(0.55) - ruleY) / lineGap));
-  const body = fitLines(g, d.entry.title, 600, f.display, cm(0.44), cm(0.34), W - 2 * margin, Math.min(3, linesFit));
+  const body = fitName(g, d.entry.title, 600, f.display, cm(0.44), cm(0.34), W - 2 * margin, Math.min(3, linesFit));
   g.fillStyle = INK;
   setFont(g, 600, body.px, f.display, "semi-condensed");
   body.lines.forEach((line, i) => g.fillText(line, margin, ruleY + lineGap * (i + 1) - cm(0.12)));

@@ -86,15 +86,18 @@ function useDeskWake(desk: RefObject<HTMLElement | null>) {
       free = null;
     }, 2 * STAY);
     let timer = 0;
-    const from = performance.now();
+    // Counted in looks, not on the clock: while the page is busy no scroll is heard, and that is not standing still.
+    let still = 0;
     sinceScroll();
     const look = () => {
-      if (Math.min(sinceScroll(), performance.now() - from) >= STAY) setWake(true);
+      still = sinceScroll() > 100 ? still + 100 : 0;
+      if (still >= STAY) setWake(true);
       else timer = window.setTimeout(look, 100);
     };
     const io = new IntersectionObserver(
       ([e]) => {
         window.clearTimeout(timer);
+        still = 0;
         if (e.isIntersecting) timer = window.setTimeout(look, 100);
       },
       { threshold: 0.3 },

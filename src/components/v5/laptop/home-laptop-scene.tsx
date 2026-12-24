@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useDarkTheme, useLater, useReducedMotion, writeStyle } from "@/components/v4/desk/kit/hooks";
 import { pen } from "@/components/v4/desk/kit/pen";
 import type { DeskFonts } from "@/components/v4/desk/paint";
@@ -160,10 +160,17 @@ type Props = {
 };
 
 export default function HomeLaptopScene(props: Props) {
+  /** The laptop has drawn: only now are the drawer's cards printed, so they don't hold it up. */
+  const [drawn, setDrawn] = useState(false);
+  const { onReady } = props;
+  const onFirstFrame = useCallback(() => {
+    setDrawn(true);
+    onReady();
+  }, [onReady]);
   return (
-    <DeskCanvas stage={props.stage} className="lpc-canvas" onFirstFrame={props.onReady}>
+    <DeskCanvas stage={props.stage} className="lpc-canvas" onFirstFrame={onFirstFrame}>
       <Suspense fallback={null}>
-        <World {...props} />
+        <World {...props} drawer={drawn} />
       </Suspense>
     </DeskCanvas>
   );
@@ -883,7 +890,7 @@ function keepClear(cam: THREE.PerspectiveCamera, look: THREE.Vector3, still: THR
 
 /* ---------------------------------------------------------------- the world */
 
-function World({ stage, fonts, store, onOpen, onOpenKind, now }: Props) {
+function World({ stage, fonts, store, onOpen, onOpenKind, now, drawer }: Props & { drawer: boolean }) {
   const dark = useDarkTheme();
   const reduced = useReducedMotion();
   const pointer = usePointer(stage);
@@ -1078,9 +1085,11 @@ function World({ stage, fonts, store, onOpen, onOpenKind, now }: Props) {
       needPrime.current = false;
       primeGeometry(gl, scene, camera);
     }
-    const want = reduced ? 1 : store.read().out;
+    const out = reduced ? 1 : store.read().out;
     let moving = false;
-    if (shown.current < 0) shown.current = want;
+    if (shown.current < 0) shown.current = out;
+    // The cards fly into the drawer, so the build waits before them until it is there.
+    const want = pick.current ? out : Math.min(out, Math.max(shown.current, PAGE.cards[0] - 0.06));
     const d = want - shown.current;
     // Never faster than the eye can follow: a flick through the section, or a scene that came late, still shows it build.
     shown.current += Math.abs(d) < 1e-4 ? d : Math.sign(d) * Math.min(Math.abs(d) * (1 - Math.exp(-dt * 7)), Math.min(dt, 0.05) * FASTEST);
@@ -1177,15 +1186,17 @@ function World({ stage, fonts, store, onOpen, onOpenKind, now }: Props) {
           <primitive object={laptop.scene} />
         </group>
       </group>
-      <Suspense fallback={null}>
-        <ProjectDrawer
-          fonts={fonts}
-          ctlRef={ctl}
-          pickRef={pick}
-          position={phoneStage ? PHONE_DRAWER_AT : DRAWER_AT}
-          rotationY={phoneStage ? PHONE_DRAWER_YAW : DRAWER_YAW}
-        />
-      </Suspense>
+      {drawer && (
+        <Suspense fallback={null}>
+          <ProjectDrawer
+            fonts={fonts}
+            ctlRef={ctl}
+            pickRef={pick}
+            position={phoneStage ? PHONE_DRAWER_AT : DRAWER_AT}
+            rotationY={phoneStage ? PHONE_DRAWER_YAW : DRAWER_YAW}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

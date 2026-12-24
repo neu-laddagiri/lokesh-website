@@ -102,7 +102,11 @@ export function paintPass(f: DeskFonts, k = 1) {
   let routePx = 300;
   const routeFont = (px: number) => `900 ${px}px ${f.display}`;
   g.font = routeFont(routePx);
-  while (g.measureText("BOS").width + g.measureText("ATH").width + 250 > 1380 && routePx > 120) {
+  const route = () => g.measureText("BOS").width + g.measureText("ATH").width;
+  // The width grows with the size: start at the size that should fit.
+  routePx -= 4 * Math.max(0, Math.floor((routePx - (routePx * (1380 - 250)) / route()) / 4));
+  g.font = routeFont(routePx);
+  while (route() + 250 > 1380 && routePx > 120) {
     routePx -= 4;
     g.font = routeFont(routePx);
   }
