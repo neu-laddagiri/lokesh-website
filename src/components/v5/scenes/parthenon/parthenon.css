@@ -37,11 +37,31 @@
 
 @media (max-width: 760px) {
   .pt-print {
-    width: min(100%, 238px);
+    width: min(100%, 212px);
     margin-top: 12px;
   }
 
   .pt-print img {
     border-width: 5px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+}
+
+/* A phone on its side: the step has to fit between the header and the screen's edge. */
+@media (max-height: 480px) {
+  .pt-print {
+    width: 150px;
+    margin-top: 10px;
+  }
+
+  .pt-print img {
+    border-width: 4px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .pt-print figcaption {
+    margin-top: 5px;
   }
 }

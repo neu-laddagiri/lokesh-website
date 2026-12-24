@@ -269,7 +269,9 @@ function Board({ clock }: { clock: StoryClock }) {
     [lines, ply],
   );
   // The steps' outline is there from the start; the pencil does the rest.
-  useFrame(() => drawTo(lines, 0.13 + 0.87 * span(clock.shown, WHEN.draw[0], WHEN.draw[1])));
+  // A phone's still shows the finished plan until the model is there, so there it starts out finished.
+  const narrow = useNarrow();
+  useFrame(() => drawTo(lines, narrow ? 1 : 0.13 + 0.87 * span(clock.shown, WHEN.draw[0], WHEN.draw[1])));
   return (
     <>
       <mesh position={[0, PLY / 2, 0]} castShadow receiveShadow>

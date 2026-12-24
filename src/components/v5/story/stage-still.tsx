@@ -36,6 +36,7 @@ const STILLS: Record<string, Still> = {
   "ig-wrapped": { fit: 1.35 },
   "malaysia-poster": { fit: 1.5 },
   "more-than-a-game": { fit: 1.05 },
+  parthenon: { fit: 1.05 },
   "rate-shifts": { fit: 1.05 },
   referee: { fit: 1.04 },
   "sec-football": { fit: 1.66 },

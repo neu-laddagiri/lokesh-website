@@ -167,10 +167,3 @@
   line-height: 1.5;
   text-wrap: pretty;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .gr-timeline::after,
-  .gr-stop__dot {
-    animation: none !important;
-  }
-}

@@ -48,7 +48,8 @@ const table = source.match(/const STILLS: Record<string, Still> = \{([\s\S]*?)\n
 if (!table) throw new Error("could not find STILLS in stage-still.tsx");
 const keys = [...table[1].matchAll(/^\s*"?([a-z0-9-]+)"?: \{/gm)].map((m) => m[1]);
 const courses = readFileSync(join(repo, "src/components/v5/scenes/featured-slugs.ts"), "utf8");
-const isCourse = (key) => courses.includes(`"${key}"`);
+const pageOf = (key) =>
+  key === "parthenon" ? "/greece-2026" : courses.includes(`"${key}"`) ? `/coursework/${key}` : `/projects/${key}`;
 const wanted = only ? only.split(",") : keys;
 for (const k of wanted) if (!keys.includes(k)) throw new Error(`${k} has no entry in stage-still.tsx`);
 
@@ -60,7 +61,7 @@ let count = 0;
 for (const key of wanted) {
   for (const theme of ["light", "dark"]) {
     for (const copy of COPIES) {
-      const png = await capture(isCourse(key) ? `/coursework/${key}` : `/projects/${key}`, theme, copy);
+      const png = await capture(pageOf(key), theme, copy);
       const name = `${key}-${theme}${copy.suffix}.webp`;
       writeFileSync(join(outDir, name), await encode(png));
       const size = statSync(join(outDir, name)).size;
@@ -114,16 +115,21 @@ async function captureIn(browser, route, theme, copy) {
     }
     // The scroll is what wakes a phone's scene; it is sent again until the scene is live, in case the page had not
     // hydrated the first time.
-    const y = await page.evaluate((at) => {
-      const story = document.querySelector(".sty");
-      if (!story) throw new Error("no story on the page");
-      return Math.round(story.getBoundingClientRect().top + scrollY - at);
-    }, STORY_TOP);
-    await page.evaluate((top) => scrollTo(0, top), y);
+    // A pinned desk above the story (/greece-2026) changes its height as it wakes and as it is told, so the story is put
+    // back in its place each time.
+    const place = () =>
+      page.evaluate((at) => {
+        const story = document.querySelector(".sty");
+        if (!story) throw new Error("no story on the page");
+        const off = Math.round(story.getBoundingClientRect().top - at);
+        if (off) scrollBy(0, off);
+        else dispatchEvent(new Event("scroll"));
+      }, STORY_TOP);
+    await place();
     const until = Date.now() + 60_000;
     while (!(await page.$(".sty-stage [data-live]"))) {
       if (Date.now() > until) throw new Error(`${route}: the scene never went live`);
-      await page.evaluate(() => dispatchEvent(new Event("scroll")));
+      await place();
       await page.waitForTimeout(500);
     }
     await page.waitForLoadState("networkidle");
