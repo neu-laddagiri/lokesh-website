@@ -81,7 +81,7 @@ type Props = { stage: RefObject<HTMLDivElement | null>; clock: StoryClock; fonts
 
 export default function ShmsScene({ stage, clock, fonts, onReady }: Props) {
   return (
-    <DeskCanvas stage={stage} className="sh-canvas">
+    <DeskCanvas stage={stage} className="sh-canvas sty-canvas">
       <Suspense fallback={null}>
         <World stage={stage} clock={clock} fonts={fonts} onReady={onReady} />
       </Suspense>

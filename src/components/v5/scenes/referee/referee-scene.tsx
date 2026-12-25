@@ -62,7 +62,7 @@ type Props = { stage: RefObject<HTMLDivElement | null>; clock: StoryClock; fonts
 export default function RefereeScene({ stage, clock, fonts, onReady }: Props) {
   // Ready is reported by the world itself, once its materials are compiled and the model shows.
   return (
-    <DeskCanvas stage={stage} className="rf-canvas">
+    <DeskCanvas stage={stage} className="rf-canvas sty-canvas">
       <Suspense fallback={null}>
         <World stage={stage} clock={clock} fonts={fonts} onReady={onReady} />
       </Suspense>

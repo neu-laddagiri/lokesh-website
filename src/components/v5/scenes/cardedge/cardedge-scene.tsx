@@ -24,7 +24,7 @@ type Props = {
 
 export default function CardedgeScene({ stage, clock, store, onReady }: Props) {
   return (
-    <DeskCanvas stage={stage} className="ce-canvas">
+    <DeskCanvas stage={stage} className="ce-canvas sty-canvas">
       <Suspense fallback={null}>
         <World stage={stage} clock={clock} store={store} onReady={onReady} />
       </Suspense>

@@ -25,7 +25,7 @@ export default function BankingScene({ stage, clock, fonts, onReady }: Props) {
   return (
     // The canvas shows once the archive is warm (World says so), not on the canvas's first frame: the kit loads
     // inside Suspense, after the canvas's own compile pass has run on an empty scene.
-    <DeskCanvas stage={stage} className="bk-canvas">
+    <DeskCanvas stage={stage} className="bk-canvas sty-canvas">
       <Suspense fallback={null}>
         <World stage={stage} clock={clock} fonts={fonts} onReady={onReady} />
       </Suspense>

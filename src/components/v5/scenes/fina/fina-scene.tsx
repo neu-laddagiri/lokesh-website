@@ -79,7 +79,7 @@ type Props = { stage: RefObject<HTMLDivElement | null>; clock: StoryClock; fonts
 export default function FinaScene({ stage, clock, fonts, onReady }: Props) {
   // The canvas shows once the calculator has compiled and drawn (World calls onReady), not at the desk's first frame.
   return (
-    <DeskCanvas stage={stage} className="fn-canvas">
+    <DeskCanvas stage={stage} className="fn-canvas sty-canvas">
       <Suspense fallback={null}>
         <World stage={stage} clock={clock} fonts={fonts} onReady={onReady} />
       </Suspense>
