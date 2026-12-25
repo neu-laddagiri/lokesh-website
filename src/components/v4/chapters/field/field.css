@@ -11,8 +11,8 @@
 .v4 .fd-pin {
   position: relative;
   /* A screen for the desk, the slide between desks, and the trip's own scroll, less the --told of it that has been used
-     and given back (play-once.ts). */
-  height: calc(max(100svh, 560px) + 100svh * (var(--fd-slide, 2.45) + var(--fd-once, 1.4) * (1 - var(--told, 0))));
+     and given back (play-once.ts). Once the reader is past the desks the slide is given back too (--fd-slide: 0). */
+  height: calc(max(100svh, 560px) + 100svh * (var(--fd-slide, 2.45) + var(--fd-once, 1.4) * (1 - var(--told, 0))) + var(--fd-odd, 0px));
 }
 
 .v4 .fd-stage {

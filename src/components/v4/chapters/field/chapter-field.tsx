@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { flushSync } from "react-dom";
 import { preload } from "react-dom";
 import { useMounted } from "@/lib/use-mounted";
 import { useAfterIdle, useDarkTheme, useDeskFonts, useReducedMotion, useWebGL, writeStyle } from "../../desk/kit/hooks";
@@ -14,7 +15,7 @@ import type { KitText, CourtText } from "./field-objects";
 import type { MapText } from "./field-paint";
 import { CanvasStill, PHONE, usePhoneWake, type StillSources } from "../../desk/kit/canvas-still";
 import { useMountAhead, whenPaused } from "@/components/v5/kit/mount-ahead";
-import { usePlayOnce } from "@/components/v5/kit/play-once";
+import { giveWith, keepStory, recallStory, usePlayOnce } from "@/components/v5/kit/play-once";
 import "./field.css";
 import { CHAPTERS, fig, sectionLabel } from "../order";
 
@@ -90,8 +91,24 @@ function deskAt(s: number) {
   return 2;
 }
 
+/** Slides `at` to a desk by itself, a little longer for two desks than for one. */
+function slideDesks(at: { current: number }, to: number, draw: () => void) {
+  const from = at.current;
+  const long = 450 + 250 * Math.abs(to - from);
+  const start = performance.now();
+  let raf = 0;
+  const step = (now: number) => {
+    const k = Math.min(1, Math.max(0, now - start) / long);
+    at.current = from + (to - from) * easePan(k);
+    draw();
+    if (k < 1) raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(raf);
+}
+
 /**
- * How a variant spends its scroll, in screens: `slide` goes from desk to desk, both ways; `once` is the trip, whose
+ * How a variant spends its scroll, in screens: `slide` goes from desk to desk, both ways until the reader is past them; `once` is the trip, whose
  * flights are drawn once and stay drawn (a breath at rest, the ten flights, a short hold).
  */
 type Plan = { slide: number; breath: number; draw: number; hold: number };
@@ -365,6 +382,12 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
     bus.emit();
   }, [shown, mode, bus]);
 
+  // Once the reader is past the desks their slide gives its scroll back too: one screen, and the buttons slide it.
+  const [left] = useState(() => (tripOnly ? null : recallStory("desks")));
+  const [loose, setLoose] = useState(left?.over ?? false);
+  const deskRef = useRef(left?.over ? left.far : 2);
+  const sliding = useRef<(() => void) | null>(null);
+
   // The flights are drawn once: scrolling back up leaves them on the map.
   const flights = usePlayOnce(
     tripOnly ? "trip" : "field",
@@ -379,7 +402,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       setFlight((prev) => (prev.done === f.done && prev.current === f.current ? prev : f));
     },
     // On the trip's own page the desk opens it, and on a slow phone the scroll can be ahead of it.
-    { on: mode === "track", wait: tripOnly && webgl !== false && !tripLive, lead: plan.slide, tail: onceOf(plan), glide: 7 },
+    { on: mode === "track", wait: tripOnly && webgl !== false && !tripLive, lead: loose ? 0 : plan.slide, tail: onceOf(plan), glide: 7 },
   );
 
   /* The track: one scroll listener drives the slide and which desks are live. */
@@ -393,7 +416,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       const tr = track.current;
       const sec = section.current;
       if (!p || !st || !tr || !sec) return;
-      const pos = tripOnly ? 0 : deskAt(flights.units());
+      const pos = tripOnly ? 0 : loose ? deskRef.current : deskAt(flights.units());
       posRef.current = pos;
       writeStyle(tr, "transform", `translate3d(${((-pos * 100) / n).toFixed(4)}%, 0, 0)`, "translate3d(0.0000%, 0, 0)");
       const sr = sec.getBoundingClientRect();
@@ -455,7 +478,38 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       releasing.current?.();
       releasing.current = null;
     };
-  }, [mode, flights, tripOnly, n]);
+  }, [mode, flights, tripOnly, n, loose]);
+
+  // The page rests with the desks wholly off the screen, and they were seen or are behind the reader: the slide goes.
+  useEffect(() => {
+    if (tripOnly || loose || mode !== "track") return;
+    return giveWith(() => {
+      const p = pin.current;
+      if (!p) return null;
+      const r = p.getBoundingClientRect();
+      const past = r.bottom <= 0;
+      if (!past && (r.top < innerHeight || trip.current.draw < 0.999)) return null;
+      return () => {
+        const before = p.getBoundingClientRect().height;
+        deskRef.current = past ? 2 : 0;
+        flushSync(() => setLoose(true));
+        if (!past) return 0;
+        const gone = before - p.getBoundingClientRect().height;
+        const whole = Math.floor(gone + 1e-3);
+        p.style.setProperty("--fd-odd", `${Math.max(0, gone - whole).toFixed(3)}px`);
+        return whole;
+      };
+    });
+  }, [tripOnly, loose, mode]);
+  useEffect(() => {
+    if (tripOnly) return;
+    const path = location.pathname;
+    const desk = deskRef;
+    return () => {
+      sliding.current?.();
+      keepStory(path, "desks", { far: Math.round(desk.current), told: 0, over: loose });
+    };
+  }, [tripOnly, loose]);
 
   // The first desk's head start, from a pause before the section is reached.
   useEffect(() => {
@@ -520,14 +574,22 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
   );
 
   const goPanel = (i: number) => {
-    if (mode === "track") scrollToScreens(PANEL_AT[i], true);
+    if (mode === "track" && loose) {
+      sliding.current?.();
+      sliding.current = slideDesks(deskRef, i, () => kick.current());
+    } else if (mode === "track") scrollToScreens(PANEL_AT[i], true);
     else panels[i].current?.scrollIntoView({ block: "start" });
   };
 
   /* Keyboard focus inside a desk that is off to the side brings that desk in. */
   const onPanelFocus = (i: number) => {
     if (mode !== "track") return;
-    if (Math.round(posRef.current) !== i) scrollToScreens(PANEL_AT[i], false);
+    if (Math.round(posRef.current) === i) return;
+    if (loose) {
+      sliding.current?.();
+      deskRef.current = i;
+      kick.current();
+    } else scrollToScreens(PANEL_AT[i], false);
   };
 
   const shownFlights = mode === "track" ? flight.done : shown;
@@ -565,7 +627,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       <div
         ref={pin}
         className="fd-pin"
-        style={{ "--fd-slide": plan.slide, "--fd-once": onceOf(plan), "--told": flights.told } as CSSProperties}
+        style={{ "--fd-slide": loose ? 0 : plan.slide, "--fd-once": onceOf(plan), "--told": flights.told } as CSSProperties}
       >
         <div ref={stage} className="fd-stage">
           {!tripOnly && (

@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { useReducedMotion } from "@/components/v4/desk/kit/hooks";
+import { scrollWas } from "@/components/v4/shell/scroll-place";
+import { giveWith, keepStory, recallStory } from "@/components/v5/kit/play-once";
 import { createStoryClock, type StoryClock } from "./clock";
 import { useStoryHeadingLevel } from "./heading-level";
 import "./story.css";
@@ -29,8 +32,10 @@ export type StoryStep = {
  * shows the scene. Scrolling sets the story clock to "step index + progress through that step"; the scene eases
  * toward it each frame. The story is told once: the clock keeps to the furthest point reached, so scrolling back up
  * leaves the stage as it stands. When the reader stops to read, the step plays itself out. Buttons on the step rail
- * reach every step without scrolling, and an earlier one brings its finished scene back. Reduced motion shows each
- * step's finished state. Without scripts the steps are a plain list and the stage is not drawn.
+ * reach every step without scrolling, and an earlier one brings its finished scene back. What has been told gives its
+ * scroll back (play-once.ts): a step above the screen keeps the room of its text, and once the reader is past the story
+ * it folds into one screen, the finished stage beside the list of its steps, each of which opens and plays again at a
+ * tap. Reduced motion shows each step's finished state. Without scripts the steps are a plain list and the stage is not drawn.
  */
 export function ScrollStory({
   id,
@@ -56,6 +61,10 @@ export function ScrollStory({
   /** The step being read, and the furthest one the story has been told to: the stage's. */
   const [active, setActive] = useState(0);
   const [reached, setReached] = useState(0);
+  /** Folded, and the step that is open then. A page the reader comes back to has its story as it was left. */
+  const [start] = useState(() => recallStory(id));
+  const [over, setOver] = useState(start.over);
+  const [open, setOpen] = useState(steps.length - 1);
   /** Brings an earlier step's finished scene back (its button on the rail). */
   const bringBack = useRef<(i: number) => void>(() => {});
 
@@ -89,8 +98,10 @@ export function ScrollStory({
       clock.set(t, snap);
       setReached(Math.min(items.length - 1, Math.floor(t)));
     };
+    let folded = el.hasAttribute("data-over");
     const read = () => {
       raf = 0;
+      if (folded) return;
       // One layout read per frame: where the section is now.
       const mid = innerHeight * anchor - el.getBoundingClientRect().top;
       let i = 0;
@@ -112,6 +123,7 @@ export function ScrollStory({
     let still: ReturnType<typeof setTimeout> | undefined;
     const goOn = () => {
       going = -1;
+      if (folded) return;
       const end = restOf(Math.min(items.length - 1, Math.floor(far)));
       if (reduced || !pin || far >= end) return;
       const r = pin.getBoundingClientRect();
@@ -128,14 +140,61 @@ export function ScrollStory({
       measure();
       onScroll();
     };
+    /** The px the section has lost since it was this tall, whole ones: the rest of one stays in it as room (--sty-odd). */
+    const lost = (before: number) => {
+      el.style.removeProperty("--sty-odd");
+      const d = before - el.getBoundingClientRect().height;
+      const whole = Math.floor(d + 1e-3);
+      el.style.setProperty("--sty-odd", `${Math.max(0, d - whole).toFixed(3)}px`);
+      return whole;
+    };
+    const last = restOf(items.length - 1);
+    let told = items.filter((it) => it.hasAttribute("data-told")).length;
+    const fold = () => {
+      folded = true;
+      flushSync(() => {
+        tell(last, true);
+        setOver(true);
+      });
+    };
+    const path = location.pathname;
+    if (folded) tell(last, true);
+    else if (start.far > 0) tell(start.far, true);
     measure();
     read();
     onScroll();
+    const stop = giveWith(() => {
+      if (folded) return null;
+      const r = el.getBoundingClientRect();
+      if (r.bottom <= 0) {
+        return () => {
+          fold();
+          return lost(r.height);
+        };
+      }
+      // Told to its end and below the screen: nothing above the reader changes.
+      if (r.top >= innerHeight && far >= last - 1e-3) {
+        return () => {
+          fold();
+          return 0;
+        };
+      }
+      let n = told;
+      while (n < Math.min(items.length - 1, Math.floor(far)) && items[n].getBoundingClientRect().bottom <= 0) n++;
+      if (n === told) return null;
+      return () => {
+        items[0].parentElement?.toggleAttribute("data-told", true);
+        for (; told < n; told++) items[told].toggleAttribute("data-told", true);
+        return lost(r.height);
+      };
+    });
     const ro = new ResizeObserver(onResize);
     ro.observe(el);
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onResize);
     return () => {
+      stop();
+      keepStory(path, id, { far, told, over: folded });
       ro.disconnect();
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", onResize);
@@ -143,7 +202,27 @@ export function ScrollStory({
       clearTimeout(still);
       bringBack.current = () => {};
     };
-  }, [clock, reduced]);
+  }, [clock, reduced, id, start]);
+
+  /** Folded: opens a step and plays it again. Stacked, its row stays where it was tapped while another step closes. */
+  const again = (i: number, row: HTMLElement) => {
+    const end = i + Number(steps[i].rest ?? REST);
+    const was = row.getBoundingClientRect().top;
+    const root = document.documentElement;
+    root.style.overflowAnchor = "none";
+    flushSync(() => {
+      setOpen(i);
+      setActive(i);
+      setReached(i);
+    });
+    const moved = row.getBoundingClientRect().top - was;
+    if (Math.abs(moved) > 1 && matchMedia(STACKED).matches) scrollWas(scrollY + moved);
+    requestAnimationFrame(() => {
+      root.style.overflowAnchor = "";
+    });
+    clock.set(reduced ? end : i, true);
+    if (!reduced) clock.play(end);
+  };
 
   const goTo = (i: number) => {
     const el = section.current?.querySelectorAll<HTMLElement>("[data-story-step]")[i];
@@ -160,10 +239,10 @@ export function ScrollStory({
   };
 
   return (
-    <section ref={section} id={id} className="sty" aria-label={label} data-active={active}>
+    <section ref={section} id={id} className="sty" aria-label={label} data-active={active} data-over={over || undefined}>
       <div className="sty-stage">
         {stage(clock, reached)}
-        <nav className="sty-rail" aria-label={`${label}: steps`}>
+        {over ? null : <nav className="sty-rail" aria-label={`${label}: steps`}>
           <ol>
             {steps.map((s, i) => (
               <li key={s.id}>
@@ -180,17 +259,26 @@ export function ScrollStory({
               </li>
             ))}
           </ol>
-        </nav>
+        </nav>}
       </div>
-      <ol className="sty-steps">
+      <ol className="sty-steps" data-told={start.told > 0 || undefined}>
         {steps.map((s, i) => (
-          <li key={s.id} className="sty-step" data-story-step={i} data-rest={s.rest} data-on={i <= reached || i === active || undefined}>
+          <li key={s.id} className="sty-step" data-story-step={i} data-rest={s.rest} data-on={over || i <= reached || i === active || undefined} data-told={i < start.told || undefined} data-open={(over && i === open) || undefined}>
             <div className="sty-card">
-              <p className="sty-card__label">{s.label}</p>
+              {over ? (
+                <button type="button" className="sty-card__row" aria-expanded={i === open} aria-controls={`${id}-${s.id}`} onClick={(e) => again(i, e.currentTarget)}>
+                  <span>{s.label}</span>
+                  {i === open && !reduced ? <span className="sty-card__again">Play again</span> : null}
+                </button>
+              ) : (
+                <p className="sty-card__label">{s.label}</p>
+              )}
               <Title className="sty-card__title" tabIndex={-1}>
                 {s.title}
               </Title>
-              <div className="sty-card__body">{s.body}</div>
+              <div id={`${id}-${s.id}`} className="sty-card__body">
+                {s.body}
+              </div>
             </div>
           </li>
         ))}

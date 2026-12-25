@@ -436,6 +436,100 @@ html.dark .sty-card {
   }
 }
 
+/* ---------- told: the scroll it took is given back (scroll-story.tsx, play-once.ts) ---------- */
+
+.sty {
+  padding-top: var(--sty-odd, 0px);
+}
+
+/* A step above the screen that has been read: the room of its text, no more. */
+.sty-steps[data-told] {
+  padding-top: 0;
+}
+
+.sty-step[data-told],
+.sty-step[data-told]:first-child {
+  min-height: 0;
+  padding-bottom: 36px;
+}
+
+.sty-step[data-told] .sty-card {
+  position: static;
+}
+
+/* The reader is past the story: one screen. The finished stage beside the list of its steps, one of them open. */
+.sty[data-over] .sty-steps {
+  align-self: start;
+  margin-top: clamp(16px, 7svh, 72px);
+  padding: 0;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+@media (max-width: 760px), (max-width: 1099px) and (orientation: portrait) {
+  .sty[data-over] .sty-steps {
+    margin-top: 0;
+  }
+}
+
+.sty[data-over] .sty-step {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.sty[data-over] .sty-card {
+  position: static;
+  max-width: 44ch;
+  padding-block: 0;
+  border: 0;
+}
+
+.sty-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 700 17px/1.25 var(--font-v4-display), sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sty-card__again {
+  flex: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .sty-card__row:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+}
+
+.sty[data-over] .sty-card__title {
+  margin-top: 4px;
+}
+
+.sty[data-over] .sty-card__body {
+  padding-bottom: 20px;
+}
+
+.sty[data-over] .sty-step:not([data-open]) :is(.sty-card__title, .sty-card__body) {
+  display: none;
+}
+
 /* Without scripts: the steps are an ordinary list; no stage. */
 html:not(.js) .sty {
   display: block;

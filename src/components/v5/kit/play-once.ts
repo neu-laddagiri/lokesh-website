@@ -9,6 +9,8 @@ import { scrollWas } from "@/components/v4/shell/scroll-place";
  * screens on end. So when the page rests, the track gives the used scroll back: it gets shorter above the reader, who
  * stays exactly where they are. Scrolling up then leaves the section at once, as it stands; scrolling down takes it
  * on from there. The track's height reads --told (0 to 1), how much of it has been given back.
+ * A section the reader is wholly past gives everything back, even one whose scene came too late to play: from below
+ * there is nothing left to see but how it ends. Scroll stories do the same with their steps (`giveWith`).
  */
 
 type Track = {
@@ -22,9 +24,18 @@ type Track = {
   /** The furthest the reader has got, and how much of that the track has given back: 0 to 1. */
   far: number;
   told: number;
+  /** The reader is past it: it stands finished. */
+  finish: () => void;
 };
 
 const tracks = new Set<Track>();
+
+/**
+ * Anything else that gives scroll back while the page rests (a story's steps). It looks first and changes nothing; what
+ * it returns, if there is something to give, makes the change and says how many px went above the reader, whole ones.
+ */
+export type Giver = () => (() => number) | null;
+const givers = new Set<Giver>();
 
 /** How long the page has to be still, in ms, and the least a track gives back at a time, in px. */
 const REST = 160;
@@ -58,7 +69,7 @@ const TOUCHES = ["touchstart", "touchend", "touchcancel"] as const;
 
 function onTouch(e: TouchEvent) {
   fingers = e.touches.length;
-  if (tracks.size > 0) waitForRest();
+  if (hasTracks()) waitForRest();
 }
 
 /** Counts fingers from now on: a section whose scene comes late may start under one that is already down. */
@@ -82,6 +93,7 @@ function giveBack() {
     if (t.told >= 1) continue;
     const m = measure(t);
     if (m.whole < 1) continue;
+    if (m.bottom <= 0) t.finish();
     const all = t.far > 0.998;
     // Whole pixels, so nothing on screen moves by a part of one.
     const cut = all ? m.whole * (1 - t.told) : Math.floor(m.whole * (t.far - t.told));
@@ -91,7 +103,8 @@ function giveBack() {
     back += Math.min(Math.max(0, into), cut);
     cuts.push({ t, told: all ? 1 : t.told + cut / m.whole });
   }
-  if (!cuts.length) return;
+  const gifts = [...givers].map((look) => look()).filter((give) => give !== null);
+  if (!cuts.length && !gifts.length) return;
   // The browser's own scroll anchoring would make the same correction a second time.
   const root = document.documentElement;
   root.style.overflowAnchor = "none";
@@ -99,6 +112,7 @@ function giveBack() {
     t.told = told;
     t.el.style.setProperty("--told", String(told));
   }
+  for (const give of gifts) back += give();
   if (back > 0) {
     scrollWas(y - back);
     given += back;
@@ -109,15 +123,16 @@ function giveBack() {
   });
 }
 
-function watch(t: Track) {
-  tracks.add(t);
-  if (tracks.size === 1) {
+function watch<T>(all: Set<T>, one: T) {
+  const first = !hasTracks();
+  all.add(one);
+  if (first) {
     addEventListener("scroll", waitForRest, { passive: true });
     document.documentElement.toggleAttribute("data-tracks", true);
   }
   return () => {
-    tracks.delete(t);
-    if (tracks.size > 0) return;
+    all.delete(one);
+    if (hasTracks()) return;
     given = lastY = 0;
     window.clearTimeout(timer);
     removeEventListener("scroll", waitForRest);
@@ -126,7 +141,18 @@ function watch(t: Track) {
 }
 
 /** True while a page has sections whose tracks give scroll back. */
-export const hasTracks = () => tracks.size > 0;
+export const hasTracks = () => tracks.size + givers.size > 0;
+
+/** Gives scroll back with the tracks, whenever the page rests. */
+export function giveWith(look: Giver) {
+  const unwatch = watch(givers, look);
+  const lift = feel();
+  waitForRest();
+  return () => {
+    lift();
+    unwatch();
+  };
+}
 
 /**
  * Where the reader is on the page, in px of scroll, and how much there is in all, with the scroll given back above them
@@ -154,10 +180,21 @@ if (typeof window !== "undefined") {
   });
 }
 
+const isBack = () => typeof window !== "undefined" && performance.now() - wentBack < 5000;
+
 function recall(id: string) {
-  if (typeof window === "undefined" || performance.now() - wentBack > 5000) return { far: 0, told: 0 };
-  return kept.get(`${location.pathname} ${id}`) ?? { far: 0, told: 0 };
+  return (isBack() && kept.get(`${location.pathname} ${id}`)) || { far: 0, told: 0 };
 }
+
+/** A story as it was left: how far it was told, in steps, how many of them had turned compact, and whether it had folded. */
+export type StoryPlace = { far: number; told: number; over: boolean };
+const keptStories = new Map<string, StoryPlace>();
+
+export function recallStory(id: string): StoryPlace {
+  return (isBack() && keptStories.get(`${location.pathname} ${id}`)) || { far: 0, told: 0, over: false };
+}
+
+export const keepStory = (path: string, id: string, place: StoryPlace) => void keptStories.set(`${path} ${id}`, place);
 
 export type PlayOnce = {
   /** How much of the track has been given back when the section mounts: put it on the track as --told. */
@@ -203,9 +240,10 @@ export function usePlayOnce(
   useEffect(() => (on ? feel() : undefined), [on]);
   useEffect(() => run.listen((p) => place(p)), [run]);
   useEffect(() => {
+    if (!on || !track.current || !stage.current) return;
+    const section = { id, el: track.current, stage: stage.current, lead, tail, glide, place: (p: number) => place(p) };
     // A section someone comes back to has played already: it stands finished, whatever its scene is doing.
-    if (!on || (wait && start.far === 0) || !track.current || !stage.current) return;
-    return run.attach({ id, el: track.current, stage: stage.current, lead, tail, glide, place: (p) => place(p) });
+    return wait && start.far === 0 ? run.hold(section) : run.attach(section);
   }, [run, start, on, wait, id, track, stage, lead, tail, glide]);
 
   const [api] = useState<PlayOnce>(() => ({ told: start.told, units: run.units, scrollAt: run.scrollAt, show: run.show }));
@@ -284,10 +322,27 @@ function createRun(start: { far: number; told: number }) {
         idle = null;
       };
     },
+    /** Until its scene is there the section plays nothing; once the reader is past it, its scroll goes all the same. */
+    hold(a: Attach) {
+      const me: Track = { el: a.el, stage: a.stage, lead: a.lead, tail: a.tail, pin: parseFloat(getComputedStyle(a.stage).top) || 0, far, told, finish: () => void (far = me.far = 1) };
+      const unwatch = watch(tracks, me);
+      const key = `${location.pathname} ${a.id}`;
+      return () => {
+        unwatch();
+        told = me.told;
+        if (told > 0) kept.set(key, { far, told });
+      };
+    },
     attach(a: Attach) {
       owner = a;
       shown = -1;
-      const me: Track = { el: a.el, stage: a.stage, lead: a.lead, tail: a.tail, pin: 0, far, told };
+      const finish = () => {
+        if (far >= 1) return;
+        far = me.far = 1;
+        picked = null;
+        settle();
+      };
+      const me: Track = { el: a.el, stage: a.stage, lead: a.lead, tail: a.tail, pin: 0, far, told, finish };
       t = me;
       const pin = () => {
         me.pin = parseFloat(getComputedStyle(a.stage).top) || 0;
@@ -297,7 +352,7 @@ function createRun(start: { far: number; told: number }) {
         queue();
       };
       pin();
-      const unwatch = watch(me);
+      const unwatch = watch(tracks, me);
       const key = `${location.pathname} ${a.id}`;
       read();
       // A scene that came late can find the reader well into its section: that scroll is used too.
