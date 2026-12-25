@@ -1,4 +1,5 @@
 import { flushSync } from "react-dom";
+import { covers } from "./click-through";
 
 /**
  * Skim mode: the page collapses to headlines and numbers (html[data-skim]).
@@ -24,6 +25,6 @@ export function toggleSkim(update?: () => void) {
     return;
   }
   root.classList.add("skim-vt");
-  const vt = document.startViewTransition(() => flushSync(apply));
+  const vt = covers(document.startViewTransition(() => flushSync(apply)));
   vt.finished.finally(() => root.classList.remove("skim-vt"));
 }

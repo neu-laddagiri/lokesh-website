@@ -226,15 +226,12 @@ html[data-v4-scrolled] .v4h__name {
   box-shadow: inset 0 -2px 0 var(--yellow);
 }
 
+/* The whole row, cut to the link under the pointer (v4-header.tsx): the cut moves, and nothing is laid out again. */
 .v4h__tab {
   position: absolute;
-  top: 0;
-  height: 36px;
-  border-radius: 6px;
+  inset: 0;
   background: var(--yellow);
-  transition:
-    left 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: clip-path 0.26s var(--ease-in-out);
   animation: v4h-tab 0.25s ease-out;
 }
 
@@ -322,7 +319,6 @@ html.dark .v4h__tab ~ li a:focus-visible {
   border-radius: 999px;
   background: color-mix(in srgb, var(--ink) 14%, transparent);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: background 0.3s;
 }
 
 .v4h-lamp__knob {
@@ -335,16 +331,36 @@ html.dark .v4h__tab ~ li a:focus-visible {
   background: var(--mat);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   transform-origin: 0 50%;
-  transition:
-    transform 0.4s cubic-bezier(0.34, 1.4, 0.5, 1),
-    scale 0.3s var(--ease-out),
-    background 0.3s;
+}
+
+/*
+ * The page turns light or dark at once: next-themes stops every transition for that moment ("*", important). The lamp
+ * is what was pressed, so it still moves.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .v4h-lamp__track {
+    transition: background 0.3s !important;
+  }
+  .v4h-lamp__knob {
+    transition:
+      transform 0.32s var(--ease-in-out),
+      transform-origin 0.32s var(--ease-in-out),
+      scale 0.3s var(--ease-out),
+      background 0.3s !important;
+  }
+  .v4h-lamp .swap > span {
+    transition:
+      opacity 0.14s,
+      translate 0.2s var(--ease-out),
+      filter 0.14s,
+      visibility 0.14s !important;
+  }
 }
 
 /* Pressed, the knob stretches towards the side it is about to go to, and is round again when it gets there. */
 .v4h-lamp:active:not(:disabled) .v4h-lamp__knob {
   scale: 1.22 1;
-  transition-duration: 0.4s, 0.12s, 0.3s;
+  transition-duration: 0.32s, 0.32s, 0.12s, 0.3s !important;
 }
 
 .v4h-lamp[data-on="true"] .v4h-lamp__track {

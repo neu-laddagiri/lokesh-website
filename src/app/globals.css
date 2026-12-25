@@ -255,33 +255,6 @@ html {
   transition: scale var(--dur-press) var(--ease-out);
 }
 
-/* Rolling text: two stacked copies; hover rolls the second into place. */
-.roll {
-  position: relative;
-  display: inline-flex;
-  overflow: hidden;
-  vertical-align: top;
-}
-.roll > span {
-  display: block;
-  transition: transform 340ms var(--ease-out);
-}
-.roll > span + span {
-  position: absolute;
-  inset: 0;
-  transform: translateY(105%);
-}
-@media (hover: hover) {
-  :is(a, button):hover > .roll > span:first-child,
-  .roll:hover > span:first-child {
-    transform: translateY(-105%);
-  }
-  :is(a, button):hover > .roll > span + span,
-  .roll:hover > span + span {
-    transform: translateY(0);
-  }
-}
-
 /* Marker highlight that sweeps in behind words. */
 .marker {
   background-image: linear-gradient(
@@ -431,7 +404,8 @@ html.theme-wipe::view-transition-new(root) {
 html.theme-wipe::view-transition-new(root) {
   z-index: 2;
 }
-html.theme-wipe * {
+/* Everything is in its new colours from the first frame of the wipe; only the lamp's own switch moves. */
+html.theme-wipe :not(.v4h-lamp *) {
   transition: none !important;
 }
 

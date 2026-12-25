@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { covers, letClicksThrough } from "@/components/shell/click-through";
 import { holdPage } from "@/components/shell/layer";
 import { clickedAt, type Point } from "@/components/shell/search-button";
 import { SOCIAL } from "@/components/shell/social-marks";
@@ -84,12 +85,14 @@ function LampSwitch() {
     const y = rect.top + rect.height / 2;
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     root.classList.add("theme-wipe");
-    const t = document.startViewTransition(() => {
-      root.classList.remove("light", "dark");
-      root.classList.add(next);
-      root.style.colorScheme = next;
-      flushSync(() => setTheme(next));
-    });
+    const t = covers(
+      document.startViewTransition(() => {
+        root.classList.remove("light", "dark");
+        root.classList.add(next);
+        root.style.colorScheme = next;
+        flushSync(() => setTheme(next));
+      }),
+    );
     t.ready
       .then(() =>
         root.animate(
@@ -130,7 +133,7 @@ export function V4Header() {
   const [paletteLoaded, setPaletteLoaded] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuPath, setMenuPath] = useState(pathname);
-  const [tab, setTab] = useState<{ left: number; width: number } | null>(null);
+  const [tab, setTab] = useState<{ left: number; right: number } | null>(null);
   const navRef = useRef<HTMLUListElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLElement>(null);
@@ -234,8 +237,10 @@ export function V4Header() {
     if (!el || !list) return setTab(null);
     const a = el.getBoundingClientRect();
     const b = list.getBoundingClientRect();
-    setTab({ left: a.left - b.left, width: a.width });
+    setTab({ left: a.left - b.left, right: b.right - a.right });
   };
+
+  useEffect(() => letClicksThrough(), []);
 
   return (
     <>
@@ -266,7 +271,7 @@ export function V4Header() {
                 if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setTab(null);
               }}
             >
-              {tab && <li className="v4h__tab" aria-hidden="true" style={{ left: tab.left, width: tab.width }} />}
+              {tab && <li className="v4h__tab" aria-hidden="true" style={{ clipPath: `inset(0 ${tab.right}px 0 ${tab.left}px round 6px)` }} />}
               {NAV.map((n) => (
                 <li key={n.label}>
                   {n.file ? (
