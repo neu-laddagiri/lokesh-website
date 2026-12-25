@@ -92,12 +92,27 @@ html.dark .v4 .dcc-mat {
     repeating-linear-gradient(to bottom, var(--dcc-tick) 0 1px, transparent 1px var(--cm)) top left / 55% 100% no-repeat;
 }
 
-/* The canvas reaches past the mat, so the card's shadow is never cut off. */
+/* The canvas reaches past the mat, so the card's shadow is never cut off; what reaches past the window is cut there. */
+.v4 .dcc-window {
+  /* From the card's edge to the window's: the page's margin (.wrap in globals.css). */
+  --dcc-room: calc(max(0px, (100vw - 1200px) / 2) + 32px);
+  position: absolute;
+  inset: calc(-3.4 * var(--cm)) calc(-1 * var(--dcc-room)) calc(-6.5 * var(--cm)) calc(-3 * var(--cm));
+  z-index: 2;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .v4 .dcc-window {
+    --dcc-room: calc(max(0px, (100vw - 1200px) / 2) + 48px);
+  }
+}
+
 .v4 .dcc-canvas {
   position: absolute;
-  inset: calc(-3.4 * var(--cm)) calc(-7 * var(--cm)) calc(-6.5 * var(--cm)) calc(-3 * var(--cm));
-  z-index: 2;
-  pointer-events: none;
+  inset: 0 calc(var(--dcc-room) - 7 * var(--cm)) 0 0;
 }
 
 .v4 .dcc-canvas canvas {
@@ -131,7 +146,11 @@ html.dark .v4 .dcc-mat {
     --dcc-cy: 5.7;
   }
 
-  .v4 .dcc-canvas {
+  .v4 .dcc-window {
     inset: calc(-2.6 * var(--cm)) -20px calc(-3.4 * var(--cm));
+  }
+
+  .v4 .dcc-canvas {
+    inset: 0;
   }
 }

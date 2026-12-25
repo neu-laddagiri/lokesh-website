@@ -2,7 +2,6 @@
 
 .fbc {
   --fbc-ink-rgb: 22, 25, 29;
-  overflow-x: clip;
 }
 .dark .fbc {
   --fbc-ink-rgb: 236, 239, 241;

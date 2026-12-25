@@ -561,8 +561,3 @@ html:not(.js) .sty-steps {
     transition: none;
   }
 }
-
-/* The stage runs to the window's edge (100vw counts the scrollbar): never let that scroll the page sideways. */
-html:has(.sty) body {
-  overflow-x: clip;
-}

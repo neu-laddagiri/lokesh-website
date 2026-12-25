@@ -238,10 +238,6 @@
 
 /* ---------- Case pages ---------- */
 
-/* The card on its piece of mat (case-card.css) reaches past the page edge on narrow screens. */
-.pj-case {
-  overflow-x: clip;
-}
 .pj-case-head {
   padding-top: 28px;
 }

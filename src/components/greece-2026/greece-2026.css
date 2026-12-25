@@ -4,7 +4,6 @@
  */
 
 .gr-page {
-  overflow-x: clip;
   padding-bottom: 112px;
 }
 @media (max-width: 767px) {

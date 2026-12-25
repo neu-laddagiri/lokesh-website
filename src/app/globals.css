@@ -130,7 +130,10 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Nothing scrolls the page sideways. Only here (not on html, and not on a page's own wrapper): from a clipped wrapper,
+   Chrome counts scroll that a section gives back (play-once.ts) as a layout shift, though nothing on screen moves. */
 body {
+  overflow-x: clip;
   background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-v4-display), "Helvetica Neue", Arial, sans-serif;

@@ -3,7 +3,3 @@
   margin-inline: calc(50% - 50vw);
   margin-block: clamp(40px, 6vw, 72px);
 }
-
-html:has(.pmodel-bleed) body {
-  overflow-x: clip;
-}

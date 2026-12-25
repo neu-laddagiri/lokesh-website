@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useReducedMotion } from "@/components/v4/desk/kit/hooks";
-import { scrollWas } from "@/components/v4/shell/scroll-place";
+import { changeInPlace, undrawn } from "@/components/v4/shell/scroll-place";
 import { giveWith, keepStory, recallStory } from "@/components/v5/kit/play-once";
 import { createStoryClock, type StoryClock } from "./clock";
 import { useStoryHeadingLevel } from "./heading-level";
@@ -168,6 +168,7 @@ export function ScrollStory({
       const r = el.getBoundingClientRect();
       if (r.bottom <= 0) {
         return () => {
+          undrawn([el]);
           fold();
           return lost(r.height);
         };
@@ -185,6 +186,7 @@ export function ScrollStory({
       return () => {
         items[0].parentElement?.toggleAttribute("data-told", true);
         for (; told < n; told++) items[told].toggleAttribute("data-told", true);
+        undrawn(items.slice(0, n));
         return lost(r.height);
       };
     });
@@ -207,19 +209,14 @@ export function ScrollStory({
   /** Folded: opens a step and plays it again. Stacked, its row stays where it was tapped while another step closes. */
   const again = (i: number, row: HTMLElement) => {
     const end = i + Number(steps[i].rest ?? REST);
-    const was = row.getBoundingClientRect().top;
-    const root = document.documentElement;
-    root.style.overflowAnchor = "none";
-    flushSync(() => {
-      setOpen(i);
-      setActive(i);
-      setReached(i);
-    });
-    const moved = row.getBoundingClientRect().top - was;
-    if (Math.abs(moved) > 1 && matchMedia(STACKED).matches) scrollWas(scrollY + moved);
-    requestAnimationFrame(() => {
-      root.style.overflowAnchor = "";
-    });
+    changeInPlace(
+      () => {
+        setOpen(i);
+        setActive(i);
+        setReached(i);
+      },
+      matchMedia(STACKED).matches ? row : undefined,
+    );
     if (reduced) clock.set(end, true);
     else clock.replay(i, end);
   };

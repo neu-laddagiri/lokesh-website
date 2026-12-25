@@ -1,7 +1,6 @@
 /* /coursework, the archive index. Tokens live in globals.css; the transcript has its own file. */
 
 .cw {
-  overflow-x: clip;
   padding-bottom: 96px;
 }
 

@@ -98,19 +98,21 @@ export function CaseCard({ id }: { id: string }) {
           </div>
         )}
       </div>
-      <div ref={wrap} className="dcc-canvas">
-        {webgl && fonts && idle && (
-          <CaseCardScene
-            root={root}
-            readGeometry={readGeometry}
-            print={d.print}
-            fonts={fonts}
-            dark={dark}
-            // Taking over from the flat card on a phone, it is already at rest (no drop).
-            reduced={reduced || narrow}
-            onReady={onReady}
-          />
-        )}
+      <div className="dcc-window">
+        <div ref={wrap} className="dcc-canvas">
+          {webgl && fonts && idle && (
+            <CaseCardScene
+              root={root}
+              readGeometry={readGeometry}
+              print={d.print}
+              fonts={fonts}
+              dark={dark}
+              // Taking over from the flat card on a phone, it is already at rest (no drop).
+              reduced={reduced || narrow}
+              onReady={onReady}
+            />
+          )}
+        </div>
       </div>
       <p className="dcc-fig">
         {fig("deck")} / Card {String(at + 1).padStart(2, "0")} of {DECK.length}

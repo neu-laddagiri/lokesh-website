@@ -82,44 +82,62 @@ function feel() {
   };
 }
 
-/** The page rests: every track gives back what has played, all in one go. */
+/** What a track has to give now. */
+function cutOf(t: Track): ReturnType<Giver> {
+  if (t.told >= 1) return null;
+  const m = measure(t);
+  if (m.whole < 1) return null;
+  if (m.bottom <= 0) t.finish();
+  const all = t.far > 0.998;
+  // Whole pixels, so nothing on screen moves by a part of one.
+  const cut = all ? m.whole * (1 - t.told) : Math.floor(m.whole * (t.far - t.told));
+  if (cut < (all ? 0.5 : LEAST)) return null;
+  // How far into the part that plays once the reader is; someone above it stays put.
+  const into = t.pin - m.top - m.unit * t.lead;
+  return () => {
+    t.told = all ? 1 : t.told + cut / m.whole;
+    t.el.style.setProperty("--told", String(t.told));
+    return Math.min(Math.max(0, into), cut);
+  };
+}
+
+function nextGift(): ReturnType<Giver> {
+  for (const t of tracks) {
+    const give = cutOf(t);
+    if (give) return give;
+  }
+  for (const look of givers) {
+    const give = look();
+    if (give) return give;
+  }
+  return null;
+}
+
+/**
+ * The page rests: what has played gives its scroll back, one section a frame. After a jump down the page several have
+ * something to give, and all at once the ones in between would move by less than the scroll does: out of sight, but the
+ * browser's layout-shift score counts it.
+ */
 function giveBack() {
   // Not under a finger; lifting it starts the wait again.
   if (fingers > 0) return;
-  const cuts: { t: Track; told: number }[] = [];
+  const give = nextGift();
+  if (!give) return;
   const y = scrollY;
-  let back = 0;
-  for (const t of tracks) {
-    if (t.told >= 1) continue;
-    const m = measure(t);
-    if (m.whole < 1) continue;
-    if (m.bottom <= 0) t.finish();
-    const all = t.far > 0.998;
-    // Whole pixels, so nothing on screen moves by a part of one.
-    const cut = all ? m.whole * (1 - t.told) : Math.floor(m.whole * (t.far - t.told));
-    if (cut < (all ? 0.5 : LEAST)) continue;
-    // How far into the part that plays once the reader is; someone above it stays put.
-    const into = t.pin - m.top - m.unit * t.lead;
-    back += Math.min(Math.max(0, into), cut);
-    cuts.push({ t, told: all ? 1 : t.told + cut / m.whole });
-  }
-  const gifts = [...givers].map((look) => look()).filter((give) => give !== null);
-  if (!cuts.length && !gifts.length) return;
   // The browser's own scroll anchoring would make the same correction a second time.
   const root = document.documentElement;
   root.style.overflowAnchor = "none";
-  for (const { t, told } of cuts) {
-    t.told = told;
-    t.el.style.setProperty("--told", String(told));
-  }
-  for (const give of gifts) back += give();
+  const back = give();
   if (back > 0) {
     scrollWas(y - back);
     given += back;
     lastY = scrollY;
   }
+  const at = scrollY;
   requestAnimationFrame(() => {
     root.style.overflowAnchor = "";
+    // Someone who scrolls on in the meantime is left alone until they rest again.
+    requestAnimationFrame(() => scrollY === at && giveBack());
   });
 }
 
