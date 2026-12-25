@@ -14,6 +14,7 @@ import {
   type ValueAnimationTransition,
 } from "framer-motion";
 import Image from "next/image";
+import { flushSync } from "react-dom";
 import {
   useCallback,
   useEffect,
@@ -28,7 +29,7 @@ import { Cross } from "@/components/v4/shell/swap";
 import { RollNumber } from "@/components/v5/kit/roll-number";
 import { type GalleryGroupId, type ResolvedPhoto } from "@/lib/greece-2026";
 import { useMounted } from "@/lib/use-mounted";
-import { ChevronIcon, GreeceLightbox } from "./greece-lightbox";
+import { ChevronIcon, GreeceLightbox, type Spot } from "./greece-lightbox";
 import { GREECE_EASE } from "./motion-presets";
 import { GreeceSectionHead } from "./section-label";
 
@@ -132,7 +133,9 @@ type RingCardProps = {
   isHidden: boolean;
   /** The ring is within a screen of view: only then do the photos load. */
   near: boolean;
-  onPress: (isFront: boolean, target: number) => void;
+  /** Its photo is up in the viewer. */
+  isOut: boolean;
+  onPress: (isFront: boolean, target: number, keyed: boolean) => void;
 };
 
 /**
@@ -148,6 +151,7 @@ function RingCard({
   isFront,
   isHidden,
   near,
+  isOut,
   onPress,
 }: RingCardProps) {
   const { start, end } = fadeLimits(count);
@@ -165,12 +169,13 @@ function RingCard({
     <motion.button
       type="button"
       data-ring-card
+      data-out={isOut || undefined}
       tabIndex={isFront ? 0 : -1}
       aria-hidden={isHidden || undefined}
       aria-label={
         isFront ? `Open full size: ${photo.caption}` : `Show ${photo.caption}`
       }
-      onClick={() => onPress(isFront, Math.round(position.get() + offset.get()))}
+      onClick={(event) => onPress(isFront, Math.round(position.get() + offset.get()), event.detail === 0)}
       className={`absolute top-1/2 left-1/2 aspect-[9/16] overflow-hidden rounded-xl border border-rule bg-paper-2 shadow-pop ${
         isFront ? "cursor-zoom-in" : "cursor-pointer"
       }`}
@@ -200,7 +205,8 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
   const [active, setActive] = useState<GalleryGroupId | "all">("all");
   /** Unbounded, so the ring can keep turning the same way forever. */
   const [index, setIndex] = useState(0);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
+  /** How the front photo was opened; null while it is on its card. */
+  const [viewer, setViewer] = useState<"press" | "key" | null>(null);
   const [playing, setPlaying] = useState(true);
   const [dragging, setDragging] = useState(false);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
@@ -248,7 +254,7 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
     pageVisible &&
     !dragging &&
     !keyboardFocus &&
-    !lightboxOpen;
+    !viewer;
 
   const goTo = useCallback(
     (target: number, transition: ValueAnimationTransition = TURN) => {
@@ -270,10 +276,9 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
   );
   /** The focus goes back to the photo that is in front now, which may be another one than was opened. */
   const closeLightbox = useCallback(() => {
-    setLightboxOpen(false);
-    window.setTimeout(() => {
-      stageRef.current?.querySelector<HTMLElement>('[data-ring-card][tabindex="0"]')?.focus({ preventScroll: true });
-    }, 0);
+    // At once: the card can take the focus only when it is there again and the page is no longer held.
+    flushSync(() => setViewer(null));
+    stageRef.current?.querySelector<HTMLElement>('[data-ring-card][tabindex="0"]')?.focus({ preventScroll: true });
   }, []);
 
   const selectGroup = (id: GalleryGroupId | "all") => {
@@ -282,13 +287,27 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
     indexRef.current = 0;
     setIndex(0);
     setActive(id);
-    setLightboxOpen(false);
+    setViewer(null);
   };
 
-  const pressCard = (isFront: boolean, target: number) => {
+  /** The viewer takes the photo off the front card, and puts it back there. */
+  const spot = useCallback((): Spot | null => {
+    const stage = stageRef.current;
+    const card = stage?.querySelector<HTMLElement>('[data-ring-card][tabindex="0"]');
+    const img = card?.querySelector("img");
+    if (!stage || !card || !img?.naturalWidth) return null;
+    const s = stage.getBoundingClientRect();
+    const ratio = img.naturalWidth / img.naturalHeight;
+    const width = Math.min(card.offsetWidth, card.offsetHeight * ratio);
+    const height = width / ratio;
+    return { box: new DOMRect(s.left + (s.width - width) / 2, s.top + (s.height - height) / 2, width, height), src: img.currentSrc || img.src, ratio };
+  }, []);
+
+  const pressCard = (isFront: boolean, target: number, keyed: boolean) => {
     if (dragRef.current.moved) return;
     if (isFront) {
-      setLightboxOpen(true);
+      turnRef.current?.complete();
+      setViewer(keyed ? "key" : "press");
       return;
     }
     const distance = Math.min(Math.abs(target - position.get()), 3);
@@ -296,7 +315,7 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (lightboxOpen || count < 2) return;
+    if (viewer || count < 2) return;
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
     // A key is pressed again and again: the ring is there at once.
@@ -423,6 +442,7 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
                   isFront={slot === front}
                   isHidden={Math.abs(wrap(slot - index, count)) >= end}
                   near={near}
+                  isOut={viewer !== null && slot === front}
                   onPress={pressCard}
                 />
               ))}
@@ -506,12 +526,16 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
           </div>
         </div>
 
-        <GreeceLightbox
-          photos={visible}
-          index={lightboxOpen ? front : null}
-          onClose={closeLightbox}
-          onStep={step}
-        />
+        {viewer ? (
+          <GreeceLightbox
+            photos={visible}
+            index={front}
+            keyed={viewer === "key"}
+            spot={spot}
+            onStep={(delta) => step(delta, { duration: 0 })}
+            onClose={closeLightbox}
+          />
+        ) : null}
       </section>
     </MotionConfig>
   );

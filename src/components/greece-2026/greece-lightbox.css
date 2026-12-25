@@ -1,0 +1,207 @@
+/* One photo, large, over the page (greece-lightbox.tsx). It comes out of the ring and goes back into it. */
+.gv {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / 1fr;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px 16px max(20px, env(safe-area-inset-bottom));
+  outline: none;
+  color: #fff;
+  touch-action: pinch-zoom;
+}
+.gv::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.94);
+  opacity: 0;
+  transition: opacity 0.26s linear;
+}
+.gv[data-on]::before {
+  opacity: 1;
+  transition-duration: 0.32s;
+}
+.gv:not([data-on]) {
+  pointer-events: none;
+}
+
+/* The photo's place: as large as fits, in its own shape. */
+.gv-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+  container-type: size;
+}
+.gv-photo {
+  position: relative;
+  grid-area: 1 / 1;
+  width: min(100cqw, calc(100cqh * var(--r)));
+  aspect-ratio: var(--r);
+  border-radius: 12px;
+  overflow: hidden;
+  /* The card's own picture, until the large one is there. */
+  background: var(--small, none) center / 100% 100%;
+}
+.gv-photo img {
+  object-fit: contain;
+}
+.gv[data-flying] .gv-photo {
+  visibility: hidden;
+}
+
+.gv-words {
+  position: relative;
+  width: 100%;
+  max-width: 36rem;
+  padding-inline: 8px;
+  text-align: center;
+}
+.gv-words p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.gv-words .gv-count {
+  --roll: 0.32s;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  color: rgb(255 255 255 / 0.74);
+}
+
+.gv-btn {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 8px;
+  background: rgb(40 40 40 / 0.72);
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color 0.16s,
+    opacity 0.14s linear,
+    scale var(--dur-press) var(--ease-out);
+}
+.gv-btn:active {
+  scale: 0.93;
+}
+.gv-btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .gv-btn:hover {
+    background: rgb(78 78 78 / 0.8);
+  }
+}
+.gv-btn--close {
+  top: 16px;
+  right: 16px;
+}
+.gv-btn--back,
+.gv-btn--on {
+  top: calc(50% - 22px);
+}
+.gv-btn--back {
+  left: 8px;
+}
+.gv-btn--on {
+  right: 8px;
+}
+@media (min-width: 640px) {
+  .gv {
+    padding: 40px 32px 28px;
+  }
+  .gv-btn--back {
+    left: 24px;
+  }
+  .gv-btn--on {
+    right: 24px;
+  }
+}
+
+/* Words and buttons wait for the photo, and are gone before it leaves. */
+.gv-words {
+  transition: opacity 0.12s linear;
+}
+.gv:not([data-on]) :is(.gv-words, .gv-btn) {
+  opacity: 0;
+}
+.gv[data-on] :is(.gv-words, .gv-btn) {
+  transition-delay: 0s;
+}
+.gv[data-flying][data-on] :is(.gv-words, .gv-btn) {
+  transition-delay: 0.16s;
+}
+
+/* The sheet on its way (photo-flight.ts). */
+.gv-air {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  perspective: 1300px;
+  pointer-events: none;
+}
+.gv-sheet {
+  position: absolute;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.gv-tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.gv-strip {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  transform-style: preserve-3d;
+}
+.gv-face {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: hidden;
+  background-repeat: no-repeat;
+}
+.gv-face--first {
+  border-radius: 12px 12px 0 0;
+}
+.gv-face--last {
+  border-radius: 0 0 12px 12px;
+}
+.gv-light {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+}
+.gv-light--off {
+  background: #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gv::before,
+  .gv-words,
+  .gv-btn {
+    transition-duration: 0.12s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* Its card on the ring is empty meanwhile. */
+[data-ring-card][data-out] {
+  visibility: hidden !important;
+}

@@ -1,12 +1,13 @@
 "use client";
 
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { holdPage, keepTab, lockScroll } from "@/components/shell/layer";
+import { RollNumber } from "@/components/v5/kit/roll-number";
 import type { ResolvedPhoto } from "@/lib/greece-2026";
-import { useMounted } from "@/lib/use-mounted";
+import { fly, type Flight } from "./photo-flight";
+import "./greece-lightbox.css";
 
 export function ChevronIcon({ dir }: { dir: "left" | "right" }) {
   return (
@@ -43,148 +44,237 @@ function CloseIcon() {
   );
 }
 
+/** Where the front card's photo lies on the screen, the picture it shows, and its shape (width over height). */
+export type Spot = { box: DOMRect; src: string; ratio: number };
+
 type Props = {
   photos: readonly ResolvedPhoto[];
-  /** Which photo is open, or null while the lightbox is closed. */
-  index: number | null;
-  onClose: () => void;
+  /** The photo at the front of the ring. */
+  index: number;
+  /** Opened from the keyboard: it is there at once. */
+  keyed: boolean;
+  spot: () => Spot | null;
   onStep: (delta: number) => void;
+  /** The photo is back on its card. */
+  onClose: () => void;
 };
 
-/**
- * Full-size view of one photo. It renders into document.body because the
- * carousel sits inside transformed and perspective containers, and any of
- * those would otherwise become the containing block for its fixed layout.
- */
-export function GreeceLightbox({ photos, index, onClose, onStep }: Props) {
-  const mounted = useMounted();
-  const open = index !== null;
-  const layerRef = useRef<HTMLDivElement>(null);
-  /** Where a finger went down: a flick to the side goes to the next photo. */
-  const down = useRef<{ x: number; y: number } | null>(null);
+type Hand = { id: number; x: number; y: number; time: number; way: "" | "x" | "y" };
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-      if (event.key === "ArrowRight") onStep(1);
-      if (event.key === "ArrowLeft") onStep(-1);
-    };
-    window.addEventListener("keydown", onKey);
+const OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Gives the photo's place the shape of the photo, and the card's picture until the large one has loaded. */
+function dress(photo: HTMLElement, from: Spot | null) {
+  photo.style.setProperty("--r", `${from?.ratio ?? 0.5629}`);
+  photo.style.setProperty("--small", from ? `url(${JSON.stringify(from.src)})` : "none");
+}
+
+/** The photo that was up leaves to one side as a copy, while the next one comes in from the other. */
+function sendOff(photo: HTMLElement, dir: number) {
+  const copy = photo.cloneNode(true) as HTMLElement;
+  const from = parseFloat(photo.style.translate) || 0;
+  copy.setAttribute("aria-hidden", "true");
+  photo.before(copy);
+  photo.style.translate = "";
+  const way = [{ translate: `${from}px`, opacity: 1 }, { translate: `${from - dir * 60}px`, opacity: 0 }];
+  void copy.animate(way, { duration: 180, easing: OUT, fill: "forwards" }).finished.finally(() => copy.remove());
+}
+
+function fallBack(photo: HTMLElement) {
+  const from = photo.style.translate;
+  photo.style.translate = "";
+  if (from) photo.animate([{ translate: from }, { translate: "0px" }], { duration: 260, easing: OUT });
+}
+
+/** The sheet has arrived: the photo itself is shown, and the sheet goes once that has been drawn. */
+function land(layer: HTMLElement, flight: Flight) {
+  layer.removeAttribute("data-flying");
+  requestAnimationFrame(() => requestAnimationFrame(() => flight.remove()));
+}
+
+/**
+ * The front photo, large. It comes off its card as a sheet that bends on the way, and goes back onto the card at the
+ * front. It is drawn into the body: the ring sits in transformed and perspective boxes, which would hold it.
+ */
+export function GreeceLightbox({ photos, index, keyed, spot, onStep, onClose }: Props) {
+  const layerRef = useRef<HTMLDivElement>(null);
+  const airRef = useRef<HTMLDivElement>(null);
+  const photoRef = useRef<HTMLDivElement>(null);
+  const flight = useRef<Flight | null>(null);
+  const leaving = useRef(false);
+  /** The side the next photo comes in from; 0 when it is simply there. */
+  const side = useRef(0);
+  const hand = useRef<Hand | null>(null);
+  const current = photos[index];
+
+  const open = useEffectEvent(() => {
+    const layer = layerRef.current, photo = photoRef.current, air = airRef.current;
+    if (!layer || !photo || !air) return;
+    const from = spot();
+    dress(photo, from);
+    leaving.current = false;
+    layer.focus({ preventScroll: true });
+    if (from && !keyed && !calm()) {
+      layer.toggleAttribute("data-flying", true);
+      const f = fly(air, from.src, from.box, photo.getBoundingClientRect(), false);
+      flight.current = f;
+      void f.done.then(() => flight.current === f && !leaving.current && land(layer, f));
+    }
+    // The dark comes in from nothing: the browser has to have seen it at nothing first.
+    void layer.offsetWidth;
+    layer.toggleAttribute("data-on", true);
+  });
+
+  const close = (quick: boolean) => {
+    const layer = layerRef.current, photo = photoRef.current, air = airRef.current;
+    if (!layer || !photo || !air || leaving.current) return;
+    leaving.current = true;
+    layer.removeAttribute("data-on");
+    // Still on its way here: it turns round where it is.
+    if (flight.current && layer.hasAttribute("data-flying")) {
+      flight.current.turnRound();
+      void flight.current.done.then(onClose);
+      return;
+    }
+    const to = quick || calm() ? null : spot();
+    if (!to) {
+      window.setTimeout(onClose, quick ? 0 : 140);
+      return;
+    }
+    const f = fly(air, to.src, to.box, photo.getBoundingClientRect(), true);
+    layer.toggleAttribute("data-flying", true);
+    flight.current = f;
+    void f.done.then(onClose);
+  };
+
+  const step = (dir: 1 | -1, quick: boolean) => {
+    const layer = layerRef.current, photo = photoRef.current;
+    if (!layer || !photo || leaving.current || photos.length < 2) return;
+    if (layer.hasAttribute("data-flying")) {
+      layer.removeAttribute("data-flying");
+      flight.current?.remove();
+    }
+    side.current = quick || calm() ? 0 : dir;
+    if (side.current) sendOff(photo, dir);
+    photo.style.translate = "";
+    onStep(dir);
+  };
+
+  const arrive = useEffectEvent(() => {
+    const photo = photoRef.current;
+    if (!photo) return;
+    dress(photo, spot());
+    if (side.current) photo.animate([{ translate: `${side.current * 60}px`, opacity: 0 }, { translate: "0px", opacity: 1 }], { duration: 260, easing: OUT });
+    side.current = 0;
+  });
+
+  const onKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key === "Escape") close(true);
+    if (event.key === "ArrowRight") step(1, true);
+    if (event.key === "ArrowLeft") step(-1, true);
+  });
+
+  useLayoutEffect(() => {
+    open();
     const unlock = lockScroll();
     const letGo = layerRef.current && holdPage(layerRef.current);
     return () => {
-      window.removeEventListener("keydown", onKey);
+      flight.current?.remove();
+      flight.current = null;
       letGo?.();
       unlock();
     };
-  }, [open, onClose, onStep]);
-
-  // The focus goes in with the photo; the carousel takes it back when it closes.
+  }, []);
+  useLayoutEffect(() => arrive(), [index]);
   useEffect(() => {
-    if (open) layerRef.current?.focus({ preventScroll: true });
-  }, [open]);
+    const listen = (event: KeyboardEvent) => onKey(event);
+    window.addEventListener("keydown", listen);
+    return () => window.removeEventListener("keydown", listen);
+  }, []);
 
-  if (!mounted) return null;
-  const current = index === null ? null : photos[index];
+  /* A finger takes the photo along: to the side for the next one, down to put it back. */
+  const onPointerDown = (event: PointerEvent) => {
+    const zoomed = (window.visualViewport?.scale ?? 1) > 1.01;
+    if (event.pointerType !== "touch" || !event.isPrimary || zoomed || leaving.current) return;
+    hand.current = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, way: "" };
+  };
+  const onPointerMove = (event: PointerEvent) => {
+    const h = hand.current, photo = photoRef.current;
+    if (!h || h.id !== event.pointerId || !photo || layerRef.current?.hasAttribute("data-flying")) return;
+    const dx = event.clientX - h.x, dy = event.clientY - h.y;
+    if (!h.way) {
+      if (Math.hypot(dx, dy) < 8) return;
+      h.way = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      h.time = event.timeStamp;
+    }
+    photo.style.translate = h.way === "x" ? `${photos.length > 1 ? dx : dx * 0.3}px` : `0px ${dy > 0 ? dy : dy * 0.2}px`;
+  };
+  const onPointerUp = (event: PointerEvent) => {
+    const h = hand.current, photo = photoRef.current;
+    hand.current = null;
+    if (!h?.way || h.id !== event.pointerId || !photo) return;
+    const d = h.way === "x" ? event.clientX - h.x : event.clientY - h.y;
+    const fast = Math.abs(d) / Math.max(16, event.timeStamp - h.time) > 0.45;
+    const far = event.type !== "pointercancel" && Math.abs(d) > (fast ? 24 : h.way === "x" ? 72 : 110);
+    if (far && h.way === "x" && photos.length > 1) step(d < 0 ? 1 : -1, false);
+    else if (far && h.way === "y" && d > 0) close(false);
+    else fallBack(photo);
+  };
 
   return createPortal(
-    <MotionConfig reducedMotion="user">
-      <AnimatePresence>
-        {current && (
-          <motion.div
-            ref={layerRef}
-            tabIndex={-1}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.14 } }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[160] flex flex-col items-center justify-center bg-black/94 p-4 outline-none sm:p-8"
-            role="dialog"
-            aria-modal="true"
-            aria-label={current.caption}
-            onClick={onClose}
-            onKeyDown={(event) => keepTab(event, layerRef.current)}
-            onTouchStart={(event) => {
-              const one = event.touches.length === 1 && (window.visualViewport?.scale ?? 1) < 1.01;
-              down.current = one ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+    <div
+      ref={layerRef}
+      tabIndex={-1}
+      className="gv"
+      role="dialog"
+      aria-modal="true"
+      aria-label={current.caption}
+      onClick={() => close(false)}
+      onKeyDown={(event) => keepTab(event, layerRef.current)}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+    >
+      <div className="gv-stage">
+        <div ref={photoRef} className="gv-photo" onClick={(event) => event.stopPropagation()}>
+          <Image
+            key={current.slug}
+            src={current.src}
+            alt={current.alt}
+            fill
+            sizes="(max-width: 640px) 94vw, 50vh"
+            loading="eager"
+            draggable={false}
+            onLoad={(event) => {
+              const { naturalWidth: w, naturalHeight: h, parentElement } = event.currentTarget;
+              if (w && h) parentElement?.style.setProperty("--r", `${w / h}`);
             }}
-            onTouchEnd={(event) => {
-              const from = down.current;
-              down.current = null;
-              if (!from || photos.length < 2) return;
-              const dx = event.changedTouches[0].clientX - from.x;
-              const dy = event.changedTouches[0].clientY - from.y;
-              if (Math.abs(dx) > 48 && Math.abs(dx) > 1.5 * Math.abs(dy)) onStep(dx < 0 ? 1 : -1);
-            }}
-          >
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="absolute top-4 right-4 flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-white"
-            >
-              <CloseIcon />
-            </button>
-
-            {photos.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onStep(-1);
-                  }}
-                  aria-label="Previous photo"
-                  className="absolute left-2 flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-white sm:left-6"
-                >
-                  <ChevronIcon dir="left" />
-                </button>
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onStep(1);
-                  }}
-                  aria-label="Next photo"
-                  className="absolute right-2 flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-white sm:right-6"
-                >
-                  <ChevronIcon dir="right" />
-                </button>
-              </>
-            )}
-
-            <motion.div
-              key={current.slug}
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.25 }}
-              className="relative flex max-h-[82vh] w-full max-w-4xl items-center justify-center"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <Image
-                src={current.src}
-                alt={current.alt}
-                width={1200}
-                height={1800}
-                sizes="(max-width: 1024px) 92vw, 900px"
-                className="h-auto max-h-[82vh] w-auto rounded-xl object-contain"
-                loading="eager"
-              />
-            </motion.div>
-
-            <div className="mt-4 max-w-xl text-center">
-              <p className="text-[15px] font-medium text-white">
-                {current.caption}
-              </p>
-              <p className="pnum mt-1 text-[13px] text-white/70">
-                {(index ?? 0) + 1} of {photos.length}
-              </p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </MotionConfig>,
+          />
+        </div>
+      </div>
+      <div className="gv-words" onClick={(event) => event.stopPropagation()}>
+        <p>{current.caption}</p>
+        <p className="gv-count pnum">
+          <RollNumber value={`${index + 1}`} /> of {photos.length}
+        </p>
+      </div>
+      <div ref={airRef} className="gv-air" aria-hidden="true" />
+      <button type="button" className="gv-btn gv-btn--close" aria-label="Close" onClick={(event) => { event.stopPropagation(); close(event.detail === 0); }}>
+        <CloseIcon />
+      </button>
+      {photos.length > 1 ? (
+        <>
+          <button type="button" className="gv-btn gv-btn--back" aria-label="Previous photo" onClick={(event) => { event.stopPropagation(); step(-1, event.detail === 0); }}>
+            <ChevronIcon dir="left" />
+          </button>
+          <button type="button" className="gv-btn gv-btn--on" aria-label="Next photo" onClick={(event) => { event.stopPropagation(); step(1, event.detail === 0); }}>
+            <ChevronIcon dir="right" />
+          </button>
+        </>
+      ) : null}
+    </div>,
     document.body,
   );
 }
