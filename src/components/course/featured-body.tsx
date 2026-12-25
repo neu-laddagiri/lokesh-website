@@ -51,7 +51,7 @@ export function FeaturedBody({
       {f.facets?.length ? (
         <ul className="crs-facets">
           {f.facets.map((fa) => (
-            <li key={fa.title} data-reveal="">
+            <li key={fa.title}>
               <h3 className="crs-h3">{fa.title}</h3>
               <p>{fa.body}</p>
             </li>
@@ -71,7 +71,7 @@ export function FeaturedBody({
       ) : null}
 
       {f.result ? (
-        <div className="crs-result" data-reveal="">
+        <div className="crs-result">
           <h3 className="crs-h3">What it adds up to</h3>
           <p>{f.result}</p>
         </div>

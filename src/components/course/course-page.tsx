@@ -134,7 +134,7 @@ function DocLink({ doc }: { doc: Deliverable }) {
 function WorkBlock({ item, children, docs }: { item: WorkItem; children?: React.ReactNode; docs: Map<string, Deliverable> }) {
   const files = (item.deliverables ?? []).map((id) => docs.get(id)).filter(Boolean) as Deliverable[];
   return (
-    <li className="crs-work-item" data-reveal="">
+    <li className="crs-work-item">
       <p className="crs-work-meta">
         {[item.code, item.badge, item.tag].filter(Boolean).join(", ")}
       </p>
@@ -189,7 +189,7 @@ function Extras({ extras }: { extras: readonly CourseExtra[] }) {
     <section className="section-pad wrap" aria-label="More from this course">
       {notes.map((n) =>
         n.kind === "note" ? (
-          <div key={n.title} className="crs-note" data-reveal="">
+          <div key={n.title} className="crs-note">
             <h2 className="crs-h3">{noDot(n.title)}</h2>
             <p>{n.body}</p>
           </div>
@@ -418,8 +418,8 @@ export function CoursePage({ course }: { course: CourseData }) {
             </h2>
           </header>
           <ul className="crs-topics">
-            {course.topics.map((t, i) => (
-              <li key={t.title} data-reveal="" style={{ transitionDelay: `${Math.min(i, 5) * 50}ms` }}>
+            {course.topics.map((t) => (
+              <li key={t.title}>
                 <h3 className="crs-h3">{t.title}</h3>
                 <p>{t.body}</p>
               </li>
@@ -491,7 +491,7 @@ export function CoursePage({ course }: { course: CourseData }) {
           </header>
           <ul className="crs-gallery">
             {course.gallery.map((g) => (
-              <li key={g.src} data-reveal="" data-orientation={g.orientation ?? "landscape"}>
+              <li key={g.src} data-orientation={g.orientation ?? "landscape"}>
                 <a href={g.src} target="_blank" rel="noopener noreferrer" className="crs-gallery-link" data-long={g.size[1] > 2 * g.size[0] || undefined}>
                   <Image src={g.src} alt={g.alt} width={g.size[0]} height={g.size[1]} sizes="(max-width: 767px) 100vw, 50vw" />
                   <span className="sr-only"> (opens the full image)</span>

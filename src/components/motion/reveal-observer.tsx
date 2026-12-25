@@ -3,10 +3,10 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-const SELECTOR = "[data-reveal]:not([data-in]), [data-split]:not([data-in]), [data-mark]:not([data-in])";
+const SELECTOR = "[data-split]:not([data-in]), [data-mark]:not([data-in])";
 
 /**
- * One observer for the whole site. Anything marked data-reveal or data-split
+ * One observer for the whole site. Anything marked data-split or data-mark
  * gets data-in when it scrolls into view, and CSS does the rest. Content is
  * only hidden while html has .js, so it is never lost if scripts fail.
  */

@@ -994,26 +994,26 @@ html.dark .crs-sheet-paper {
 
 /* The hidden starting states apply only when scripts run and the figure has
    not been seen yet; without scripts the final chart is simply drawn. */
-.js .exb[data-reveal]:not([data-in]) .exb-bar-fill {
+.js .exb[data-mark]:not([data-in]) .exb-bar-fill {
   transform: scaleX(0);
 }
-.js .exb[data-reveal]:not([data-in]) .exb-ci {
+.js .exb[data-mark]:not([data-in]) .exb-ci {
   transform: scaleX(0);
 }
-.js .exb[data-reveal]:not([data-in]) .exb-pt {
+.js .exb[data-mark]:not([data-in]) .exb-pt {
   transform: scale(0.3);
   opacity: 0;
 }
-.js .exb[data-reveal]:not([data-in]) .exb-squares > span {
+.js .exb[data-mark]:not([data-in]) .exb-squares > span {
   transform: scale(0.6);
   background-color: transparent;
   border-color: var(--rule);
 }
-.js .exb[data-reveal]:not([data-in]) .exb-line,
-.js .exb[data-reveal]:not([data-in]) .exb-fit {
+.js .exb[data-mark]:not([data-in]) .exb-line,
+.js .exb[data-mark]:not([data-in]) .exb-fit {
   stroke-dashoffset: 1;
 }
-.js .exb[data-reveal]:not([data-in]) .exb-dot {
+.js .exb[data-mark]:not([data-in]) .exb-dot {
   transform: scale(0);
   opacity: 0;
 }

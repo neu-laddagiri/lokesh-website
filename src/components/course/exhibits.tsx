@@ -10,7 +10,7 @@ import type {
 
 /**
  * Charts as data, drawn on the server as SVG and HTML. Each figure carries
- * data-reveal, so the global RevealObserver marks it data-in on first view and
+ * data-mark, so the global RevealObserver marks it data-in on first view and
  * CSS (course.css) grows the bars, draws the lines, and lands the points.
  * Without scripts, or with reduced motion, the final chart is simply there.
  */
@@ -41,7 +41,7 @@ function Frame({
   wide?: boolean;
 }) {
   return (
-    <figure className={`exb ${wide ? "exb-wide" : ""}`} data-reveal="" data-kind={exhibit.kind}>
+    <figure className={`exb ${wide ? "exb-wide" : ""}`} data-mark="" data-kind={exhibit.kind}>
       <h3 className="exb-title">{exhibit.title}</h3>
       {exhibit.unit ? <p className="exb-unit">{exhibit.unit}</p> : null}
       <div role="img" aria-label={exhibit.alt} className="exb-body">
@@ -261,7 +261,7 @@ function Scatter({ exhibit }: { exhibit: ScatterExhibit }) {
 
 function Table({ exhibit }: { exhibit: TableExhibit }) {
   return (
-    <figure className="exb exb-wide" data-reveal="" data-kind="table">
+    <figure className="exb exb-wide" data-kind="table">
       <h3 className="exb-title">{exhibit.title}</h3>
       <div className="exb-table-wrap">
         <table className="exb-table">

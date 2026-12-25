@@ -284,18 +284,6 @@ html {
   }
 }
 
-/* Reveal-on-view for figures and headings (never body text). Visible without
-   JavaScript: the hidden state only applies once the html has .js. */
-.js [data-reveal]:not([data-in]) {
-  opacity: 0;
-  transform: translateY(14px);
-}
-[data-reveal] {
-  transition:
-    opacity 700ms var(--ease-out),
-    transform 700ms var(--ease-out);
-}
-
 /* Words that rise out of a mask, one after another. */
 .split-word {
   display: inline-block;
@@ -442,10 +430,6 @@ html.theme-wipe * {
     background-size: 100% 0.38em;
   }
 
-  .js [data-reveal]:not([data-in]) {
-    opacity: 1;
-    transform: none;
-  }
   .js [data-split]:not([data-in]) .split-word > span {
     transform: none;
   }
@@ -545,13 +529,11 @@ html.theme-wipe * {
 }
 
 /* Reveal failsafe: if scripts stall, hidden-until-seen content shows anyway. */
-.js [data-reveal]:not([data-in]),
 .js [data-split]:not([data-in]) .split-word > span {
   animation: reveal-failsafe 0s 4s forwards;
 }
 @keyframes reveal-failsafe {
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -718,9 +700,7 @@ html.theme-wipe * {
     color: #333;
     word-break: break-all;
   }
-  .js [data-reveal]:not([data-in]),
   .js [data-split]:not([data-in]) .split-word > span {
-    opacity: 1 !important;
     transform: none !important;
   }
 }
