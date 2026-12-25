@@ -1,0 +1,272 @@
+/* A report on the reading desk (reader.tsx): the whole screen is the mat, the pages lie in its middle. */
+.rdr {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  color: var(--ink);
+}
+.rdr[open] {
+  display: grid;
+  grid-template: "top" auto "gap" minmax(0, 1fr) "bar" auto / minmax(0, 1fr);
+}
+.rdr::backdrop {
+  background: none;
+}
+.rdr-mat {
+  z-index: 0;
+}
+.rdr-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.rdr-stage[data-zoom] {
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+  scrollbar-width: thin;
+}
+.rdr-room {
+  position: relative;
+}
+/* The spine: the pages hang on either side of it. */
+.rdr-book {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+.rdr-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--w);
+  height: var(--h);
+  background: #fff;
+  box-shadow:
+    var(--stack, 0 0 #0000),
+    0 0 0 1px rgb(0 0 0 / 0.07),
+    0 2px 5px rgb(0 0 0 / 0.12),
+    0 26px 40px -22px rgb(0 0 0 / 0.5);
+  cursor: grab;
+}
+.rdr-left {
+  left: calc(-1 * var(--w));
+}
+.rdr-stage[data-zoom] .rdr-page {
+  cursor: auto;
+}
+.rdr-stage[data-held],
+.rdr-stage[data-held] .rdr-page {
+  cursor: grabbing;
+}
+html.dark .rdr-page {
+  filter: brightness(0.9);
+}
+.rdr-leaf {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #fff;
+}
+.rdr-leaf > * {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* A page not drawn yet shows its number. */
+.rdr-leaf:empty::before {
+  content: attr(data-n);
+  font: 900 64px/1 var(--font-v4-display), sans-serif;
+  font-variation-settings: "wdth" 62;
+  color: rgb(0 0 0 / 0.12);
+}
+/* Two pages dip where they meet. The same falling-off is in curl.ts, so that a sheet keeps it as it turns. */
+.rdr-page::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 70px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.074) 15px, rgb(0 0 0 / 0.027) 30px, rgb(0 0 0 / 0.01) 45px, transparent);
+}
+.rdr-left::after {
+  inset: 0 0 0 auto;
+  scale: -1 1;
+}
+.rdr-book[data-pair] .rdr-page::after {
+  opacity: 1;
+}
+.rdr-curl {
+  position: absolute;
+  pointer-events: none;
+}
+.rdr-gap {
+  grid-area: gap;
+  pointer-events: none;
+}
+.rdr-top,
+.rdr-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+}
+.rdr-top {
+  grid-area: top;
+  padding-block: max(12px, env(safe-area-inset-top)) 10px;
+}
+.rdr-bar {
+  grid-area: bar;
+  padding-block: 10px max(12px, env(safe-area-inset-bottom));
+}
+/* Zoomed in, the page passes under the bars. */
+.rdr:has(.rdr-stage[data-zoom]) :is(.rdr-top, .rdr-bar) {
+  background: var(--mat);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.rdr-title {
+  margin: 0;
+  font: 900 20px/1.05 var(--font-v4-display), sans-serif;
+  font-variation-settings: "wdth" 62;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.rdr-close {
+  flex: none;
+}
+.rdr-turns,
+.rdr-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rdr-icon {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  justify-content: center;
+}
+.rdr-icon[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+.rdr-count {
+  min-width: 5.6em;
+  margin: 0;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.rdr-count span {
+  font-weight: 400;
+  color: var(--muted);
+}
+.rdr-tool {
+  min-width: 46px;
+  height: 46px;
+  justify-content: center;
+}
+.rdr-fail {
+  position: absolute;
+  z-index: 2;
+  inset: auto 16px 84px;
+  margin: 0 auto;
+  width: fit-content;
+  padding: 12px 16px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--mat);
+  font-size: 15px;
+}
+.rdr-fail a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 639px) {
+  .rdr-tool {
+    padding: 0;
+  }
+  .rdr-tool .rdr-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (min-width: 640px) {
+  .rdr-top,
+  .rdr-bar {
+    padding-inline: max(32px, env(safe-area-inset-left)) max(32px, env(safe-area-inset-right));
+  }
+  .rdr-title {
+    font-size: 26px;
+  }
+  .rdr-count {
+    min-width: 11.5em;
+  }
+}
+/* A phone held sideways: the bars stand beside the page, which gets the whole height. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .rdr[open] {
+    grid-template: "top gap bar" minmax(0, 1fr) / minmax(0, 0.4fr) minmax(0, 1fr) auto;
+  }
+  .rdr-top,
+  .rdr-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: 14px;
+  }
+  .rdr-bar {
+    align-items: center;
+  }
+  .rdr-turns,
+  .rdr-tools {
+    flex-direction: column;
+  }
+  .rdr-count {
+    order: -1;
+    min-width: 0;
+    max-width: 6em;
+  }
+  .rdr-tool {
+    padding: 0;
+  }
+  .rdr-tool .rdr-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .rdr-title {
+    font-size: 18px;
+  }
+}
