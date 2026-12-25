@@ -30,6 +30,17 @@ export { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "./hooks"
 
 export type PointerState = { x: number; y: number; active: boolean };
 
+/**
+ * A place on the screen in an element's normalised device coordinates. False, and nothing changes, while the element
+ * has no size: a canvas that is still being set up has none, and dividing by it sent the lamp to infinity for good.
+ */
+export function toNdc(out: { x: number; y: number }, clientX: number, clientY: number, r: DOMRect) {
+  if (!r.width || !r.height) return false;
+  out.x = ((clientX - r.left) / r.width) * 2 - 1;
+  out.y = -((clientY - r.top) / r.height) * 2 + 1;
+  return true;
+}
+
 /** Pointer over an element in normalised device coordinates, kept in a ref. Asks its own canvas for a frame, not the page's others. */
 export function usePointer(stage: RefObject<HTMLElement | null>) {
   const pointer = useRef<PointerState>({ x: 0, y: 0, active: false });
@@ -39,9 +50,9 @@ export function usePointer(stage: RefObject<HTMLElement | null>) {
     if (!el) return;
     const move = (e: PointerEvent) => {
       // Against the canvas when there is one: a scene may be smaller than its section.
-      const r = (el.querySelector("canvas") ?? el).getBoundingClientRect();
-      pointer.current.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-      pointer.current.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      const canvas = el.querySelector("canvas");
+      const on = (part: Element) => toNdc(pointer.current, e.clientX, e.clientY, part.getBoundingClientRect());
+      if (!(canvas && on(canvas)) && !on(el)) return;
       pointer.current.active = true;
       invalidate();
     };

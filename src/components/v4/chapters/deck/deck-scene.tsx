@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject, type RefObject } from "react";
-import { DeskCanvas, DeskLights, useTopDownCamera, type PointerState } from "../../desk/kit/stage";
+import { DeskCanvas, DeskLights, toNdc, useTopDownCamera, type PointerState } from "../../desk/kit/stage";
 import type { DeskFonts } from "../../desk/paint";
 import { DECK, matches, type FilterId } from "./deck-data";
 import { CARD, type DeckGeometry } from "./deck-layout";
@@ -57,11 +57,12 @@ function useWrapPointer(section: RefObject<HTMLElement | null>, wrap: RefObject<
     const move = (e: PointerEvent) => {
       const w = wrap.current;
       if (!w || e.pointerType !== "mouse") return;
-      const r = w.getBoundingClientRect();
+      const p = pointer.current;
+      if (!toNdc(p, e.clientX, e.clientY, w.getBoundingClientRect())) return;
       // The lamp follows the pointer but stays over the desk, so the cards never go dark.
-      pointer.current.x = Math.max(-0.8, Math.min(0.8, ((e.clientX - r.left) / r.width) * 2 - 1));
-      pointer.current.y = Math.max(-0.8, Math.min(0.8, -((e.clientY - r.top) / r.height) * 2 + 1));
-      pointer.current.active = true;
+      p.x = Math.max(-0.8, Math.min(0.8, p.x));
+      p.y = Math.max(-0.8, Math.min(0.8, p.y));
+      p.active = true;
       invalidate();
     };
     const leave = () => {

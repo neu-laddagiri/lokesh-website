@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Suspense, useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { DeskCanvas, DeskLights, useTopDownCamera, type PointerState } from "../../desk/kit/stage";
+import { DeskCanvas, DeskLights, toNdc, useTopDownCamera, type PointerState } from "../../desk/kit/stage";
 import { useBadgeKit } from "./badge-models";
 import { ROLES } from "./badge-data";
 import type * as M from "./badge-motion";
@@ -139,14 +139,9 @@ function World({ section, work, fonts, dark, reduced, activeRole, onHoverRole, o
   const pointer = useRef<PointerState & { cx: number; cy: number }>({ x: 0, y: 0, active: false, cx: -1, cy: -1 });
   useEffect(() => {
     const root = section.current;
-    const toNdc = () => {
-      const r = get().gl.domElement.getBoundingClientRect();
-      const p = pointer.current;
-      p.x = ((p.cx - r.left) / r.width) * 2 - 1;
-      p.y = -((p.cy - r.top) / r.height) * 2 + 1;
-    };
+    const place = () => toNdc(pointer.current, pointer.current.cx, pointer.current.cy, get().gl.domElement.getBoundingClientRect());
     const onScroll = () => {
-      if (pointer.current.active) toNdc();
+      if (pointer.current.active) place();
       invalidate();
       get().events.update?.();
     };
@@ -155,7 +150,7 @@ function World({ section, work, fonts, dark, reduced, activeRole, onHoverRole, o
       p.cx = e.clientX;
       p.cy = e.clientY;
       p.active = e.pointerType === "mouse" || e.pointerType === "pen";
-      toNdc();
+      place();
       invalidate();
     };
     const leave = () => {
