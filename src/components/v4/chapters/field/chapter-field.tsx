@@ -16,6 +16,7 @@ import type { MapText } from "./field-paint";
 import { CanvasStill, PHONE, usePhoneWake, type StillSources } from "../../desk/kit/canvas-still";
 import { useMountAhead, whenPaused } from "@/components/v5/kit/mount-ahead";
 import { giveWith, keepStory, recallStory, usePlayOnce } from "@/components/v5/kit/play-once";
+import { FlightBoard } from "@/components/greece-2026/board/flight-board";
 import "./field.css";
 import { CHAPTERS, fig, sectionLabel } from "../order";
 
@@ -972,27 +973,11 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
         </div>
       </div>
 
-      {/* ---------- the flight log, every flight in text (the Greece page's; home links there) ---------- */}
+      {/* ---------- the flight log, a departures board (the Greece page's; home links there) ---------- */}
       {tripOnly && (
       <div className="fd-log" id="flight-log">
         <h2 className="fd-log__title">The flight log</h2>
-        <p className="fd-log__note">
-          {D.flightsTotal} flights, {D.termDates}, with {D.inTheAir} in the air. Departure times are local.
-        </p>
-        <ol className="fd-log__list">
-          {D.LOG.map((r) => (
-            <li key={r.n} className="fd-log__row" data-on={mode === "stack" && r.n <= shown ? "" : undefined}>
-              <span className="fd-log__n">{D.pad2(r.n)}</span>
-              <span className="fd-log__day">{r.day}</span>
-              <span className="fd-log__route">
-                {r.fromCity} ({r.from}) to {r.toCity} ({r.to})
-              </span>
-              <span className="fd-log__meta">
-                {r.number}, {r.departs}, {r.air}
-              </span>
-            </li>
-          ))}
-        </ol>
+        <FlightBoard />
       </div>
       )}
     </section>
