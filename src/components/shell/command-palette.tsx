@@ -7,11 +7,14 @@ import { useCoop } from "@/components/coop/coop-provider";
 import { searchItems, withItems, type SearchItem } from "@/lib/search-index";
 import { EMAIL } from "@/lib/site-facts";
 import { holdPage, lockScroll } from "./layer";
+import type { Point } from "./search-button";
 import { toggleSkim } from "./skim";
 import { copyEmail } from "./toast";
 
 type CommandPaletteProps = {
   open: boolean;
+  /** The button it was opened from, or null when a key opened it. */
+  from: Point | null;
   onClose: () => void;
 };
 
@@ -34,7 +37,16 @@ function loadProjects() {
  * Built on <dialog>, so focus stays inside and Escape closes it. Loaded on
  * first use, so it costs nothing until someone asks for it.
  */
-export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
+/** Opened by a click, the panel grows out of that button. From the keyboard it is just there: no waiting on a shortcut. */
+function growFrom(dialog: HTMLDialogElement, from: Point | null) {
+  dialog.toggleAttribute("data-keyed", !from);
+  const panel = dialog.querySelector<HTMLElement>(".palette__panel");
+  if (!from || !panel) return;
+  const r = panel.getBoundingClientRect();
+  panel.style.transformOrigin = `${Math.round(from.x - r.left)}px ${Math.round(from.y - r.top)}px`;
+}
+
+export default function CommandPalette({ open, from, onClose }: CommandPaletteProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -69,13 +81,14 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
     if (!dialog) return;
     if (open && !dialog.open) {
       dialog.showModal();
+      growFrom(dialog, from);
       setQuery("");
       setActive(0);
       requestAnimationFrame(() => inputRef.current?.focus());
     } else if (!open && dialog.open) {
       dialog.close();
     }
-  }, [open]);
+  }, [open, from]);
 
   // The wheel and a finger scroll the results, not the page behind them.
   useEffect(() => {
@@ -182,6 +195,11 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
             aria-label="Search projects, courses, documents"
             placeholder={narrow ? "Name or course code" : "Search projects, courses, documents"}
             className="palette__input"
+            enterKeyHint="go"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
           />
           <kbd className="palette__esc">Esc</kbd>
           <button type="button" className="palette__close" onClick={onClose}>

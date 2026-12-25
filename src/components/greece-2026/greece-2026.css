@@ -23,8 +23,10 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;
 }
-.gr-link:hover {
-  text-decoration-thickness: 2px;
+@media (hover: hover) {
+  .gr-link:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 
 /* ---------- Academics ---------- */

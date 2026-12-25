@@ -182,7 +182,8 @@ html.dark .v4 .fd-mat {
   transition:
     background 0.25s,
     color 0.25s,
-    border-color 0.25s;
+    border-color 0.25s,
+    scale var(--dur-press) var(--ease-out);
 }
 
 .v4 .fd-step__n {
@@ -197,8 +198,10 @@ html.dark .v4 .fd-mat {
     monospace;
 }
 
-.v4 .fd-step:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .v4 .fd-step:hover {
+    border-color: var(--ink);
+  }
 }
 
 .v4 .fd-step[aria-current="step"] {
@@ -400,11 +403,14 @@ html.dark .v4 .fd-mat {
     background 0.25s,
     color 0.25s,
     border-color 0.25s,
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    scale var(--dur-press) var(--ease-out);
 }
 
-.v4 .fd-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .v4 .fd-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
 }
 
 .v4 .fd-btn:disabled {
@@ -417,10 +423,12 @@ html.dark .v4 .fd-mat {
   color: var(--mat);
 }
 
-.v4 .fd-btn--primary:hover:not(:disabled) {
-  background: var(--yellow);
-  border-color: var(--yellow);
-  color: #131313;
+@media (hover: hover) {
+  .v4 .fd-btn--primary:hover:not(:disabled) {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: #131313;
+  }
 }
 
 .v4 .fd-btn[aria-pressed="true"] {

@@ -370,7 +370,8 @@ html.dark .v4 .palette__panel {
     background-color 0.25s,
     color 0.25s,
     border-color 0.25s,
-    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale var(--dur-press) var(--ease-out);
 }
 
 .v4 .btn-primary {
@@ -378,11 +379,13 @@ html.dark .v4 .palette__panel {
   color: var(--mat);
 }
 
-.v4 .btn-primary:hover {
-  background: var(--yellow);
-  border-color: var(--yellow);
-  color: #131313;
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .v4 .btn-primary:hover {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: #131313;
+    transform: translateY(-2px);
+  }
 }
 
 .v4 .pj-btn {
@@ -391,9 +394,11 @@ html.dark .v4 .palette__panel {
   color: var(--ink);
 }
 
-.v4 .pj-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .v4 .pj-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    transform: translateY(-2px);
+  }
 }
 
 .v4 .btn-primary:focus-visible,
@@ -407,8 +412,10 @@ html.dark .v4 .palette__panel {
   text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
 }
 
-.v4 .btn-quiet:hover {
-  text-decoration-color: var(--ink);
+@media (hover: hover) {
+  .v4 .btn-quiet:hover {
+    text-decoration-color: var(--ink);
+  }
 }
 
 /* Case pages: the key numbers row reads like the desk's counters. */

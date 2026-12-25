@@ -105,11 +105,14 @@ html.dark .mv-mat {
   transition:
     background 0.2s,
     border-color 0.2s,
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    scale var(--dur-press) var(--ease-out);
 }
 
-.mv-chip:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .mv-chip:hover {
+    border-color: var(--ink);
+  }
 }
 
 .mv-chip[data-on] {
@@ -161,11 +164,14 @@ html.dark .mv-mat {
     background 0.25s,
     color 0.25s,
     border-color 0.25s,
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    scale var(--dur-press) var(--ease-out);
 }
 
-.mv-btn:hover {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .mv-btn:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .mv-btn--primary {
@@ -174,10 +180,12 @@ html.dark .mv-mat {
   color: #131313;
 }
 
-.mv-btn--primary:hover {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--mat);
+@media (hover: hover) {
+  .mv-btn--primary:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--mat);
+  }
 }
 
 .mv-btn:focus-visible {
@@ -202,8 +210,10 @@ html.dark .mv-mat {
   text-underline-offset: 4px;
 }
 
-.mv-profiles a:hover {
-  text-decoration-thickness: 2px;
+@media (hover: hover) {
+  .mv-profiles a:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 
 .mv-profiles a:focus-visible {

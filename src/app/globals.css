@@ -233,12 +233,9 @@ html {
 
 /* ---------- Motion utilities ---------- */
 
-/* Press feedback on anything that acts like a button. */
+/* What presses in under a finger: v4-kit.css, "Presses". */
 .press {
-  transition: transform var(--dur-press) var(--ease-out);
-}
-.press:active {
-  transform: scale(0.97);
+  transition: scale var(--dur-press) var(--ease-out);
 }
 
 /* Rolling text: two stacked copies; hover rolls the second into place. */
@@ -504,17 +501,42 @@ html.theme-wipe * {
   overscroll-behavior: contain;
   padding: 4px 0 8px;
 }
-.palette[open] .palette__panel {
+/* A click brings it out of the button that was clicked (command-palette.tsx); a key has it there at once. */
+.palette[open]:not([data-keyed]) .palette__panel {
   animation: palette-in 200ms var(--ease-out);
 }
-.palette[open]::backdrop {
+.palette[open]:not([data-keyed])::backdrop {
   animation: backdrop-in 200ms ease-out;
 }
 @keyframes palette-in {
   from {
     opacity: 0;
-    transform: translateY(-8px) scale(0.98);
+    transform: scale(0.94);
   }
+}
+/* It goes in two thirds of that. (A browser that can't hold `display` for it just shuts it.) */
+.palette {
+  position: fixed;
+  inset: 0;
+  height: fit-content;
+  z-index: 200;
+  transition:
+    opacity 0.13s,
+    display 0.13s allow-discrete,
+    overlay 0.13s allow-discrete;
+}
+.palette::backdrop {
+  transition:
+    opacity 0.13s,
+    display 0.13s allow-discrete,
+    overlay 0.13s allow-discrete;
+}
+.palette:not([open]) {
+  opacity: 0;
+  pointer-events: none;
+}
+.palette:not([open])::backdrop {
+  opacity: 0;
 }
 @keyframes backdrop-in {
   from {
@@ -620,9 +642,11 @@ html.theme-wipe * {
   text-underline-offset: 4px;
   transition: text-decoration-color var(--dur-hover) var(--ease-out);
 }
-.section-intro a:hover,
-.prose a:hover {
-  text-decoration-color: var(--estimate);
+@media (hover: hover) {
+  .section-intro a:hover,
+  .prose a:hover {
+    text-decoration-color: var(--estimate);
+  }
 }
 
 .btn-primary {
@@ -639,10 +663,13 @@ html.theme-wipe * {
   text-decoration: none;
   transition:
     transform var(--dur-press) var(--ease-out),
-    background-color var(--dur-hover) var(--ease-out);
+    background-color var(--dur-hover) var(--ease-out),
+    scale var(--dur-press) var(--ease-out);
 }
-.btn-primary:hover {
-  background: color-mix(in oklab, var(--estimate) 88%, var(--ink));
+@media (hover: hover) {
+  .btn-primary:hover {
+    background: color-mix(in oklab, var(--estimate) 88%, var(--ink));
+  }
 }
 .btn-primary:focus-visible {
   outline-color: var(--ink);
@@ -661,8 +688,10 @@ html.theme-wipe * {
   text-underline-offset: 5px;
   transition: text-decoration-color var(--dur-hover) var(--ease-out);
 }
-.btn-quiet:hover {
-  text-decoration-color: var(--estimate);
+@media (hover: hover) {
+  .btn-quiet:hover {
+    text-decoration-color: var(--estimate);
+  }
 }
 
 /* ---------- 404 ---------- */

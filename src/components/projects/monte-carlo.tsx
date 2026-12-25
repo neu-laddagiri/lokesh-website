@@ -3,6 +3,7 @@
 import "../scenes/exhibit-motion.css";
 import "./projects.css";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { Swap } from "@/components/v4/shell/swap";
 import { MC_BREAK_EVEN, MC_EXACT, MC_SPOT } from "@/lib/project-figures";
 
 /**
@@ -482,7 +483,7 @@ export function MonteCarlo({ variant = "full" }: { variant?: "full" | "mini" }) 
             aria-pressed={paused}
             disabled={!dealing}
           >
-            {paused ? "Resume" : "Pause"}
+            <Swap on={paused} a="Pause" b="Resume" />
           </button>
           <button type="button" className="pj-btn press" onClick={again}>
             Run again

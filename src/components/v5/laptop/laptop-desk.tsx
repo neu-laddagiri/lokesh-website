@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CS
 import { usePhoneWake } from "@/components/v4/desk/kit/canvas-still";
 import { useDeskFonts, useReducedMotion, useWebGL } from "@/components/v4/desk/kit/hooks";
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
+import { Swap } from "@/components/v4/shell/swap";
 import { usePlayOnce } from "@/components/v5/kit/play-once";
 import { FILE_DRAWERS } from "./cabinet/cabinet-data";
 import { DATA_SKILLS, ROWS, usesSkill } from "./laptop-data";
@@ -135,7 +136,7 @@ export function LaptopDesk() {
               {skill ? `${skill}: ${count} ${count === 1 ? "project" : "projects"}` : "F1 to F12: the skills behind them"}
             </p>
             <button type="button" className="lp-apart" aria-pressed={apart} onClick={() => store.setApart(!apart)}>
-              {apart ? "Put it back together" : "Take it apart"}
+              <Swap fit on={apart} a="Take it apart" b="Put it back together" />
             </button>
             <div className="lp-skills" role="group" aria-label="Filter the projects by skill">
               {DATA_SKILLS.map((s, i) => (

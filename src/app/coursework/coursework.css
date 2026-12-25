@@ -104,9 +104,11 @@
   align-items: center;
   min-height: 44px;
 }
-.cw-jump a:hover,
-.cw-facts a:hover {
-  text-decoration-color: var(--estimate);
+@media (hover: hover) {
+  .cw-jump a:hover,
+  .cw-facts a:hover {
+    text-decoration-color: var(--estimate);
+  }
 }
 
 .cw-term {
@@ -202,9 +204,13 @@
   background-size: 0% 2px;
   transition: background-size 420ms var(--ease-out);
 }
-.cw-course-title a:hover,
 .cw-course-title a:focus-visible {
   background-size: 100% 2px;
+}
+@media (hover: hover) {
+  .cw-course-title a:hover {
+    background-size: 100% 2px;
+  }
 }
 .cw-code {
   display: block;

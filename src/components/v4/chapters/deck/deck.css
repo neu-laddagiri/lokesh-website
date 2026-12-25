@@ -123,11 +123,14 @@
   transition:
     background 0.25s,
     color 0.25s,
-    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale var(--dur-press) var(--ease-out);
 }
 
-.v4 .dck-chip:hover {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .v4 .dck-chip:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .v4 .dck-chip[aria-pressed="true"] {
@@ -381,9 +384,13 @@
 }
 
 .v4 .dck-item[data-active] .dck-link::before,
-.v4 .dck-link:hover::before,
 .v4 .dck-link:focus-visible::before {
   transform: scaleX(1);
+}
+@media (hover: hover) {
+  .v4 .dck-link:hover::before {
+    transform: scaleX(1);
+  }
 }
 
 .v4 .dck-link:focus-visible {
@@ -419,9 +426,13 @@
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.v4 .dck-item[data-active] .dck-item__go,
-.v4 .dck-link:hover .dck-item__go {
+.v4 .dck-item[data-active] .dck-item__go {
   transform: translateX(4px);
+}
+@media (hover: hover) {
+  .v4 .dck-link:hover .dck-item__go {
+    transform: translateX(4px);
+  }
 }
 
 /* ---------- phones: a vertical spread, cards kept big ---------- */

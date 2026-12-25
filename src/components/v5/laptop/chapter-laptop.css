@@ -223,9 +223,13 @@
   transition: background-color 0.2s ease;
 }
 
-.lpc-link:hover,
 .lpc-link:focus-visible {
   background: color-mix(in srgb, var(--yellow) 22%, transparent);
+}
+@media (hover: hover) {
+  .lpc-link:hover {
+    background: color-mix(in srgb, var(--yellow) 22%, transparent);
+  }
 }
 
 .lpc-link:focus-visible {

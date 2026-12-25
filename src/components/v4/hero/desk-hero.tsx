@@ -10,6 +10,7 @@ import { guarded } from "../desk/kit/scene-guard";
 import { CanvasStill, type StillSources } from "../desk/kit/canvas-still";
 import { canvasDue } from "../desk/kit/frame-hold";
 import { sinceScroll } from "../desk/kit/scrolling";
+import { useTip } from "../desk/kit/use-tip";
 import { useFetchAhead } from "@/components/v5/kit/mount-ahead";
 import { PROFILE_LINKS } from "@/lib/profile-links";
 import { CoopPlayButton } from "@/components/coop/coop-play-button";
@@ -133,6 +134,9 @@ const DESK_STILL: StillSources = {
   smallUpTo: 800,
 };
 
+type DeskTip = { id: DeskObjectId; x: number; y: number };
+const sameTip = (a: DeskTip, b: DeskTip) => a.id === b.id && Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5;
+
 export function DeskHero() {
   // The phone still is fetched from the top of the page, in the scheme the site will open in (it
   // follows the system until someone picks a theme), at normal priority: it is drawn into a canvas
@@ -152,7 +156,7 @@ export function DeskHero() {
   const api = useRef<DeskApi | null>(null);
   // True while a desk link has keyboard focus, so the tip says how to open it from the keyboard.
   const [keyed, setKeyed] = useState(false);
-  const [tip, setTip] = useState<{ id: DeskObjectId; x: number; y: number } | null>(null);
+  const [tip, showTip] = useTip(sameTip);
   const [tidy, setTidy] = useState(true);
   const reduced = useReducedMotion();
   const dark = useDarkTheme();
@@ -236,12 +240,8 @@ export function DeskHero() {
   }, []);
 
   const onHover = useCallback((id: DeskObjectId | null, x: number, y: number) => {
-    setTip((prev) => {
-      if (!id) return prev ? null : prev;
-      if (prev && prev.id === id && Math.abs(prev.x - x) < 0.5 && Math.abs(prev.y - y) < 0.5) return prev;
-      return { id, x, y };
-    });
-  }, []);
+    showTip(id && { id, x, y });
+  }, [showTip]);
 
   const onOpen = useCallback((id: DeskObjectId) => {
     const href = DESK_BY_ID[id].href;
@@ -416,7 +416,12 @@ export function DeskHero() {
       )}
 
       {tip && tipObj && (
-        <div className="dk-tip" style={{ left: tip.x, top: tip.y }} role="status">
+        <div
+          className="dk-tip"
+          data-leaving={tip.leaving || undefined}
+          style={{ translate: `${tip.x}px ${tip.y}px` }}
+          role="status"
+        >
           <span className="dk-tip__kicker">{tipObj.label}</span>
           <span className="dk-tip__note">{tipObj.note}</span>
           <span className="dk-tip__hint">

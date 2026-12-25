@@ -97,7 +97,7 @@ export function GreeceLightbox({ photos, index, onClose, onStep }: Props) {
             tabIndex={-1}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.14 } }}
             transition={{ duration: 0.2 }}
             className="fixed inset-0 z-[160] flex flex-col items-center justify-center bg-black/94 p-4 outline-none sm:p-8"
             role="dialog"

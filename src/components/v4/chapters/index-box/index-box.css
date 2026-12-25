@@ -288,7 +288,8 @@ html.dark .v4 .ix-word--num {
   text-decoration: none;
   transition:
     background 0.2s,
-    color 0.2s;
+    color 0.2s,
+    scale var(--dur-press) var(--ease-out);
 }
 
 .v4 .ix-row[data-current] .ix-code {
@@ -303,9 +304,11 @@ html.dark .v4 .ix-word--num {
   text-underline-offset: 4px;
 }
 
-.v4 .ix-code:hover {
-  background: var(--ink);
-  color: var(--mat);
+@media (hover: hover) {
+  .v4 .ix-code:hover {
+    background: var(--ink);
+    color: var(--mat);
+  }
 }
 
 .v4 .ix-hint {
@@ -355,11 +358,14 @@ html.dark .v4 .ix-word--num {
   transition:
     background 0.2s,
     color 0.2s,
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    scale var(--dur-press) var(--ease-out);
 }
 
-.v4 .ix-chip:hover {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .v4 .ix-chip:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .v4 .ix-chip[aria-pressed="true"] {
@@ -484,6 +490,8 @@ html.dark .v4 .ix-word--num {
 
 .v4 .ix-tip {
   position: absolute;
+  left: 0;
+  top: 0;
   z-index: 6;
   display: grid;
   gap: 6px;
@@ -497,6 +505,13 @@ html.dark .v4 .ix-word--num {
   transform: translate(-50%, calc(-100% - 14px));
   pointer-events: none;
   animation: ix-tip 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    translate 0.24s var(--ease-out),
+    opacity 0.1s;
+}
+
+.v4 .ix-tip[data-leaving] {
+  opacity: 0;
 }
 
 .v4 .ix-tip[data-touch] {
@@ -801,10 +816,14 @@ html.dark .v4 .ix-tip__kicker {
     height: auto;
   }
 
-  .v4 .ix-letter,
-  .v4 .ix-tip {
+  .v4 .ix-letter {
     animation: none !important;
     transform: none !important;
+  }
+
+  .v4 .ix-tip {
+    animation: none;
+    transition: none;
   }
 
   .v4 .ix-canvas,

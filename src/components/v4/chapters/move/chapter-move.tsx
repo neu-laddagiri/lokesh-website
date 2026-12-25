@@ -7,6 +7,7 @@ import { PROFILE_LINKS } from "@/lib/profile-links";
 import { useMountAhead } from "@/components/v5/kit/mount-ahead";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
 import { guarded } from "../../desk/kit/scene-guard";
+import { CopyEmail } from "../../shell/copy-email";
 import type { MoveLayout } from "./move-scene";
 import "./move.css";
 import { fig, sectionLabel } from "../order";
@@ -30,7 +31,6 @@ export function ChapterMove() {
   const options = [...AVAILABILITY.roles, OTHER];
   const [role, setRole] = useState<string>(AVAILABILITY.roles[1] ?? AVAILABILITY.roles[0]);
   const [stampKey, setStampKey] = useState(0);
-  const [copied, setCopied] = useState(false);
   const name = useId();
   const webgl = useWebGL(MoveScene);
   const dark = useDarkTheme();
@@ -63,16 +63,6 @@ export function ChapterMove() {
       card: at(SLOTS.card),
     };
   }, []);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      window.location.href = `mailto:${EMAIL}`;
-    }
-  };
 
   return (
     <section ref={stage} className="mv" id="contact" data-section={sectionLabel("move")} aria-labelledby="mv-title">
@@ -117,9 +107,7 @@ export function ChapterMove() {
           <a className="mv-btn mv-btn--primary" href={href}>
             Write the email <span aria-hidden="true">↗</span>
           </a>
-          <button type="button" className="mv-btn" onClick={copy}>
-            {copied ? "Copied" : "Copy email"}
-          </button>
+          <CopyEmail className="mv-btn" />
         </div>
         {/* His profiles, a row of plain links under the buttons and flush with them. */}
         <p className="mv-profiles">

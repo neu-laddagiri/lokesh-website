@@ -105,9 +105,11 @@
   border-radius: 3px;
 }
 
-.v4 .fn-link:hover {
-  text-decoration-color: var(--yellow);
-  text-decoration-thickness: 3px;
+@media (hover: hover) {
+  .v4 .fn-link:hover {
+    text-decoration-color: var(--yellow);
+    text-decoration-thickness: 3px;
+  }
 }
 
 .v4 .fn-link:focus-visible,
@@ -213,11 +215,14 @@
     background 0.2s,
     color 0.2s,
     border-color 0.2s,
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    scale var(--dur-press) var(--ease-out);
 }
 
-.v4 .fn-step:hover {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .v4 .fn-step:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .v4 .fn-step[aria-current="step"] {

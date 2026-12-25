@@ -309,10 +309,15 @@ html.dark .sty-card {
     translate 0.2s ease;
 }
 
-.sty-rail__btn:hover .sty-rail__label,
 .sty-rail__btn:focus-visible .sty-rail__label {
   opacity: 1;
   translate: 0 0;
+}
+@media (hover: hover) {
+  .sty-rail__btn:hover .sty-rail__label {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 .sty-rail__btn[data-done] .sty-rail__tick {

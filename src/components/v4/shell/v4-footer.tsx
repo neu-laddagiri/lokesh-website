@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { EMAIL } from "@/lib/site-facts";
 import { PROFILE_LINKS } from "@/lib/profile-links";
+import { CopyEmail } from "./copy-email";
 import { useWidthWave } from "./width-wave";
 
 const clock = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
@@ -12,7 +13,6 @@ const clock = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", h
 export function V4Footer() {
   const nameRef = useRef<HTMLParagraphElement>(null);
   const [now, setNow] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   // The first time in Eastern Time loads the time zone data, so it waits for an idle moment.
   useEffect(() => {
@@ -35,25 +35,13 @@ export function V4Footer() {
   // so the full-width line never spills off the edge.
   useWidthWave(nameRef, { rest: 68, max: 100, radius: 130, conserve: true });
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      window.location.href = `mailto:${EMAIL}`;
-    }
-  };
-
   return (
     <footer className="v4f">
       <div className="v4f__row">
         <div className="v4f__col">
           <p className="v4f__label">Contact</p>
           <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-          <button type="button" onClick={copy}>
-            {copied ? "Copied" : "Copy email"}
-          </button>
+          <CopyEmail />
         </div>
         <div className="v4f__col">
           <p className="v4f__label">Elsewhere</p>

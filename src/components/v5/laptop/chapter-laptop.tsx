@@ -8,6 +8,7 @@ import { useDeskFonts, useReducedMotion, useWebGL } from "@/components/v4/desk/k
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { usePhoneWake } from "@/components/v4/desk/kit/canvas-still";
 import { fig, sectionLabel } from "@/components/v4/chapters/order";
+import { Swap } from "@/components/v4/shell/swap";
 import { useFetchAhead, useMountAhead, whenPaused } from "@/components/v5/kit/mount-ahead";
 import { usePlayOnce } from "@/components/v5/kit/play-once";
 import { DECK } from "@/components/v4/chapters/deck/deck-data";
@@ -214,7 +215,7 @@ export function ChapterLaptop() {
                     setApart(!apart);
                   }}
                 >
-                  {apart ? "Put it back together" : "Take it apart"}
+                  <Swap fit on={apart} a="Take it apart" b="Put it back together" />
                 </button>
               ) : null}
             </p>

@@ -6,6 +6,7 @@ import { preload } from "react-dom";
 import { CanvasStill, PHONE, usePhoneWake, type StillSources } from "../../desk/kit/canvas-still";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
 import { guarded } from "../../desk/kit/scene-guard";
+import { useTip } from "../../desk/kit/use-tip";
 import { useMountAhead } from "@/components/v5/kit/mount-ahead";
 import { usePlayOnce } from "@/components/v5/kit/play-once";
 import {
@@ -91,6 +92,8 @@ const TITLE_WORDS = (() => {
 })();
 
 type Tip = { target: HoverTarget; x: number; y: number; touch: boolean };
+// The box says where the pointer is only when that changes, so every tip it asks for is a new one.
+const sameTip = (a: Tip, b: Tip) => a === b;
 
 /** `heading="h1"` when the box opens /coursework, whose title it already says. */
 export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) {
@@ -111,7 +114,7 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
   const [state, setState] = useState(ALL_STATE);
   const [filter, setFilter] = useState<GroupId | null>(null);
   const [focus, setFocus] = useState<number | null>(null);
-  const [tip, setTip] = useState<Tip | null>(null);
+  const [tip, showTip] = useTip(sameTip);
   // The 3D sets up in a pause before the box is reached (half a screen away at the latest) and lets go when far away;
   // browsers cap live WebGL contexts.
   const near = useMountAhead(section, { near: 0.5 });
@@ -225,8 +228,8 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
   );
 
   const onHover = useCallback((target: HoverTarget | null, x: number, y: number, touch: boolean) => {
-    setTip(target ? { target, x, y, touch } : null);
-  }, []);
+    showTip(target && { target, x, y, touch });
+  }, [showTip]);
   const onOpen = useCallback((course: number) => {
     window.location.assign(IX_COURSES[course].href);
   }, []);
@@ -263,7 +266,8 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
       tipBody = (
         <div
           className="ix-tip"
-          style={{ left: x, top: tip.y }}
+          style={{ translate: `${x}px ${tip.y}px` }}
+          data-leaving={tip.leaving || undefined}
           data-touch={tip.touch || undefined}
           aria-hidden={tip.touch ? undefined : true}
         >
@@ -287,7 +291,12 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
     } else {
       const t = IX_TERMS[tip.target.term];
       tipBody = (
-        <div className="ix-tip" style={{ left: x, top: tip.y }} aria-hidden="true">
+        <div
+          className="ix-tip"
+          style={{ translate: `${x}px ${tip.y}px` }}
+          data-leaving={tip.leaving || undefined}
+          aria-hidden="true"
+        >
           <span className="ix-tip__kicker">{t.label}</span>
           <span className="ix-tip__title">
             {t.courses.length} {t.courses.length === 1 ? "course" : "courses"}, {t.docs}{" "}

@@ -68,10 +68,13 @@
   transition:
     color var(--dur-hover) var(--ease-out),
     border-color var(--dur-hover) var(--ease-out),
-    transform var(--dur-press) var(--ease-out);
+    transform var(--dur-press) var(--ease-out),
+    scale var(--dur-press) var(--ease-out);
 }
-.pj-pill:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .pj-pill:hover {
+    border-color: var(--ink);
+  }
 }
 .pj-pill[aria-pressed="true"] {
   border-color: var(--ink);
@@ -135,9 +138,13 @@
   background-repeat: no-repeat;
   transition: background-size 420ms var(--ease-out);
 }
-.pj-entry-link:hover,
 .pj-entry-link:focus-visible {
   background-size: 100% 2px;
+}
+@media (hover: hover) {
+  .pj-entry-link:hover {
+    background-size: 100% 2px;
+  }
 }
 .pj-entry-meta {
   margin: 10px 0 0;
@@ -174,8 +181,10 @@
   text-underline-offset: 4px;
   transition: text-decoration-color var(--dur-hover) var(--ease-out);
 }
-.pj-links a:hover {
-  text-decoration-color: var(--estimate);
+@media (hover: hover) {
+  .pj-links a:hover {
+    text-decoration-color: var(--estimate);
+  }
 }
 .pj-entry-n {
   margin: 0;
@@ -294,9 +303,11 @@
   text-decoration-color: var(--rule-strong);
   text-underline-offset: 4px;
 }
-.pj-crumb a:hover {
-  color: var(--ink);
-  text-decoration-color: var(--estimate);
+@media (hover: hover) {
+  .pj-crumb a:hover {
+    color: var(--ink);
+    text-decoration-color: var(--estimate);
+  }
 }
 .pj-case-title {
   margin: 8px 0 0;
@@ -478,8 +489,10 @@
   text-decoration-color: var(--rule-strong);
   text-underline-offset: 4px;
 }
-.pj-plain a:hover {
-  text-decoration-color: var(--estimate);
+@media (hover: hover) {
+  .pj-plain a:hover {
+    text-decoration-color: var(--estimate);
+  }
 }
 .pj-note {
   margin: 0;
@@ -522,8 +535,10 @@
   text-underline-offset: 5px;
   transition: text-decoration-color var(--dur-hover) var(--ease-out);
 }
-.pj-pager a:hover b {
-  text-decoration-color: var(--estimate);
+@media (hover: hover) {
+  .pj-pager a:hover b {
+    text-decoration-color: var(--estimate);
+  }
 }
 
 /* ---------- Figures ---------- */
@@ -572,8 +587,10 @@
   text-decoration-color: var(--rule-strong);
   text-underline-offset: 3px;
 }
-.pj-fig-src a:hover {
-  text-decoration-color: var(--estimate);
+@media (hover: hover) {
+  .pj-fig-src a:hover {
+    text-decoration-color: var(--estimate);
+  }
 }
 
 .pj-btn {
@@ -590,10 +607,13 @@
   cursor: pointer;
   transition:
     background-color var(--dur-hover) var(--ease-out),
-    transform var(--dur-press) var(--ease-out);
+    transform var(--dur-press) var(--ease-out),
+    scale var(--dur-press) var(--ease-out);
 }
-.pj-btn:hover:not(:disabled) {
-  background: var(--paper-2);
+@media (hover: hover) {
+  .pj-btn:hover:not(:disabled) {
+    background: var(--paper-2);
+  }
 }
 .pj-btn:disabled {
   border-color: var(--rule-strong);

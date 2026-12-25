@@ -51,12 +51,15 @@
   cursor: pointer;
   transition:
     background 0.2s,
-    color 0.2s;
+    color 0.2s,
+    scale var(--dur-press) var(--ease-out);
 }
 
-.cf-skip:hover {
-  background: #131313;
-  color: #eeede6;
+@media (hover: hover) {
+  .cf-skip:hover {
+    background: #131313;
+    color: #eeede6;
+  }
 }
 
 .cf-skip:focus-visible {

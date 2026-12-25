@@ -19,11 +19,14 @@
   transition:
     transform var(--dur-press) var(--ease-out),
     border-color var(--dur-hover) var(--ease-out),
-    background-color var(--dur-hover) var(--ease-out);
+    background-color var(--dur-hover) var(--ease-out),
+    scale var(--dur-press) var(--ease-out);
 }
-.coop-play:hover {
-  border-color: var(--rule-strong);
-  background: var(--paper-2);
+@media (hover: hover) {
+  .coop-play:hover {
+    border-color: var(--rule-strong);
+    background: var(--paper-2);
+  }
 }
 
 /* The play glyph: an ink disc that turns estimate red on hover, like a point being picked. */
@@ -44,9 +47,11 @@
 .coop-play__glyph svg {
   margin-left: 2px;
 }
-.coop-play:hover .coop-play__glyph {
-  background: var(--estimate);
-  color: var(--on-estimate);
+@media (hover: hover) {
+  .coop-play:hover .coop-play__glyph {
+    background: var(--estimate);
+    color: var(--on-estimate);
+  }
 }
 
 .coop-play__label {

@@ -245,11 +245,14 @@
   transition:
     background 0.25s,
     color 0.25s,
-    border-color 0.25s;
+    border-color 0.25s,
+    scale var(--dur-press) var(--ease-out);
 }
 
-.v4 .cl-step:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .v4 .cl-step:hover {
+    border-color: var(--ink);
+  }
 }
 
 .v4 .cl-step[aria-current="step"] {
@@ -307,8 +310,10 @@
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.v4 .cl-throw:hover .cl-throw__card {
-  transform: rotate(8deg) translateY(-2px);
+@media (hover: hover) {
+  .v4 .cl-throw:hover .cl-throw__card {
+    transform: rotate(8deg) translateY(-2px);
+  }
 }
 
 .v4 .cl-throw:focus-visible,
@@ -349,8 +354,10 @@
   text-underline-offset: 4px;
 }
 
-.v4 .cl-links a:hover {
-  text-decoration-color: var(--yellow);
+@media (hover: hover) {
+  .v4 .cl-links a:hover {
+    text-decoration-color: var(--yellow);
+  }
 }
 
 .v4 .cl-fig {

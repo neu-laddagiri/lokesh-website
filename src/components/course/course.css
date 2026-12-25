@@ -684,9 +684,13 @@ html.dark .crs-sheet-page {
 .crs-pager-next .crs-pager-name {
   background-position: 100% 100%;
 }
-.crs-pager-link:hover .crs-pager-name,
 .crs-pager-link:focus-visible .crs-pager-name {
   background-size: 100% 2px;
+}
+@media (hover: hover) {
+  .crs-pager-link:hover .crs-pager-name {
+    background-size: 100% 2px;
+  }
 }
 @media (max-width: 599px) {
   .crs-pager {

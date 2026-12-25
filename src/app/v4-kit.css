@@ -72,7 +72,8 @@ html.dark .dk-mat {
     background 0.25s,
     color 0.25s,
     border-color 0.25s,
-    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale var(--dur-press) var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -147,8 +148,11 @@ html.dark .dk-mat {
   pointer-events: none;
 }
 
+/* It stands at its place by `translate`, so it can glide from one thing to the next (use-tip.ts). */
 .dk-tip {
   position: absolute;
+  left: 0;
+  top: 0;
   z-index: 5;
   display: grid;
   gap: 6px;
@@ -162,6 +166,13 @@ html.dark .dk-mat {
   transform: translate(-50%, calc(-100% - 12px));
   pointer-events: none;
   animation: dk-tip 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition:
+    translate 0.24s var(--ease-out),
+    opacity 0.1s;
+}
+
+.dk-tip[data-leaving] {
+  opacity: 0;
 }
 
 @keyframes dk-tip {
@@ -212,5 +223,146 @@ html.dark .dk-tip__kicker {
   .dk-tip {
     animation: none;
     transition: none;
+  }
+}
+
+/* ---------- Presses ---------- */
+
+/*
+ * Whatever acts like a button gives a little under the finger, at once, and comes back when it is let go. It is the
+ * separate `scale`, so a button that also lifts on hover does both. (Text links only change colour.)
+ */
+.sty-card__row,
+.v4h__menu,
+.v4h__search,
+.v4h-sheet__search,
+.palette__close,
+.ix-term,
+.ix-all,
+.pl-all {
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+:is(
+    .press,
+    .dk-btn,
+    .fd-btn,
+    .fd-step,
+    .mv-btn,
+    .mv-chip,
+    .ix-chip,
+    .ix-code,
+    .ix-term,
+    .ix-all,
+    .dck-chip,
+    .bdg-role__btn,
+    .bdg-watch,
+    .cl-step,
+    .fn-step,
+    .cf-skip,
+    .coop-play,
+    .pl-all,
+    .v4h__menu
+  ):active:not(:disabled, [aria-disabled="true"]) {
+  scale: 0.97;
+}
+
+/* Small ones have to give more for it to show, wide ones less. */
+:is(.dk-btn--mark, .fd-btn--icon, .v4h__search, .palette__close):active:not(:disabled) {
+  scale: 0.93;
+}
+:is(.v4h-sheet__search, .sty-card__row):active {
+  scale: 0.985;
+}
+
+/* They answer by themselves, so a phone's grey flash is off; and two quick taps on one never zoom the page. */
+:is(
+    .press,
+    .dk-btn,
+    .fd-btn,
+    .fd-step,
+    .mv-btn,
+    .mv-chip,
+    .ix-chip,
+    .ix-code,
+    .ix-term,
+    .ix-all,
+    .dck-chip,
+    .bdg-role__btn,
+    .bdg-watch,
+    .cl-step,
+    .fn-step,
+    .cf-skip,
+    .coop-play,
+    .pl-all,
+    .v4h__menu,
+    .v4h__search,
+    .v4h-lamp,
+    .v4h-sheet__search,
+    .palette__close,
+    .palette__option,
+    .sty-card__row,
+    .sty-rail__btn
+  ) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* ---------- Words that change on a button (swap.tsx) ---------- */
+
+.swap {
+  position: relative;
+  display: inline-grid;
+  justify-items: center;
+}
+.swap > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition:
+    opacity 0.14s,
+    translate 0.2s var(--ease-out),
+    filter 0.14s,
+    visibility 0.14s;
+}
+.swap[data-fit] {
+  justify-items: start;
+}
+/* The words that are not up: above their place once they have been said, below it before. */
+.swap:not([data-on]) > .swap__b,
+.swap[data-on] > .swap__a {
+  visibility: hidden;
+  opacity: 0;
+  filter: blur(3px);
+}
+.swap:not([data-on]) > .swap__b {
+  translate: 0 70%;
+}
+.swap[data-on] > .swap__a {
+  translate: 0 -70%;
+}
+.swap[data-fit]:not([data-on]) > .swap__b,
+.swap[data-fit][data-on] > .swap__a {
+  position: absolute;
+}
+
+.swap__tick {
+  flex: none;
+}
+.swap__tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.swap[data-on] .swap__tick path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.3s cubic-bezier(0.5, 0, 0.2, 1) 0.08s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap > span {
+    translate: none !important;
+    filter: none !important;
   }
 }

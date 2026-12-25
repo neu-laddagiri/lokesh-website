@@ -57,8 +57,10 @@
   cursor: pointer;
 }
 
-.nf4-search:hover {
-  text-decoration-thickness: 3px;
+@media (hover: hover) {
+  .nf4-search:hover {
+    text-decoration-thickness: 3px;
+  }
 }
 
 .nf4-search:focus-visible {
@@ -96,11 +98,13 @@
   color: var(--mat);
 }
 
-.nf4-links a:hover {
-  transform: translateY(-2px);
-  background: var(--yellow);
-  border-color: var(--yellow);
-  color: #131313;
+@media (hover: hover) {
+  .nf4-links a:hover {
+    transform: translateY(-2px);
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: #131313;
+  }
 }
 
 .nf4-links a:focus-visible {

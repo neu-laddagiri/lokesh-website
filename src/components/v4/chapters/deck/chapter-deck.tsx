@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
 import { guarded } from "../../desk/kit/scene-guard";
+import { useTip } from "../../desk/kit/use-tip";
 import { DECK, FILTERS, KIND_COUNT, capitalize, countOf, matches, numberWord, type FilterId, printLength } from "./deck-data";
 import { deckFootprint, readSpec, slotCenter, type DeckGeometry, type Spec } from "./deck-layout";
 import type { DeckGate, DeckSceneApi } from "./deck-scene";
@@ -25,6 +26,8 @@ const LEDE =
   `card with neither says APP or CLASS instead.`;
 
 type Tip = { i: number; x: number; y: number; yb: number; below: boolean };
+const sameTip = (a: Tip, b: Tip) =>
+  a.i === b.i && a.below === b.below && Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5;
 
 /**
  * Chapter C, "The deck". The hero's project cards, every one, dealt across the
@@ -51,7 +54,7 @@ export function ChapterDeck({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) 
   const [filter, setFilter] = useState<FilterId>("all");
   const [near, setNear] = useState(false);
   const [dealt, setDealt] = useState(false);
-  const [tip, setTip] = useState<Tip | null>(null);
+  const [tip, showTip] = useTip(sameTip);
   const [active, setActive] = useState(-1);
   const [deckCount, setDeckCount] = useState(N);
   const reduced = useReducedMotion();
@@ -179,19 +182,15 @@ export function ChapterDeck({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) 
 
   const onHover = useCallback((i: number, x: number, y: number, yb: number) => {
     if (i < 0) {
-      setTip(null);
+      showTip(null);
       setActive(-1);
       return;
     }
     // Above the card when there is room on screen, otherwise below it.
     const below = (wrap.current?.getBoundingClientRect().top ?? 0) + y < 190;
-    setTip((prev) =>
-      prev && prev.i === i && prev.below === below && Math.abs(prev.x - x) < 0.5 && Math.abs(prev.y - y) < 0.5
-        ? prev
-        : { i, x, y, yb, below },
-    );
+    showTip({ i, x, y, yb, below });
     setActive(i);
-  }, []);
+  }, [showTip]);
 
   const onOpen = useCallback(
     (i: number, newTab: boolean) => {
@@ -207,7 +206,7 @@ export function ChapterDeck({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) 
   const choose = (id: FilterId) => {
     filterNow.current = id;
     setFilter(id);
-    setTip(null);
+    showTip(null);
   };
 
   const listOn = (i: number) => {
@@ -300,7 +299,8 @@ export function ChapterDeck({ heading = "h2" }: { heading?: "h1" | "h2" } = {}) 
               {tip && tipEntry && (
                 <div
                   className={`dk-tip dck-tip${tip.below ? " dck-tip--below" : ""}`}
-                  style={{ left: tip.x, top: tip.below ? tip.yb : tip.y }}
+                  data-leaving={tip.leaving || undefined}
+                  style={{ translate: `${tip.x}px ${tip.below ? tip.yb : tip.y}px` }}
                 >
                   <span className="dk-tip__kicker">{tipEntry.entry.meta}</span>
                   <span className="dk-tip__note">{tipEntry.entry.title}</span>

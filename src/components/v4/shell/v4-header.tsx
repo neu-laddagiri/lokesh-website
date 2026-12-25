@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { holdPage } from "@/components/shell/layer";
+import { clickedAt, type Point } from "@/components/shell/search-button";
 import { SOCIAL } from "@/components/shell/social-marks";
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { hasTracks, pagePlace } from "@/components/v5/kit/play-once";
@@ -11,6 +12,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { PROFILE_LINKS } from "@/lib/profile-links";
+import { Swap } from "./swap";
 import "./v4-shell.css";
 
 const CommandPalette = guarded(dynamic(() => import("@/components/shell/command-palette"), { ssr: false }));
@@ -112,7 +114,7 @@ function LampSwitch() {
         <span className="v4h-lamp__knob" />
       </span>
       <span className="v4h-lamp__label" aria-hidden="true">
-        {isDark ? "Lamp" : "Day"}
+        <Swap fit on={isDark} a="Day" b="Lamp" />
       </span>
     </button>
   );
@@ -123,6 +125,7 @@ export function V4Header() {
   const section = useSectionLabel(pathname);
   const now = useBostonTime();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteFrom, setPaletteFrom] = useState<Point | null>(null);
   const [paletteLoaded, setPaletteLoaded] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuPath, setMenuPath] = useState(pathname);
@@ -140,8 +143,9 @@ export function V4Header() {
     setMenuOpen(false);
   }
 
-  const openSearch = () => {
+  const openSearch = (e: React.MouseEvent<HTMLElement>) => {
     setPaletteLoaded(true);
+    setPaletteFrom(clickedAt(e));
     setPaletteOpen(true);
   };
 
@@ -160,8 +164,9 @@ export function V4Header() {
 
   // Ctrl or Cmd + K, or "/", opens search, as a page's own search button does; Escape closes the menu.
   useEffect(() => {
-    const onSearch = () => {
+    const onSearch = (e?: Event) => {
       setPaletteLoaded(true);
+      setPaletteFrom((e as CustomEvent<Point | null> | undefined)?.detail ?? null);
       setPaletteOpen(true);
     };
     const onKey = (e: KeyboardEvent) => {
@@ -170,6 +175,7 @@ export function V4Header() {
       if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         setPaletteLoaded(true);
+        setPaletteFrom(null);
         setPaletteOpen((o) => !o);
       } else if (e.key === "/" && !typing) {
         e.preventDefault();
@@ -311,7 +317,7 @@ export function V4Header() {
                 setMenuOpen((o) => !o);
               }}
             >
-              {menuOpen ? "Close" : "Menu"}
+              <Swap on={menuOpen} a="Menu" b="Close" />
             </button>
           </div>
         </div>
@@ -338,11 +344,11 @@ export function V4Header() {
           <button
             type="button"
             className="v4h-sheet__search"
-            onClick={() => {
+            onClick={(e) => {
+              openSearch(e);
               // Closing search gives the focus back to where it was: a button that is still there then.
               menuRef.current?.focus();
               setMenuOpen(false);
-              openSearch();
             }}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -362,7 +368,7 @@ export function V4Header() {
         </div>
       </nav>
 
-      {paletteLoaded ? <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} /> : null}
+      {paletteLoaded ? <CommandPalette open={paletteOpen} from={paletteFrom} onClose={() => setPaletteOpen(false)} /> : null}
     </>
   );
 }

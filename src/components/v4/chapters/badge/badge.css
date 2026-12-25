@@ -412,9 +412,11 @@ html.dark .bdg-title__line--yes {
     transform 0.3s var(--ease);
 }
 
-.bdg-stepper button:hover {
-  border-color: var(--ink);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .bdg-stepper button:hover {
+    border-color: var(--ink);
+    transform: translateY(-1px);
+  }
 }
 
 .bdg-stepper__n {
@@ -494,14 +496,17 @@ html.dark .bdg-title__line--yes {
     background 0.25s,
     color 0.25s,
     border-color 0.25s,
-    transform 0.25s var(--ease);
+    transform 0.25s var(--ease),
+    scale var(--dur-press) var(--ease-out);
 }
 
-.bdg-watch:hover {
-  transform: translateY(-2px);
-  background: var(--yellow);
-  border-color: var(--yellow);
-  color: #131313;
+@media (hover: hover) {
+  .bdg-watch:hover {
+    transform: translateY(-2px);
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: #131313;
+  }
 }
 
 .bdg-watch__glyph {
@@ -687,12 +692,18 @@ html.dark .bdg-title__line--yes {
   color: var(--ink);
   text-align: left;
   cursor: pointer;
-  transition: background 0.25s;
+  transition:
+    background 0.25s,
+    scale var(--dur-press) var(--ease-out);
 }
 
-.bdg-role__btn:hover,
 .bdg-role[data-on] .bdg-role__btn {
   background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+@media (hover: hover) {
+  .bdg-role__btn:hover {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
 }
 
 .bdg-role__start {

@@ -63,7 +63,8 @@
   transition:
     color var(--dur-hover) var(--ease-out),
     border-color var(--dur-hover) var(--ease-out),
-    transform var(--dur-press) var(--ease-out);
+    transform var(--dur-press) var(--ease-out),
+    scale var(--dur-press) var(--ease-out);
 }
 .tx-pill {
   border: 1px solid var(--rule);
@@ -203,9 +204,13 @@
   position: relative;
   border-bottom: 1px solid var(--rule);
 }
-.tx-slot:hover,
 .tx-slot:focus-within {
   z-index: 3;
+}
+@media (hover: hover) {
+  .tx-slot:hover {
+    z-index: 3;
+  }
 }
 
 /*
@@ -534,9 +539,13 @@
   cursor: pointer;
   transition: color var(--dur-hover) var(--ease-out);
 }
-.tx-sort:hover,
 .tx-th[aria-sort] .tx-sort {
   color: var(--ink);
+}
+@media (hover: hover) {
+  .tx-sort:hover {
+    color: var(--ink);
+  }
 }
 .tx-th[aria-sort] .tx-sort {
   font-weight: 700;
@@ -590,8 +599,10 @@
   text-underline-offset: 4px;
   transition: text-decoration-color var(--dur-hover) var(--ease-out);
 }
-.tx-code-link:hover {
-  text-decoration-color: var(--estimate);
+@media (hover: hover) {
+  .tx-code-link:hover {
+    text-decoration-color: var(--estimate);
+  }
 }
 .tx-code-link .tx-code {
   display: inline;
@@ -625,8 +636,10 @@
   text-underline-offset: 3px;
   transition: text-decoration-color var(--dur-hover) var(--ease-out);
 }
-.tx-t-docs a:hover {
-  text-decoration-color: var(--estimate);
+@media (hover: hover) {
+  .tx-t-docs a:hover {
+    text-decoration-color: var(--estimate);
+  }
 }
 .tx-t-docs li + li {
   margin-top: 2px;

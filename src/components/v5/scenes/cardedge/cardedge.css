@@ -207,9 +207,11 @@ html.dark .ce-readout[data-move="call"] .ce-readout__move dd {
   box-shadow: 0 2px 0 var(--ink);
 }
 
-.ce-more__btn:hover:not(:disabled) {
-  translate: 0 -1px;
-  box-shadow: 0 3px 0 var(--ink);
+@media (hover: hover) {
+  .ce-more__btn:hover:not(:disabled) {
+    translate: 0 -1px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
 }
 
 .ce-more__btn:active:not(:disabled) {

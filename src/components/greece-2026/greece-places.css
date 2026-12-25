@@ -112,9 +112,11 @@ html.dark .pl {
   cursor: pointer;
 }
 
-.pl-all:hover {
-  background: var(--ink);
-  color: var(--mat);
+@media (hover: hover) {
+  .pl-all:hover {
+    background: var(--ink);
+    color: var(--mat);
+  }
 }
 
 html:not(.js) .pl-stage,
