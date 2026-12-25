@@ -24,6 +24,8 @@ import {
   type FocusEvent,
   type KeyboardEvent,
 } from "react";
+import { Cross } from "@/components/v4/shell/swap";
+import { RollNumber } from "@/components/v5/kit/roll-number";
 import { type GalleryGroupId, type ResolvedPhoto } from "@/lib/greece-2026";
 import { useMounted } from "@/lib/use-mounted";
 import { ChevronIcon, GreeceLightbox } from "./greece-lightbox";
@@ -263,7 +265,7 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
   );
 
   const step = useCallback(
-    (delta: number) => goTo(indexRef.current + delta),
+    (delta: number, transition?: ValueAnimationTransition) => goTo(indexRef.current + delta, transition),
     [goTo],
   );
   /** The focus goes back to the photo that is in front now, which may be another one than was opened. */
@@ -297,7 +299,8 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
     if (lightboxOpen || count < 2) return;
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
-    step(event.key === "ArrowRight" ? 1 : -1);
+    // A key is pressed again and again: the ring is there at once.
+    step(event.key === "ArrowRight" ? 1 : -1, { ...TURN, duration: 0.3 });
     /** If focus was on the front card, keep it there as a new card takes the front. */
     if ((event.target as HTMLElement).hasAttribute("data-ring-card")) {
       window.setTimeout(() => {
@@ -428,21 +431,22 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
 
           <div className="mx-auto mt-2 flex max-w-xl flex-col items-center px-6 text-center">
             <p className="pnum text-[14px] text-graphite">
-              {place}, {front + 1} of {count}
+              {place}, <RollNumber value={`${front + 1}`} className="[--roll:0.32s]" /> of {count}
             </p>
 
             <div
-              className="mt-2 min-h-[3.25rem] w-full"
+              className="mt-2 grid min-h-[3.25rem] w-full"
               aria-live={running ? "off" : "polite"}
             >
-              <AnimatePresence mode="wait" initial={false}>
+              {/* Both captions share one cell: the new one comes in while the old one goes. */}
+              <AnimatePresence initial={false}>
                 <motion.p
                   key={current.slug}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.35, ease: GREECE_EASE }}
-                  className="text-[18px] leading-snug font-medium tracking-[-0.01em] text-ink"
+                  exit={{ opacity: 0, y: -8, transition: { duration: 0.2, ease: GREECE_EASE } }}
+                  transition={{ duration: 0.3, ease: GREECE_EASE }}
+                  className="[grid-area:1/1] text-[18px] leading-snug font-medium tracking-[-0.01em] text-ink"
                 >
                   {current.caption}
                 </motion.p>
@@ -484,7 +488,7 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
                       aria-label={playing ? "Pause slideshow" : "Play slideshow"}
                       className="press flex h-11 w-11 items-center justify-center rounded-lg text-graphite transition-colors duration-150 hover:bg-paper-2 hover:text-ink"
                     >
-                      {playing ? <PauseIcon /> : <PlayIcon />}
+                      <Cross on={playing} a={<PlayIcon />} b={<PauseIcon />} />
                     </button>
                   </div>
                 )}

@@ -6,6 +6,7 @@ import { COOP_MAP } from "@/lib/coop";
 import { COOP_MAP_STYLE, OFFICE, applyCoopStyle, webglSupport, zooms } from "./intro/coop-map";
 import { BostonCity } from "./intro/map-fallback";
 import { readPalette, watchPalette } from "./palette";
+import { SwapOf } from "@/components/v4/shell/swap";
 import { useReducedMotion } from "@/components/v4/desk/kit/hooks";
 
 /**
@@ -161,7 +162,7 @@ export function MapPanel() {
             className="dk-btn ce-map__btn"
             onClick={moved ? recenter : () => setPaused((now) => !now)}
           >
-            {moved ? "Recenter" : paused ? "Play" : "Pause"}
+            <SwapOf at={moved ? 2 : paused ? 1 : 0} of={["Pause", "Play", "Recenter"]} />
             <span className="sr-only">{moved ? " the map" : " the map’s turn"}</span>
           </button>
         )}

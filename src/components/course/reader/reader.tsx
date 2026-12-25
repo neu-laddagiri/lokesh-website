@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { holdPage, lockScroll } from "@/components/shell/layer";
+import { Cross, Swap } from "@/components/v4/shell/swap";
+import { RollNumber } from "@/components/v5/kit/roll-number";
 import type { DocPage } from "../doc-pages";
 import { mountBook, type Book, type View } from "./book";
 import { openDoc, prepare, type Doc } from "./pages";
@@ -165,9 +167,9 @@ export function Reader({ reading, onClosed }: { reading: Reading; onClosed: () =
         const does: Record<string, () => void> = {
           ...(view.zoomed
             ? { ArrowRight: () => book.pan(0.2, 0), ArrowLeft: () => book.pan(-0.2, 0), ArrowDown: () => book.pan(0, 0.2), ArrowUp: () => book.pan(0, -0.2) }
-            : { ArrowRight: () => book.turn(1), ArrowLeft: () => book.turn(-1) }),
-          PageDown: () => book.turn(1),
-          PageUp: () => book.turn(-1),
+            : { ArrowRight: () => book.turn(1, true), ArrowLeft: () => book.turn(-1, true) }),
+          PageDown: () => book.turn(1, true),
+          PageUp: () => book.turn(-1, true),
           Home: () => book.go(1),
           End: () => book.go(pages),
           "+": () => book.zoom(true),
@@ -205,7 +207,15 @@ export function Reader({ reading, onClosed }: { reading: Reading; onClosed: () =
               <Icon name="back" />
             </button>
             <p className="rdr-count" role="status">
-              {view.pages.length > 1 ? `Pages ${view.pages[0]} and ${view.pages[1]}` : `Page ${view.pages[0]}`} <span>of {pages}</span>
+              {view.pages.length > 1 ? "Pages " : "Page "}
+              <RollNumber value={`${view.pages[0]}`} />
+              {view.pages.length > 1 ? (
+                <>
+                  {" and "}
+                  <RollNumber value={`${view.pages[1]}`} />
+                </>
+              ) : null}{" "}
+              <span className="rdr-of">of {pages}</span>
             </p>
             <button type="button" className="dk-btn dk-btn--ghost rdr-icon" aria-label="Next page" aria-disabled={view.last} onClick={() => openRef.current?.book.turn(1)}>
               <Icon name="on" />
@@ -214,8 +224,10 @@ export function Reader({ reading, onClosed }: { reading: Reading; onClosed: () =
         ) : null}
         <div className="rdr-tools">
           <button type="button" className="dk-btn dk-btn--ghost rdr-tool" onClick={() => openRef.current?.book.zoom(!view.zoomed)}>
-            <Icon name={view.zoomed ? "out" : "in"} />
-            <span className="rdr-word">{view.zoomed ? "Zoom out" : "Zoom in"}</span>
+            <Cross on={view.zoomed} a={<Icon name="in" />} b={<Icon name="out" />} />
+            <span className="rdr-word">
+              <Swap on={view.zoomed} a="Zoom in" b="Zoom out" />
+            </span>
           </button>
           <a className="dk-btn dk-btn--ghost rdr-tool" href={view.pages[0] > 1 ? `${href}#page=${view.pages[0]}` : href} target="_blank" rel="noopener noreferrer">
             <span className="rdr-word">Open the PDF</span>

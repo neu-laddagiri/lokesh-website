@@ -5,6 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import { useReducedMotion, useWebGL } from "@/components/v4/desk/kit/hooks";
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { changeInPlace } from "@/components/v4/shell/scroll-place";
+import { Swap } from "@/components/v4/shell/swap";
 import { PINS, PLACE_IDS } from "@/components/v5/scenes/places/places-data";
 import { useSceneWake } from "@/components/v5/story/stage-still";
 import type { greecePlaces } from "@/lib/greece-2026";
@@ -65,7 +66,7 @@ export function PlacesTable({ places }: { places: typeof greecePlaces }) {
           </div>
         </div>
         <button type="button" className="pl-all" onClick={() => setAll(!all)}>
-          {all ? `Back to ${places[pick - 1].name.replace(/^The /, "the ")}` : "See all four maps"}
+          <Swap fit on={all} a="See all four maps" b={`Back to ${places[pick - 1].name.replace(/^The /, "the ")}`} />
         </button>
       </div>
 

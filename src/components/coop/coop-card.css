@@ -660,9 +660,11 @@ html.dark .ce-rule::before {
   color: var(--ink);
 }
 
-.ce-map__view .maplibregl-ctrl-attrib a:hover {
-  color: var(--ink);
-  text-decoration-color: var(--yellow);
+@media (hover: hover) {
+  .ce-map__view .maplibregl-ctrl-attrib a:hover {
+    color: var(--ink);
+    text-decoration-color: var(--yellow);
+  }
 }
 
 .ce-map__view .maplibregl-canvas:focus-visible {

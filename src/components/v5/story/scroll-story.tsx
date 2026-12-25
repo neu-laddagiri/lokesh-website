@@ -65,6 +65,8 @@ export function ScrollStory({
   const [start] = useState(() => recallStory(id));
   const [over, setOver] = useState(start.over);
   const [open, setOpen] = useState(steps.length - 1);
+  // A step someone opened comes in; the one that is open when the story folds has been read, and stands still.
+  const [hand, setHand] = useState(false);
   /** Brings an earlier step's finished scene back (its button on the rail). */
   const bringBack = useRef<(i: number) => void>(() => {});
 
@@ -211,6 +213,7 @@ export function ScrollStory({
     const end = i + Number(steps[i].rest ?? REST);
     changeInPlace(
       () => {
+        setHand(true);
         setOpen(i);
         setActive(i);
         setReached(i);
@@ -236,7 +239,7 @@ export function ScrollStory({
   };
 
   return (
-    <section ref={section} id={id} className="sty" aria-label={label} data-active={active} data-over={over || undefined}>
+    <section ref={section} id={id} className="sty" aria-label={label} data-active={active} data-over={over || undefined} data-hand={hand || undefined}>
       <div className="sty-stage">
         {stage(clock, reached)}
         {over ? null : <nav className="sty-rail" aria-label={`${label}: steps`}>

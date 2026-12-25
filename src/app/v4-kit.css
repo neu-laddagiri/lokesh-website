@@ -268,7 +268,10 @@ html.dark .dk-tip__kicker {
 .palette__close,
 .ix-term,
 .ix-all,
-.pl-all {
+.pl-all,
+.pl-pin,
+.sty-rail__btn,
+.v4f__top {
   transition: scale var(--dur-press) var(--ease-out);
 }
 
@@ -291,13 +294,16 @@ html.dark .dk-tip__kicker {
     .cf-skip,
     .coop-play,
     .pl-all,
+    .tx-sort,
+    .sty-rail__btn,
+    .v4f__top,
     .v4h__menu
   ):active:not(:disabled, [aria-disabled="true"]) {
   scale: 0.97;
 }
 
 /* Small ones have to give more for it to show, wide ones less. */
-:is(.dk-btn--mark, .fd-btn--icon, .v4h__search, .palette__close):active:not(:disabled) {
+:is(.dk-btn--mark, .fd-btn--icon, .v4h__search, .palette__close, .pl-pin):active:not(:disabled) {
   scale: 0.93;
 }
 :is(.v4h-sheet__search, .sty-card__row):active {
@@ -324,6 +330,9 @@ html.dark .dk-tip__kicker {
     .cf-skip,
     .coop-play,
     .pl-all,
+    .pl-pin,
+    .tx-sort,
+    .v4f__top,
     .v4h__menu,
     .v4h__search,
     .v4h-lamp,
@@ -361,15 +370,18 @@ html.dark .dk-tip__kicker {
 }
 /* The words that are not up: above their place once they have been said, below it before. */
 .swap:not([data-on]) > .swap__b,
-.swap[data-on] > .swap__a {
+.swap[data-on] > .swap__a,
+.swap > :is([data-at="past"], [data-at="next"]) {
   visibility: hidden;
   opacity: 0;
   filter: blur(3px);
 }
-.swap:not([data-on]) > .swap__b {
+.swap:not([data-on]) > .swap__b,
+.swap > [data-at="next"] {
   translate: 0 70%;
 }
-.swap[data-on] > .swap__a {
+.swap[data-on] > .swap__a,
+.swap > [data-at="past"] {
   translate: 0 -70%;
 }
 .swap[data-fit]:not([data-on]) > .swap__b,
@@ -389,10 +401,52 @@ html.dark .dk-tip__kicker {
   transition: stroke-dashoffset 0.3s cubic-bezier(0.5, 0, 0.2, 1) 0.08s;
 }
 
+/* Two icons in one place (Cross). */
+.cross {
+  display: inline-grid;
+  place-items: center;
+}
+.cross > span {
+  display: grid;
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.16s,
+    scale 0.2s var(--ease-out),
+    filter 0.16s;
+}
+.cross:not([data-on]) > :last-child,
+.cross[data-on] > :first-child {
+  opacity: 0;
+  scale: 0.6;
+  filter: blur(2px);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .swap > span {
+  .swap > span,
+  .cross > span {
     translate: none !important;
+    scale: none !important;
     filter: none !important;
+  }
+}
+
+/* ---------- What a tap opens ---------- */
+
+/*
+ * A row that opens while another closes above it stays under the finger (scroll-place.ts), so its height changes at
+ * once. What it holds comes in.
+ */
+@keyframes row-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .row-in,
+  .js .pl:not([data-flat]) .pl-panel > p,
+  .sty[data-hand] .sty-step[data-open] :is(.sty-card__title, .sty-card__body) {
+    animation: row-in 0.24s var(--ease-out) backwards;
   }
 }
 

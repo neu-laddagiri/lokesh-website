@@ -18,7 +18,7 @@
 /* A column of ten digits, one per 1.1em row; the digit shown is the column's offset. */
 .rnum__strip {
   display: block;
-  transition: translate 0.7s cubic-bezier(0.2, 0.9, 0.25, 1);
+  transition: translate var(--roll, 0.7s) cubic-bezier(0.2, 0.9, 0.25, 1);
 }
 
 .rnum__strip > span {

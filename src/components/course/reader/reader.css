@@ -182,7 +182,10 @@ html.dark .rdr-page {
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
-.rdr-count span {
+.rdr-count .rnum {
+  --roll: 0.3s;
+}
+.rdr-of {
   font-weight: 400;
   color: var(--muted);
 }

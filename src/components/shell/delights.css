@@ -1,4 +1,4 @@
-/* The toast tray's motion (delights.tsx): in with a little spring, out with a short fade. */
+/* The toast tray's motion (delights.tsx): up from below, and out with a short fade. */
 
 @keyframes delight-in {
   from {
@@ -8,7 +8,7 @@
 }
 
 .delight-toast {
-  animation: delight-in 0.34s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards;
+  animation: delight-in 0.28s var(--ease-out) backwards;
   transition:
     opacity 0.16s ease-out,
     transform 0.16s ease-out;

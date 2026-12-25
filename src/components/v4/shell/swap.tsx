@@ -17,6 +17,29 @@ export function Swap({ on, a, b, fit }: { on: boolean; a: ReactNode; b: ReactNod
   );
 }
 
+/** The same for more than two pairs of words: `at` is the one that shows. */
+export function SwapOf({ at, of }: { at: number; of: readonly ReactNode[] }) {
+  return (
+    <span className="swap">
+      {of.map((words, i) => (
+        <span key={i} data-at={i === at ? "now" : i < at ? "past" : "next"} aria-hidden={i !== at}>
+          {words}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Two icons in one place: the old one shrinks out of focus while the new one comes up through it. */
+export function Cross({ on, a, b }: { on: boolean; a: ReactNode; b: ReactNode }) {
+  return (
+    <span className="cross" data-on={on || undefined} aria-hidden="true">
+      <span>{a}</span>
+      <span>{b}</span>
+    </span>
+  );
+}
+
 /** A tick that draws itself when its half of a Swap comes up. */
 export function Tick() {
   return (

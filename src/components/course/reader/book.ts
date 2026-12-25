@@ -11,7 +11,7 @@ export type Setup = { count: number; ratio: number; start: number; picture: (n: 
 export type Book = {
   /** The PDF has arrived: from here on the pages are drawn from it. */
   give(doc: Doc): void;
-  turn(by: 1 | -1): void;
+  turn(by: 1 | -1, keyed?: boolean): void;
   go(page: number): void;
   zoom(on: boolean, at?: Point): void;
   /** Moves over a zoomed page, in screens. */
@@ -31,7 +31,7 @@ type Turn = {
   frames: number;
   run: { e0: number; e1: number; dy: number; t0: number; ms: number; ease: (s: number) => number } | null;
 };
-type Held = { id: number; x: number; y: number; at: Point; time: number; way: 0 | 1 | -1; free: boolean; touch: boolean; trail: { x: number; t: number }[] };
+type Held = { id: number; x: number; y: number; at: Point; time: number; way: 0 | 1 | -1; end: boolean; free: boolean; touch: boolean; trail: { x: number; t: number }[] };
 
 const FLAT: Fold = { dirX: 1, dirY: 0, edge: 1e6, radius: 0 };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -296,14 +296,30 @@ export function mountBook(parts: Parts, { count, ratio, start, picture, told }: 
     for (const page of [left, right]) page.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 170, easing: "ease-out" });
     if (zoomed) stage.scrollTo({ top: 0, left: spread ? middle.x - w - 24 : stage.scrollLeft, behavior: "instant" });
   };
-  const turnBy = (by: 1 | -1) => {
+  /* Before the first page and after the last there is nothing to turn: the book itself gives a little, and comes back. */
+  let giving: Animation | null = null;
+  const ends = (by: 1 | -1) => (by > 0 ? turned >= most() : turned <= 0);
+  const give = (x: number) => Math.sign(x) * w * 0.5 * (1 - 1 / ((Math.abs(x) * 1.1) / w + 1));
+  const comeBack = () => {
+    const from = book.style.translate;
+    if (!from) return;
+    book.style.translate = "";
+    giving = book.animate([{ translate: from }, { translate: "0px" }], { duration: 360, easing: OUT });
+  };
+  const nudge = (by: 1 | -1) => {
+    if (calm() || zoomed || giving?.playState === "running") return;
+    giving = book.animate([{ translate: "0px", easing: "ease-out" }, { translate: `${-by * 12}px`, offset: 0.35, easing: "ease-in-out" }, { translate: "0px" }], 260);
+  };
+
+  /** `keyed`: a key is pressed again and again, so the page is over at once. */
+  const turnBy = (by: 1 | -1, keyed = false) => {
     let quick = 1;
     if (turn && !turn.peel) {
       finish(turn.run?.e1 === 1);
       quick = 0.6;
     }
+    if (ends(by)) return nudge(by);
     const sheet = by > 0 ? turned : turned - 1;
-    if (sheet < 0 || sheet >= most()) return;
     if (!curls()) {
       if (turn) finish(false);
       turned += by;
@@ -312,7 +328,7 @@ export function mountBook(parts: Parts, { count, ratio, start, picture, told }: 
     if (turn && turn.sheet !== sheet) finish(false);
     const from = { x: w, y: h * 0.88 };
     const t = turn ?? begin(sheet, from, by > 0 ? from : { x: -w, y: from.y });
-    run(t, by > 0 ? 1 : 0, (w < 420 ? 620 : 780) * quick, over);
+    run(t, by > 0 ? 1 : 0, keyed ? 240 : (w < 420 ? 620 : 780) * quick, over);
   };
 
   /* By hand. */
@@ -343,7 +359,6 @@ export function mountBook(parts: Parts, { count, ratio, start, picture, told }: 
   };
   const grab = (hand: Held, by: 1 | -1) => {
     const sheet = by > 0 ? turned : turned - 1;
-    if (sheet < 0 || sheet >= most()) return false;
     const y = clamp(hand.at.y, 0, h);
     const x = Math.abs(hand.at.x);
     // The paper sticks to the finger where it was touched; near the spine, or from off the sheet, its edge is taken.
@@ -351,7 +366,6 @@ export function mountBook(parts: Parts, { count, ratio, start, picture, told }: 
     hand.free = !direct && (by > 0 || spread);
     const from = { x: direct ? x : w, y };
     begin(sheet, from, { x: by > 0 ? from.x : -from.x, y });
-    return true;
   };
   const fingers = new Map<number, Point>();
   let pinch = 0;
@@ -362,6 +376,7 @@ export function mountBook(parts: Parts, { count, ratio, start, picture, told }: 
   };
   const letGo = (e1?: 0 | 1) => {
     if (turn && !turn.run && !turn.peel) run(turn, e1 ?? (along(turn) > 0.5 ? 1 : 0), 160 + 420 * Math.abs((e1 ?? (along(turn) > 0.5 ? 1 : 0)) - along(turn)), land);
+    comeBack();
     held = null;
     stage.removeAttribute("data-held");
   };
@@ -375,7 +390,7 @@ export function mountBook(parts: Parts, { count, ratio, start, picture, told }: 
     }
     if (e.button !== 0 || fingers.size > 1) return;
     if (turn && !turn.peel && turn.run) finish(turn.run.e1 === 1);
-    held = { id: e.pointerId, x: e.clientX, y: e.clientY, at: spot(e), time: e.timeStamp, way: 0, free: false, touch: e.pointerType !== "mouse", trail: [] };
+    held = { id: e.pointerId, x: e.clientX, y: e.clientY, at: spot(e), time: e.timeStamp, way: 0, end: false, free: false, touch: e.pointerType !== "mouse", trail: [] };
   };
   const onMove = (e: PointerEvent) => {
     if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -394,18 +409,32 @@ export function mountBook(parts: Parts, { count, ratio, start, picture, told }: 
     if (!held.touch && !e.buttons) return letGo();
     const dx = e.clientX - held.x, dy = e.clientY - held.y;
     if (!held.way) {
-      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy) * 0.8 || !curls()) return;
+      const by = dx < 0 ? 1 : -1;
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy) * 0.8 || calm()) return;
       const peeled = turn?.peel ? turn : null;
       if (peeled) {
         peeled.peel = false;
         held.way = peeled.at.x > 0 ? 1 : -1;
       } else {
-        const by = dx < 0 ? 1 : -1;
-        if (!grab(held, by)) return;
+        held.end = ends(by);
+        if (!held.end) {
+          if (!curls()) return;
+          grab(held, by);
+        }
         held.way = by;
       }
+      giving?.cancel();
       stage.setAttribute("data-held", "");
       stage.setPointerCapture(e.pointerId);
+    }
+    if (held.end) {
+      if (dx * held.way < 0) book.style.translate = `${give(dx)}px`;
+      else {
+        // Back past where it began: from here it may be a page after all.
+        book.style.translate = "";
+        Object.assign(held, { way: 0, end: false, x: e.clientX, y: e.clientY, at: spot(e) });
+      }
+      return;
     }
     if (!turn) return;
     const p = spot(e);

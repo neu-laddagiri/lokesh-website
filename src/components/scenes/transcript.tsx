@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, LayoutGroup, MotionConfig, motion, useReducedMotion, type Transition } from "framer-motion";
+import { AnimatePresence, LayoutGroup, MotionConfig, motion, useIsPresent, useReducedMotion, type Transition } from "framer-motion";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, ViewTransition } from "react";
+import { createContext, use, useEffect, useId, useRef, useState, ViewTransition, type ReactNode } from "react";
 import {
   COURSES,
   MAX_PER_TERM,
@@ -25,7 +25,8 @@ type Sort = { key: SortKey; dir: SortDir };
 type Phase = "idle" | "pending" | "running";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const GLIDE: Transition = { duration: 0.5, ease: EASE };
+/** Rows and cards on their way to another place start as gently as they stop. */
+const GLIDE: Transition = { duration: 0.42, ease: [0.65, 0, 0.35, 1] };
 const SPRING: Transition = { type: "spring", stiffness: 380, damping: 34 };
 const INSTANT: Transition = { duration: 0 };
 
@@ -224,26 +225,31 @@ export function Transcript({ variant = "home" }: { variant?: "home" | "full" }) 
             </p>
           </div>
 
-          <AnimatePresence mode="wait" initial={false}>
+          {/* One fades in over the other, which goes a little faster. */}
+          <AnimatePresence mode="popLayout" initial={false}>
             {view === "grid" ? (
               <motion.div
                 key="grid"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={reduce ? INSTANT : { duration: 0.18, ease: EASE }}
+                exit={{ opacity: 0, transition: reduce ? INSTANT : { duration: 0.14, ease: EASE } }}
+                transition={reduce ? INSTANT : { duration: 0.2, ease: EASE }}
               >
-                <Grid filter={filter} reduce={reduce} phase={phase} gridRef={gridRef} uid={uid} />
+                <Shown>
+                  <Grid filter={filter} reduce={reduce} phase={phase} gridRef={gridRef} uid={uid} />
+                </Shown>
               </motion.div>
             ) : (
               <motion.div
                 key="table"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={reduce ? INSTANT : { duration: 0.18, ease: EASE }}
+                exit={{ opacity: 0, transition: reduce ? INSTANT : { duration: 0.14, ease: EASE } }}
+                transition={reduce ? INSTANT : { duration: 0.2, ease: EASE }}
               >
-                <Table courses={shown} sort={sort} onSort={onSort} reduce={reduce} />
+                <Shown>
+                  <Table courses={shown} sort={sort} onSort={onSort} reduce={reduce} />
+                </Shown>
               </motion.div>
             )}
           </AnimatePresence>
@@ -391,9 +397,7 @@ function CourseRow({
       <Link href={course.href} transitionTypes={["nav-forward"]} className="tx-chip">
         <span className="tx-line">
           <span className="tx-sq" aria-hidden />
-          <ViewTransition name={`course-${course.slug}`} share="morph" default="none">
-            <span className="tx-code">{course.code}</span>
-          </ViewTransition>
+          <Code course={course} />
           {n > 0 ? (
             <span className="tx-n">
               <span className="pnum">{n}</span>
@@ -493,9 +497,7 @@ function Table({
                   <th scope="row" className="tx-td tx-td--code">
                     <Link href={course.href} transitionTypes={["nav-forward"]} className="tx-code-link">
                       <span className="tx-swatch" aria-hidden />
-                      <ViewTransition name={`course-${course.slug}`} share="morph" default="none">
-                        <span className="tx-code">{course.code}</span>
-                      </ViewTransition>
+                      <Code course={course} />
                     </Link>
                   </th>
                   <td className="tx-td tx-td--title">{course.title}</td>
@@ -511,6 +513,24 @@ function Table({
         </table>
       </motion.div>
     </div>
+  );
+}
+
+/** Grid and table are both there while one fades into the other, and only one of them may name its codes. */
+const Named = createContext(true);
+
+function Shown({ children }: { children: ReactNode }) {
+  return <Named value={useIsPresent()}>{children}</Named>;
+}
+
+/** A course's code. It becomes the heading of the course's page. */
+function Code({ course }: { course: TranscriptCourse }) {
+  const code = <span className="tx-code">{course.code}</span>;
+  if (!use(Named)) return code;
+  return (
+    <ViewTransition name={`course-${course.slug}`} share="morph" default="none">
+      {code}
+    </ViewTransition>
   );
 }
 

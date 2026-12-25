@@ -537,7 +537,9 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
-  transition: color var(--dur-hover) var(--ease-out);
+  transition:
+    color var(--dur-hover) var(--ease-out),
+    scale var(--dur-press) var(--ease-out);
 }
 .tx-th[aria-sort] .tx-sort {
   color: var(--ink);

@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import type { CourseAccent } from "@/components/coursework/artifact-cards";
 import type { CourseSlug } from "@/lib/course-colors";
 import { courseLinks, type Instructor } from "@/lib/course-links";
@@ -163,7 +164,7 @@ function TeammateCard({
   );
 
   const className =
-    "glass flex items-center gap-4 rounded-2xl border border-transparent px-5 py-4 transition-all duration-300";
+    "glass flex items-center gap-4 rounded-2xl border border-transparent px-5 py-4 transition-[border-color,translate,scale] duration-200 ease-out";
 
   if (!href) {
     return <li className={className}>{body}</li>;
@@ -175,13 +176,8 @@ function TeammateCard({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className={`${className} hover:-translate-y-0.5 hover:bg-card-hover`}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.borderColor = `rgba(${accent.accentRgb}, 0.35)`;
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.borderColor = "transparent";
-        }}
+        style={{ "--edge": `rgba(${accent.accentRgb}, 0.35)` } as CSSProperties}
+        className={`${className} hover:-translate-y-0.5 hover:border-(color:--edge)! active:scale-[0.985]`}
       >
         {body}
         <span className="sr-only"> (opens in a new tab)</span>

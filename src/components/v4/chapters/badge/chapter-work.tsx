@@ -138,7 +138,7 @@ export function ChapterWork() {
                     <span className="bdg-role__org">{r.org}</span>
                   </button>
                   {shown === r.id ? (
-                    <div className="bdg-detail-wrap bdg-detail-wrap--inline">
+                    <div className="bdg-detail-wrap bdg-detail-wrap--inline row-in">
                       <RoleDetail role={r} />
                     </div>
                   ) : null}

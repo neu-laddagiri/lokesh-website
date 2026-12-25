@@ -1169,6 +1169,23 @@
   font-weight: 700;
   cursor: pointer;
 }
+/* The table slides open. A browser that can't do that just shows it. */
+@media (prefers-reduced-motion: no-preference) {
+  .pj-details {
+    interpolate-size: allow-keywords;
+  }
+  .pj-details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.2s var(--ease-in-out),
+      content-visibility 0.2s allow-discrete;
+  }
+  .pj-details[open]::details-content {
+    height: auto;
+    transition-duration: 0.26s;
+  }
+}
 .pj-table-wrap {
   overflow-x: auto;
   padding-bottom: 12px;
@@ -1460,10 +1477,21 @@
   background: var(--rule-strong);
   transform-origin: 50% 0;
 }
+/* A hanger as long as the way the dot goes, with the dot at its lower end: moved up by its own height, the dot is at
+   the first step. */
 .pj-flow-packet {
   position: absolute;
   left: 1px;
-  top: calc((200% + 40px) / 3 + 4px);
+  top: 4px;
+  width: 12px;
+  height: calc((200% + 40px) / 3);
+  pointer-events: none;
+}
+.pj-flow-packet::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 100%;
   width: 12px;
   height: 12px;
   border-radius: 50%;
@@ -1471,20 +1499,20 @@
   box-shadow: 0 0 0 3px var(--paper);
 }
 .js :is([data-xp="ssr"], [data-xp="wait"]) .pj-flow-packet {
-  top: 4px;
+  translate: 0 -100%;
   opacity: 0;
 }
 [data-xp="play"] .pj-flow-packet {
   transition:
     opacity 200ms var(--ease-out) 150ms,
-    top 1500ms var(--ease-in-out) 350ms;
+    translate 1500ms var(--ease-in-out) 350ms;
 }
 .js [data-xp="ssr"] .pj-flow-packet {
   animation: pj-packet-failsafe 0s 5s forwards;
 }
 @keyframes pj-packet-failsafe {
   to {
-    top: calc((200% + 40px) / 3 + 4px);
+    translate: 0 0;
     opacity: 1;
   }
 }
