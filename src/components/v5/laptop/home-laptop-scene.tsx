@@ -12,6 +12,7 @@ import { warmUp } from "@/components/v5/kit/warm-up";
 import { whenPaused } from "@/components/v5/kit/mount-ahead";
 import { onTap } from "@/components/v5/kit/on-tap";
 import { setCursor } from "@/components/v5/kit/cursor";
+import { createXray, FILM, overBase, type Xray } from "./xray";
 import { framesHeld } from "@/components/v4/desk/kit/frame-hold";
 import { staleShadows } from "@/components/v4/desk/kit/moved";
 import { sendTextures } from "@/components/v4/desk/kit/send-textures";
@@ -888,6 +889,53 @@ function keepClear(cam: THREE.PerspectiveCamera, look: THREE.Vector3, still: THR
   clear.y = by.y;
 }
 
+/** Keeps `held` at the pointer: a mouse anywhere over the stage; a finger only once a tap has put the X-ray down. */
+function holdXray(el: HTMLElement, canvas: HTMLCanvasElement, held: { current: { x: number; y: number; touch: boolean } | null }, redraw: () => void) {
+  let drag: { x: number; y: number } | null = null;
+  let was = held.current;
+  const at = (e: PointerEvent) => {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+  const down = (e: PointerEvent) => {
+    const h = held.current;
+    if (e.pointerType !== "touch") return;
+    // Not the mouse's any more: a finger starts afresh.
+    if (h && !h.touch) held.current = null;
+    if (!h?.touch) return;
+    const p = at(e);
+    if (Math.hypot(p.x - h.x, p.y - h.y) > FILM.touch + 16) return;
+    drag = { x: h.x - p.x, y: h.y - p.y };
+    was = h;
+  };
+  const move = (e: PointerEvent) => {
+    const p = at(e);
+    if (e.pointerType !== "touch") held.current = { ...p, touch: false };
+    else if (drag) {
+      held.current = { x: p.x + drag.x, y: p.y + drag.y, touch: true };
+      redraw();
+    }
+  };
+  const up = () => {
+    drag = null;
+  };
+  // The browser took the finger for a scroll: the film goes back to where it was.
+  const cancel = () => {
+    if (drag) held.current = was;
+    drag = null;
+    redraw();
+  };
+  const leave = (e: PointerEvent) => {
+    if (e.pointerType !== "touch") held.current = null;
+  };
+  const on = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: cancel, pointerleave: leave };
+  for (const [name, fn] of Object.entries(on)) el.addEventListener(name, fn as EventListener, { passive: true });
+  return () => {
+    for (const [name, fn] of Object.entries(on)) el.removeEventListener(name, fn as EventListener);
+    held.current = null;
+  };
+}
+
 /* ---------------------------------------------------------------- the world */
 
 function World({ stage, fonts, store, onOpen, onOpenKind, now, drawer }: Props & { drawer: boolean }) {
@@ -922,6 +970,8 @@ function World({ stage, fonts, store, onOpen, onOpenKind, now, drawer }: Props &
   const apartK = useRef(0);
   const t = useRef(0);
   const onScreen = useRef(false);
+  /** Most of the stage is on the screen. */
+  const inView = useRef(false);
   const look = useMemo(() => new THREE.Vector3(), []);
   const orbitRef = useRef({ yaw: 0, pitch: 0 });
   const later = useLater(invalidate);
@@ -933,6 +983,9 @@ function World({ stage, fonts, store, onOpen, onOpenKind, now, drawer }: Props &
   const labels = useRef<LabelSlot[]>([]);
   const sizedAt = useRef(0);
   const rig = useRef<THREE.Group>(null);
+  const xray = useRef<Xray | null>(null);
+  /** Where the X-ray is held, in canvas px: under the mouse, or where a finger put it. */
+  const held = useRef<{ x: number; y: number; touch: boolean } | null>(null);
   const [artReady, setArtReady] = useState(0);
   // Krillion's typeface: the screen is painted once it is here.
   const pixel = usePixelFont();
@@ -960,10 +1013,15 @@ function World({ stage, fonts, store, onOpen, onOpenKind, now, drawer }: Props &
     const el = stage.current;
     if (!el) return;
     labels.current = bindLabels(el, laptop.scene, pl.win);
-    const io = new IntersectionObserver((entries) => {
-      onScreen.current = entries.some((e) => e.isIntersecting);
-      if (onScreen.current) invalidate();
-    });
+    const io = new IntersectionObserver(
+      (entries) => {
+        const e = entries[entries.length - 1];
+        onScreen.current = e.isIntersecting;
+        inView.current = e.intersectionRatio > 0.72;
+        if (onScreen.current) invalidate();
+      },
+      { threshold: [0, 0.72] },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, [stage, invalidate, laptop.scene, pl]);
@@ -988,6 +1046,20 @@ function World({ stage, fonts, store, onOpen, onOpenKind, now, drawer }: Props &
     ro.observe(el);
     ro.observe(copy);
     return () => ro.disconnect();
+  }, [stage, gl, invalidate]);
+
+  // The X-ray over the keyboard (xray.ts): the mouse carries it; a finger puts it down with a tap and drags it.
+  useEffect(() => {
+    const x = createXray(laptop.scene, parts.keys, pl.flyers.flatMap((f) => f.rotor ?? []));
+    xray.current = x;
+    return () => {
+      xray.current = null;
+      x.dispose();
+    };
+  }, [laptop.scene, parts, pl]);
+  useEffect(() => {
+    const el = stage.current;
+    return el ? holdXray(el, gl.domElement, held, invalidate) : undefined;
   }, [stage, gl, invalidate]);
 
   // The album art, loaded when the track changes (it comes through the site, so the canvas can draw it).
@@ -1049,12 +1121,16 @@ function World({ stage, fonts, store, onOpen, onOpenKind, now, drawer }: Props &
       const half = screenHalf(parts, ray);
       const href = half < 0 ? null : screenLink(nowRef.current, half as 0 | 1);
       if (href) window.open(href, "_blank", "noopener,noreferrer");
+      else if (held.current?.touch !== false) {
+        held.current = overBase(pl.outline.base, laptop.scene.matrixWorld, ray.ray) ? { x: e.clientX - r.left, y: e.clientY - r.top, touch: true } : null;
+        invalidate();
+      }
     });
     return () => {
       off();
       setCursor(el, "");
     };
-  }, [stage, get, ndc, ray, onOpen, onOpenKind, parts]);
+  }, [stage, get, ndc, ray, onOpen, onOpenKind, parts, pl, laptop.scene, invalidate]);
 
   // Compile everything (hidden parts included) once it is here, so nothing compiles mid-scroll; then, in the next pause,
   // draw every part once so its geometry is on the GPU before it flies in (see primeGeometry).
@@ -1148,6 +1224,7 @@ function World({ stage, fonts, store, onOpen, onOpenKind, now, drawer }: Props &
       c.hovered = hovered;
       moving = true;
     }
+    const calm = !moving;
     const L = screenLook.current;
     const playing = nowRef.current?.spotify?.status === "playing";
     // The dive waits for the cards to land in the drawer, so nothing flies across it.
@@ -1162,7 +1239,28 @@ function World({ stage, fonts, store, onOpen, onOpenKind, now, drawer }: Props &
       paintHomeScreen(parts, faces, nowRef.current, art.current, half, nowFx.current, only);
       moving = true;
     }
-    setCursor(stage.current, hovered !== null || half >= 0 ? "pointer" : "");
+    // The X-ray: over the lower half of the finished laptop, where nothing else answers to the pointer.
+    const x = xray.current;
+    let lens = false;
+    if (x) {
+      const h = held.current;
+      if (h?.touch && (!onScreen.current || wantApart > 0)) held.current = null;
+      if (h && b >= 1 && e === 0 && hovered === null && half < 0) {
+        ndc.set((h.x / state.size.width) * 2 - 1, 1 - (h.y / state.size.height) * 2);
+        ray.setFromCamera(ndc, camera);
+        lens = h.touch || overBase(pl.outline.base, laptop.scene.matrixWorld, ray.ray);
+      }
+      let to: { x: number; y: number } | null = lens ? h : null;
+      if (lens) x.found();
+      else if (!reduced && p > 0.999 && e === 0 && wantApart === 0 && inView.current) {
+        // After the dive on the screen, not across it.
+        to = x.pass(dt, camera, state.size.width, state.size.height, calm && !nowFx.current.busy);
+        lens = !!to;
+      } else x.away();
+      x.aim(to, h?.touch || phone ? FILM.touch : FILM.mouse);
+      if (x.step(dt, state.size.width, state.size.height, gl.getPixelRatio(), reduced)) moving = true;
+    }
+    setCursor(stage.current, hovered !== null || half >= 0 ? "pointer" : lens && held.current ? "crosshair" : "");
 
     laptop.scene.updateWorldMatrix(true, true);
     if (state.size.width !== sizedAt.current) {
@@ -1175,7 +1273,7 @@ function World({ stage, fonts, store, onOpen, onOpenKind, now, drawer }: Props &
     if (moving) invalidate();
     // Its lights and its screen never rest, nor do its fans once it is apart: with nothing else moving, 60 frames a
     // second are plenty for the fans, the record and the dive, and half that for the rest.
-    else if (!reduced && onScreen.current && b > pl.win.Keyboard[1] - 0.05) later(e > 0 || playing || nowFx.current.busy ? 10 : 24);
+    else if (!reduced && onScreen.current && b > pl.win.Keyboard[1] - 0.05) later(e > 0 || lens || playing || nowFx.current.busy ? 10 : 24);
   });
 
   return (

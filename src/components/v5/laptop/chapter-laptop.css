@@ -21,6 +21,8 @@
   top: 0;
   /* A tap on the laptop opens what it lands on: no grey flash over the whole stage (iOS) for it. */
   -webkit-tap-highlight-color: transparent;
+  /* Up and down scrolls the page; sideways is for the X-ray's film, which a finger can drag. */
+  touch-action: pan-y pinch-zoom;
   height: 100svh;
   min-height: 560px;
   overflow: hidden;
@@ -188,6 +190,27 @@
   color: var(--muted);
 }
 
+/* What the keyboard does, once the laptop is built (xray.ts). */
+.lpc-fig__tip {
+  transition: opacity 0.4s var(--ease-out);
+}
+@starting-style {
+  .lpc-fig__tip {
+    opacity: 0;
+  }
+}
+.lpc-fig__mouse {
+  display: none;
+}
+@media (hover: hover) {
+  .lpc-fig__mouse {
+    display: inline;
+  }
+  .lpc-fig__finger {
+    display: none;
+  }
+}
+
 /* ---------- the list under the build ---------- */
 
 .lpc-index {
@@ -275,7 +298,14 @@
     font-size: 14.5px;
     margin-bottom: 14px;
   }
+  /* Only what the keyboard does, in the room beside the drawer. */
   .lpc-fig {
+    left: 20px;
+    bottom: 34px;
+    width: 96px;
+    line-height: 1.5;
+  }
+  .lpc-fig__what {
     display: none;
   }
   .lpc-link {

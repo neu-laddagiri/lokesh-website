@@ -222,7 +222,15 @@ export function ChapterLaptop() {
           </div>
           {none ? null : (
             <p className="lpc-fig" aria-hidden="true">
-              {fig("deck")} / My laptop, part by part{built ? "" : " / Scroll to build it"}
+              <span className="lpc-fig__what">
+                {fig("deck")} / My laptop, part by part{!built ? " / Scroll to build it" : apart ? "" : " / "}
+              </span>
+              {built && !apart ? (
+                <span className="lpc-fig__tip">
+                  <span className="lpc-fig__mouse">Point at</span>
+                  <span className="lpc-fig__finger">Tap</span> the keyboard to see inside
+                </span>
+              ) : null}
             </p>
           )}
         </div>
