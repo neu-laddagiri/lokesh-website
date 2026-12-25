@@ -41,7 +41,7 @@ const givers = new Set<Giver>();
 const REST = 160;
 const LEAST = 24;
 /** Then for this long more, in ms, and at least this many frames (see `stillThere`). */
-const SURE = { ms: 50, frames: 4 };
+const SURE = { ms: 80, frames: 2 };
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
