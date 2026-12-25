@@ -35,6 +35,7 @@ export type IndexSceneProps = {
   onHover(target: HoverTarget | null, x: number, y: number, touch: boolean): void;
   onOpen(course: number): void;
   onPickTerm(term: number): void;
+  /** The box is on screen: its first frame has been drawn (until its shaders have compiled the canvas draws nothing). */
   onReady(): void;
 };
 
@@ -146,7 +147,7 @@ function isControl(target: EventTarget | null) {
 }
 
 function World(props: IndexSceneProps) {
-  const { stageRef, fonts, dark, reduced, mobile, viewRef, wakeRef, onHover, onOpen, onPickTerm, onReady } = props;
+  const { stageRef, fonts, dark, reduced, mobile, viewRef, wakeRef, onHover, onOpen, onPickTerm } = props;
   const objects = useItemObjects(fonts);
   const get = useThree((s) => s.get);
   const invalidate = useThree((s) => s.invalidate);
@@ -164,8 +165,6 @@ function World(props: IndexSceneProps) {
   const glowAim = useRef({ x: 0, z: 0 });
   const lastTip = useRef({ key: "", x: 0, y: 0 });
   const applied = useRef({ w: 0, h: 0, ox: 0, oy: 0, fov: 0 });
-  const readySent = useRef(false);
-
 
   // Pointer positions come from the stage's own box, so hover works pinned or not.
   useEffect(() => {
@@ -410,10 +409,6 @@ function World(props: IndexSceneProps) {
       onHover(null, 0, 0, false);
     }
 
-    if (!readySent.current) {
-      readySent.current = true;
-      requestAnimationFrame(() => onReady());
-    }
     if (process.env.NODE_ENV !== "production") (window as unknown as { __ixT?: number }).__ixT = t;
     if (moving) state.invalidate();
   });
@@ -518,7 +513,7 @@ function World(props: IndexSceneProps) {
 
 export default function IndexScene(props: IndexSceneProps) {
   return (
-    <DeskCanvas stage={props.stageRef} className="ix-gl">
+    <DeskCanvas stage={props.stageRef} className="ix-gl" onFirstFrame={props.onReady}>
       <World {...props} />
     </DeskCanvas>
   );

@@ -858,11 +858,16 @@ html.dark .v4 .ix-tip__kicker {
     max-width: none;
     translate: -50% -50%;
   }
+  /* The live box comes in over the still, and the still goes from behind it: faded at the same time, the two would let
+     the desk show through between them. */
+  .v4 .ix-canvas {
+    transition-duration: 0.24s;
+  }
   .v4 .ix-stage[data-live] .ix-still {
     opacity: 0;
     visibility: hidden;
     transition:
-      opacity 0.7s ease,
-      visibility 0s linear 0.7s;
+      opacity 0.16s ease 0.24s,
+      visibility 0s linear 0.4s;
   }
 }

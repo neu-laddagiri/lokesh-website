@@ -46,6 +46,8 @@ const IndexScene = guarded(dynamic(() => import("./index-scene"), { ssr: false }
 
 const MOBILE = "(max-width: 760px)";
 const COARSE = "(hover: none)";
+/** How long the live box takes to take the still's place on a phone, in ms (index-box.css, .ix-still). */
+const SWAP = 420;
 
 function useMedia(query: string) {
   return useSyncExternalStore(
@@ -140,6 +142,12 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
   }
   const [stageW, setStageW] = useState(0);
 
+  // A box the scroll will flip stands closed until then, as in its still. (Before usePlayOnce: a box someone comes back
+  // to is put where they left it.)
+  useEffect(() => {
+    if (scroll) view.current.t = 0;
+  }, [scroll]);
+
   // Scroll position to a continuous state; the page shows the nearest whole one. The box flips through its terms once:
   // on the way back up it stays as it stands, and the buttons reach any term.
   const play = usePlayOnce(
@@ -152,8 +160,8 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
       wake.current?.();
       setState(Math.round(t));
     },
-    // Until the box is there, nothing flips by unseen.
-    { on: scroll, wait: webgl !== false && !ready },
+    // Until the box is there, nothing flips by unseen. On a phone it first takes the still's place, as closed as that.
+    { on: scroll, wait: webgl !== false && !(ready && (stillGone || !opener || !mobile)) },
   );
 
   // Without scroll, the buttons set the state directly.
@@ -237,7 +245,7 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
   const onPickTerm = useCallback((term: number) => goTo(termState(term)), [goTo]);
   const onReady = useCallback(() => {
     setReady(true);
-    window.setTimeout(() => setStillGone(true), 900);
+    window.setTimeout(() => setStillGone(true), SWAP);
   }, []);
 
   const read = readoutFor(state);
