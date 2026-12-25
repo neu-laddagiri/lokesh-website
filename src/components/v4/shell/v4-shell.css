@@ -534,11 +534,42 @@ html.lenis.lenis-smooth {
 .v4f {
   --f-bg: #131313;
   --f-fg: #efece5;
+  --f-side: clamp(16px, calc(3.6 * var(--cm)), 72px);
   position: relative;
-  padding: calc(4 * var(--cm)) clamp(16px, calc(3.6 * var(--cm)), 72px) 22px;
   background: var(--f-bg);
   color: var(--f-fg);
-  overflow: hidden;
+  /* Clipped, not hidden: a hidden overflow would make the footer the scroller its own timeline follows. */
+  overflow: clip;
+}
+
+.v4f__in {
+  padding: calc(4 * var(--cm)) var(--f-side) 22px;
+}
+
+/* The page lifts off it: what is in the footer stands still at the bottom of the screen while the page's end goes up.
+   A footer taller than the screen does that for its first screenful and then scrolls. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .v4f {
+      view-timeline: --foot block;
+    }
+    .v4f__in {
+      animation: v4f-under linear both;
+      animation-timeline: --foot;
+      animation-range: entry 0% entry 100%;
+    }
+    /* Someone going through the links by keyboard is taken to them, so they have to be in their own place. */
+    .v4f:has(:focus-visible) .v4f__in {
+      animation: none;
+    }
+  }
+}
+
+@keyframes v4f-under {
+  from {
+    transform: translateY(max(-100%, -100vh));
+    transform: translateY(max(-100%, -100dvh));
+  }
 }
 
 .v4f__row {
@@ -604,11 +635,60 @@ html.lenis.lenis-smooth {
   border-radius: 4px;
 }
 
+/* Boston across the whole width (skyline/): 330 metres high to 3,540 wide, and never smaller than reads. It stands
+   behind the letters of the name, which hide its lowest 20 metres. */
+.v4f__city {
+  --h: max(129px, 9.34vw);
+  position: relative;
+  height: var(--h);
+  margin: calc(2 * var(--cm)) calc(-1 * var(--f-side)) calc(-0.062 * var(--h) - 0.45vw);
+}
+
+/* What a tower is called, when it is pointed at. */
+.v4f .v4f__tip {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  width: auto;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--f-fg);
+  color: #131313;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.v4f__tip b {
+  font: 500 11.5px/1 var(--font-v4-mono), monospace;
+}
+
+.v4f__city canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.v4f__sky {
+  opacity: 0;
+  transition: opacity 1.1s var(--ease-out);
+}
+
+.v4f__city[data-drawn] .v4f__sky {
+  opacity: 1;
+}
+
+html:not(.js) .v4f__city {
+  display: none;
+}
+
 .v4f__name {
   --wv-rest: 68;
+  position: relative;
   display: flex;
   justify-content: space-between;
-  margin: calc(3 * var(--cm)) 0 calc(1.4 * var(--cm));
+  margin: 0 0 calc(1.4 * var(--cm));
   /* Sized to fit: the letters measure about 7.2 em at width 68, plus the gap. */
   font-size: 11.6vw;
   font-weight: 900;
@@ -617,7 +697,11 @@ html.lenis.lenis-smooth {
   user-select: none;
 }
 
-/* Letters come from .wv-letter (below). */
+/* Letters come from .wv-letter (below). The line itself listens for the pointer: a letter's own box reaches well above
+   what shows of it, over the towers. */
+.v4f__name > * {
+  pointer-events: none;
+}
 
 .v4f__gap {
   flex: 0 0 0.3em;
@@ -629,13 +713,25 @@ html.lenis.lenis-smooth {
 
 .v4f__base {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 16px;
+  gap: 6px 16px;
   padding-top: 16px;
   border-top: 1px solid color-mix(in srgb, var(--f-fg) 18%, transparent);
   font: 500 11px/1.4 var(--font-v4-mono), monospace;
   letter-spacing: 0.06em;
   color: color-mix(in srgb, var(--f-fg) 66%, transparent);
+}
+
+.v4f__credit {
+  flex-basis: 100%;
+}
+
+.v4f .v4f__credit a {
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 html.dark .v4f {
@@ -666,10 +762,12 @@ html.dark .v4f {
 
 /* Phones: the page's own side margin, which leaves each link on one line. */
 @media (max-width: 760px) {
-  .v4h__bar,
-  .v4f {
+  .v4h__bar {
     padding-left: 20px;
     padding-right: 20px;
+  }
+  .v4f {
+    --f-side: 20px;
   }
   .v4f a {
     white-space: nowrap;

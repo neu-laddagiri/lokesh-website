@@ -1,0 +1,8 @@
+[out:json][timeout:90];
+(
+  way["building"](42.336,-71.098,42.374,-71.042);
+  relation["building"](42.336,-71.098,42.374,-71.042);
+  way["building:part"]["height"](42.336,-71.098,42.374,-71.042);
+  relation["building:part"]["height"](42.336,-71.098,42.374,-71.042);
+);
+out tags geom;
