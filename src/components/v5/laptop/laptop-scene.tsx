@@ -158,6 +158,30 @@ function overCard(camera: THREE.PerspectiveCamera, look: THREE.Vector3, face: Ca
   camera.position.copy(look).addScaledVector(face.normal, h / 2 / HALF_FOV);
 }
 
+/** How far apart two numbered dots stay (px): one's width and a little. */
+const DOT_ROOM = 21;
+const dotX: number[] = [];
+const dotY: number[] = [];
+
+/** On a small stage the dots carry numbers: two that would cover each other move apart, along the line between them. */
+function spreadDots() {
+  for (let pass = 0; pass < 3; pass++) {
+    for (let i = 0; i < dotX.length; i++) {
+      for (let j = i + 1; j < dotX.length; j++) {
+        const dx = dotX[j] - dotX[i];
+        const dy = dotY[j] - dotY[i];
+        const d = Math.hypot(dx, dy) || 1;
+        if (d >= DOT_ROOM) continue;
+        const by = (DOT_ROOM - d) / 2 / d;
+        dotX[i] -= dx * by;
+        dotY[i] -= dy * by;
+        dotX[j] += dx * by;
+        dotY[j] += dy * by;
+      }
+    }
+  }
+}
+
 /** The parts' dots, and their words beside them, for this frame. Returns whether a label still moves. */
 function placeWords(
   dots: readonly HTMLElement[],
@@ -166,18 +190,25 @@ function placeWords(
   camera: THREE.Camera,
   size: { width: number; height: number },
   shown: number,
+  numbered: boolean,
 ) {
   if (tags.width !== size.width) {
     measureTags(tags.list);
     tags.width = size.width;
   }
-  for (const el of dots) {
+  dotX.length = dotY.length = dots.length;
+  for (let i = 0; i < dots.length; i++) {
+    // One without a place yet waits far off the stage.
+    const at = anchorOf(dots[i].dataset.part ?? "")?.project(camera);
+    dotX[i] = at ? (at.x * 0.5 + 0.5) * size.width : -9999 - i * 99;
+    dotY[i] = at ? (-at.y * 0.5 + 0.5) * size.height : 0;
+  }
+  if (numbered) spreadDots();
+  for (let i = 0; i < dots.length; i++) {
+    const el = dots[i];
     const id = el.dataset.part ?? "";
-    const at = anchorOf(id);
-    if (!at) continue;
-    at.project(camera);
-    const x = (at.x * 0.5 + 0.5) * size.width;
-    const y = (-at.y * 0.5 + 0.5) * size.height;
+    const x = dotX[i];
+    const y = dotY[i];
     writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
     writeStyle(el, "opacity", shown.toFixed(2), "0");
     const tag = tags.list.find((t) => t.el.dataset.tag === id);
@@ -487,7 +518,8 @@ function World({ stage, fonts, store, onOpen, onAim }: Props) {
 
     // Words on the parts while it is apart.
     if (e > 0.01 || dots.current.some((el) => el.style.opacity && el.style.opacity !== "0")) {
-      if (placeWords(dots.current, tags.current, parts.anchorOf, camera, get().size, Math.max(0, (e - 0.55) / 0.45))) moving = true;
+      const shown = Math.max(0, (e - 0.55) / 0.45);
+      if (placeWords(dots.current, tags.current, parts.anchorOf, camera, get().size, shown, stacked || sideways)) moving = true;
     }
 
     // The lights: the Slash pattern runs, and the keys and the wheel turn through the colour cycle together.

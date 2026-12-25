@@ -125,15 +125,19 @@ html.dark .fb-board {
 }
 
 /* The same flights as a table: for screen readers, and for a page whose scripts never ran. */
+.fb-words {
+  margin-top: 20px;
+  overflow-x: auto;
+}
+
 .fb-table {
   width: 100%;
-  margin-top: 20px;
   border-collapse: collapse;
   font-size: 15px;
   text-align: left;
 }
 
-.js .fb-table {
+.js .fb-words {
   position: absolute;
   width: 1px;
   height: 1px;

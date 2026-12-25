@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDeskFonts, useReducedMotion } from "@/components/v4/desk/kit/hooks";
 import { createFlapBoard, type FlapBoard } from "./flap-board";
-import { CHIPS, FLIGHTS, TRIPS, airText, cityOf, dayText, flightsOf, layoutOf, lettersOf, summary, type BoardMode, type TripId } from "./flight-lines";
+import { CHIPS, TRIPS, airText, cityOf, dayText, flightsOf, layoutOf, lettersOf, summary, type BoardMode, type TripId } from "./flight-lines";
 import "./flight-board.css";
 
 const LAYOUTS: Record<BoardMode, ReturnType<typeof layoutOf>> = { wide: layoutOf("wide"), middle: layoutOf("middle"), small: layoutOf("small") };
@@ -96,41 +96,41 @@ export function FlightBoard() {
       <div className="fb-board" aria-hidden="true">
         <canvas ref={canvas} className="fb-canvas" />
       </div>
-      <table className="fb-table">
-        <caption>The flights on the board</caption>
-        <thead>
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">From</th>
-            <th scope="col">To</th>
-            <th scope="col">Flight</th>
-            <th scope="col">Departs</th>
-            <th scope="col">Lands</th>
-            <th scope="col">In the air</th>
-          </tr>
-        </thead>
-        <tbody>
-          {list.map((f) => (
-            <tr key={f.id}>
-              <td>{dayText(f.dateIso)}</td>
-              <td>{cityOf(f.from)}</td>
-              <td>{cityOf(f.to)}</td>
-              <td>
-                {f.airline} {f.flightNumber}
-              </td>
-              <td>{f.departure}</td>
-              <td>
-                {f.arrival}
-                {f.arrivalDayOffset ? ", the next day" : ""}
-              </td>
-              <td>{airText(f.durationMinutes)}</td>
+      {/* A table takes the width of its words whatever it is told, so what hides it is the box around it. */}
+      <div className="fb-words">
+        <table className="fb-table">
+          <caption>The flights on the board</caption>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">From</th>
+              <th scope="col">To</th>
+              <th scope="col">Flight</th>
+              <th scope="col">Departs</th>
+              <th scope="col">Lands</th>
+              <th scope="col">In the air</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {list.map((f) => (
+              <tr key={f.id}>
+                <td>{dayText(f.dateIso)}</td>
+                <td>{cityOf(f.from)}</td>
+                <td>{cityOf(f.to)}</td>
+                <td>
+                  {f.airline} {f.flightNumber}
+                </td>
+                <td>{f.departure}</td>
+                <td>
+                  {f.arrival}
+                  {f.arrivalDayOffset ? ", the next day" : ""}
+                </td>
+                <td>{airText(f.durationMinutes)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
-
-/** For the page's own checks: the board holds every flight. */
-export const BOARD_FLIGHTS = FLIGHTS.length;

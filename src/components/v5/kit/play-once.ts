@@ -40,6 +40,8 @@ const givers = new Set<Giver>();
 /** How long the page has to be still, in ms, and the least a track gives back at a time, in px. */
 const REST = 160;
 const LEAST = 24;
+/** Then for this long more, in ms, and at least this many frames (see `stillThere`). */
+const SURE = { ms: 50, frames: 4 };
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -53,6 +55,7 @@ function measure(t: Track) {
 }
 
 let timer = 0;
+let sure = 0;
 /** Fingers on the screen, and how many sections on the page have asked to know. */
 let fingers = 0;
 let feeling = 0;
@@ -61,8 +64,30 @@ let given = 0;
 let lastY = 0;
 
 function waitForRest() {
+  noRest();
+  timer = window.setTimeout(stillThere, REST);
+}
+
+function noRest() {
   window.clearTimeout(timer);
-  timer = window.setTimeout(giveBack, REST);
+  cancelAnimationFrame(sure);
+}
+
+/**
+ * On a busy page the wait can be over before the first frame of a glide that a button or a link has just started, and
+ * giving scroll back then would stop it where it is. So the page also has to stay put for a few frames.
+ */
+function stillThere() {
+  const y = scrollY;
+  const since = performance.now();
+  let frames = 0;
+  const look = () => {
+    // It moves after all: its scroll starts the wait again.
+    if (scrollY !== y) return;
+    if (++frames >= SURE.frames && performance.now() - since >= SURE.ms) giveBack();
+    else sure = requestAnimationFrame(look);
+  };
+  sure = requestAnimationFrame(look);
 }
 
 const TOUCHES = ["touchstart", "touchend", "touchcancel"] as const;
@@ -152,7 +177,7 @@ function watch<T>(all: Set<T>, one: T) {
     all.delete(one);
     if (hasTracks()) return;
     given = lastY = 0;
-    window.clearTimeout(timer);
+    noRest();
     removeEventListener("scroll", waitForRest);
     document.documentElement.toggleAttribute("data-tracks", false);
   };
