@@ -19,10 +19,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: Object.entries(HEADERS).map(([key, value]) => ({ key, value })) }];
   },
-  experimental: {
-    // React's <ViewTransition> for route changes and shared-element morphs.
-    viewTransition: true,
-  },
+  // AGENTS.md is written by hand.
+  agentRules: false,
 };
 
 export default nextConfig;
