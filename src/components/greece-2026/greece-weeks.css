@@ -9,6 +9,8 @@
 
 .gw {
   container-type: inline-size;
+  /* The light on the wall (greece-light.css) reaches past the window; contained, it can't make the page wider. */
+  contain: layout;
 }
 .gw-board {
   --sheet: #fbfaf6;
@@ -340,11 +342,148 @@ html.dark .gw-print img {
   text-wrap: pretty;
 }
 
+/* ---------- Stamps (stamps.tsx) ---------- */
+
+.gws {
+  --ink-c: #26326a;
+  display: block;
+  color: var(--ink-c);
+  /* Uneven ink. */
+  mask: url("/v5/greece/ink.webp") 0 0 / 190px 190px;
+}
+.gws[data-ink="santorini"] {
+  --ink-c: #1c52b8;
+  mask-position: 60px 30px;
+}
+.gws[data-ink="crete"] {
+  --ink-c: #0b6560;
+  mask-position: 120px 90px;
+}
+.gws[data-ink="rome"] {
+  --ink-c: #bd231b;
+  mask-position: 20px 130px;
+}
+.gws[data-ink="boston"] {
+  --ink-c: #2a2927;
+  mask-position: 90px 150px;
+}
+html.dark .gws {
+  --ink-c: #a5b4ea;
+}
+html.dark .gws[data-ink="santorini"] {
+  --ink-c: #86abf5;
+}
+html.dark .gws[data-ink="crete"] {
+  --ink-c: #66c4b7;
+}
+html.dark .gws[data-ink="rome"] {
+  --ink-c: #ee7d72;
+}
+html.dark .gws[data-ink="boston"] {
+  --ink-c: #d9d5ca;
+}
+.gws svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.gws text {
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.gws__name {
+  font-size: 14px;
+  font-variation-settings: "wdth" 92;
+  letter-spacing: 0.09em;
+}
+.gws[data-ink="rome"] .gws__name {
+  font-size: 12.6px;
+}
+.gws__foot {
+  font-size: 10.5px;
+  font-variation-settings: "wdth" 92;
+  letter-spacing: 0.1em;
+}
+.gws__date {
+  font-size: 21px;
+  font-weight: 900;
+  font-variation-settings: "wdth" 66;
+  letter-spacing: 0.01em;
+}
+.gws__time {
+  font-size: 11px;
+  font-variation-settings: "wdth" 88;
+  letter-spacing: 0.04em;
+}
+.gw-stamps {
+  display: none;
+}
+/* Beside a stop's text, which runs around it. */
+.gw-note .gws {
+  float: right;
+  width: 96px;
+  margin: -2px 0 2px 12px;
+  shape-outside: circle(50%);
+  transform: rotate(-7deg);
+}
+.gw-note .gws[data-ink="santorini"] {
+  width: 118px;
+  shape-outside: ellipse(50% 50%);
+}
+.gw-note .gws[data-ink="rome"] {
+  width: 88px;
+  shape-outside: none;
+  transform: rotate(5deg);
+}
+.gw-note .gws[data-ink="boston"] {
+  width: 138px;
+  shape-outside: none;
+}
+
 /* ---------- Wide: the text goes into the calendar ---------- */
 
 @container (min-width: 56rem) {
   .gw-board {
     --row: 180px;
+  }
+  .gw-note .gws {
+    display: none;
+  }
+  .gw-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 5px 20px;
+  }
+  .gw-stamps {
+    --s: 9.9cqi;
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin: -12px -4px -12px 0;
+  }
+  .gw-stamps .gws {
+    width: var(--s);
+    margin-left: -1cqi;
+    transform: rotate(var(--lean));
+  }
+  .gw-stamps .gws:nth-child(even) {
+    margin-top: 1.5cqi;
+  }
+  .gw-stamps .gws:nth-child(odd) {
+    margin-bottom: 1.1cqi;
+  }
+  .gw-stamps .gws[data-ink="santorini"] {
+    width: calc(var(--s) * 1.24);
+  }
+  .gw-stamps .gws[data-ink="rome"] {
+    width: calc(var(--s) * 0.92);
+  }
+  .gw-stamps .gws[data-ink="boston"] {
+    width: calc(var(--s) * 1.44);
   }
   .gw-names i {
     display: inline;
@@ -433,10 +572,16 @@ html.dark .gw-print img {
       opacity 0.2s linear calc(0.4s + var(--i) * 0.14s),
       transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) calc(0.4s + var(--i) * 0.14s);
   }
-  .gw-note {
+  /* Pressed onto the paper. */
+  .gws {
     transition:
-      opacity 0.45s ease-out 0.35s,
-      transform 0.45s ease-out 0.35s;
+      opacity 0.07s linear calc(var(--wait, 0.35s) + var(--i, 0) * 0.13s),
+      transform 0.17s cubic-bezier(0.3, 0.7, 0.3, 1) calc(var(--wait, 0.35s) + var(--i, 0) * 0.13s);
+  }
+  .js .gw-stamps:not([data-in]) .gws,
+  .js .gw-note:not([data-in]) .gws {
+    opacity: 0;
+    transform: rotate(calc(var(--lean, -7deg) * 1.7)) scale(1.55);
   }
   .js .gw-week:not([data-in]) .gw-tape {
     --roll: 0%;
@@ -445,9 +590,19 @@ html.dark .gw-print img {
     opacity: 0;
     transform: translateY(-20px) rotate(calc(var(--tilt) * 3)) scale(1.16);
   }
-  .js .gw-note:not([data-in]) {
-    opacity: 0;
-    transform: translateY(8px);
+}
+/* On a wide screen a stop is a slip of paper: it is laid down after its tape. */
+@media (prefers-reduced-motion: no-preference) {
+  @container (min-width: 56rem) {
+    .gw-note__text {
+      transition:
+        opacity 0.12s linear 0.55s,
+        transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1) 0.55s;
+    }
+    .js .gw-note:not([data-in]) .gw-note__text {
+      opacity: 0;
+      transform: translateY(-12px) rotate(-1.4deg) scale(1.05);
+    }
   }
 }
 

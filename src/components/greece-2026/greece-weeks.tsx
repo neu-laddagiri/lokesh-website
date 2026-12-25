@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { greeceTimeline } from "@/lib/greece-2026";
 import { TOTAL_FLIGHTS, greeceFlights } from "@/lib/greece-flights";
 import { GreeceSectionHead } from "./section-label";
+import { CalendarStamps, StopStamp } from "./stamps";
 import { PIECES, PRINTED, PRINTS, WEEKDAYS, dayNumber, isClassDay, monthOf, noteSpot } from "./weeks-data";
 import "./greece-weeks.css";
 
@@ -38,6 +39,7 @@ export function GreeceWeeks() {
             <div className="gw-head">
               <p className="gw-head__title">May 16 to June 19</p>
               <p className="gw-head__note">35 days, {TOTAL_FLIGHTS} flights</p>
+              <CalendarStamps />
             </div>
             <div className="gw-names">
               {WEEKDAYS.map((name) => (
@@ -99,6 +101,7 @@ export function GreeceWeeks() {
                   data-kind={spot.kind}
                   style={vars({ "--r": spot.week + 1, "--c": spot.col, "--n": spot.span })}
                 >
+                  <StopStamp stop={item.id} />
                   <p className="gw-note__date pnum">{item.date}</p>
                   <h3 className="gw-note__label">{item.label}</h3>
                   <p className="gw-note__text">{item.description}</p>
