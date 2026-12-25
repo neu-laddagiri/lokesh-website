@@ -1828,6 +1828,12 @@
 .pj-mc-xaxis span:last-child {
   transform: translateX(-100%);
 }
+/* On a phone the last round number has no room beside the end of the axis. */
+@media (max-width: 520px) {
+  .pj-mc-xaxis span:nth-last-child(2):nth-child(3) {
+    display: none;
+  }
+}
 .pj-mc-xtitle {
   margin: 4px 0 0 36px;
   font-size: 13px;

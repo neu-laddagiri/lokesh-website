@@ -28,10 +28,11 @@ const PAD = { minX: 14, maxX: 27, minZ: -3, maxZ: 13 } as const;
 export const OPEN = THREE.MathUtils.degToRad(-112);
 const OPEN_APART = THREE.MathUtils.degToRad(-96);
 
+/** The camera stands back before the first cards land: from close by, the hand's left end is outside the stage. */
 const SHOT: readonly Shot[] = [
   { at: 0, pos: [5, 32, 66], look: [3, 6, -1], fov: 30, fit: 1.62 },
-  { at: 0.2, pos: [5, 32, 66], look: [3, 6, -1], fov: 30, fit: 1.62 },
-  { at: 1, pos: [4, 70, 88], look: [3, 0, 12], fov: 30, fit: 1.5 },
+  { at: 0.04, pos: [5, 32, 66], look: [3, 6, -1], fov: 30, fit: 1.62 },
+  { at: 0.5, pos: [4.25, 87.5, 103.5], look: [3, 0, 8.5], fov: 30, fit: 1.264 },
 ];
 
 /** Taken apart: looking down into it from above and in front. */
@@ -806,6 +807,9 @@ useGLTF.preload(LAPTOP, false, true);
 type Frame = { origin: THREE.Vector3; right: THREE.Vector3; up: THREE.Vector3; normal: THREE.Vector3 };
 
 const CARD_D = 8.8;
+const UP = new THREE.Vector3(0, 1, 0);
+/** A card comes down onto its place from here above it. */
+const OVER = new THREE.Vector3(0, 16, -4);
 
 function poseCard(g: THREE.Object3D, p: THREE.Vector3, q: THREE.Quaternion, s: number, visible: boolean) {
   g.position.copy(p);
@@ -919,8 +923,8 @@ export function Cards({
     for (let i = 0; i < n; i++) {
       const g = groups.current[i];
       if (!g) continue;
-      // Staggered: the first card leaves at 0.2, the last lands at 1.
-      const start = 0.2 + (i / n) * 0.5;
+      // Staggered: the first card leaves at 0.24, the last lands at 1.
+      const start = 0.24 + (i / (n - 1)) * 0.46;
       const kRaw = Math.min(1, Math.max(0, (out - start) / 0.3));
       const k = kRaw * kRaw * (3 - 2 * kRaw);
       // On the screen: a small card on its row, facing out of the screen, its top toward the screen's top.
@@ -934,10 +938,10 @@ export function Cards({
       const l = (lift.current[i] += ((lifted.current === i ? 1 : 0) - lift.current[i]) * 0.2);
       if (Math.abs((lifted.current === i ? 1 : 0) - l) > 0.002) moving = true;
       tmp.d.set(end.x, end.y + l * 1.2, end.z);
-      tmp.qe.setFromAxisAngle(new THREE.Vector3(0, 1, 0), end.yaw);
+      tmp.qe.setFromAxisAngle(UP, end.yaw);
       // A curve: out of the screen, over the keyboard, down onto the desk.
       tmp.b.copy(tmp.a).addScaledVector(f.normal, 14).addScaledVector(f.up, -2);
-      tmp.c.copy(tmp.d).add(new THREE.Vector3(0, 16, -4));
+      tmp.c.copy(tmp.d).add(OVER);
       const u = 1 - k;
       tmp.p
         .copy(tmp.a)

@@ -120,7 +120,7 @@ if (STEPS.length !== STEP_COUNT) throw new Error("Parthenon story: steps and STE
 export function ParthenonStory({ children }: { children?: ReactNode }) {
   return (
     <div className="pt-story">
-      <div className="wrap">
+      <div className="wrap section-pad">
         {children}
         <StoryStill id="parthenon">
           <ScrollStory id="parthenon-model" label="The Parthenon as a model" steps={STEPS} stage={(clock) => <ModelStage clock={clock} Scene={Scene} labels={LABELS} />} />
