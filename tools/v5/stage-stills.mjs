@@ -49,7 +49,13 @@ if (!table) throw new Error("could not find STILLS in stage-still.tsx");
 const keys = [...table[1].matchAll(/^\s*"?([a-z0-9-]+)"?: \{/gm)].map((m) => m[1]);
 const courses = readFileSync(join(repo, "src/components/v5/scenes/featured-slugs.ts"), "utf8");
 const pageOf = (key) =>
-  key === "parthenon" ? "/greece-2026" : courses.includes(`"${key}"`) ? `/coursework/${key}` : `/projects/${key}`;
+  key === "projects"
+    ? "/projects"
+    : key === "parthenon"
+      ? "/greece-2026"
+      : courses.includes(`"${key}"`)
+        ? `/coursework/${key}`
+        : `/projects/${key}`;
 const wanted = only ? only.split(",") : keys;
 for (const k of wanted) if (!keys.includes(k)) throw new Error(`${k} has no entry in stage-still.tsx`);
 
@@ -86,7 +92,7 @@ async function capture(route, theme, copy) {
   for (let attempt = 1; ; attempt++) {
     const browser = await chromium.launch({ channel: "msedge", args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
     try {
-      return await captureIn(browser, route, theme, copy);
+      return await (route === "/projects" ? captureDesk : captureIn)(browser, route, theme, copy);
     } catch (error) {
       if (attempt >= 2) throw error;
       console.log(`${route} (${theme}${copy.suffix}): ${error.message}; trying again`);
@@ -159,6 +165,40 @@ async function captureIn(browser, route, theme, copy) {
     const screen = await page.screenshot({ omitBackground: true });
     const top = Math.round(box.top * SCALE + (box.height * SCALE - copy.out.height) / 2);
     return await sharp(screen).extract({ left: 0, top, width: copy.out.width, height: copy.out.height }).png().toBuffer();
+  } finally {
+    await ctx.close();
+  }
+}
+
+/** The laptop that opens /projects: its stage is given the still's own size, in a window tall enough for it. */
+async function captureDesk(browser, route, theme, copy) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, deviceScaleFactor: SCALE, isMobile: true, hasTouch: true, colorScheme: theme });
+  await ctx.addInitScript((t) => localStorage.setItem("lokeshwebsite-theme", t), theme);
+  const page = await ctx.newPage();
+  try {
+    await page.goto(base + route, { waitUntil: "load" });
+    await page.addStyleTag({ content: `.lp-pin { height: auto !important; grid-template-rows: auto ${copy.out.height / SCALE}px !important; }` });
+    const until = Date.now() + 60_000;
+    while (!(await page.$(".lp-stage[data-live]"))) {
+      if (Date.now() > until) throw new Error(`${route}: the laptop never went live`);
+      await page.evaluate(() => dispatchEvent(new Event("scroll")));
+      await page.waitForTimeout(500);
+    }
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(3000);
+    const box = await page.evaluate(() => {
+      const r = document.querySelector(".lp-stage").getBoundingClientRect();
+      return { top: r.top, width: r.width, height: r.height };
+    });
+    if (box.width !== copy.out.width / SCALE || box.height !== copy.out.height / SCALE) throw new Error(`${route}: the stage is ${box.width} by ${box.height} px`);
+    await page.addStyleTag({
+      content: `html, body, body * { background: transparent !important; box-shadow: none !important; }
+        body * { visibility: hidden !important; }
+        .lp-stage canvas:not(.mdl-still__canvas) { visibility: visible !important; }`,
+    });
+    await page.waitForTimeout(300);
+    const screen = await page.screenshot({ omitBackground: true });
+    return await sharp(screen).extract({ left: 0, top: Math.round(box.top * SCALE), width: copy.out.width, height: copy.out.height }).png().toBuffer();
   } finally {
     await ctx.close();
   }

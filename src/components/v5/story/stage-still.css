@@ -1,0 +1,68 @@
+/* ---------- the stage's opening frame as a still (stage-still.tsx): on phones until its scene has drawn, on every
+   screen when the scene can't be drawn ---------- */
+
+.mdl-still {
+  display: none;
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+}
+
+.mdl-still[data-stay] {
+  display: block;
+}
+
+/* Scaled as the camera frames the opening shot on this stage, about the point it looks at (the stage's middle).
+   Opaque on the mat, over the canvas: the scene fades in under it, then the still fades out into the scene. */
+.mdl-still__canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--still-w);
+  height: auto;
+  max-width: none;
+  translate: -50% -50%;
+  background: var(--mat);
+}
+
+/* A squarer stage (a phone browser with its toolbars showing) gets the still's short copy, framed from nearer; the
+   component picks the copy at the same aspect. */
+@container (min-aspect-ratio: 19 / 20) {
+  .mdl-still__canvas {
+    width: var(--still-w-short);
+  }
+}
+
+@media (max-width: 760px) {
+  .mdl-still {
+    display: block;
+  }
+  [data-live] > .mdl-still {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.35s ease 0.6s,
+      visibility 0s linear 0.95s;
+  }
+  /* A phone on its side frames the scene wider than either copy holds: the scene's own fade-in serves there. */
+  @container (min-aspect-ratio: 7 / 5) {
+    .mdl-still:not([data-stay]) .mdl-still__canvas {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  [data-live] > .mdl-still {
+    transition: none;
+  }
+}
+
+/* Wide screens (a still that stays): the stage runs to the window's edge on the left, so it fades out there like the scene. */
+@media (min-width: 761px) {
+  .mdl-still {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 72px);
+    mask-image: linear-gradient(90deg, transparent, #000 72px);
+  }
+}

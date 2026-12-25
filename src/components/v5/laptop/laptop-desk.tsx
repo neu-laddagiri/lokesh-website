@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { usePhoneWake } from "@/components/v4/desk/kit/canvas-still";
+import { StageStill } from "@/components/v5/story/stage-still";
 import { useDeskFonts, useReducedMotion, useWebGL } from "@/components/v4/desk/kit/hooks";
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { Swap } from "@/components/v4/shell/swap";
@@ -163,7 +164,7 @@ export function LaptopDesk() {
         </ol>
       ) : null}
       {none ? null : (
-        <div ref={stage} className="lp-stage">
+        <div ref={stage} className="lp-stage" data-live={live || undefined}>
           <div className="lp-parts" aria-hidden={!apart}>
             {PARTS.map((p, i) => (
               <i key={p.id} className="lp-dot" data-part={p.id} data-n={i + 1} />
@@ -178,6 +179,7 @@ export function LaptopDesk() {
           {fonts && awake ? (
             <LaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onAim={onAim} onReady={() => setLive(true)} />
           ) : null}
+          <StageStill id="projects" live={live} />
           <div className="lp-cabinet" role="group" aria-label="The filing cabinet’s drawers">
             {FILE_DRAWERS.map((d, i) => (
               <button

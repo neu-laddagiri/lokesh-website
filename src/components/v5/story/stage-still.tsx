@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState, type CSSPropert
 import { PHONE, usePhoneWake } from "@/components/v4/desk/kit/canvas-still";
 import { useDarkTheme, useServerRender } from "@/components/v4/desk/kit/hooks";
 import { useNear } from "@/components/v5/kit/use-near";
+import "./stage-still.css";
 
 /*
  * On a phone a story's scene waits for the visitor's first scroll, touch, key or wheel, so the page's first seconds go
@@ -11,7 +12,7 @@ import { useNear } from "@/components/v5/kit/use-near";
  * in each theme by tools/v5/stage-stills.mjs as public/v5/stills/<key>-<theme>.webp. The camera frames a squarer stage
  * from nearer, so each still has a second copy (<key>-<theme>-short.webp) for stages at least SHORT wide for their
  * height: the stage of a phone browser with its toolbars showing. The first is the stage at 390 by 844 (54% of the
- * screen's height), the second at 390 by 664.
+ * screen's height), the second at 390 by 664. The laptop that opens /projects has one too.
  */
 
 type Still = {
@@ -37,6 +38,7 @@ const STILLS: Record<string, Still> = {
   "malaysia-poster": { fit: 1.5 },
   "more-than-a-game": { fit: 1.05 },
   parthenon: { fit: 1.05 },
+  projects: { fit: 1.03 },
   "rate-shifts": { fit: 1.05 },
   referee: { fit: 1.04 },
   "sec-football": { fit: 1.66 },
@@ -111,8 +113,9 @@ function paintStill(c: HTMLCanvasElement & { __still?: string }, src: string, wh
  * Every screen, when the scene can't be drawn (`stay`): the still is what the stage shows, for good. Place it after the
  * scene and before the labels: it covers the canvas while that fades in.
  */
-export function StageStill({ live, stay = false }: { live: boolean; stay?: boolean }) {
-  const key = useContext(Key);
+export function StageStill({ live, stay = false, id }: { live: boolean; stay?: boolean; id?: string }) {
+  const story = useContext(Key);
+  const key = id ?? story;
   const still = key ? STILLS[key] : undefined;
   // Gone once the fade is over, so the picture is not kept in memory.
   const [gone, setGone] = useState(false);
