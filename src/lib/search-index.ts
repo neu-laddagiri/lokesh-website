@@ -20,12 +20,15 @@ export type SearchItem = {
 };
 
 const pages: SearchItem[] = [
-  { id: "p-home", title: "Home", group: "Pages", href: "/", hint: "The desk: projects, studies, courses, contact" },
+  { id: "p-home", title: "Home", group: "Pages", href: "/", hint: "The desk: projects, studies, courses, contact", keywords: "spotify krillion laptop music listening about" },
   { id: "p-projects", title: "Projects", group: "Pages", href: "/projects", hint: "Every project, with reports" },
-  { id: "p-coursework", title: "Coursework", group: "Pages", href: "/coursework", hint: `${coursesCompleted} courses and their documents` },
+  { id: "p-coursework", title: "Coursework", group: "Pages", href: "/coursework", hint: `${coursesCompleted} courses and their documents`, keywords: "classes gpa skills degree education northeastern" },
   { id: "p-fbc", title: "Consulting: the FBC case study", group: "Pages", href: "/fbc", hint: "Rifflect expansion strategy", keywords: "family business consulting club rifflect technology consultant project manager" },
-  { id: "p-greece", title: "Greece 2026", group: "Pages", href: "/greece-2026", hint: "Study abroad in Athens, with the flight map", keywords: "athens acg study abroad flights travel" },
+  { id: "p-greece", title: "Greece 2026", group: "Pages", href: "/greece-2026", hint: "Study abroad in Athens, with the flight map", keywords: "athens acg study abroad flights travel trip photos pictures" },
+  { id: "p-places", title: "Places worth the trip", group: "Pages", href: "/greece-2026#places", hint: "Athens, Santorini, Crete and Rome, each on a map", keywords: "greece chania acropolis lycabettus colosseum vatican photos" },
+  { id: "p-parthenon", title: "The Parthenon, block by block", group: "Pages", href: "/greece-2026#parthenon", hint: "The temple as a model, and what happened to it", keywords: "greece athens acropolis 3d" },
   { id: "p-work", title: "Work and experience", group: "Pages", href: "/#work", keywords: "verisk co-op experience jobs referee" },
+  { id: "p-field", title: "Off the field", group: "Pages", href: "/#off-the-field", hint: "Soccer referee, youth basketball coach, varsity tennis", keywords: "football sports coaching refereeing court" },
   { id: "p-contact", title: "Contact", group: "Pages", href: "/#contact", keywords: "email reach hire" },
 ];
 
@@ -116,15 +119,24 @@ export const SEARCH_ITEMS: readonly SearchItem[] = [
   ...actions,
 ];
 
+/** How words are compared, so "coop" finds the co-op, and "ds3000" and "DS-3000" find DS 3000. */
+const plain = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/['\u2019]/g, "")
+    .replace(/\bco[- ]op/g, "coop")
+    .replace(/-/g, " ")
+    .replace(/\b([a-z]{2,4}) ?(\d{4})\b/g, "$1 $2");
+
 /** Every query word must appear; titles that start with the query rank first. */
 export function searchItems(query: string, items: readonly SearchItem[] = SEARCH_ITEMS): SearchItem[] {
-  const q = query.trim().toLowerCase();
+  const q = plain(query).trim();
   if (!q) return items.filter((i) => i.group !== "Documents" && i.group !== "Courses").slice(0, 14);
   const words = q.split(/\s+/);
   const scored: { item: SearchItem; score: number }[] = [];
   for (const item of items) {
-    const title = item.title.toLowerCase();
-    const hay = `${title} ${item.hint ?? ""} ${item.keywords ?? ""} ${item.group}`.toLowerCase();
+    const title = plain(item.title);
+    const hay = plain(`${item.title} ${item.hint ?? ""} ${item.keywords ?? ""} ${item.group}`);
     if (!words.every((w) => hay.includes(w))) continue;
     let score = 0;
     if (title.startsWith(q)) score += 6;

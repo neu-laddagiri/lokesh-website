@@ -6,6 +6,9 @@ import type { SearchItem } from "@/lib/search-index";
 // Built once, at build time: the same list the project index shows.
 export const dynamic = "force-static";
 
+/** What people may call a project that its own words don't. */
+const ALSO: Record<string, string> = { referee: "soccer sports", "nfl-salary": "sports", "sec-football": "sports" };
+
 /**
  * GET /api/search-projects: every project for the search palette, with its page. The palette fetches this when it
  * opens rather than carrying it: the course files the class projects are read from would make its own code about
@@ -22,7 +25,7 @@ export function GET() {
       group: "Projects",
       hint: e.title === title ? e.summary : e.title,
       href: e.href,
-      keywords: [e.summary, e.meta, p ? `${p.role} ${p.period} ${p.stack.join(" ")}` : "", e.id.replace(/-/g, " ")].join(" "),
+      keywords: [e.summary, e.meta, p ? `${p.role} ${p.period} ${p.stack.join(" ")}` : "", e.id.replace(/-/g, " "), ALSO[e.id] ?? ""].join(" "),
     };
   });
   return Response.json(items);
