@@ -1,28 +1,7 @@
 /**
- * The object a course is remembered by, carried beside the pointer while its title is pointed at. The pictures are the
- * stories' own stills (public/v5/stills), so the calculator beside FINA 2201 is the one on its page.
+ * The object a course is remembered by, carried beside its title while a mouse points at it: public/v5/peek holds each
+ * story's object as its last step leaves it, so the calculator beside FINA 2201 is the one on its page.
  */
-const OBJECTS: Record<string, string> = {
-  acct1201: "tesla-vs-ford",
-  af3116: "af3116",
-  cs1200: "cs1200",
-  cs1210: "cs1210",
-  cs1800: "cs1800",
-  cs3200: "rate-shifts",
-  ds2500: "banking-fraud",
-  ds3000: "referee",
-  ds3500: "vibe-check",
-  econ1115: "malaysia-poster",
-  engw1111: "more-than-a-game",
-  fina2201: "fina2201",
-  gbst1012: "seoul-nyc-tourism",
-  honr1102: "honors-storymap",
-  intb1203: "costco-chile",
-  math1231: "tshirt-campaign",
-  mg4057: "shms-rollout",
-  mgsc2301: "sec-football",
-  mktg2201: "spotify-match",
-};
 
 /** How far the picture's middle stays from the course's column, and how much of the pointer's way along the title it goes
     with. Where neither side has room it keeps to the pointer instead. */
@@ -43,12 +22,11 @@ export function mountPeek(box: HTMLElement, card: HTMLElement) {
   let frame = 0, last = 0, x = 0, y = 0, toX = 0, toY = 0, tilt = 0, leaving = 0;
 
   const picture = (slug: string) => {
-    const src = `/v5/stills/${OBJECTS[slug]}-${document.documentElement.classList.contains("dark") ? "dark" : "light"}.webp`;
+    const src = `/v5/peek/${slug}-${document.documentElement.classList.contains("dark") ? "dark" : "light"}.webp`;
     let img = pictures.get(src);
     if (!img) {
-      img = new Image(780, 912);
+      img = new Image(340, 340);
       img.alt = "";
-      img.decoding = "async";
       img.src = src;
       pictures.set(src, img);
       card.append(img);
@@ -93,7 +71,7 @@ export function mountPeek(box: HTMLElement, card: HTMLElement) {
     if (e.pointerType !== "mouse") return;
     const title = (e.target as Element).closest<HTMLElement>("[data-peek]");
     const slug = title?.dataset.peek;
-    if (!title || !slug || !(slug in OBJECTS)) {
+    if (!title || !slug) {
       if (shown && !leaving) leaving = window.setTimeout(hide, GRACE);
       return;
     }
@@ -104,8 +82,12 @@ export function mountPeek(box: HTMLElement, card: HTMLElement) {
     if (next !== shown) {
       if (!shown) [x, y, tilt] = [toX, toY, 0];
       shown?.classList.remove("is-on");
-      next.classList.add("is-on");
       shown = next;
+      // Not before it can be drawn whole.
+      next.decode().then(
+        () => shown === next && next.classList.add("is-on"),
+        () => {},
+      );
     }
     if (!frame) frame = requestAnimationFrame(step);
   };
