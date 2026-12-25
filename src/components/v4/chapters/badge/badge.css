@@ -715,7 +715,17 @@ html.dark .bdg-title__line--yes {
 }
 
 .bdg-detail-wrap--side {
+  display: grid;
   margin-top: calc(1.4 * var(--cm));
+}
+
+.bdg-detail-wrap--side > .bdg-detail {
+  grid-area: 1 / 1;
+  align-content: start;
+}
+
+.bdg-detail[data-off] {
+  visibility: hidden;
 }
 
 .bdg-detail-wrap--inline {

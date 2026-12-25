@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { useCoop } from "@/components/coop/coop-provider";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
 import { guarded } from "../../desk/kit/scene-guard";
+import { changeInPlace } from "@/components/v4/shell/scroll-place";
 import { useMountAhead } from "@/components/v5/kit/mount-ahead";
 import { COMPANIES, COOP_LINE, DAYS_TO_OFFER, FIRST_ROLE_YEAR, FIRST_YEAR, ROLES, TOTAL, WATCH } from "./badge-data";
 import { RoleDetail, useNarrow } from "./role-detail";
@@ -36,9 +37,11 @@ export function ChapterWork() {
   const [picked, setPicked] = useState<string>(NEWEST);
   const [hovered, setHovered] = useState<string | null>(null);
   const [landed, setLanded] = useState(false);
-  const shown = hovered ?? picked;
-  const shownRole = ROLES.find((r) => r.id === shown) ?? ROLES[ROLES.length - 1];
+  // Pointing shows a role beside the desk; in the narrow list it would open under the pointer and push the rest down.
+  const shown = (narrow ? null : hovered) ?? picked;
   const sceneOn = Boolean(webgl && fonts && near);
+  // On a phone a role opens under its name: the one tapped stays where it is while the open one above it closes.
+  const pick = (id: string, name: HTMLElement) => (narrow ? changeInPlace(() => setPicked(id), name) : setPicked(id));
 
   return (
     <section
@@ -102,7 +105,10 @@ export function ChapterWork() {
                 : "Laid along the rule by start date, oldest first. The spacing is even, not to time scale. Hover or focus a role for what I did there."}
             </p>
             <div className="bdg-detail-wrap bdg-detail-wrap--side">
-              <RoleDetail role={shownRole} id="bdg-role-detail" />
+              {/* All of them in one place: the panel stays as tall as the longest, so a role passing under the pointer moves nothing. */}
+              {ROLES.map((r) => (
+                <RoleDetail key={r.id} role={r} off={r.id !== shown} />
+              ))}
             </div>
           </div>
           <div className="bdg-work__desk">
@@ -115,8 +121,8 @@ export function ChapterWork() {
                     type="button"
                     className="bdg-role__btn"
                     aria-expanded={shown === r.id}
-                    onClick={() => setPicked(r.id)}
-                    onFocus={() => setPicked(r.id)}
+                    onClick={(e) => pick(r.id, e.currentTarget)}
+                    onFocus={(e) => pick(r.id, e.currentTarget)}
                     onMouseEnter={() => setHovered(r.id)}
                     onMouseLeave={() => setHovered(null)}
                   >

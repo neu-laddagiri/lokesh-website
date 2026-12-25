@@ -19,9 +19,9 @@ export function useNarrow() {
 }
 
 /** What I did in a role: its band, period, place and points, and a link where there is one. */
-export function RoleDetail({ role, id }: { role: Role; id?: string }) {
+export function RoleDetail({ role, id, off = false }: { role: Role; id?: string; /** Not the one shown: it only keeps its room. */ off?: boolean }) {
   return (
-    <div className="bdg-detail" id={id}>
+    <div className="bdg-detail" id={id} data-off={off || undefined}>
       <p className="bdg-detail__kicker">
         {role.band} / {role.period}
       </p>
