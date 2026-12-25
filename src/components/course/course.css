@@ -1,8 +1,5 @@
 /* Course template ("course record"). Tokens live in globals.css; --c is the course colour. */
 
-.crs {
-  overflow-x: clip;
-}
 .crs a {
   color: inherit;
 }
@@ -469,6 +466,12 @@
   width: 100%;
   height: auto;
   transition: transform 600ms var(--ease-out);
+}
+/* A screenshot of a whole long page: its top, in the shape of its neighbours. The link opens all of it. */
+.crs-gallery-link[data-long] img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top;
 }
 @media (hover: hover) {
   .crs-gallery-link:hover img {

@@ -124,17 +124,20 @@ export const mgsc2301 = {
   gallery: [
     {
       src: "/images/coursework/mgsc2301/mgsc2301-histogram-spending.png",
+      size: [1248, 764],
       alt: "Histogram of SEC standings distribution",
       caption: "Distribution of SEC standings across all observations.",
     },
     {
       src: "/images/coursework/mgsc2301/mgsc2301-boxplot-spending.png",
+      size: [1246, 760],
       alt: "Boxplot of SEC standings variability",
       caption:
         "Boxplot showing spread, quartiles, and variability within SEC standings.",
     },
     {
       src: "/images/coursework/mgsc2301/mgsc2301-scatterplot.png",
+      size: [1246, 754],
       title: "Regression analysis",
       alt: "Scatterplot of athletic spending vs SEC standings with regression line",
       caption:
@@ -142,6 +145,7 @@ export const mgsc2301 = {
     },
     {
       src: "/images/coursework/mgsc2301/mgsc2301-regression-output.png",
+      size: [1660, 1016],
       title: "Statistical evidence",
       alt: "SPSS regression output for SEC athletic spending analysis",
       caption: "Regression model output from SPSS.",

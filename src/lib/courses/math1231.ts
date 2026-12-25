@@ -114,6 +114,7 @@ export const math1231 = {
   gallery: [
     {
       src: "/images/coursework/math1231/math1231-shirt-front.png",
+      size: [695, 919],
       alt: "Front design of the Northeastern Hockey T-shirt",
       title: "Front Design",
       caption: "Minimalist Northeastern Hockey branding used for the primary retail concept.",
@@ -121,6 +122,7 @@ export const math1231 = {
     },
     {
       src: "/images/coursework/math1231/math1231-shirt-back.png",
+      size: [696, 922],
       alt: "Back design of the Northeastern Hockey T-shirt",
       title: "Back Design",
       caption:
@@ -129,6 +131,7 @@ export const math1231 = {
     },
     {
       src: "/images/coursework/math1231/math1231-demand-curve.png",
+      size: [2175, 1076],
       alt: "Profit function graph for optimal selling price",
       caption: "Profit function used to identify the optimal selling price.",
       orientation: "landscape",

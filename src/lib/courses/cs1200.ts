@@ -107,6 +107,7 @@ export const cs1200 = {
   gallery: [
     {
       src: "/images/coursework/cs1200/cs1200-khoury-odyssey.png",
+      size: [2854, 1584],
       alt: "Khoury Odyssey learning platform interface",
       title: "Khoury Odyssey Learning Platform",
       caption:
@@ -115,10 +116,11 @@ export const cs1200 = {
     },
     {
       src: "/images/coursework/cs1200/cs1200-github-profile.jpeg",
+      size: [2880, 13584],
       alt: "GitHub profile README screenshot",
       title: "GitHub Profile README",
       caption: "Profile README from the Version Control droplet submission.",
-      orientation: "portrait",
+      orientation: "landscape",
     },
   ],
 

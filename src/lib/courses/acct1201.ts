@@ -141,6 +141,7 @@ export const acct1201 = {
   gallery: [
     {
       src: "/images/coursework/acct1201/acct1201-financial-data.png",
+      size: [1522, 384],
       alt: "Excel financial model with linked statements and ratio calculations",
       title: "Excel Financial Model",
       caption:
@@ -149,6 +150,7 @@ export const acct1201 = {
     },
     {
       src: "/images/coursework/acct1201/acct1201-ratio-analysis.png",
+      size: [2316, 448],
       alt: "Financial ratio analysis spreadsheet comparing Tesla and Ford",
       title: "Financial Ratio Analysis",
       caption:

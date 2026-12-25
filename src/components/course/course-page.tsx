@@ -492,8 +492,8 @@ export function CoursePage({ course }: { course: CourseData }) {
           <ul className="crs-gallery">
             {course.gallery.map((g) => (
               <li key={g.src} data-reveal="" data-orientation={g.orientation ?? "landscape"}>
-                <a href={g.src} target="_blank" rel="noopener noreferrer" className="crs-gallery-link">
-                  <Image src={g.src} alt={g.alt} width={1200} height={800} sizes="(max-width: 767px) 100vw, 50vw" />
+                <a href={g.src} target="_blank" rel="noopener noreferrer" className="crs-gallery-link" data-long={g.size[1] > 2 * g.size[0] || undefined}>
+                  <Image src={g.src} alt={g.alt} width={g.size[0]} height={g.size[1]} sizes="(max-width: 767px) 100vw, 50vw" />
                   <span className="sr-only"> (opens the full image)</span>
                 </a>
                 {g.title || g.caption ? (

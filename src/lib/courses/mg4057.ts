@@ -135,6 +135,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
   gallery: [
     {
       src: "/images/coursework/mg4057/mg4057-wbs.png",
+      size: [720, 720],
       title: "Project structure",
       alt: "Work Breakdown Structure for SHMS implementation",
       caption:
@@ -143,6 +144,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
     },
     {
       src: "/images/coursework/mg4057/mg4057-gantt.png",
+      size: [3127, 2112],
       title: "Schedule and timeline",
       alt: "Microsoft Project Gantt schedule for SHMS",
       caption:
@@ -151,6 +153,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
     },
     {
       src: "/images/coursework/mg4057/mg4057-stakeholder-matrix.png",
+      size: [642, 642],
       title: "Stakeholder management",
       alt: "Stakeholder power-interest matrix for SHMS",
       caption:
@@ -159,6 +162,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
     },
     {
       src: "/images/coursework/mg4057/mg4057-risk-matrix.png",
+      size: [1280, 720],
       title: "Governance framework",
       alt: "Governance and risk framework for SHMS",
       caption:

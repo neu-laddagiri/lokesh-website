@@ -269,6 +269,8 @@ export type WorkItem = {
 export type GalleryImage = {
   /** A path under public/. */
   src: string;
+  /** The file's own width and height, so the page keeps its room before it loads. */
+  size: readonly [number, number];
   /** Required. Describes what the image shows. */
   alt: string;
   title?: string;

@@ -117,6 +117,7 @@ export const ds2500 = {
   gallery: [
     {
       src: "/images/coursework/ds2500/ds2500-project-cover.png",
+      size: [2880, 1616],
       title: "Project cover",
       alt: "Banking fraud and corporate misconduct research project cover",
       caption:
@@ -124,6 +125,7 @@ export const ds2500 = {
     },
     {
       src: "/images/coursework/ds2500/ds2500-top-complaints.png",
+      size: [1794, 1056],
       title: "Top complaint categories",
       alt: "Chart of top consumer banking complaint categories",
       caption:
@@ -131,6 +133,7 @@ export const ds2500 = {
     },
     {
       src: "/images/coursework/ds2500/ds2500-wells-fargo-analysis.png",
+      size: [2028, 772],
       title: "Wells Fargo analysis",
       alt: "Wells Fargo complaint analysis visualization",
       caption:
@@ -138,6 +141,7 @@ export const ds2500 = {
     },
     {
       src: "/images/coursework/ds2500/ds2500-td-bank-trends.png",
+      size: [2082, 948],
       title: "TD Bank trends",
       alt: "TD Bank complaint volume trends over time",
       caption:

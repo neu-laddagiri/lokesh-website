@@ -190,6 +190,7 @@ export const cs3200 = {
   gallery: [
     {
       src: "/images/coursework/cs3200/cs3200-hw2-poster.png",
+      size: [2400, 1350],
       title: "HW2 Research Poster",
       alt: "Research poster titled Shared Genes, Shared Drugs: Genetic Overlap Across Brain Disorders",
       caption:
@@ -197,6 +198,7 @@ export const cs3200 = {
     },
     {
       src: "/images/coursework/cs3200/cs3200-hw2-fig1.png",
+      size: [1300, 864],
       title: "Shared Genes by Disorder Pair",
       alt: "Triangular heat map of genes shared by each pair of eight brain disorders, with Jaccard similarity",
       caption:
@@ -204,6 +206,7 @@ export const cs3200 = {
     },
     {
       src: "/images/coursework/cs3200/cs3200-hw2-fig2.png",
+      size: [1300, 752],
       title: "Hub Genes",
       alt: "Dot matrix of 11 hub genes linked to three or more disorders, with approved drugs",
       caption:
