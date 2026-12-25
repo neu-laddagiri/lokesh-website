@@ -8,6 +8,7 @@ import { DESK_OBJECTS, type DeskObjectId } from "./objects-data";
 import { drop, isTidy, makeBody, mess, step, tidy, type Body, type Bounds } from "./sim";
 import * as P from "./paint";
 import { DECK } from "../chapters/deck/deck-data";
+import { FOIL_AT, foilInk, foilShape, followLight } from "./kit/foil";
 import { dividerShape, rectSlab, roundedRect, slab } from "./kit/geometry";
 import { DESK_COLORS, coatedCard, matte, metal, paper, plastic, printTexture, withFibres, withGrain } from "./kit/materials";
 import { DeskCanvas, DeskLights, cssToDesk, useCompiled, usePointer, useTopDownCamera } from "./kit/stage";
@@ -97,6 +98,7 @@ async function prepareDesk(fonts: P.DeskFonts, k: number) {
     dividers: await step(() => TERMS.map((_, i) => slab(dividerShape(12.7, 7.6, 0.35, -4.6 + i * 2.3, 2.1, 0.75), 12.7, 7.6, 0.03))),
     projCard: await step(() => rectSlab(6.3, 8.8, 0.04, 0.35, 0.008)),
     badge: await step(() => rectSlab(5.4, 8.6, 0.08, 0.35, 0.02)),
+    foil: await step(() => foilShape()),
     clip: new THREE.BoxGeometry(1.7, 0.28, 0.9),
     // Six sides with a flat face down, the way a pencil rests.
     pencilBody: along(new THREE.CylinderGeometry(0.36, 0.36, 13.4, 6, 1), Math.PI / 2),
@@ -158,6 +160,7 @@ function useDeskAssets(prepared: Promise<Prepared>) {
         clearcoatRoughness: 0.15,
       }),
       badgeEdge: matte("#f4f4f0", 0.5),
+      foil: foilInk(),
       clip: metal(),
       pencilPaint: new THREE.MeshPhysicalMaterial({
         color: DESK_COLORS.pencil,
@@ -288,6 +291,7 @@ function ObjectMeshes({ id, a, ballRef }: { id: DeskObjectId; a: Assets; ballRef
       return (
         <group>
           <mesh geometry={g.badge} material={[m.badgeFace, m.badgeEdge]} {...shadow} />
+          <mesh geometry={g.foil} material={m.foil} position={[FOIL_AT[0], 0.084, FOIL_AT[1]]} onBeforeRender={followLight} />
           <mesh geometry={g.clip} material={m.clip} position={[0, 0.16, -4.15]} {...shadow} />
         </group>
       );

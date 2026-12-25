@@ -3,7 +3,8 @@
 import * as THREE from "three";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { DeskCanvas, DeskLights, useTopDownCamera, type PointerState } from "../../desk/kit/stage";
+import { FOIL_AT, followLight } from "../../desk/kit/foil";
+import { DeskCanvas, DeskLights, toNdc, useTopDownCamera, type PointerState } from "../../desk/kit/stage";
 import { CARD, SLIP_T, STAMP, TRAY, useBadgeKit, type BadgeKit } from "./badge-models";
 import { INVITES, MAX_OUTCOME, OUTCOMES, ROLES, TOTAL } from "./badge-data";
 import * as M from "./badge-motion";
@@ -316,15 +317,10 @@ function World(props: BadgeSceneProps) {
   const pointer = useRef<PointerState & { cx: number; cy: number }>({ x: 0, y: 0, active: false, cx: -1, cy: -1 });
   useEffect(() => {
     const root = section.current;
-    const toNdc = () => {
-      const r = get().gl.domElement.getBoundingClientRect();
-      const p = pointer.current;
-      p.x = ((p.cx - r.left) / r.width) * 2 - 1;
-      p.y = -((p.cy - r.top) / r.height) * 2 + 1;
-    };
+    const place = () => toNdc(pointer.current, pointer.current.cx, pointer.current.cy, get().gl.domElement.getBoundingClientRect());
     const onScroll = () => {
       // The canvas itself moves while the section enters or leaves, so the pointer's place on it does too.
-      if (pointer.current.active) toNdc();
+      if (pointer.current.active) place();
       invalidate();
       get().events.update?.();
     };
@@ -333,7 +329,7 @@ function World(props: BadgeSceneProps) {
       p.cx = e.clientX;
       p.cy = e.clientY;
       p.active = e.pointerType === "mouse" || e.pointerType === "pen";
-      toNdc();
+      place();
       invalidate();
     };
     const leave = () => {
@@ -968,6 +964,7 @@ export function BadgeModel({ kit }: { kit: BadgeKit }) {
   return (
     <group>
       <mesh geometry={kit.g.card} material={[kit.m.badgeFace, kit.m.cardEdge]} castShadow receiveShadow />
+      <mesh geometry={kit.g.foil} material={kit.m.foil} position={[FOIL_AT[0], CARD.t + 0.004, FOIL_AT[1]]} onBeforeRender={followLight} />
       <mesh geometry={kit.g.clip} material={kit.m.clip} position={[0, 0.16, -4.15]} castShadow />
     </group>
   );

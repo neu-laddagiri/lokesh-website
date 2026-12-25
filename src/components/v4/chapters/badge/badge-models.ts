@@ -3,6 +3,7 @@ import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import { rectSlab, roundedRect, slab } from "../../desk/kit/geometry";
 import { coatedCard, matte, metal, paper, printTexture, withFibres } from "../../desk/kit/materials";
+import { foilInk, foilShape } from "../../desk/kit/foil";
 import { paintBadge } from "../../desk/paint";
 import { useStepped } from "../../desk/kit/stepped";
 import { FIRST_YEAR, ROLES, STEPS, STEP_SPAN_DAYS } from "./badge-data";
@@ -86,6 +87,7 @@ async function buildKit(fonts: P.Fonts, gl: THREE.WebGLRenderer, step: <R>(make:
       clearcoatRoughness: 0.15,
     }),
     cardEdge: matte("#f4f4f0", 0.5),
+    foil: foilInk(),
     clip: metal(),
     cardFaces: cardPrints.map((t) => (t ? coatedCard(t) : null)),
     stampWood: new THREE.MeshStandardMaterial({ map: stampTop, roughness: 0.7 }),
@@ -120,6 +122,7 @@ async function buildKit(fonts: P.Fonts, gl: THREE.WebGLRenderer, step: <R>(make:
   const g = {
     slip: rectSlab(P.SLIP_W, P.SLIP_H, SLIP_T, 0.1),
     card: rectSlab(CARD.w, CARD.d, CARD.t, 0.35, 0.02),
+    foil: foilShape(),
     clip: new THREE.BoxGeometry(1.7, 0.28, 0.9),
     stampPad: rectSlab(STAMP.padW, STAMP.padD, STAMP.padT, 0.2, 0.04),
     stampBlock: rectSlab(STAMP.blockW, STAMP.blockD, STAMP.blockT, 0.28, 0.09),
