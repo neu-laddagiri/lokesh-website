@@ -19,6 +19,7 @@ import { giveWith, keepStory, recallStory, usePlayOnce } from "@/components/v5/k
 import { FlightBoard } from "@/components/greece-2026/board/flight-board";
 import "./field.css";
 import { CHAPTERS, fig, sectionLabel } from "../order";
+import { Arrow } from "@/components/v4/shell/arrow";
 
 const FieldScene = guarded(dynamic(() => import("./field-scene"), { ssr: false }));
 /** The trip's map as a flat print, fetched only when WebGL is missing. */
@@ -909,7 +910,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                         onClick={() => stepFlight(-1)}
                         disabled={shownFlights <= 0}
                       >
-                        <span aria-hidden="true">←</span>
+                        <Arrow to="back" />
                         <span className="sr-only">Previous flight</span>
                       </button>
                       <button
@@ -918,18 +919,18 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                         onClick={() => stepFlight(1)}
                         disabled={shownFlights >= D.flightsTotal}
                       >
-                        <span aria-hidden="true">→</span>
+                        <Arrow to="next" />
                         <span className="sr-only">Next flight</span>
                       </button>
                     </>
                   )}
                   {tripOnly ? (
                     <a className="fd-btn fd-btn--primary" href="#flight-log">
-                      The flight log <span aria-hidden="true">↓</span>
+                      The flight log <Arrow to="down" />
                     </a>
                   ) : (
                     <Link className="fd-btn fd-btn--primary" href="/greece-2026">
-                      Greece 2026 <span aria-hidden="true">↗</span>
+                      Greece 2026 <Arrow to="out" />
                     </Link>
                   )}
                 </div>

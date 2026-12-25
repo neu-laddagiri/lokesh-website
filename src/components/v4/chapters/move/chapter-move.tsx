@@ -11,6 +11,7 @@ import { CopyEmail } from "../../shell/copy-email";
 import type { MoveLayout } from "./move-scene";
 import "./move.css";
 import { fig, sectionLabel } from "../order";
+import { Arrow } from "@/components/v4/shell/arrow";
 
 const MoveScene = guarded(dynamic(() => import("./move-scene"), { ssr: false }));
 
@@ -105,7 +106,7 @@ export function ChapterMove() {
 
         <div className="mv-actions">
           <a className="mv-btn mv-btn--primary" href={href}>
-            Write the email <span aria-hidden="true">↗</span>
+            Write the email <Arrow to="out" />
           </a>
           <CopyEmail className="mv-btn" />
         </div>

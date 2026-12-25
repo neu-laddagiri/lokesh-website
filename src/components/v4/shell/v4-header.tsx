@@ -13,6 +13,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { PROFILE_LINKS } from "@/lib/profile-links";
 import { Swap } from "./swap";
+import { Arrow } from "@/components/v4/shell/arrow";
 import "./v4-shell.css";
 
 const CommandPalette = guarded(dynamic(() => import("@/components/shell/command-palette"), { ssr: false }));
@@ -276,8 +277,7 @@ export function V4Header() {
                       onPointerEnter={(e) => moveTab(e.currentTarget)}
                       onFocus={(e) => moveTab(e.currentTarget)}
                     >
-                      {n.label}
-                      <span aria-hidden="true"> ↗</span>
+                      {n.label} <Arrow to="out" />
                     </a>
                   ) : (
                     <Link

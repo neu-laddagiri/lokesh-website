@@ -8,6 +8,7 @@ import type { CallApi, CallLabels, CallLayout } from "./call-scene";
 import { AXIS, FACTS, PILES, STEPS, STEP_TARGETS, SUMMARY, signed, stepFor } from "./call-data";
 import "./call.css";
 import { fig, sectionLabel } from "../order";
+import { Arrow } from "@/components/v4/shell/arrow";
 
 const CallScene = guarded(dynamic(() => import("./call-scene"), { ssr: false }));
 
@@ -344,7 +345,7 @@ export function ChapterCall() {
                     <span className="cl-throw__card" /> Throw a card
                   </span>
                   <span className="cl-throw__label" aria-hidden="true">
-                    <span aria-hidden="true">↑</span> To the piles
+                    <Arrow to="up" /> To the piles
                   </span>
                 </button>
                 <button type="button" className="dk-btn cl-replay" onClick={replay}>
@@ -355,10 +356,10 @@ export function ChapterCall() {
             )}
             <p className="cl-links">
               <a href={FACTS.report}>
-                Read the report (PDF) <span aria-hidden="true">↗</span>
+                Read the report (PDF) <Arrow to="out" />
               </a>
               <a href={FACTS.course}>
-                DS 3000 course page <span aria-hidden="true">→</span>
+                DS 3000 course page <Arrow to="next" />
               </a>
             </p>
           </div>

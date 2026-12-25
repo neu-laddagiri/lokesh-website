@@ -106,6 +106,35 @@ html.dark .dk-mat {
   font-size: 13px;
 }
 
+/* A link's arrow leans the way it points (arrow.tsx). */
+.arw {
+  --go: 2px -2px;
+  display: inline-block;
+  transition: translate var(--dur-hover) var(--ease-out);
+}
+.arw[data-to="next"] {
+  --go: 3px 0;
+}
+.arw[data-to="back"] {
+  --go: -3px 0;
+}
+.arw[data-to="up"] {
+  --go: 0 -3px;
+}
+.arw[data-to="down"] {
+  --go: 0 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button):not(:disabled, [aria-disabled="true"]):focus-visible .arw {
+    translate: var(--go);
+  }
+  @media (hover: hover) {
+    :is(a, button):not(:disabled, [aria-disabled="true"]):hover .arw {
+      translate: var(--go);
+    }
+  }
+}
+
 /* A profile link as its mark: a square button the height of the others. */
 .dk-social {
   display: inline-flex;

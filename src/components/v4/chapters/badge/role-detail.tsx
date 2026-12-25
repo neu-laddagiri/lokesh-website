@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { Role } from "./badge-data";
+import { Arrow } from "@/components/v4/shell/arrow";
 
 const NARROW = "(max-width: 760px)";
 
@@ -36,7 +37,7 @@ export function RoleDetail({ role, id, off = false }: { role: Role; id?: string;
       </ul>
       {role.href ? (
         <a className="bdg-detail__link" href={role.href}>
-          {role.linkLabel ?? "Read more"} <span aria-hidden="true">↗</span>
+          {role.linkLabel ?? "Read more"} <Arrow to="out" />
         </a>
       ) : null}
     </div>

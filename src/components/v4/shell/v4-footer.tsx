@@ -7,6 +7,7 @@ import { PROFILE_LINKS } from "@/lib/profile-links";
 import { CopyEmail } from "./copy-email";
 import { Skyline } from "./skyline/skyline";
 import { useWidthWave } from "./width-wave";
+import { Arrow } from "@/components/v4/shell/arrow";
 
 /** "December 2026", set when the site is built (next.config.ts). */
 const UPDATED = process.env.SITE_UPDATED ?? "";
@@ -54,16 +55,16 @@ export function V4Footer() {
           <div className="v4f__col">
             <p className="v4f__label">Elsewhere</p>
             <a href={PROFILE_LINKS.linkedin} target="_blank" rel="noopener noreferrer">
-              LinkedIn ↗
+              LinkedIn <Arrow to="out" />
             </a>
             <a href={PROFILE_LINKS.github} target="_blank" rel="noopener noreferrer">
-              GitHub ↗
+              GitHub <Arrow to="out" />
             </a>
             <a href={PROFILE_LINKS.instagram} target="_blank" rel="noopener noreferrer">
-              Instagram ↗
+              Instagram <Arrow to="out" />
             </a>
             <a href={PROFILE_LINKS.resume} target="_blank" rel="noopener noreferrer">
-              Resume (PDF) ↗
+              Resume (PDF) <Arrow to="out" />
             </a>
           </div>
           <div className="v4f__col">
@@ -83,7 +84,7 @@ export function V4Footer() {
                 window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
               }
             >
-              Back to the desk <span aria-hidden="true">↑</span>
+              Back to the desk <Arrow to="up" />
             </button>
           </div>
         </div>

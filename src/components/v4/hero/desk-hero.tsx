@@ -17,6 +17,7 @@ import { CoopPlayButton } from "@/components/coop/coop-play-button";
 import { SOCIAL } from "@/components/shell/social-marks";
 import { useWidthWave } from "../shell/width-wave";
 import { fig, sectionLabel } from "../chapters/order";
+import { Arrow } from "@/components/v4/shell/arrow";
 
 const fetchDesk = () => import("../desk/desk-scene");
 const DeskScene = guarded(dynamic(fetchDesk, { ssr: false }));
@@ -294,7 +295,7 @@ export function DeskHero() {
         <div className="dk-actions">
           <a className="dk-btn dk-btn--primary" href="mailto:addagiri.l@northeastern.edu">
             <span>Email me</span>
-            <span aria-hidden="true">↗</span>
+            <Arrow to="out" />
           </a>
           <a className="dk-btn" href={PROFILE_LINKS.resume}>
             Resume

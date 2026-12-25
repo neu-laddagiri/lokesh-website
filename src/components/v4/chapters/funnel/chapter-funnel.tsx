@@ -46,6 +46,7 @@ import {
 } from "./funnel-layout";
 import type { FunnelApi, FunnelLayout } from "./funnel-scene";
 import { fig, sectionLabel } from "../order";
+import { Arrow } from "@/components/v4/shell/arrow";
 
 const FunnelScene = guarded(dynamic(() => import("./funnel-scene"), { ssr: false }));
 
@@ -129,7 +130,7 @@ function Head({ variant }: { variant: "stage" | "flow" }) {
       <p className="fn-lede">
         {ROLE}{" "}
         <a className="fn-link" href={CASE_STUDY}>
-          Read the case study<span aria-hidden="true"> ↗</span>
+          Read the case study <Arrow to="out" />
         </a>
       </p>
     </header>

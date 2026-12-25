@@ -27,6 +27,7 @@ import {
 import type { HoverTarget } from "./index-scene";
 import "./index-box.css";
 import { fig, sectionLabel } from "../order";
+import { Arrow } from "@/components/v4/shell/arrow";
 
 /**
  * The box at its opening state, box and shadow only (the mat is the page's), captured on a 390 px
@@ -281,7 +282,7 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
           </span>
           {tip.touch ? (
             <a className="ix-tip__open" href={c.href}>
-              Open {c.code} <span aria-hidden="true">↗</span>
+              Open {c.code} <Arrow to="out" />
             </a>
           ) : (
             <span className="ix-tip__hint">Click to open the course page</span>
