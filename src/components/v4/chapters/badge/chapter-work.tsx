@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
-import { useCoop } from "@/components/coop/coop-provider";
+import { useCoop, warmFilm } from "@/components/coop/coop-provider";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
 import { guarded } from "../../desk/kit/scene-guard";
 import { changeInPlace } from "@/components/v4/shell/scroll-place";
@@ -85,7 +85,14 @@ export function ChapterWork() {
               The {COOP_LINE.company} co-op came out of a fall {FIRST_YEAR} search: {TOTAL} applications to {COMPANIES}{" "}
               companies, one yes, {DAYS_TO_OFFER} days from application to offer.
             </p>
-            <button type="button" className="bdg-watch" data-coop-watch-slot onClick={(e) => playIntro(e.currentTarget)}>
+            <button
+              type="button"
+              className="bdg-watch"
+              data-coop-watch-slot
+              onPointerEnter={warmFilm}
+              onFocus={warmFilm}
+              onClick={(e) => playIntro(e.currentTarget)}
+            >
               <span className="bdg-watch__glyph" aria-hidden="true">
                 <svg width="12" height="12" viewBox="0 0 12 12">
                   <path d="M3.2 1.6v8.8L10.4 6z" fill="currentColor" />

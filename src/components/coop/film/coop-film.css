@@ -3,11 +3,29 @@
   position: fixed;
   inset: 0;
   z-index: 120;
-  display: grid;
-  place-items: center;
-  background: #eeede6;
   color: #131313;
   animation: cf-in 0.35s ease both;
+}
+
+/* Out of a button it grows instead (growFrom in coop-film.tsx). */
+.cf-root[data-grows] {
+  animation: none;
+}
+
+.cf-shade,
+.cf-window {
+  position: absolute;
+  inset: 0;
+}
+
+/* The page, dark behind the window while that grows. */
+.cf-shade {
+  background: rgb(19 19 19 / 0.4);
+}
+
+.cf-window {
+  overflow: hidden;
+  background: #eeede6;
 }
 
 @keyframes cf-in {

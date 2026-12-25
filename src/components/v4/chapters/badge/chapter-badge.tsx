@@ -26,7 +26,7 @@ import {
 import { STEP_AT, captionFor } from "./badge-motion";
 import "./badge.css";
 import { RoleDetail, useNarrow } from "./role-detail";
-import { useCoop } from "@/components/coop/coop-provider";
+import { useCoop, warmFilm } from "@/components/coop/coop-provider";
 import { fig, sectionLabel } from "../order";
 
 const BadgeScene = guarded(dynamic(() => import("./badge-scene"), { ssr: false }));
@@ -363,7 +363,14 @@ export function ChapterBadge({ onWatch }: ChapterBadgeProps = {}) {
               {COOP_LINE.title} in {COOP_LINE.city}, {COOP_LINE.dates}. The offer came on {offer.date}, the
               afternoon of the panel interview. The lanyard counts the days, one tick each.
             </p>
-            <button type="button" className="bdg-watch" data-coop-watch-slot onClick={watch}>
+            <button
+              type="button"
+              className="bdg-watch"
+              data-coop-watch-slot
+              onPointerEnter={warmFilm}
+              onFocus={warmFilm}
+              onClick={watch}
+            >
               <span className="bdg-watch__glyph" aria-hidden="true">
                 <svg width="12" height="12" viewBox="0 0 12 12">
                   <path d="M3.2 1.6v8.8L10.4 6z" fill="currentColor" />

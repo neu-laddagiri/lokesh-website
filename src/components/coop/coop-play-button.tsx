@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useCoop } from "./coop-provider";
+import { useCoop, warmFilm } from "./coop-provider";
 import { FILM_CLOCK, FILM_SECONDS } from "./film/film";
 import "./coop-play.css";
 
@@ -23,6 +23,8 @@ export function CoopPlayButton() {
       type="button"
       data-coop-play
       aria-haspopup="dialog"
+      onPointerEnter={warmFilm}
+      onFocus={warmFilm}
       onClick={(event) => playIntro(event.currentTarget)}
       className="coop-play press"
     >

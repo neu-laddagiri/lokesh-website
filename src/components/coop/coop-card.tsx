@@ -42,7 +42,8 @@ type Props = {
   /** The card is on screen, so whatever covers it (the film's last frame) can go. */
   onShown: () => void;
   onClose: () => void;
-  onReplay: () => void;
+  /** Plays the film again, out of the button pressed. Focus still returns to whatever opened it the first time. */
+  onReplay: (from: HTMLElement) => void;
 };
 
 /**
@@ -157,7 +158,7 @@ function Desk({ open, badgeFrom, onShown, onClose, onReplay }: Props) {
           </div>
 
           <div className="ce-actions">
-            <button type="button" className="dk-btn" onClick={onReplay}>
+            <button type="button" className="dk-btn" onClick={(e) => onReplay(e.currentTarget)}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M3 12a9 9 0 1 0 3-6.7" />
                 <path d="M3 4v5h5" />

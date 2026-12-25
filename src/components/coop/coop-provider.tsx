@@ -4,17 +4,34 @@ import dynamic from "next/dynamic";
 import { useFailed } from "@/components/v4/desk/kit/hooks";
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import type { Quad } from "./coop-arrival";
+import type { FilmProps } from "./film/coop-film";
 
 /** Code-split: the card loads the first time something opens it. */
 const CoopCard = guarded(dynamic(() => import("./coop-card").then((m) => m.CoopCard), { ssr: false }));
 
-/** Code-split: visitors who never press play never download the player. */
-const CoopFilm = guarded(dynamic(() => import("./film/coop-film").then((m) => m.CoopFilm), { ssr: false }));
+/** Code-split: visitors who never press play never download the player. This is it, once it is here. */
+let player: ComponentType<FilmProps> | null = null;
+const loadFilm = () => import("./film/coop-film").then((m) => (player = m.CoopFilm));
+const LateFilm = dynamic(loadFilm, { ssr: false });
+
+/** A part React has to wait for comes 300 ms late at best, so the player is drawn directly whenever it is here. */
+const CoopFilm = guarded(function Film(props: FilmProps) {
+  const [Here] = useState(() => player);
+  return Here ? <Here {...props} /> : <LateFilm {...props} />;
+});
+
+/** Fetches the player when someone is about to press play (`onPointerEnter`, `onFocus`). */
+export function warmFilm() {
+  loadFilm().catch(() => {});
+}
 
 type CoopContextValue = {
-  /** Plays the film, then shows the card. Focus comes back to `trigger` when it closes, or to the hero's play button. */
+  /**
+   * Plays the film, which grows out of `trigger`, then shows the card. Focus comes back to `trigger` when that closes,
+   * or to the hero's play button.
+   */
   playIntro: (trigger?: HTMLElement | null) => void;
 };
 
@@ -40,6 +57,7 @@ const CARD_WAIT = 5000;
 export function CoopProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [filmKey, setFilmKey] = useState<number | null>(null);
+  const [filmFrom, setFilmFrom] = useState<HTMLElement | null>(null);
   const [filmDone, setFilmDone] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
   const [cardShown, setCardShown] = useState(false);
@@ -49,9 +67,10 @@ export function CoopProvider({ children }: { children: ReactNode }) {
 
   const filmVisible = filmKey !== null;
 
-  // Mount the card once it is first needed, then keep it for its exit animation.
+  // The card's code is fetched once the film stands open, so nothing holds that up. Mounted, it stays for its exit.
   const [cardMounted, setCardMounted] = useState(false);
-  if ((cardOpen || filmVisible) && !cardMounted) setCardMounted(true);
+  if (cardOpen && !cardMounted) setCardMounted(true);
+  const onFilmOpen = useCallback(() => setCardMounted(true), []);
 
   // The film's code never came: go straight to the card, which tells the same story in words.
   const filmFailed = useFailed(CoopFilm);
@@ -86,14 +105,28 @@ export function CoopProvider({ children }: { children: ReactNode }) {
     restoreFocus();
   }, [restoreFocus]);
 
-  const playIntro = useCallback((trigger?: HTMLElement | null) => {
-    // Called without a trigger (the card's "Play the video"), focus still returns to the original one.
-    if (trigger !== undefined) triggerRef.current = trigger;
-    setCardOpen(false);
-    setCardShown(false);
-    setFilmDone(false);
-    setFilmKey((key) => (key ?? 0) + 1);
+  /** Starts the film out of a button, or with a fade when there is none. */
+  const play = useCallback((from: HTMLElement | null) => {
+    const page = window.location.pathname;
+    const start = () => {
+      // The code took so long that they have gone on to another page.
+      if (window.location.pathname !== page) return;
+      setFilmFrom(from);
+      setCardOpen(false);
+      setCardShown(false);
+      setFilmDone(false);
+      setFilmKey((key) => (key ?? 0) + 1);
+    };
+    if (player) start();
+    else loadFilm().then(start, start);
   }, []);
+  const playIntro = useCallback(
+    (trigger?: HTMLElement | null) => {
+      if (trigger !== undefined) triggerRef.current = trigger;
+      play(trigger ?? null);
+    },
+    [play],
+  );
 
   /** The film's end, Skip and Esc all land on the card. */
   const onFilmDone = useCallback((badge: Quad | null) => {
@@ -111,8 +144,6 @@ export function CoopProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [cardOpen, cardShown, cardFailed, closeCard]);
 
-  /** "Play the video" on the card: focus still returns to whatever opened it the first time. */
-  const replay = useCallback(() => playIntro(), [playIntro]);
 
   const value = useMemo(() => ({ playIntro }), [playIntro]);
 
@@ -123,9 +154,9 @@ export function CoopProvider({ children }: { children: ReactNode }) {
         {children}
       </div>
       {cardMounted ? (
-        <CoopCard open={cardOpen} badgeFrom={filmBadge} onShown={onCardShown} onClose={closeCard} onReplay={replay} />
+        <CoopCard open={cardOpen} badgeFrom={filmBadge} onShown={onCardShown} onClose={closeCard} onReplay={play} />
       ) : null}
-      {filmVisible && <CoopFilm key={filmKey} done={filmDone} leaving={cardShown} onDone={onFilmDone} onGone={onFilmGone} />}
+      {filmVisible && <CoopFilm key={filmKey} from={filmFrom} done={filmDone} leaving={cardShown} onOpen={onFilmOpen} onDone={onFilmDone} onGone={onFilmGone} />}
     </CoopContext.Provider>
   );
 }
