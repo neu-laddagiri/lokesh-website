@@ -168,6 +168,12 @@ html.dark .fn-key[data-color="second"] {
   opacity: 0.42;
 }
 
+@media (prefers-contrast: more) {
+  .sty:has(.fn-stage[data-live]) .fn-key:not([data-done]) {
+    opacity: 0.8;
+  }
+}
+
 .fn-key[data-on] {
   opacity: 1 !important;
   background: var(--yellow) !important;

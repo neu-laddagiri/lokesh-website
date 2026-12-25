@@ -26,6 +26,20 @@ html.dark .v4 {
   --focus: #ffd21f;
 }
 
+/* "Increase contrast" in the system's settings: quiet text comes close to ink and thin lines turn into full ones
+   (globals.css has the same for --graphite and --rule). */
+@media (prefers-contrast: more) {
+  .v4,
+  .v4 .gr-hour[data-hour] {
+    --muted: #2a2926;
+  }
+  html.dark .v4,
+  html.dark .v4 .gr-hour[data-hour],
+  .v4 .pt-story[data-night] {
+    --muted: #dcd9d1;
+  }
+}
+
 /* Phones: 33.5 cm across the screen, on every page that draws the desk. */
 @media (max-width: 760px) {
   .v4 {

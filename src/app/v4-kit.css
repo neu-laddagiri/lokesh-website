@@ -226,7 +226,7 @@ html.dark .dk-tip__kicker {
   font: 500 10px/1 var(--font-v4-mono), monospace;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  opacity: 0.55;
+  opacity: 0.74;
 }
 
 @media (max-width: 760px) {
@@ -393,5 +393,21 @@ html.dark .dk-tip__kicker {
   .swap > span {
     translate: none !important;
     filter: none !important;
+  }
+}
+
+/* "Increase contrast" in the system settings: words that are usually a little faint are drawn in full. The greys and the
+   lines get stronger in v4-tokens.css and globals.css. */
+@media (prefers-contrast: more) {
+  html .v4 :is(.dk-tip__hint, .bdg-watch__time, .ix-chip__n, .ix-tip__meta, .ix-tip__hint, .lpc-plan__centre, .rf-label__t) {
+    opacity: 1;
+  }
+
+  html .v4 :is(.v4f__label, .v4f__base) {
+    color: var(--f-fg);
+  }
+
+  html .v4 .lpc-label__box small {
+    color: inherit;
   }
 }

@@ -51,6 +51,14 @@ html.dark .sty-card {
   --sty-text: color-mix(in srgb, var(--ink) 55%, var(--mat));
 }
 
+/* With "increase contrast" on they stand back less: about 8:1. */
+@media (prefers-contrast: more) {
+  .sty-card,
+  html.dark .sty-card {
+    --sty-text: color-mix(in srgb, var(--ink) 80%, var(--mat));
+  }
+}
+
 .sty-step[data-on] .sty-card {
   --sty-text: var(--ink);
 }

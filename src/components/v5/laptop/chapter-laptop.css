@@ -87,7 +87,7 @@
   transform-origin: 0 0;
   visibility: hidden;
   pointer-events: none;
-  color: color-mix(in srgb, var(--ink) 58%, transparent);
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
 }
 
 .lpc-plan[data-laid],

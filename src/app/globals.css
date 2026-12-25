@@ -89,6 +89,23 @@
   }
 }
 
+/* "Increase contrast" in the system's settings (v4-tokens.css has the same for --muted). */
+@media (prefers-contrast: more) {
+  :root {
+    --graphite: #2a2926;
+    --rule: #6d6a61;
+    --rule-strong: #131313;
+    --estimate: #a8130e;
+    --grain-opacity: 0;
+  }
+  .dark {
+    --graphite: #dcd9d1;
+    --rule: #96948d;
+    --rule-strong: #efece5;
+    --estimate: #ff8f86;
+  }
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);
