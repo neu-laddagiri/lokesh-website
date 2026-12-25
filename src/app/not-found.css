@@ -112,75 +112,164 @@
   outline-offset: 3px;
 }
 
-.nf4-board {
+.nf4-frame {
   margin: 0;
   padding: clamp(14px, 2vw, 28px);
   border-radius: 14px;
   background: color-mix(in srgb, var(--ink) 6%, var(--mat));
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
-
-.nf4-board svg {
-  display: block;
+/* One unit of the board (board.ts), whatever its size. */
+.nf4-board {
+  position: relative;
+  aspect-ratio: 520 / 400;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.nf4-paint {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
 }
 
-/* The painted outlines. */
-.nf4-filled rect,
-.nf4-filled circle,
+/* The painted outlines. The one a thing in the hand belongs to fills in, and turns yellow once it can be let go. */
+.nf4-outline,
 .nf4-missing {
-  fill: none;
+  fill: color-mix(in srgb, var(--ink) 7%, transparent);
   stroke: var(--ink);
-  stroke-width: 3;
-  stroke-dasharray: 10 7;
-  opacity: 0.5;
+  stroke-width: 2.5;
+  stroke-dasharray: 9 7;
+  stroke-opacity: 0.5;
+  transition:
+    fill 0.16s var(--ease-out),
+    stroke-opacity 0.16s var(--ease-out);
+}
+.nf4-board[data-for="yellow"] [data-outline="yellow"],
+.nf4-board[data-for="red"] [data-outline="red"],
+.nf4-board[data-for="ball"] [data-outline="ball"],
+.nf4-board[data-for="ruler"] [data-outline="ruler"],
+.nf4-board[data-for="pencil"] [data-outline="pencil"] {
+  fill: color-mix(in srgb, var(--ink) 16%, transparent);
+  stroke-opacity: 1;
+}
+.nf4-board[data-over][data-for="yellow"] [data-outline="yellow"],
+.nf4-board[data-over][data-for="red"] [data-outline="red"],
+.nf4-board[data-over][data-for="ball"] [data-outline="ball"],
+.nf4-board[data-over][data-for="ruler"] [data-outline="ruler"],
+.nf4-board[data-over][data-for="pencil"] [data-outline="pencil"] {
+  fill: color-mix(in srgb, var(--yellow) 55%, transparent);
+}
+.nf4-peg {
+  fill: #2b2c2e;
+  stroke: #fff;
+  stroke-opacity: 0.35;
+  stroke-width: 1.2;
 }
 
-/* The objects sit just off their outlines, as if hung slightly askew. */
-.nf4-objects > * {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: translate(5px, 4px) rotate(-1.2deg);
-  filter: drop-shadow(4px 7px 5px rgba(0, 0, 0, 0.22));
+.nf4-thing {
+  --u: calc(100cqw / 520);
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: rotate(-0.02rad);
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
 }
-
-.nf4-card--yellow {
-  fill: #ffd21f;
+.nf4-thing[data-held] {
+  cursor: grabbing;
 }
-
-.nf4-card--red {
-  fill: #c81d17;
+/* A finger's worth to hold, for the pencil too. */
+.nf4-thing::before {
+  content: "";
+  position: absolute;
+  inset: 0 min(0px, (100% - 44px) / 2);
 }
-
-.nf4-ball {
-  fill: #cfe82a;
+.nf4-thing:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 5px;
+  border-radius: 6px;
 }
-
-.nf4-rule {
-  fill: #b9bdc2;
+.nf4-thing svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
-
-.nf4-pencil {
-  fill: #f4bd00;
+.nf4-shade {
+  fill: #000;
+  opacity: 0.2;
+  transform: translate(calc(4 * var(--u)), calc(6 * var(--u)));
+}
+html.dark .nf4-shade {
+  opacity: 0.45;
+}
+.nf4-num {
+  font: 600 9px/1 var(--font-v4-mono), monospace;
+}
+/* The first one stirs once, to say that they come off. */
+@media (prefers-reduced-motion: no-preference) {
+  .nf4-thing[data-thing="yellow"] svg {
+    transform-origin: 50% 9%;
+    animation: nf4-stir 1.1s 1.4s cubic-bezier(0.36, 0, 0.3, 1) both;
+  }
+}
+@keyframes nf4-stir {
+  20% {
+    rotate: 5deg;
+  }
+  45% {
+    rotate: -3.4deg;
+  }
+  70% {
+    rotate: 1.6deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
 }
 
 .nf4-missing {
-  opacity: 0.85;
-  stroke-width: 3.5;
+  stroke-width: 3;
+  stroke-opacity: 0.85;
   animation: nf4-breathe 2.6s ease-in-out infinite;
 }
-
 .nf4-q {
   font: 900 64px/1 var(--font-v4-display), sans-serif;
   fill: var(--ink);
   opacity: 0.35;
 }
-
 @keyframes nf4-breathe {
   50% {
-    stroke-dashoffset: 34;
+    stroke-dashoffset: 32;
   }
+}
+
+.nf4-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 20px;
+  padding-top: 12px;
+  /* The ledge that what falls comes to rest on. */
+  border-top: 3px solid color-mix(in srgb, var(--ink) 42%, transparent);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.nf4-caption span:first-child {
+  color: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 860px) {
