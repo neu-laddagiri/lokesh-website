@@ -675,6 +675,11 @@ html.dark .v4 .fd-mat {
   margin-top: -64px;
 }
 
+/* As tall before scripts run as after, on a short screen too, or the map would move while the page opens. */
+.v4 .fd--trip[data-mode="stack"] .fd-panel {
+  min-height: 560px;
+}
+
 /* One desk, nothing to slide to: the mat runs edge to edge. */
 .v4 .fd--trip .fd-mat {
   inset: 0;
@@ -963,6 +968,18 @@ html.dark .v4 .fd-still {
     content: "";
     flex: none;
     height: 44px;
+  }
+}
+
+/* With the browser's bars on screen the map is as big as fits over its caption. The words above it take 372 px at the
+   most without the counter, which the badge on the flight's line repeats. Plain numbers, not --fd-room: this is the
+   page's first screen, and a size set by a script would move the map while the page opens. */
+@media (max-width: 760px) and (max-height: 780px) {
+  .v4 .fd--trip .fd-counter {
+    display: none;
+  }
+  .v4 .fd--trip .fd-trip {
+    --fd-cm: min(calc((100vw - 26px) / 44.2), calc((100svh - 424px) / 29.4));
   }
 }
 
