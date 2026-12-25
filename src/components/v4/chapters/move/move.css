@@ -68,7 +68,7 @@ html.dark .mv-mat {
 .mv-lede {
   max-width: 32em;
   margin: 0;
-  font-size: clamp(15px, calc(0.95 * var(--cm)), 20px);
+  font-size: clamp(16px, calc(0.95 * var(--cm)), 20px);
   line-height: 1.5;
   color: color-mix(in srgb, var(--ink) 82%, transparent);
 }

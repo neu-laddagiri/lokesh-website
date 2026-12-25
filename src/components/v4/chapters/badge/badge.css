@@ -200,7 +200,7 @@ html.dark .bdg-title__line--yes {
 .bdg-note {
   max-width: 31em;
   margin: 0;
-  font-size: clamp(15px, calc(0.95 * var(--cm)), 20px);
+  font-size: clamp(16px, calc(0.95 * var(--cm)), 20px);
   font-weight: 450;
   line-height: 1.5;
   color: color-mix(in srgb, var(--ink) 84%, transparent);
@@ -779,7 +779,7 @@ html.dark .bdg-title__line--yes {
   gap: 6px;
   margin: 6px 0 0;
   padding-left: 18px;
-  font-size: 14.5px;
+  font-size: 16px;
   line-height: 1.45;
 }
 
