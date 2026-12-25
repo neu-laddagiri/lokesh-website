@@ -3,52 +3,80 @@
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
-import { useDarkTheme, useLater, useReducedMotion, writeStyle } from "@/components/v4/desk/kit/hooks";
+import { Suspense, useCallback, useEffect, useMemo, useRef, type RefObject } from "react";
+import { useDarkTheme, useLater, useMedia, useReducedMotion, writeStyle } from "@/components/v4/desk/kit/hooks";
 import { pen } from "@/components/v4/desk/kit/pen";
 import { metal, printTexture } from "@/components/v4/desk/kit/materials";
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
 import { placeCamera, turnToward, type Shot } from "@/components/v5/story/camera";
+import { LEFT, Place, RIGHT, declutter, makeTags, measureTags, type Tag } from "@/components/v5/story/declutter";
 import { onTap } from "@/components/v5/kit/on-tap";
 import { setCursor } from "@/components/v5/kit/cursor";
-import { useCardObjects } from "@/components/v4/chapters/deck/deck-objects";
+import { Cabinet } from "./cabinet/cabinet";
+import { FILE, SIZE } from "./cabinet/cabinet-data";
+import { createCabinetView, drawerShots, type CabinetView, type ScreenFrame } from "./cabinet/cabinet-model";
 import { FKEYS, ROWS } from "./laptop-data";
 import type { LaptopStore } from "./laptop-store";
 import { addNowShader, nowUniforms } from "./now/now-shader";
-import { KEYS, ROW_UV, SCREEN, SCREEN_PX, paintKeys, paintScreen, rowAt } from "./paint";
+import { KEYS, ROW_UV, SCREEN_PX, paintKeys, paintScreen, rowAt } from "./paint";
 
 export const LAPTOP = "/v5/models/laptop.glb";
 const MOUSE = "/v5/models/mouse.glb";
 
-/** Desk layout (cm): the laptop a little left of centre, the mouse on its pad to the right. */
+/** Desk layout (cm): the laptop on the left, the filing cabinet beside its lid, the mouse in front of the cabinet. */
 const LAPTOP_AT = new THREE.Vector3(-7, 0, 0);
-const MOUSE_HOME = new THREE.Vector3(20, 0, 6);
-const PAD = { minX: 14, maxX: 27, minZ: -3, maxZ: 13 } as const;
+const CABINET_AT = new THREE.Vector3(17.4, 0, -13);
+const CABINET_TURN = -0.05;
+const MOUSE_HOME = new THREE.Vector3(16, 0, 6.5);
+const PAD = { minX: 13, maxX: 20.5, minZ: 5.6, maxZ: 11.5 } as const;
 export const OPEN = THREE.MathUtils.degToRad(-112);
 const OPEN_APART = THREE.MathUtils.degToRad(-96);
 
-/** The camera stands back before the first cards land: from close by, the hand's left end is outside the stage. */
-const SHOT: readonly Shot[] = [
-  { at: 0, pos: [5, 32, 66], look: [3, 6, -1], fov: 30, fit: 1.62 },
-  { at: 0.04, pos: [5, 32, 66], look: [3, 6, -1], fov: 30, fit: 1.62 },
-  { at: 0.5, pos: [4.25, 87.5, 103.5], look: [3, 0, 8.5], fov: 30, fit: 1.264 },
-];
+/** The layouts, as laptop.css has them: the words over the desk, and a phone held sideways (its drawers' buttons stand
+ * right of the desk). Otherwise the words are beside the desk. */
+const STACKED = "(max-width: 559.98px), (max-width: 760px) and (min-height: 521px), (max-width: 900px) and (orientation: portrait)";
+const SIDEWAYS = "(min-width: 560px) and (max-height: 520px)";
 
-/** Taken apart: looking down into it from above and in front. */
-const APART_SHOT: readonly Shot[] = [{ at: 0, pos: [-2, 72, 46], look: [-6, 4, -9], fov: 30, fit: 1.4 }];
+/**
+ * One view for the whole opener: the laptop stays as large, and as easy to click, while the cards are filed and after.
+ * Each layout has the one that shows laptop, cabinet and mouse largest between the header and the drawers' buttons.
+ */
+const SHOT: readonly Shot[] = [{ at: 0, pos: [0.8, 39.6, 75.7], look: [-1.3, 9.1, -6], fov: 30, fit: 1.09 }];
+const SHOT_STACKED: readonly Shot[] = [{ at: 0, pos: [1.2, 37.8, 82.4], look: [-1.1, 3, -6], fov: 30, fit: 1.03 }];
+const SHOT_SIDEWAYS: readonly Shot[] = [{ at: 0, pos: [12.9, 45.5, 80.8], look: [10.6, 13, -6], fov: 30, fit: 1.52 }];
 
-/** Where the cards land: a fanned hand on the desk in front of the laptop. */
-const FAN = { x: 3, z: 22, r: 36, step: 0.105 } as const;
-export type FanSpec = { x: number; z: number; r: number; step: number };
+/** Over an open drawer: from a stage that is wide, and from one that is upright (a phone's). */
+const DRAWER_WIDE = drawerShots(CABINET_AT, "wide");
+const DRAWER_UPRIGHT = drawerShots(CABINET_AT, "upright");
+const DRAWER_SIDEWAYS = drawerShots(CABINET_AT, "sideways");
 
+/** Taken apart: looking down into it from above and in front, the lid standing on it whole. */
+const APART_SHOT: readonly Shot[] = [{ at: 0, pos: [-7, 99.3, 59.5], look: [-9, 21.2, -6], fov: 30, fit: 0.8 }];
+const APART_STACKED: readonly Shot[] = [{ at: 0, pos: [-7.5, 98.5, 43.8], look: [-9, 18.8, -6], fov: 30, fit: 0.5 }];
+/** What stands beside the laptop slides this far aside for it. A phone held sideways lists the parts there: right out. */
+const ROOM = { usual: 46, sideways: 96 } as const;
+const APART_SIDEWAYS: readonly Shot[] = [{ at: 0, pos: [8.5, 105.3, 66.2], look: [6.3, 25, -6], fov: 30, fit: 1 }];
 
+/**
+ * Opening a project: the camera dives into its row on the screen, or into its card, while the page is fetched. In
+ * seconds; and how much of the screen's width, or of the card's height, fills the view at the end.
+ */
+const DIVE = 0.52;
+const DIVE_SCREEN = 0.36;
+const DIVE_CARD = 0.82;
+const HALF_FOV = Math.tan(THREE.MathUtils.degToRad(15));
+
+/** Where a part's words may go when their own side is taken. */
+const TAG_PLACES: readonly Place[] = [Place.Left, Place.Right, Place.Above, ...LEFT, ...RIGHT, Place.AboveLeft, Place.AboveRight, Place.Below];
 
 type Props = {
   stage: RefObject<HTMLElement | null>;
   fonts: DeskFonts;
   store: LaptopStore;
-  onOpen: (row: number) => void;
+  onOpen: (row: number, from?: "screen" | "card") => void;
+  /** A project is being pointed at: its page can be fetched. */
+  onAim: (row: number) => void;
   onReady: () => void;
 };
 
@@ -108,6 +136,60 @@ function blendCamera(
   }
 }
 
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2);
+
+/** The end of the dive into the laptop's screen: square on to it, over the row, and never past the screen's edges. */
+function overRow(camera: THREE.PerspectiveCamera, look: THREE.Vector3, f: ScreenFrame, row: number) {
+  const wide = f.right.length();
+  const high = f.up.length();
+  const w = Math.min(wide * DIVE_SCREEN, high * 0.9 * camera.aspect);
+  const hu = w / wide / 2;
+  const hv = w / camera.aspect / high / 2;
+  const u = THREE.MathUtils.clamp(ROW_UV[row].u, hu, 1 - hu);
+  const v = THREE.MathUtils.clamp(ROW_UV[row].v, hv, 1 - hv);
+  look.copy(f.origin).addScaledVector(f.right, u).addScaledVector(f.up, v);
+  camera.position.copy(look).addScaledVector(f.normal, w / camera.aspect / 2 / HALF_FOV);
+}
+
+/** The end of the dive into a card that is up: square on to its white. */
+function overCard(camera: THREE.PerspectiveCamera, look: THREE.Vector3, face: CabinetView["face"]) {
+  const h = Math.min(FILE.h * DIVE_CARD, (FILE.w * 0.86) / camera.aspect) * SIZE;
+  look.copy(face.at);
+  camera.position.copy(look).addScaledVector(face.normal, h / 2 / HALF_FOV);
+}
+
+/** The parts' dots, and their words beside them, for this frame. Returns whether a label still moves. */
+function placeWords(
+  dots: readonly HTMLElement[],
+  tags: { list: Tag[]; width: number },
+  anchorOf: (id: string) => THREE.Vector3 | null,
+  camera: THREE.Camera,
+  size: { width: number; height: number },
+  shown: number,
+) {
+  if (tags.width !== size.width) {
+    measureTags(tags.list);
+    tags.width = size.width;
+  }
+  for (const el of dots) {
+    const id = el.dataset.part ?? "";
+    const at = anchorOf(id);
+    if (!at) continue;
+    at.project(camera);
+    const x = (at.x * 0.5 + 0.5) * size.width;
+    const y = (-at.y * 0.5 + 0.5) * size.height;
+    writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
+    writeStyle(el, "opacity", shown.toFixed(2), "0");
+    const tag = tags.list.find((t) => t.el.dataset.tag === id);
+    if (tag) {
+      tag.x = x;
+      tag.y = y;
+      tag.o = shown;
+    }
+  }
+  return declutter(tags.list, size.width, size.height);
+}
+
 type Sim = { u: number; v: number; tx: number; tz: number };
 
 /** Where a ray from the pointer lands: on the screen (point straight at it) or on the desk (push the mouse there). */
@@ -133,9 +215,11 @@ function markDirty(t: THREE.Texture) {
 
 /* ---------------------------------------------------------------- the world */
 
-function World({ stage, fonts, store, onOpen }: Props) {
+function World({ stage, fonts, store, onOpen, onAim }: Props) {
   const dark = useDarkTheme();
   const reduced = useReducedMotion();
+  const sideways = useMedia(SIDEWAYS);
+  const stacked = useMedia(STACKED);
   const pointer = usePointer(stage);
   const get = useThree((s) => s.get);
   const invalidate = useThree((s) => s.invalidate);
@@ -205,12 +289,30 @@ function World({ stage, fonts, store, onOpen }: Props) {
   const look = useMemo(() => new THREE.Vector3(), []);
   const orbitRef = useRef({ yaw: 0, pitch: 0 });
   const later = useLater(invalidate);
-  const sim = useRef({ mx: MOUSE_HOME.x, mz: MOUSE_HOME.z, tx: MOUSE_HOME.x, tz: MOUSE_HOME.z, u: 0.5, v: 0.5, press: 0, lid: 0, t: 0, apart: 0 });
-  const cams = useMemo(() => ({ a: new THREE.PerspectiveCamera(), b: new THREE.PerspectiveCamera(), la: new THREE.Vector3(), lb: new THREE.Vector3() }), []);
-  const { a: camA, b: camB, la: lookA, lb: lookB } = cams;
-  const labelEls = useRef<HTMLElement[]>([]);
+  const sim = useRef({ mx: MOUSE_HOME.x, mz: MOUSE_HOME.z, tx: MOUSE_HOME.x, tz: MOUSE_HOME.z, u: 0.5, v: 0.5, press: 0, lid: 0, t: 0, apart: 0, dive: 0, row: 0, card: false });
+  const cams = useMemo(
+    () => ({
+      a: new THREE.PerspectiveCamera(),
+      b: new THREE.PerspectiveCamera(),
+      c: new THREE.PerspectiveCamera(),
+      d: new THREE.PerspectiveCamera(30),
+      la: new THREE.Vector3(),
+      lb: new THREE.Vector3(),
+      lc: new THREE.Vector3(),
+      ld: new THREE.Vector3(),
+    }),
+    [],
+  );
+  const { a: camA, b: camB, c: camC, d: camD, la: lookA, lb: lookB, lc: lookC, ld: lookD } = cams;
+  const cabinet = useMemo(() => createCabinetView(), []);
+  const apartNow = useCallback(() => sim.current.apart, []);
+  const dots = useRef<HTMLElement[]>([]);
+  const tags = useRef<{ list: Tag[]; width: number }>({ list: [], width: 0 });
   useEffect(() => {
-    labelEls.current = [...(stage.current?.querySelectorAll<HTMLElement>("[data-part]") ?? [])];
+    const el = stage.current;
+    if (!el) return;
+    dots.current = [...el.querySelectorAll<HTMLElement>("[data-part]")];
+    tags.current = { list: makeTags([...el.querySelectorAll<HTMLElement>("[data-tag]")], () => ({ rank: 1, gap: 12, places: TAG_PLACES })), width: 0 };
   }, [stage]);
   const pressed = useRef(new Map<string, number>());
   const mouseGroup = useRef<THREE.Group>(null);
@@ -221,6 +323,7 @@ function World({ stage, fonts, store, onOpen }: Props) {
     const el = stage.current;
     if (!el) return;
     const off = onTap(el, (e) => {
+      if (store.read().dive >= 0) return;
       const { camera, gl } = get();
       const r = gl.domElement.getBoundingClientRect();
       ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -288,7 +391,6 @@ function World({ stage, fonts, store, onOpen }: Props) {
     let moving = repaint();
     s.t += dt;
 
-    const out = store.read().out;
     const orbit = orbitRef.current;
     if (turnToward(orbit, pointer.current, 0.04, 0, dt)) moving = true;
     // Taking it apart: eased toward the button's state.
@@ -300,9 +402,29 @@ function World({ stage, fonts, store, onOpen }: Props) {
     showInsides(parts, e > 0.001);
     syncAspect(camA, camera as THREE.PerspectiveCamera);
     syncAspect(camB, camera as THREE.PerspectiveCamera);
-    placeCamera(camA, SHOT, out, orbit, lookA);
-    placeCamera(camB, APART_SHOT, 0, orbit, lookB);
+    placeCamera(camA, sideways ? SHOT_SIDEWAYS : stacked ? SHOT_STACKED : SHOT, 0, orbit, lookA);
+    placeCamera(camB, sideways ? APART_SIDEWAYS : stacked ? APART_STACKED : APART_SHOT, 0, orbit, lookB);
     blendCamera(camera as THREE.PerspectiveCamera, camA, camB, lookA, lookB, e, look);
+    if (cabinet.near > 0) {
+      syncAspect(camC, camera as THREE.PerspectiveCamera);
+      placeCamera(camC, sideways ? DRAWER_SIDEWAYS : camC.aspect < 1 ? DRAWER_UPRIGHT : DRAWER_WIDE, cabinet.drawer, orbit, lookC);
+      blendCamera(camera as THREE.PerspectiveCamera, camera as THREE.PerspectiveCamera, camC, look, lookC, cabinet.near, look);
+    }
+    // Opening a project: down into its row on the screen, or into its card (and back up, should its page never come).
+    const { dive, diveFrom } = store.read();
+    if (dive >= 0) {
+      s.row = dive;
+      s.card = diveFrom === "card";
+    }
+    const deeper = THREE.MathUtils.clamp(s.dive + (dive >= 0 ? dt : -dt) / DIVE, 0, 1);
+    if (deeper !== s.dive) moving = true;
+    s.dive = deeper;
+    if (deeper > 0) {
+      syncAspect(camD, camera as THREE.PerspectiveCamera);
+      if (s.card) overCard(camD, lookD, cabinet.face);
+      else overRow(camD, lookD, parts.screenFrame(), s.row);
+      blendCamera(camera as THREE.PerspectiveCamera, camera as THREE.PerspectiveCamera, camD, look, lookD, easeInOut(deeper), look);
+    }
     offset(parts.inside, parts.base.inside, 2.6 * e, 0);
     offset(parts.top, parts.base.top, 7 * e, -15 * e);
     offset(parts.hinge, parts.base.hinge, 7 * e, -15 * e);
@@ -313,9 +435,10 @@ function World({ stage, fonts, store, onOpen }: Props) {
     if (Math.abs(lidWant - s.lid) > 1e-3) moving = true;
     setRotX(parts.hinge, (OPEN + (OPEN_APART - OPEN) * e) * (1 - (1 - s.lid) ** 3));
 
-    // Where is the pointer: on the screen (point straight at it), or on the desk (push the mouse)?
+    // Where is the pointer: on the screen (point straight at it), or on the desk (push the mouse)? On the cabinet the
+    // mouse is let go.
     const p = pointer.current;
-    if (p.active) {
+    if (p.active && dive < 0 && !cabinet.over && cabinet.near < 0.5) {
       ndc.set(p.x, p.y);
       ray.setFromCamera(ndc, camera);
       aimSim(s, ray, parts.screen, desk, hit);
@@ -330,7 +453,9 @@ function World({ stage, fonts, store, onOpen }: Props) {
     if (s.press > 0) moving = true;
     const mg = mouseGroup.current;
     if (mg) {
-      setPos(mg, s.mx, -0.08 * s.press, s.mz);
+      // With the camera over a drawer the mouse is in the way: it slides toward the reader, out of the picture. Taking the
+      // laptop apart clears the desk of it too.
+      setPos(mg, s.mx + (sideways ? ROOM.sideways : ROOM.usual) * e, -0.08 * s.press, s.mz + 18 * cabinet.near);
       setRotY(mg, -dx * 0.02);
     }
 
@@ -339,8 +464,10 @@ function World({ stage, fonts, store, onOpen }: Props) {
     const hover = rowAt(s.u, s.v);
     if (hover !== store.read().hover) {
       store.setHover(hover);
-      setCursor(stage.current, hover >= 0 ? "pointer" : "");
+      if (hover >= 0) onAim(hover);
+      invalidate();
     }
+    if (!cabinet.over) setCursor(stage.current, hover >= 0 && cabinet.near < 0.5 ? "pointer" : "");
 
     // Keys going down and coming back up.
     const now = performance.now();
@@ -359,17 +486,8 @@ function World({ stage, fonts, store, onOpen }: Props) {
     }
 
     // Words on the parts while it is apart.
-    if (e > 0.01 || labelEls.current.some((el) => el.style.opacity && el.style.opacity !== "0")) {
-      const { size } = get();
-      for (const el of labelEls.current) {
-        const at = parts.anchorOf(el.dataset.part ?? "");
-        if (!at) continue;
-        at.project(camera);
-        const x = (at.x * 0.5 + 0.5) * size.width;
-        const y = (-at.y * 0.5 + 0.5) * size.height;
-        writeStyle(el, "transform", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
-        writeStyle(el, "opacity", Math.max(0, (e - 0.55) / 0.45).toFixed(2), "0");
-      }
+    if (e > 0.01 || dots.current.some((el) => el.style.opacity && el.style.opacity !== "0")) {
+      if (placeWords(dots.current, tags.current, parts.anchorOf, camera, get().size, Math.max(0, (e - 0.55) / 0.45))) moving = true;
     }
 
     // The lights: the Slash pattern runs, and the keys and the wheel turn through the colour cycle together.
@@ -382,7 +500,7 @@ function World({ stage, fonts, store, onOpen }: Props) {
   return (
     <>
       {/* Sun from the front left, so the open lid does not shade the keyboard. */}
-      <DeskLights dark={dark} pointer={pointer} areaW={70} areaH={44} lampRest={() => [look.x, look.z]} sun={[-70, 60]} />
+      <DeskLights dark={dark} pointer={pointer} areaW={76} areaH={60} lampRest={() => [look.x, look.z]} sun={[-36, 78]} />
       <group position={LAPTOP_AT} rotation-y={0.05}>
         <primitive object={laptop.scene} />
       </group>
@@ -390,7 +508,7 @@ function World({ stage, fonts, store, onOpen }: Props) {
         <primitive object={mouse.scene} />
       </group>
       <primitive object={parts.cursor} />
-      <Cards fonts={fonts} store={store} frame={parts.screenFrame} onOpen={onOpen} stage={stage} />
+      <Cabinet stage={stage} fonts={fonts} store={store} screen={parts.screenFrame} pointer={pointer} view={cabinet} apart={apartNow} room={sideways ? ROOM.sideways : ROOM.usual} at={CABINET_AT} turn={CABINET_TURN} onOpen={onOpen} onAim={onAim} />
     </>
   );
 }
@@ -801,174 +919,3 @@ function prepareOnce(laptopScene: THREE.Group, mouseScene: THREE.Group | null, g
 }
 
 useGLTF.preload(LAPTOP, false, true);
-
-/* ---------------------------------------------------------------- the cards that come out of the screen */
-
-type Frame = { origin: THREE.Vector3; right: THREE.Vector3; up: THREE.Vector3; normal: THREE.Vector3 };
-
-const CARD_D = 8.8;
-const UP = new THREE.Vector3(0, 1, 0);
-/** A card comes down onto its place from here above it. */
-const OVER = new THREE.Vector3(0, 16, -4);
-
-function poseCard(g: THREE.Object3D, p: THREE.Vector3, q: THREE.Quaternion, s: number, visible: boolean) {
-  g.position.copy(p);
-  g.quaternion.copy(q);
-  g.scale.setScalar(s);
-  g.visible = visible;
-}
-
-/**
- * The deck's own cards (the same prints as the home page), one per project. Each starts as a small card on its row of
- * the screen, flies out over the keyboard and lands, face up, in a fanned hand on the desk as the opener scrolls.
- * A card on the desk opens its project; the pointer lifts it.
- */
-export function Cards({
-  fonts,
-  store,
-  frame,
-  onOpen,
-  stage,
-  fanAt = FAN,
-}: {
-  fonts: DeskFonts;
-  store: LaptopStore;
-  frame: () => Frame;
-  onOpen: (row: number) => void;
-  stage: RefObject<HTMLElement | null>;
-  /** Where the cards land (default: a fanned hand in front of the laptop). */
-  fanAt?: FanSpec;
-}) {
-  const prints = useMemo(() => ROWS.map((r) => r.print), []);
-  const deck = useCardObjects(fonts, prints);
-  const groups = useRef<(THREE.Group | null)[]>([]);
-  const get = useThree((s) => s.get);
-  const invalidate = useThree((s) => s.invalidate);
-  const lifted = useRef(-1);
-  const lift = useRef<number[]>(ROWS.map(() => 0));
-  const tmp = useMemo(
-    () => ({
-      p: new THREE.Vector3(),
-      a: new THREE.Vector3(),
-      b: new THREE.Vector3(),
-      c: new THREE.Vector3(),
-      d: new THREE.Vector3(),
-      qs: new THREE.Quaternion(),
-      qe: new THREE.Quaternion(),
-      q: new THREE.Quaternion(),
-      m: new THREE.Matrix4(),
-      neg: new THREE.Vector3(),
-      ray: new THREE.Raycaster(),
-      ndc: new THREE.Vector2(),
-    }),
-    [],
-  );
-  const fan = useMemo(
-    () =>
-      ROWS.map((_, i) => {
-        const a = (i - (ROWS.length - 1) / 2) * fanAt.step;
-        return { x: fanAt.x + fanAt.r * Math.sin(a), z: fanAt.z + fanAt.r * (1 - Math.cos(a)), yaw: -a, y: 0.05 + i * 0.012 };
-      }),
-    [fanAt],
-  );
-
-  // Clicking a card on the desk opens its project (before the laptop under it takes the click: capture).
-  useEffect(() => {
-    const el = stage.current;
-    if (!el) return;
-    const off = onTap(
-      el,
-      (e) => {
-        if (store.read().out < 0.75) return;
-        const { camera, gl } = get();
-        const r = gl.domElement.getBoundingClientRect();
-        tmp.ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-        tmp.ray.setFromCamera(tmp.ndc, camera);
-        const hits = tmp.ray.intersectObjects(groups.current.filter(Boolean) as THREE.Object3D[], true);
-        const g = hits[0]?.object;
-        if (!g) return;
-        const i = groups.current.findIndex((x) => x && (x === g || x.getObjectById(g.id)));
-        if (i >= 0) {
-          e.stopPropagation();
-          onOpen(i);
-        }
-      },
-      true,
-    );
-    const move = (e: PointerEvent) => {
-      const { camera, gl } = get();
-      const r = gl.domElement.getBoundingClientRect();
-      tmp.ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-      tmp.ray.setFromCamera(tmp.ndc, camera);
-      const hits = store.read().out > 0.75 ? tmp.ray.intersectObjects(groups.current.filter(Boolean) as THREE.Object3D[], true) : [];
-      const g = hits[0]?.object;
-      const i = g ? groups.current.findIndex((x) => x && (x === g || x.getObjectById(g.id))) : -1;
-      if (i !== lifted.current) {
-        lifted.current = i;
-        invalidate();
-      }
-    };
-    el.addEventListener("pointermove", move);
-    return () => {
-      off();
-      el.removeEventListener("pointermove", move);
-    };
-  }, [stage, store, get, tmp, onOpen, invalidate]);
-
-  useFrame(() => {
-    const out = store.read().out;
-    const f = frame();
-    const n = ROWS.length;
-    let moving = false;
-    for (let i = 0; i < n; i++) {
-      const g = groups.current[i];
-      if (!g) continue;
-      // Staggered: the first card leaves at 0.24, the last lands at 1.
-      const start = 0.24 + (i / (n - 1)) * 0.46;
-      const kRaw = Math.min(1, Math.max(0, (out - start) / 0.3));
-      const k = kRaw * kRaw * (3 - 2 * kRaw);
-      // On the screen: a small card on its row, facing out of the screen, its top toward the screen's top.
-      tmp.a.copy(f.origin).addScaledVector(f.right, ROW_UV[i].u).addScaledVector(f.up, ROW_UV[i].v).addScaledVector(f.normal, 0.08);
-      tmp.neg.copy(f.up).normalize().negate();
-      tmp.m.makeBasis(tmp.p.copy(f.right).normalize(), f.normal, tmp.neg);
-      tmp.qs.setFromRotationMatrix(tmp.m);
-      const s0 = (f.up.length() * (54 / SCREEN.h)) / CARD_D;
-      // On the desk: face up in the fan.
-      const end = fan[i];
-      const l = (lift.current[i] += ((lifted.current === i ? 1 : 0) - lift.current[i]) * 0.2);
-      if (Math.abs((lifted.current === i ? 1 : 0) - l) > 0.002) moving = true;
-      tmp.d.set(end.x, end.y + l * 1.2, end.z);
-      tmp.qe.setFromAxisAngle(UP, end.yaw);
-      // A curve: out of the screen, over the keyboard, down onto the desk.
-      tmp.b.copy(tmp.a).addScaledVector(f.normal, 14).addScaledVector(f.up, -2);
-      tmp.c.copy(tmp.d).add(OVER);
-      const u = 1 - k;
-      tmp.p
-        .copy(tmp.a)
-        .multiplyScalar(u * u * u)
-        .addScaledVector(tmp.b, 3 * u * u * k)
-        .addScaledVector(tmp.c, 3 * u * k * k)
-        .addScaledVector(tmp.d, k * k * k);
-      tmp.q.slerpQuaternions(tmp.qs, tmp.qe, k);
-      poseCard(g, tmp.p, tmp.q, s0 + (1 - s0) * k, kRaw > 0);
-    }
-    if (moving) invalidate();
-  });
-
-  return (
-    <>
-      {deck.bodies.map((body, i) => (
-        <group
-          key={i}
-          ref={(el) => {
-            groups.current[i] = el;
-          }}
-          visible={false}
-        >
-          <primitive object={body} />
-          <primitive object={deck.sheens[i]} />
-        </group>
-      ))}
-    </>
-  );
-}

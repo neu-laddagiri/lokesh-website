@@ -374,6 +374,19 @@ html {
     220ms ease-out 120ms both vt-fade,
     380ms var(--ease-in-out) both vt-slide;
 }
+/* Through the laptop's screen: the old page goes on growing where the camera was heading, the new one rises out of it. */
+::view-transition-old(.zoom-in) {
+  transform-origin: var(--zoom-x, 50%) var(--zoom-y, 50vh);
+  animation:
+    200ms ease-in both vt-fade reverse,
+    300ms ease-in both vt-grow;
+}
+::view-transition-new(.zoom-in) {
+  transform-origin: 50% 42vh;
+  animation:
+    260ms ease-out 90ms both vt-fade,
+    420ms var(--ease-out) 60ms both vt-rise;
+}
 ::view-transition-old(.page-fade) {
   animation: 140ms ease-in both vt-fade reverse;
 }
@@ -386,6 +399,16 @@ html {
   }
   to {
     opacity: 1;
+  }
+}
+@keyframes vt-grow {
+  to {
+    scale: 1.3;
+  }
+}
+@keyframes vt-rise {
+  from {
+    scale: 0.94;
   }
 }
 @keyframes vt-slide {

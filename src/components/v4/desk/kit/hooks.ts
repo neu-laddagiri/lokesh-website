@@ -24,17 +24,22 @@ export function useServerRender() {
   );
 }
 
-/** Whether the page asks for reduced motion (live). */
-export function useReducedMotion() {
+/** Whether a media query matches (live); false on the server. */
+export function useMedia(query: string) {
   return useSyncExternalStore(
     (cb) => {
-      const q = matchMedia(REDUCED);
+      const q = matchMedia(query);
       q.addEventListener("change", cb);
       return () => q.removeEventListener("change", cb);
     },
-    () => matchMedia(REDUCED).matches,
+    () => matchMedia(query).matches,
     () => false,
   );
+}
+
+/** Whether the page asks for reduced motion (live). */
+export function useReducedMotion() {
+  return useMedia(REDUCED);
 }
 
 /**
@@ -84,15 +89,7 @@ const NARROW = "(max-width: 760px)";
 
 /** Phone layout (the same 760 px break as the desk CSS), live. */
 export function useNarrow() {
-  return useSyncExternalStore(
-    (cb) => {
-      const q = matchMedia(NARROW);
-      q.addEventListener("change", cb);
-      return () => q.removeEventListener("change", cb);
-    },
-    () => matchMedia(NARROW).matches,
-    () => false,
-  );
+  return useMedia(NARROW);
 }
 
 /**

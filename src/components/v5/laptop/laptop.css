@@ -1,10 +1,15 @@
-/* /projects opener: his laptop on the desk. */
+/*
+ * /projects opener: his laptop on the desk. Three layouts: the words beside the desk; the words over it (phones, and
+ * tablets held upright); and a phone held sideways, with everything on its one short screen.
+ */
 
-/* Pinned while it scrolls: the cards come out of the screen over the first screen and a half. --told of that scroll has
-   been used and given back (play-once.ts). */
+/* Pinned while it scrolls: the cards leave the screen and file themselves in the cabinet. --told of that scroll has been
+   used and given back (play-once.ts). */
 .lp {
   position: relative;
-  height: calc(max(100svh, 600px) + 140svh * (1 - var(--told, 0)));
+  /* Back up under the fixed header (the page starts below it), so the whole desk is on the first screen. */
+  margin-top: -64px;
+  height: calc(max(100svh, 600px) + 130svh * (1 - var(--told, 0)));
 }
 
 .lp-pin {
@@ -20,7 +25,7 @@
 
 .lp-copy {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   align-self: center;
   padding: 0 0 0 clamp(20px, 5vw, 72px);
   max-width: 480px;
@@ -80,6 +85,7 @@
   background: color-mix(in srgb, var(--mat) 70%, #fff);
   color: var(--ink);
   font: 600 13px/1.15 var(--font-v4-display), sans-serif;
+  font-stretch: 88%;
   text-align: left;
   cursor: pointer;
   transition:
@@ -87,7 +93,7 @@
     scale 0.1s ease;
 }
 
-html.dark .lp-skill {
+html.dark .lp-skill:not([aria-pressed="true"]) {
   background: color-mix(in srgb, var(--mat) 85%, #fff);
 }
 
@@ -116,7 +122,7 @@ html.dark .lp-skill {
 }
 
 @media (hover: hover) {
-  .lp-skill:hover {
+  .lp-skill:not([aria-pressed="true"]):hover {
     background: color-mix(in srgb, var(--yellow) 35%, var(--mat));
   }
 }
@@ -128,9 +134,15 @@ html.dark .lp-skill {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* The desk goes on up under the header, so an open drawer has headroom. The parts' labels are measured against the same
+   box. */
+.lp-canvas,
+.lp-parts {
+  inset: -64px 0 0;
+}
+
 .lp-canvas {
   position: absolute !important;
-  inset: 0;
   opacity: 0;
   transition: opacity 0.6s ease;
 }
@@ -139,18 +151,235 @@ html.dark .lp-skill {
   opacity: 1;
 }
 
-@media (max-width: 760px) {
+/* With a drawer open the camera is over the cabinet, and the desk runs off the stage: it fades out toward the words, and
+   under the header. */
+.lp-stage::before,
+.lp-stage::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.lp-stage::before {
+  inset: -64px auto 0 0;
+  width: clamp(48px, 9vw, 140px);
+  background: linear-gradient(to right, var(--mat), transparent);
+}
+
+.lp-stage::after {
+  inset: -64px 0 auto;
+  height: 116px;
+  background: linear-gradient(var(--mat) 34%, transparent);
+}
+
+.lp[data-drawer] .lp-stage::before,
+.lp[data-drawer] .lp-stage::after {
+  opacity: 1;
+}
+
+/* Opening a project: everything but the camera's way into it leaves the picture. */
+.lp-copy,
+.lp-cabinet {
+  transition: opacity 0.18s ease-out;
+}
+.lp[data-diving] .lp-copy,
+.lp[data-diving] .lp-cabinet {
+  opacity: 0;
+  pointer-events: none;
+}
+/* The picture itself grows with it, from beside or under the words to the whole window. */
+.lp-canvas {
+  transform-origin: 100% 60%;
+}
+.lp[data-diving] .lp-canvas {
+  transform: scale(1.46);
+  transition: transform 0.5s cubic-bezier(0.5, 0, 0.75, 0.3);
+}
+.lp[data-diving] .lp-stage::before {
+  opacity: 0;
+}
+
+/* The desk runs on below the picture then: it fades out instead of being cut off. */
+.lp[data-drawer] .lp-canvas,
+.lp[data-diving] .lp-canvas {
+  mask-image: linear-gradient(to top, transparent, #000 96px);
+}
+
+/* The filing cabinet's drawers, as buttons under it. */
+.lp-cabinet {
+  position: absolute;
+  right: clamp(16px, 2.6vw, 44px);
+  bottom: clamp(14px, 2.6vh, 28px);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.lp-drawer,
+.lp-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--mat) 70%, #fff);
+  color: var(--ink);
+  font: 650 15px/1 var(--font-v4-display), sans-serif;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    scale 0.1s ease;
+}
+
+html.dark .lp-drawer {
+  background: color-mix(in srgb, var(--mat) 85%, #fff);
+}
+
+.lp-drawer__n {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 32px;
+  border-radius: 2px;
+  font: 900 18px/1 var(--font-v4-display), sans-serif;
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-drawer[aria-expanded="true"],
+.lp-back,
+html.dark .lp-drawer[aria-expanded="true"],
+html.dark .lp-back {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--mat);
+}
+
+/* Taken apart, the laptop has the desk to itself. */
+.lp[data-apart] .lp-cabinet {
+  visibility: hidden;
+}
+
+/* First in the row, so the drawers' buttons stay under the pointer when it comes. */
+.lp-back {
+  order: -1;
+  padding: 0 16px;
+}
+
+.lp-drawer:active,
+.lp-back:active {
+  scale: 0.97;
+}
+
+.lp-drawer:focus-visible,
+.lp-back:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .lp-drawer:not([aria-expanded="true"]):hover {
+    background: color-mix(in srgb, var(--yellow) 35%, var(--mat));
+  }
+}
+
+/* A narrow stage: the drawers in one row along its foot, and the way back up in its corner, clear of the open drawer. */
+@media (max-width: 1100px) {
+  .lp-cabinet {
+    inset: 10px 20px clamp(14px, 2.6vh, 28px) 12px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: auto minmax(0, 1fr);
+    pointer-events: none;
+  }
+  .lp-cabinet > * {
+    pointer-events: auto;
+  }
+  .lp-back {
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: end;
+  }
+  .lp-drawer {
+    grid-row: 2;
+    align-self: end;
+  }
+}
+
+@media (max-width: 559.98px) {
+  /* The count over the word. */
+  .lp-drawer {
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-height: 58px;
+    padding: 6px 2px;
+    font-size: 14px;
+  }
+  .lp-drawer__n {
+    min-width: 34px;
+    height: 24px;
+    font-size: 16px;
+  }
+}
+
+/* The cards themselves show these; keyboards and screen readers get them as links. */
+.lp-files {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  list-style: none;
+  white-space: nowrap;
+}
+
+/* The words over the desk. */
+@media (max-width: 559.98px), (max-width: 760px) and (min-height: 521px), (max-width: 900px) and (orientation: portrait) {
   .lp-pin {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
   .lp-copy {
+    max-width: none;
     padding: 24px 20px 0;
   }
   .lp-stage {
     min-height: 0;
   }
-  /* One swipeable row on phones (scroll-snap), so the laptop keeps the screen. */
+  .lp-canvas,
+  .lp-parts {
+    inset: 0;
+  }
+  .lp-stage::before {
+    display: none;
+  }
+  .lp-canvas {
+    transform-origin: 50% 100%;
+  }
+  .lp[data-diving] .lp-canvas {
+    transform: scale(1.75);
+  }
+  .lp[data-diving] .lp-stage::after {
+    opacity: 0;
+  }
+  .lp-stage::after {
+    inset: 0 0 auto;
+    height: 44px;
+    background: linear-gradient(var(--mat), transparent);
+  }
+  .lp-cabinet {
+    left: 20px;
+  }
+  /* One swipeable row (scroll-snap), so the laptop keeps the screen. */
   .lp-skills {
     display: flex;
     gap: 6px;
@@ -181,10 +410,120 @@ html.dark .lp-skill {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .lp-canvas,
+/* A tablet held upright has the room for all twelve keys at once, and for larger words. */
+@media (min-width: 640px) and (max-width: 900px) and (orientation: portrait) {
+  .lp-copy {
+    padding: 32px 32px 0;
+  }
+  .lp-title {
+    font-size: 88px;
+  }
+  .lp-lede {
+    max-width: 60ch;
+    font-size: 17px;
+  }
+  .lp-skills {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-width: 640px;
+    margin-inline: 0;
+    padding: 0;
+  }
   .lp-skill {
+    min-width: 0;
+  }
+  .lp-cabinet {
+    inset-inline: 32px;
+  }
+}
+
+/* Beside the desk of a small laptop the words are narrow: three keys to a row, so their names fit. */
+@media (min-width: 761px) and (max-width: 1399.98px) and (min-height: 521px) and (orientation: landscape) {
+  .lp-skills {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* A phone held sideways: the keys in one row to swipe, and the drawers one under another beside the cabinet. */
+@media (min-width: 560px) and (max-height: 520px) {
+  .lp {
+    height: calc(100svh + 130svh * (1 - var(--told, 0)));
+  }
+  .lp-pin {
+    grid-template-columns: minmax(236px, 0.62fr) minmax(0, 1.6fr);
+    min-height: 0;
+  }
+  .lp-stage {
+    min-height: 0;
+  }
+  .lp-copy {
+    padding: 0 0 10px 20px;
+  }
+  .lp-title {
+    margin-bottom: 8px;
+    font-size: 44px;
+  }
+  .lp-lede {
+    margin-bottom: 8px;
+    font-size: 14.5px;
+    line-height: 1.35;
+  }
+  .lp-status {
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .lp-apart {
+    margin-bottom: 8px;
+  }
+  .lp-skills {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .lp-skills::-webkit-scrollbar {
+    display: none;
+  }
+  .lp-skill {
+    flex: none;
+    min-width: 84px;
+  }
+  .lp-cabinet {
+    inset: 6px 14px 12px auto;
+    display: flex;
+    flex-flow: column;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+  .lp-drawer {
+    align-self: stretch;
+    font-size: 14px;
+  }
+  .lp-back {
+    order: -1;
+    align-self: stretch;
+    justify-content: center;
+    max-width: 124px;
+    padding: 0 8px;
+    font-size: 13px;
+    line-height: 1.1;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp {
+    height: max(100svh, 600px);
+  }
+  .lp-canvas,
+  .lp-skill,
+  .lp-drawer,
+  .lp-back,
+  .lp-tag {
     transition: none;
+  }
+  .lp-legend {
+    animation: none;
   }
 }
 
@@ -246,23 +585,27 @@ html:not(.js) .lp-pin,
 
 .lp-parts {
   position: absolute;
-  inset: 0;
   z-index: 1;
   pointer-events: none;
 }
 
-/* A dot on the part, the words beside it on the side that keeps neighbours apart. */
-.lp-part {
+/* A dot on each part, and its words beside it, on the side that keeps neighbours apart (the scene moves one that would
+   sit on another: story/declutter.ts). */
+.lp-dot,
+.lp-tag {
   position: absolute;
   left: 0;
   top: 0;
+  opacity: 0;
+}
+
+.lp-dot {
   width: 0;
   height: 0;
-  opacity: 0;
   will-change: transform, opacity;
 }
 
-.lp-part::before {
+.lp-dot::before {
   content: "";
   position: absolute;
   left: -4px;
@@ -274,28 +617,127 @@ html:not(.js) .lp-pin,
   box-shadow: 0 0 0 2px var(--ink);
 }
 
-.lp-part__text {
-  position: absolute;
-  top: 0;
+.lp-tag {
   padding: 4px 8px 5px;
   border-radius: 3px;
   background: var(--ink);
   color: var(--mat);
   font: 650 12.5px/1.1 var(--font-v4-display), sans-serif;
   white-space: nowrap;
+  transition: opacity 0.25s ease;
 }
 
-.lp-part[data-side="l"] .lp-part__text {
-  right: 12px;
-  translate: 0 -50%;
+.lp-short {
+  display: none;
 }
 
-.lp-part[data-side="r"] .lp-part__text {
-  left: 12px;
-  translate: 0 -50%;
+/* On a narrower desk they say it shorter, or some would find no room. */
+@media (max-width: 1279.98px) {
+  .lp-long {
+    display: none;
+  }
+  .lp-short {
+    display: inline;
+  }
 }
 
-.lp-part[data-side="t"] .lp-part__text {
-  left: 0;
+.lp-tag[data-side="l"] {
+  translate: calc(-100% - 12px) -50%;
+}
+
+.lp-tag[data-side="r"] {
+  translate: 12px -50%;
+}
+
+.lp-tag[data-side="t"] {
   translate: -50% calc(-100% - 12px);
+}
+
+.lp-tag[data-side="b"] {
+  translate: -50% 12px;
+}
+
+.lp-legend {
+  display: none;
+}
+
+@media (max-width: 559.98px), (max-width: 760px) and (min-height: 521px), (max-width: 900px) and (orientation: portrait), (min-width: 560px) and (max-height: 520px) {
+  .lp-tag {
+    display: none;
+  }
+  .lp-dot::before {
+    content: attr(data-n);
+    display: grid;
+    place-items: center;
+    left: -9px;
+    top: -9px;
+    width: 18px;
+    height: 18px;
+    box-shadow: 0 0 0 1.5px var(--ink);
+    color: #131313;
+    font: 700 10px/1 var(--font-v4-mono), monospace;
+  }
+  .lp-legend {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    gap: 6px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 600 13px/1.25 var(--font-v4-display), sans-serif;
+    font-stretch: 92%;
+    animation: lp-legend 0.4s ease 0.35s both;
+  }
+  .lp-legend li {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    align-items: start;
+    gap: 7px;
+  }
+  .lp-legend b {
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--yellow);
+    box-shadow: 0 0 0 1.5px var(--ink);
+    color: #131313;
+    font: 700 10px/1 var(--font-v4-mono), monospace;
+  }
+}
+
+/* Over the laptop the parts take the place of the words, which are about the projects. */
+@media (max-width: 559.98px), (max-width: 760px) and (min-height: 521px), (max-width: 900px) and (orientation: portrait) {
+  .lp[data-apart] .lp-lede,
+  .lp[data-apart] .lp-status {
+    visibility: hidden;
+  }
+  .lp-legend {
+    inset: 148px 20px auto;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 900px) and (orientation: portrait) {
+  .lp-legend {
+    inset: 194px 32px auto;
+    max-width: 640px;
+  }
+}
+
+/* Beside it, on a phone held sideways, they stand where the drawers were. */
+@media (min-width: 560px) and (max-height: 520px) {
+  .lp-legend {
+    inset: 74px 14px auto auto;
+    width: 178px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@keyframes lp-legend {
+  from {
+    opacity: 0;
+  }
 }
