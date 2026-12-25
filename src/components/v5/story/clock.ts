@@ -23,6 +23,8 @@ export type StoryClock = {
   set(t: number, snap?: boolean): void;
   /** Goes on to `t` by itself, at the story's own pace, until `set` leads it somewhere else. */
   play(t: number): void;
+  /** Starts over from `from` and goes on to `to` by itself (a tap on a step of a story that has been told). */
+  replay(from: number, to: number): void;
   /** Eases `shown` toward `target`; returns true while still moving. */
   advance(dt: number): boolean;
   subscribe(fn: () => void): () => void;
@@ -72,6 +74,14 @@ export function createStoryClock(steps: number): StoryClock {
       clock.set(t);
       playing = true;
       pace = 0;
+    },
+    replay(from, to) {
+      clock.snap = false;
+      clock.shown = Math.min(steps, Math.max(0, from));
+      clock.target = Math.min(steps, Math.max(0, to));
+      playing = true;
+      pace = 0;
+      for (const fn of listeners) fn();
     },
     advance(since) {
       // The first frame after a rest counts as one frame, not as the whole rest.

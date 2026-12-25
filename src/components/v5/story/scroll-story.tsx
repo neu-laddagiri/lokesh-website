@@ -220,8 +220,8 @@ export function ScrollStory({
     requestAnimationFrame(() => {
       root.style.overflowAnchor = "";
     });
-    clock.set(reduced ? end : i, true);
-    if (!reduced) clock.play(end);
+    if (reduced) clock.set(end, true);
+    else clock.replay(i, end);
   };
 
   const goTo = (i: number) => {
