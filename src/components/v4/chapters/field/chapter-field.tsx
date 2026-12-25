@@ -178,6 +178,12 @@ function readDesk(
   return { scale, width: sr.width, height: sr.height, top, slots };
 }
 
+/** What a panel's words leave free under them (--fd-room). On phones the desk is drawn to fit into it. */
+function fitRoom(panel: HTMLElement) {
+  const copy = panel.querySelector<HTMLElement>(".fd-copy");
+  if (copy) panel.style.setProperty("--fd-room", `${panel.clientHeight - copy.offsetTop - copy.offsetHeight}px`);
+}
+
 const slotStyle = (s: Box): CSSProperties => ({
   left: `calc(${s.x} * var(--fd-cm))`,
   top: `calc(${s.y} * var(--fd-cm))`,
@@ -273,7 +279,11 @@ function TripSummary() {
     <>
       <p className="fd-lede fd-lede--trip">
         {upperFirst(D.weeksWord)} weeks based in Athens on Northeastern’s summer program at {D.campus},{" "}
-        {D.termDates}: {D.coursesWord} courses, trips to Santorini and Crete, and one same-day run to Rome.
+        {D.termDates}
+        <span className="fd-more">
+          : {D.coursesWord} courses, trips to Santorini and Crete, and one same-day run to Rome
+        </span>
+        .
       </p>
       <ul className="fd-stats">
         <li>
@@ -549,6 +559,17 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
     return () => io.disconnect();
   }, [mode, panels]);
 
+  useEffect(() => {
+    const els = panels.flatMap((p) => (p.current ? [p.current] : []));
+    const ro = new ResizeObserver(() => els.forEach(fitRoom));
+    for (const el of els) {
+      ro.observe(el);
+      const copy = el.querySelector(".fd-copy");
+      if (copy) ro.observe(copy);
+    }
+    return () => ro.disconnect();
+  }, [panels]);
+
   /* The yellow card turns itself over once, a moment after the kit comes into view. */
   useEffect(() => {
     if (tripOnly || flipChoice !== null || reduced || !live[0]) return;
@@ -786,7 +807,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                       <h4 className="fd-subtitle">Youth basketball coach, 7th and 8th grade</h4>
                       <p className="fd-lede">
                         {D.coach.org}, {D.coachPeriod.long}. I {lowerFirst(COACH_CORE)}
-                        {COACH_MORE ? <span className="fd-coach__more">, {COACH_MORE}</span> : null}.
+                        {COACH_MORE ? <span className="fd-more">, {COACH_MORE}</span> : null}.
                       </p>
                     </div>
                   </div>
