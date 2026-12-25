@@ -61,17 +61,40 @@
   }
 }
 
+/* At night the lamp lights the name too. It hangs over the whole desk until a mouse takes it along; then the letters away
+   from it lose some of the light (--far). The light is measured from each letter's middle (--cx, --cy), because the
+   letters move (--dx) and a fixed background does not work on something that has a transform. */
+@property --far {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f7f3ea;
+}
+
 @media (hover: hover) {
+  html.dark .dk-name {
+    transition: --far 0.6s var(--ease-out);
+  }
+
+  html.dark .dk-stage[data-lamp] .dk-name {
+    --far: #96938d;
+  }
+
   html.dark .dk-letter .wv-glyph {
     color: transparent;
     background: radial-gradient(
-        circle calc(15 * var(--cm)) at var(--vx, -9999px) var(--vy, -9999px),
-        #f7f3ea 25%,
-        #727276 100%
-      )
-      fixed;
+      circle calc(20 * var(--cm)) at calc(50% + var(--vx, 0px) - var(--cx, 0px) - var(--dx, 0px))
+        calc(50% + var(--vy, 0px) - var(--cy, 0px)),
+      #f7f3ea 22%,
+      var(--far) 100%
+    );
     -webkit-background-clip: text;
     background-clip: text;
+  }
+}
+
+@media (prefers-contrast: more) {
+  html.dark .dk-stage[data-lamp] .dk-name {
+    --far: #f7f3ea;
   }
 }
 

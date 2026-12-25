@@ -25,6 +25,7 @@ export function useWidthWave(
     anchor = "start",
     rest = min,
     conserve = false,
+    wall,
   }: {
     min?: number;
     max?: number;
@@ -35,6 +36,8 @@ export function useWidthWave(
     rest?: number;
     /** Keep each line's total width: letters far from the pointer narrow to pay for the near ones. */
     conserve?: boolean;
+    /** How far right a line may reach (in the window, px). Letters open less where the line would run into it. */
+    wall?: () => number;
   } = {},
 ) {
   useEffect(() => {
@@ -50,9 +53,20 @@ export function useWidthWave(
     const lineOf = letters.map((l) => l.closest<HTMLElement>(".wv-line") ?? root);
     const now = letters.map(() => rest);
     const target = letters.map(() => rest);
+    // How many px each letter gains per step on the width axis. Measured when the pointer comes in, for the wall.
+    let gain: number[] | null = null;
+    const last = letters.map((_, i) => lineOf[i + 1] !== lineOf[i]);
+    const shift = letters.map(() => 0);
     let mx = -9999;
     let my = -9999;
     let raf = 0;
+
+    const measure = () => {
+      glyphs.forEach((g) => g.style.setProperty("--w", String(max)));
+      const wide = glyphs.map((g) => g.offsetWidth);
+      glyphs.forEach((g, i) => g.style.setProperty("--w", now[i].toFixed(2)));
+      return wide.map((w, i) => (w - ghosts[i].offsetWidth) / (max - rest));
+    };
 
     const frame = () => {
       raf = 0;
@@ -68,6 +82,17 @@ export function useWidthWave(
         for (const idx of lines.values()) {
           const mean = idx.reduce((sum, i) => sum + (target[i] - rest), 0) / idx.length;
           for (const i of idx) target[i] = Math.min(max, Math.max(min, target[i] - mean));
+        }
+      }
+      if (wall && gain) {
+        const limit = wall();
+        for (let i = 0, from = 0; i < letters.length; i++) {
+          if (!last[i]) continue;
+          const room = Math.max(0, limit - (ghosts[i].getBoundingClientRect().right - shift[i]));
+          let want = 0;
+          for (let k = from; k <= i; k++) want += (target[k] - rest) * gain[k];
+          if (want > room) for (let k = from; k <= i; k++) target[k] = rest + ((target[k] - rest) * room) / want;
+          from = i + 1;
         }
       }
       for (let i = 0; i < letters.length; i++) {
@@ -87,7 +112,8 @@ export function useWidthWave(
           line = lineOf[i];
           offset = anchor === "center" ? -(totals.get(line) ?? 0) / 2 : 0;
         }
-        letters[i].style.setProperty("--dx", `${(offset + extras[i] / 2).toFixed(2)}px`);
+        shift[i] = offset + extras[i] / 2;
+        letters[i].style.setProperty("--dx", `${shift[i].toFixed(2)}px`);
         offset += extras[i];
       }
       if (moving) raf = requestAnimationFrame(frame);
@@ -99,10 +125,12 @@ export function useWidthWave(
       if (e.pointerType !== "mouse") return;
       mx = e.clientX;
       my = e.clientY;
+      if (wall && !gain) gain = measure();
       kick();
     };
     const leave = () => {
       mx = my = -9999;
+      gain = null;
       kick();
     };
     root.addEventListener("pointermove", move);
@@ -112,5 +140,5 @@ export function useWidthWave(
       root.removeEventListener("pointerleave", leave);
       cancelAnimationFrame(raf);
     };
-  }, [container, min, max, radius, enabled, anchor, rest, conserve]);
+  }, [container, min, max, radius, enabled, anchor, rest, conserve, wall]);
 }

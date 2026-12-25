@@ -138,6 +138,20 @@ const DESK_STILL: StillSources = {
 type DeskTip = { id: DeskObjectId; x: number; y: number };
 const sameTip = (a: DeskTip, b: DeskTip) => a.id === b.id && Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5;
 
+/** Writes each letter's own middle on it (--cx, --cy, from the stage's corner), without the wave that moves it. */
+function placeLetters(name: HTMLElement, st: HTMLElement) {
+  for (const letter of name.querySelectorAll<HTMLElement>(".wv-letter")) {
+    let x = letter.offsetWidth / 2;
+    let y = letter.offsetHeight / 2;
+    for (let e: HTMLElement | null = letter; e && e !== st; e = e.offsetParent as HTMLElement | null) {
+      x += e.offsetLeft;
+      y += e.offsetTop;
+    }
+    letter.style.setProperty("--cx", `${x}px`);
+    letter.style.setProperty("--cy", `${y}px`);
+  }
+}
+
 export function DeskHero() {
   // The phone still is fetched from the top of the page, in the scheme the site will open in (it
   // follows the system until someone picks a theme), at normal priority: it is drawn into a canvas
@@ -203,23 +217,31 @@ export function DeskHero() {
     return { scale, width: sr.width, height: sr.height, slots };
   }, []);
 
-  // The name opens up near the pointer, without moving layout.
-  useWidthWave(nameRef, { enabled: !reduced });
+  // The name opens up near the pointer, without moving layout, and stops short of the things on the desk.
+  const wall = useCallback(() => (region.current?.getBoundingClientRect().left ?? Infinity) - 12, []);
+  useWidthWave(nameRef, { enabled: !reduced, wall });
 
-  // Pointer position for the night lamp and the name's lit letters.
+  // Where the night lamp hangs: its pool on the desk (--mx, --my) and on the name (--vx, --vy, which stay put when the
+  // pointer leaves, so the name lights up again from where the lamp was). Every letter knows its own middle.
   useEffect(() => {
     const st = stage.current;
-    if (!st) return;
+    const name = nameRef.current;
+    if (!st || !name) return;
     let raf = 0;
     let mx = -9999;
     let my = -9999;
     const paint = () => {
       raf = 0;
       const sr = st.getBoundingClientRect();
-      st.style.setProperty("--mx", `${mx - sr.left}px`);
-      st.style.setProperty("--my", `${my - sr.top}px`);
-      st.style.setProperty("--vx", `${mx}px`);
-      st.style.setProperty("--vy", `${my}px`);
+      const x = `${mx - sr.left}px`;
+      const y = `${my - sr.top}px`;
+      st.style.setProperty("--mx", x);
+      st.style.setProperty("--my", y);
+      const lamp = mx > -9999;
+      st.toggleAttribute("data-lamp", lamp);
+      if (!lamp) return;
+      st.style.setProperty("--vx", x);
+      st.style.setProperty("--vy", y);
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
@@ -231,9 +253,13 @@ export function DeskHero() {
       mx = my = -9999;
       if (!raf) raf = requestAnimationFrame(paint);
     };
+    const letters = new ResizeObserver(() => placeLetters(name, st));
+    letters.observe(name);
+    letters.observe(st);
     st.addEventListener("pointermove", move);
     st.addEventListener("pointerleave", leave);
     return () => {
+      letters.disconnect();
       st.removeEventListener("pointermove", move);
       st.removeEventListener("pointerleave", leave);
       cancelAnimationFrame(raf);
