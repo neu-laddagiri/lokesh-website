@@ -4,8 +4,9 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCoop } from "@/components/coop/coop-provider";
-import { searchItems, withItems, type SearchItem } from "@/lib/search-index";
+import { nearestQuery, searchItems, withItems, type SearchItem } from "@/lib/search-index";
 import { EMAIL } from "@/lib/site-facts";
+import { crumble } from "./crumble";
 import { holdPage, lockScroll } from "./layer";
 import type { Point } from "./search-button";
 import { toggleSkim } from "./skim";
@@ -46,6 +47,17 @@ function growFrom(dialog: HTMLDialogElement, from: Point | null) {
   panel.style.transformOrigin = `${Math.round(from.x - r.left)}px ${Math.round(from.y - r.top)}px`;
 }
 
+/** "No": the words shake where they stand, and the line under them turns red for that long. */
+function shake(input: HTMLInputElement) {
+  const row = input.parentElement!;
+  row.dataset.no = "";
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const x = still ? [0, 0] : [0, -9, 8, -6, 5, -3, 0];
+  input.animate(x.map((n) => ({ transform: `translateX(${n}px)` })), { duration: 420, easing: "ease-out" }).onfinish = () => {
+    delete row.dataset.no;
+  };
+}
+
 export default function CommandPalette({ open, from, onClose }: CommandPaletteProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -69,12 +81,19 @@ export default function CommandPalette({ open, from, onClose }: CommandPalettePr
     };
   }, [open]);
   const items = useMemo(() => withItems(more), [more]);
-  const results = useMemo(() => searchItems(query, items), [query, items]);
+  // A misspelled query shows what the nearest right one finds.
+  const [results, near] = useMemo(() => {
+    const found = searchItems(query, items);
+    const better = found.length ? null : nearestQuery(query, items);
+    return [better ? searchItems(better, items) : found, better] as const;
+  }, [query, items]);
   const grouped = useMemo(() => {
     const order: SearchItem[] = [];
-    for (const g of GROUP_ORDER) for (const r of results) if (r.group === g) order.push(r);
+    // Once there is a query, the group with the best match comes first, so Enter opens that match.
+    const groups = query.trim() ? [...new Set(results.map((r) => r.group))] : GROUP_ORDER;
+    for (const g of groups) for (const r of results) if (r.group === g) order.push(r);
     return order;
-  }, [results]);
+  }, [results, query]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -157,9 +176,21 @@ export default function CommandPalette({ open, from, onClose }: CommandPalettePr
       setActive(grouped.length - 1);
     } else if (event.key === "Enter") {
       event.preventDefault();
-      run(grouped[active]);
+      if (grouped.length) run(grouped[active]);
+      else if (inputRef.current) shake(inputRef.current);
     }
   };
+
+  const ask = (words: string) => {
+    const input = inputRef.current;
+    if (!input) return;
+    if (!words) crumble(input);
+    setQuery(words);
+    setActive(0);
+    input.focus();
+  };
+
+  const count = `${grouped.length} ${grouped.length === 1 ? "result" : "results"}`;
 
   let lastGroup = "";
 
@@ -188,7 +219,7 @@ export default function CommandPalette({ open, from, onClose }: CommandPalettePr
             }}
             onKeyDown={onKeyDown}
             role="combobox"
-            aria-expanded="true"
+            aria-expanded={grouped.length > 0}
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={grouped[active] ? `${listId}-${active}` : undefined}
@@ -207,10 +238,27 @@ export default function CommandPalette({ open, from, onClose }: CommandPalettePr
           </button>
         </div>
 
-        <ul ref={listRef} id={listId} role="listbox" aria-label="Results" className="palette__list">
-          {grouped.length === 0 ? (
-            <li className="palette__empty" role="presentation">
-              Nothing matches {"\u201C"}{query}{"\u201D"}. Try a course code like DS 3000.
+        <p className="sr-only" role="status">
+          {!query ? "" : near ? `${count} for ${near}` : grouped.length ? count : `Nothing matches ${query}`}
+        </p>
+        {grouped.length === 0 ? (
+          <div className="palette__empty">
+            <p>
+              Nothing matches <b>{"\u201C"}{query}{"\u201D"}</b>. Try a course code like{" "}
+              <button type="button" className="palette__try" onClick={() => ask("DS 3000")}>
+                DS 3000
+              </button>
+              .
+            </p>
+            <button type="button" className="palette__over" onClick={() => ask("")}>
+              Start over
+            </button>
+          </div>
+        ) : null}
+        <ul ref={listRef} id={listId} role="listbox" aria-label="Results" className="palette__list" hidden={grouped.length === 0}>
+          {near ? (
+            <li className="palette__near" role="presentation" aria-hidden="true">
+              Nothing matches {"\u201C"}{query}{"\u201D"}. This is what <b>{near}</b> finds.
             </li>
           ) : null}
           {grouped.map((item, index) => {
@@ -254,7 +302,7 @@ export default function CommandPalette({ open, from, onClose }: CommandPalettePr
             <kbd>{"\u2191"}</kbd> <kbd>{"\u2193"}</kbd> to move,{" "}
             <kbd>Enter</kbd> to open
           </span>
-          <span>{grouped.length} results</span>
+          <span aria-hidden="true">{count}</span>
         </div>
       </div>
     </dialog>
