@@ -311,7 +311,11 @@ export function V4Header() {
               className="v4h__menu"
               aria-expanded={menuOpen}
               aria-controls="v4h-sheet"
-              onClick={() => {
+              onClick={(e) => {
+                // The sheet grows out of this button, and goes back into it.
+                const b = e.currentTarget.getBoundingClientRect();
+                const from = `inset(${b.top}px calc(100% - ${b.right}px) calc(100% - ${b.bottom}px) ${b.left}px round 4px)`;
+                sheetRef.current?.style.setProperty("--from", from);
                 // Search comes along, so it opens at once from the menu.
                 setPaletteLoaded(true);
                 setMenuOpen((o) => !o);
@@ -324,6 +328,7 @@ export function V4Header() {
         <div ref={progressRef} className="v4h__progress" aria-hidden="true" />
       </header>
 
+      <div className="v4h-shade" hidden={!menuOpen} aria-hidden="true" />
       <nav ref={sheetRef} id="v4h-sheet" className="v4h-sheet" aria-label="Menu" hidden={!menuOpen} onBlur={leaveMenu}>
         <ul>
           {NAV.map((n, i) => (

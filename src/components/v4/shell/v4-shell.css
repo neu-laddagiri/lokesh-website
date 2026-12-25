@@ -15,15 +15,33 @@
   height: 64px;
   padding: 0 clamp(16px, calc(3.6 * var(--cm)), 72px);
   border-bottom: 1px solid transparent;
-  transition:
-    background-color 0.35s,
-    border-color 0.35s;
+  transition: border-color 0.35s;
 }
-
 html[data-v4-scrolled] .v4h__bar,
 .v4h[data-menu="true"] .v4h__bar {
-  background: var(--mat);
   border-color: var(--line-strong);
+}
+
+/* The bar's paper, once the page has moved. It steps aside for the open menu, whose sheet lies under the bar and grows
+   from the button on it; .v4h-shade holds the same strip of paper meanwhile. */
+.v4h__bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 64px;
+  background: var(--mat);
+  opacity: 0;
+  transition:
+    opacity 0.35s,
+    visibility 0s 0.25s;
+}
+html[data-v4-scrolled] .v4h__bar::before {
+  opacity: 1;
+}
+.v4h[data-menu="true"] .v4h__bar::before {
+  visibility: hidden;
+  transition: opacity 0.35s;
 }
 
 .v4h__progress {
@@ -368,27 +386,69 @@ html.dark .v4h__tab ~ li a:focus-visible {
 }
 
 /* Phone menu: big condensed links rising in. */
+/* The page dims behind the sheet as it grows, or paper would grow over paper unseen. */
+.v4h-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  background: rgb(10 10 10 / 0.42);
+  transition:
+    background-color 0.26s,
+    display 0.26s allow-discrete;
+}
+html[data-v4-scrolled] .v4h-shade::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 64px;
+  background: var(--mat);
+}
+.v4h-shade[hidden] {
+  display: none;
+  background-color: transparent;
+}
+
 .v4h-sheet {
   position: fixed;
-  inset: 64px 0 0;
+  inset: 0;
   z-index: 59;
   display: flex;
   flex-direction: column;
-  padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+  padding: 88px 20px calc(24px + env(safe-area-inset-bottom));
   background: var(--mat);
+  clip-path: inset(0px 0% 0% 0px round 0px);
   overflow-y: auto;
   overscroll-behavior: contain;
   transition:
-    opacity 0.14s,
-    translate 0.14s var(--ease-out),
-    display 0.14s allow-discrete;
+    clip-path 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+    display 0.26s allow-discrete;
 }
-/* It goes faster than it comes, up under the bar. (A browser that can't hold `display` for that just shuts it.) */
+.v4h-sheet:not([hidden]) {
+  transition:
+    clip-path 0.46s cubic-bezier(0.5, 0, 0.1, 1),
+    display 0.46s allow-discrete;
+}
+/* It goes back into the button, faster than it came. (A browser that can't hold `display` for that just shuts it.) */
 .v4h-sheet[hidden] {
   display: none;
-  opacity: 0;
-  translate: 0 -10px;
+  clip-path: var(--from, inset(14px 20px calc(100% - 50px) calc(100% - 88px) round 4px));
   pointer-events: none;
+}
+@starting-style {
+  .v4h-sheet:not([hidden]) {
+    clip-path: var(--from, inset(14px 20px calc(100% - 50px) calc(100% - 88px) round 4px));
+  }
+  .v4h-shade:not([hidden]) {
+    background-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v4h-sheet,
+  .v4h-sheet:not([hidden]),
+  .v4h-shade,
+  .v4h__bar::before {
+    transition: none;
+  }
 }
 
 .v4h-sheet ul {
@@ -470,7 +530,7 @@ html.dark .v4h__tab ~ li a:focus-visible {
 /* A phone on its side: two columns, and search beside the marks. */
 @media (max-height: 520px) {
   .v4h-sheet {
-    padding-top: 10px;
+    padding-top: 74px;
   }
   .v4h-sheet ul {
     display: grid;
@@ -490,7 +550,8 @@ html.dark .v4h__tab ~ li a:focus-visible {
 
 /* From here on the bar has the links itself. */
 @media (min-width: 901px) {
-  .v4h-sheet {
+  .v4h-sheet,
+  .v4h-shade {
     display: none;
   }
 }
