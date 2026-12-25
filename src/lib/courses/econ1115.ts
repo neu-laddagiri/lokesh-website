@@ -117,7 +117,7 @@ export const econ1115 = {
     heading: "Macro theory, checked against IMF numbers",
     paragraphs: [
       "ECON 1115 strengthened my understanding of national economic growth, international capital flows, and the institutions that shape global performance. Working with IMF datasets, evaluating fiscal and monetary policy responses, and studying open-economy macroeconomics gave me a framework for reading economic news with far more precision than before.",
-      "The Malaysia project gave me hands-on experience using real-world international economic data to evaluate investment, savings, and policy decisions, not only macroeconomic theory in the abstract.",
+      "The Malaysia project gave me hands-on experience using real-world international economic data to evaluate investment, savings, and policy decisions, which put abstract macroeconomic theory to work.",
     ],
   },
 

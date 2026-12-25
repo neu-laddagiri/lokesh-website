@@ -52,7 +52,7 @@ export const honr1102 = {
     heading: "Developing a global perspective",
     paragraphs: [
       "Honors Discovery is designed to help first-year Honors students understand how to make a socially conscious impact in the communities they inhabit. Rather than jumping straight into advocacy, the course began with self-exploration, examining personal goals, values, and lived experiences to understand what kinds of change feel authentic. From there, I selected an impact area aligned with those values and used interdisciplinary thinking to study its complexity from multiple angles.",
-      "The capstone Honors StoryMap assignment asked us to translate that learning into digital storytelling: introducing ourselves as Honors students, defining our impact area, and mapping organizations creating change in real places. Along the way, coursework in Asset-Based Community Development, source evaluation, GlobeSmart cultural dimensions, and reflective journaling pushed me to engage communities with care, not as subjects to study, but as partners whose strengths should shape how research is communicated.",
+      "The capstone Honors StoryMap assignment asked us to translate that learning into digital storytelling: introducing ourselves as Honors students, defining our impact area, and mapping organizations creating change in real places. Along the way, coursework in Asset-Based Community Development, source evaluation, GlobeSmart cultural dimensions, and reflective journaling pushed me to engage communities with care, as partners whose strengths should shape how research is communicated.",
     ],
   },
 
@@ -77,7 +77,7 @@ export const honr1102 = {
     badge: "Capstone project",
     headline: "Youth mental health, mapped place by place",
     situation: [
-      "My Honors StoryMap unfolds in three movements. It opens with my Honors student biography: the personal background that led me to youth mental health and digital access as an impact area. The narrative then explores that issue in depth, examining who is affected and why geography matters when access is uneven. The final section maps organizations creating change, from Boston Children's Hospital and the Digital Wellness Lab to JED, Crisis Text Line, and community programs across Massachusetts, showing how interdisciplinary teams address a challenge no single institution can solve alone.",
+      "My Honors StoryMap unfolds in three movements. It opens with my Honors student biography: the personal background that led me to youth mental health and digital access as an impact area. The narrative then explores that issue in depth, examining who is affected and how geography shapes access. The final section maps organizations creating change, from Boston Children's Hospital and the Digital Wellness Lab to JED, Crisis Text Line, and community programs across Massachusetts, showing how interdisciplinary teams address a challenge that one institution cannot solve alone.",
       "The Honors StoryMap capstone unfolded across three major components, each building on the last to move from personal narrative toward community-centered research.",
     ],
     role: [],

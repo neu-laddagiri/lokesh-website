@@ -41,7 +41,7 @@ export const gbst1012 = {
   about: {
     heading: "Developing a global perspective.",
     paragraphs: [
-      "GBST 1012 approached global issues not as distant headlines, but as lived realities shaped by culture, economics, history, and power. The seminar built a foundation in global citizenship (understanding how individual choices connect to international systems) while examining how globalization accelerates the exchange of ideas, capital, and people across borders.",
+      "GBST 1012 approached global issues as lived realities shaped by culture, economics, history, and power. The seminar built a foundation in global citizenship (understanding how individual choices connect to international systems) while examining how globalization accelerates the exchange of ideas, capital, and people across borders.",
       "Through intercultural communication frameworks, including Hofstede's cultural dimensions and Hall's high- and low-context theory, I learned to read cultural identity as something dynamic rather than fixed. Intercultural praxis pushed that theory into practice: reflecting on my own assumptions, listening across difference, and collaborating on interdisciplinary research that addressed real global problems (from overtourism to social justice) with the rigor and empathy the subject demands.",
     ],
   },
@@ -119,7 +119,7 @@ export const gbst1012 = {
     heading: "Seeing global issues through multiple perspectives.",
     paragraphs: [
       "GBST 1012 changed how I approach complex problems. Rather than relying on a single disciplinary lens, I learned to combine history and economics, culture and ethics, to understand global issues from multiple angles. Working in an interdisciplinary team on the Seoul and New York tourism project required analyzing stakeholder perspectives with care. Residents, businesses, policymakers, and visitors each hold legitimate but competing interests.",
-      "The course strengthened my research and presentation skills while giving me frameworks (Hofstede, Hall, intercultural praxis) I still use when communicating across difference. That combination of analytical rigor and cultural awareness is preparing me for future work in business and data science, where understanding people, context, and global systems is just as important as the numbers.",
+      "The course strengthened my research and presentation skills while giving me frameworks (Hofstede, Hall, intercultural praxis) I still use when communicating across difference. That combination of analytical rigor and cultural awareness is preparing me for future work in business and data science, where understanding people, context, and global systems counts as much as the numbers.",
     ],
   },
 

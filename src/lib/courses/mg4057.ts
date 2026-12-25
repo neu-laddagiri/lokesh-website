@@ -104,7 +104,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
       },
       {
         title: "Structured planning",
-        body: "Breaking complex initiatives into manageable tasks creates clarity and improves execution.",
+        body: "Breaking a complex initiative into smaller tasks creates clarity and improves execution.",
       },
     ],
   },

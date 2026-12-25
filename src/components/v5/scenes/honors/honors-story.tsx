@@ -91,8 +91,8 @@ const STEPS: readonly StoryStep[] = [
           JED {ORGS.jed}. Crisis Text Line {ORGS.ctl}.
         </p>
         <p>
-          Every organization I researched combined fields: {FIELDS.join(", ")}, and sometimes policy and law. No single
-          institution can solve this alone.
+          Every organization I researched combined fields: {FIELDS.join(", ")}, and sometimes policy and law. One
+          institution alone cannot solve this.
         </p>
         <p className="sty-note">
           The StoryMap pins JED and Crisis Text Line outside Massachusetts, so here they stand on the frame.

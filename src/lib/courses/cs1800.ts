@@ -85,7 +85,7 @@ export const cs1800 = {
     heading: "Proofs before code",
     paragraphs: [
       "CS 1800 changed how I approach technical problems. Before this course, I could follow instructions and write code, but I had not yet learned to think rigorously about whether a solution was actually correct. Discrete Structures pushed me to slow down, define terms precisely, and prove claims instead of relying on intuition alone.",
-      "That shift matters for everything that comes next: CS 2500, Algorithms, Data Structures, Machine Learning, Software Engineering, and Data Science. Understanding why an algorithm works, not just how to implement it, is the difference between writing code and reasoning like a computer scientist. That foundation started here.",
+      "That shift carries into everything that comes next: CS 2500, Algorithms, Data Structures, Machine Learning, Software Engineering, and Data Science. Knowing how to implement an algorithm is writing code; understanding why it works is reasoning like a computer scientist. That foundation started here.",
     ],
   },
 

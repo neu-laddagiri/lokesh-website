@@ -44,7 +44,7 @@ export const engw1111 = {
   about: {
     heading: "Writing beyond the classroom.",
     paragraphs: [
-      "ENGW 1111 introduced writing as a process of communication rather than simply producing essays. Throughout the semester I developed skills in rhetorical analysis, audience awareness, storytelling, revision, and research-based writing while learning how effective communication changes depending on purpose and audience.",
+      "ENGW 1111 introduced writing as a process of communication, with the essay as one form of it. Throughout the semester I developed skills in rhetorical analysis, audience awareness, storytelling, revision, and research-based writing while learning how effective communication changes depending on purpose and audience.",
       "The mid-course Knight Lab StoryMap project pushed that work further, combining research, historical analysis, and multimedia storytelling into one interactive narrative about how Boston's sports spaces shape the city's identity. Building the project taught me that strong writing extends beyond the page into digital environments where readers explore ideas through maps, images, and place-based narrative.",
     ],
   },
@@ -152,7 +152,7 @@ export const engw1111 = {
   reflection: {
     heading: "Communication as a technical skill.",
     paragraphs: [
-      "Building the StoryMap changed how I think about writing for digital audiences. Rather than delivering a single linear essay, I had to organize a long-form narrative across slides, maps, and media, deciding what readers see first, how geography anchors each argument, and how visual storytelling keeps complex ideas accessible. Combining research with interactive storytelling forced me to think about audience engagement at every step, not just in the final draft.",
+      "Building the StoryMap changed how I think about writing for digital audiences. Rather than delivering a single linear essay, I had to organize a long-form narrative across slides, maps, and media, deciding what readers see first, how geography anchors each argument, and how visual storytelling keeps complex ideas accessible. Combining research with interactive storytelling forced me to think about audience engagement at every step.",
       "The project also showed me that technical writing extends into web-based environments. Communicating Boston's sports history through Knight Lab meant balancing credibility, concision, and multimedia design, skills I now carry into data reports, project documentation, and this portfolio. ENGW 1111 proved that clear communication is one of the most transferable skills I have developed at Northeastern, whether the medium is a page, a presentation, or an interactive map.",
     ],
   },

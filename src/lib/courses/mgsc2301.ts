@@ -165,7 +165,7 @@ export const mgsc2301 = {
       },
       {
         title: "Models are only as good as their assumptions.",
-        body: "Understanding limitations is just as important as interpreting results.",
+        body: "Understanding limitations counts as much as interpreting results.",
       },
       {
         title: "Significance does not equal importance.",
