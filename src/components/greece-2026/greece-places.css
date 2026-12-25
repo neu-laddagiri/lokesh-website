@@ -1,0 +1,322 @@
+/* Places worth the trip: the table of reliefs and the list beside it (places-table.tsx). */
+
+.pl {
+  --stage-top: 56px;
+  --stage-h: clamp(250px, 46svh, 420px);
+  --photo: #fff;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+html.dark .pl {
+  --photo: #d9d6cd;
+}
+
+/* On a phone the table stays under the header while the list goes by, so a pick is always seen. */
+.pl-stage {
+  position: sticky;
+  top: var(--stage-top);
+  z-index: 2;
+  height: var(--stage-h);
+  margin-inline: -20px;
+  border-block: 1.5px solid var(--ink);
+  background: var(--mat);
+  touch-action: pan-y;
+}
+
+.pl-pins {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.4s ease 0.3s;
+}
+
+/* The stories' stages fade out at the side; this one has a frame. */
+.pl .sty-canvas {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.mdl-stage[data-live] .pl-pins {
+  opacity: 1;
+}
+
+.pl-pin {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  visibility: hidden;
+}
+
+.pl-pin[data-on] {
+  visibility: visible;
+}
+
+.pl-pin span {
+  position: absolute;
+  left: 22px;
+  top: 22px;
+  padding: 3px 7px 4px;
+  background: var(--mat);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  transform: var(--name, none);
+  transition: opacity 0.25s ease;
+}
+
+.pl-pin[data-named] span {
+  opacity: 1;
+}
+
+.pl-pin[data-picked] span {
+  background: var(--ink);
+  color: var(--mat);
+}
+
+.pl-pin[data-picked] {
+  z-index: 1;
+}
+
+@media (hover: hover) {
+  .pl-pin:not([data-picked]):hover span {
+    background: var(--yellow);
+    color: #131313;
+  }
+}
+
+.pl-all {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 2;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid var(--ink);
+  background: var(--mat);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pl-all:hover {
+  background: var(--ink);
+  color: var(--mat);
+}
+
+html:not(.js) .pl-stage,
+.pl[data-flat] .pl-stage {
+  display: none;
+}
+
+.pl-list {
+  container-type: inline-size;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Where a picked row may stand: clear of the header (the page's own 88 px) and of the table above it. */
+.pl-item {
+  border-top: 1px solid var(--rule);
+  scroll-margin: calc(var(--stage-top) + var(--stage-h) - 80px) 0 16px;
+}
+
+.pl-name {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.pl-name button {
+  display: flex;
+  align-items: baseline;
+  gap: 11px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The pin's head: red for the place looked at, as on the table. */
+.pl-name button::before {
+  content: "";
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: inset -1.5px -2px 2.5px rgba(0, 0, 0, 0.3);
+  transition: background-color 0.2s ease;
+}
+
+.pl-item[data-open] .pl-name button::before {
+  background: var(--red);
+}
+
+.pl-name button[aria-disabled] {
+  cursor: default;
+}
+
+.pl-region {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.pl-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(128px, 42cqi, 208px);
+  gap: 18px;
+  align-items: start;
+  padding: 0 4px 20px 22px;
+}
+
+.pl-panel p {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.pl-photo {
+  --tilt: -1.8deg;
+  margin: 2px 0 0;
+  padding: 5px;
+  background: var(--photo);
+  box-shadow:
+    0 1px 1.5px rgba(0, 0, 0, 0.3),
+    0 12px 18px -10px rgba(0, 0, 0, 0.5);
+  transform: rotate(var(--tilt));
+}
+
+.pl-item:nth-child(even) .pl-photo {
+  --tilt: 1.5deg;
+}
+
+.pl-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+html.dark .pl-photo img {
+  filter: brightness(0.92);
+}
+
+.js .pl:not([data-flat]) .pl-item:not([data-open]) .pl-panel {
+  display: none;
+}
+
+.pl-credit {
+  margin: 22px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* The print is put down as its row opens. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .pl:not([data-flat]) .pl-photo {
+    animation: pl-put 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.12);
+  }
+}
+
+/* Pick a photo up to look at it, as on the calendar. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pl-photo {
+    transform-origin: 100% 50%;
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+
+  .pl-photo:hover {
+    position: relative;
+    z-index: 3;
+    transform: rotate(0deg) scale(1.75);
+  }
+}
+
+@keyframes pl-put {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) rotate(calc(var(--tilt) * 3)) scale(1.12);
+  }
+}
+
+@media (min-width: 640px) {
+  .pl-stage {
+    margin-inline: -32px;
+  }
+}
+
+/* Side by side, on a laptop and on a phone held sideways. */
+@media (min-width: 900px), (min-width: 700px) and (max-height: 500px) {
+  .pl {
+    --stage-top: 64px;
+    --stage-h: calc(100svh - 76px);
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .pl-stage {
+    margin-inline: 0;
+    border: 1.5px solid var(--ink);
+  }
+
+  .pl-item {
+    scroll-margin-top: 0;
+  }
+
+  /* Without the table the list takes the whole width. */
+  html:not(.js) .pl,
+  .pl[data-flat] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html:not(.js) .pl-list,
+  .pl[data-flat] .pl-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 48px;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 501px) {
+  .pl {
+    --stage-top: 84px;
+    --stage-h: min(680px, calc(100svh - 120px));
+    gap: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-pins,
+  .pl-pin span,
+  .pl-name button::before {
+    transition: none;
+  }
+}

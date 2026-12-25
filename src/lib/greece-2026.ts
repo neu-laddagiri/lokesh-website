@@ -191,6 +191,8 @@ export type GreecePlace = {
   name: string;
   region: string;
   note: string;
+  /** What its photo shows: public/v5/greece/places/<id>.webp, cut from the gallery's collages. */
+  photo: string;
 };
 
 export const greecePlaces: readonly GreecePlace[] = [
@@ -199,54 +201,63 @@ export const greecePlaces: readonly GreecePlace[] = [
     name: "The Acropolis",
     region: "Athens",
     note: "Climbed it in daylight and saw it lit from Areopagus at night.",
+    photo: "Two friends from behind, sitting in front of the Parthenon's columns",
   },
   {
     id: "plaka",
     name: "Plaka and Monastiraki",
     region: "Athens",
     note: "The old quarter under the rock, and the flea market square.",
+    photo: "Monastiraki square full of people, with the Acropolis behind it",
   },
   {
     id: "lycabettus",
     name: "Lycabettus Hill",
     region: "Athens",
     note: "Dinner above the city with the whole basin lit up below.",
+    photo: "Looking out over the lights of Athens at night",
   },
   {
-    id: "filopappou",
-    name: "Filopappou Hill",
+    id: "areopagus",
+    name: "Areopagus",
     region: "Athens",
-    note: "The widest view of the Acropolis and the Temple of Hephaestus.",
+    note: "The bare rock below the Acropolis, for the sunset over the whole city.",
+    photo: "Athens at sunset from Areopagus, with the red roof of the Stoa of Attalos below",
   },
   {
     id: "oia",
     name: "Oia",
     region: "Santorini",
     note: "Dinner beside the blue domes, with a full moon over the water.",
+    photo: "Houses lit down the side of the caldera after sunset",
   },
   {
     id: "chania",
     name: "Chania",
     region: "Crete",
     note: "Venetian harbor and the lighthouse at golden hour.",
+    photo: "A shopping street in Chania's old town in the last sun",
   },
   {
     id: "seitan",
     name: "Seitan Limania",
     region: "Crete",
     note: "A narrow turquoise inlet at the bottom of a steep goat path.",
+    photo: "The inlet at Seitan Limania from the cliff above it",
   },
   {
     id: "elafonissi",
     name: "Elafonissi",
     region: "Crete",
     note: "Shallow, clear, and warm enough to walk out a long way.",
+    photo: "People standing far out in shallow, clear water",
   },
   {
     id: "rome",
     name: "Rome and the Vatican",
     region: "Italy",
-    note: "Colosseum, Forum, Pantheon, Piazza Navona, Castel Sant'Angelo, St. Peter's.",
+    note: "One day, from St. Peter's across the city to the Colosseum: Castel Sant'Angelo, Piazza Navona, the Pantheon and the Forum on the way.",
+    photo: "The Roman Forum from the Capitoline, with the Colosseum behind it",
   },
 ] as const;
 
@@ -309,7 +320,7 @@ export const galleryEntries: readonly GalleryEntry[] = [
     slug: "athens-monastiraki-views",
     group: "athens",
     alt: "Alexander the Great statue, Monastiraki square, and a panorama of Athens at sunset",
-    caption: "Monastiraki, and the view from Filopappou",
+    caption: "Monastiraki, and the view from Areopagus",
   },
   {
     slug: "athens-nightlife",
@@ -363,7 +374,7 @@ export const galleryEntries: readonly GalleryEntry[] = [
     slug: "rome-colosseum",
     group: "italy",
     alt: "The Colosseum in Rome from several angles",
-    caption: "The Colosseum, first stop off the plane",
+    caption: "The Colosseum, after a morning at the Vatican",
   },
   {
     slug: "rome-forum-vittoriano",
