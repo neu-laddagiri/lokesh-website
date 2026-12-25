@@ -187,6 +187,41 @@
 .cw-course[style*="#C8102E" i]::before {
   background: var(--graphite);
 }
+/* The course's object beside the pointer (peek.ts): one still at a time, each fading in over the last. */
+.cw-peek {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.cw-peek img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 320px;
+  height: auto;
+  max-width: none;
+  opacity: 0;
+  scale: 0.94;
+  translate: -50% -50%;
+  transition:
+    opacity 120ms var(--ease-out),
+    scale 120ms var(--ease-out);
+}
+.cw-peek img.is-on {
+  opacity: 1;
+  scale: 1;
+  transition-duration: 220ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cw-peek img {
+    scale: 1;
+  }
+}
+
 .cw-course-title {
   margin: 0;
   font-size: 20px;

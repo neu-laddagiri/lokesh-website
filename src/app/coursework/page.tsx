@@ -1,5 +1,6 @@
 import Link from "next/link";
 import "./coursework.css";
+import { CoursePeek } from "./course-peek";
 import { CountUp } from "@/components/motion/count-up";
 import { SplitWords } from "@/components/motion/split-words";
 import { Transcript } from "@/components/scenes/transcript";
@@ -115,9 +116,11 @@ export default function CourseworkPage() {
             </nav>
           </div>
         </header>
-        {academicSemesters.map((term) => (
-          <TermLedger key={term.id} term={term} />
-        ))}
+        <CoursePeek>
+          {academicSemesters.map((term) => (
+            <TermLedger key={term.id} term={term} />
+          ))}
+        </CoursePeek>
       </section>
     </main>
   );
@@ -168,7 +171,7 @@ function CourseEntryRow({ course }: { course: CourseEntry }) {
       style={{ "--c": tint?.accent ?? course.accent, "--c-light": tint?.light ?? course.accent } as React.CSSProperties}
     >
       <h4 className="cw-course-title">
-        <Link href={course.href} transitionTypes={["nav-forward"]}>
+        <Link href={course.href} transitionTypes={["nav-forward"]} data-peek={slug}>
           <span className="cw-code">{course.code}</span>
           {plain(course.title)}
         </Link>
