@@ -213,9 +213,6 @@
 html.dark .nf4-shade {
   opacity: 0.45;
 }
-.nf4-num {
-  font: 600 9px/1 var(--font-v4-mono), monospace;
-}
 /* The first one stirs once, to say that they come off. */
 @media (prefers-reduced-motion: no-preference) {
   .nf4-thing[data-thing="yellow"] svg {

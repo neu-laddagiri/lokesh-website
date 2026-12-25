@@ -15,6 +15,18 @@ const THINGS: readonly Thing[] = [
 const PEGS = [[96, 56], [242, 54], [336, 152], [424, 152], [62, 296], [260, 296], [478, 62]] as const;
 
 const TICKS = Array.from({ length: 47 }, (_, i) => i);
+/** The ruler's numerals, 1 to 9, as an engraver cuts them: single strokes in a box 4 wide and 7 high. */
+const CUT = [
+  "M.9 1.5 2.4 0v7",
+  "M.1 1.9A2 1.9 0 1 1 3.5 3.3L.1 7H4",
+  "M.2 1A2 1.7 0 1 1 2 3.3 2 1.85 0 1 1 .1 5.9",
+  "M3 7V0L0 4.8h4.2",
+  "M3.7 0H.7L.4 3.1A2 2.05 0 1 1 .1 5.9",
+  "M3.2 0C1.3 1.2.1 2.9.1 4.9a1.95 2.05 0 1 0 3.9 0 1.95 2.05 0 0 0-3.8-.6",
+  "M0 0h4L1.5 7",
+  "M2 3.3A1.7 1.65 0 1 1 2 0a1.7 1.65 0 0 1 0 3.3A2 1.85 0 1 0 2 7a2 1.85 0 0 0 0-3.7",
+  "M.9 7C2.8 5.8 4 4.1 4 2.1a1.95 2.05 0 1 0-3.9 0 1.95 2.05 0 0 0 3.8.6",
+];
 
 const DRAWN: Record<string, ReactNode> = {
   yellow: (
@@ -39,10 +51,8 @@ const DRAWN: Record<string, ReactNode> = {
     <>
       <path d="M4 0h242a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Zm235 14a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z" fill="url(#nf4-s)" fillRule="evenodd" />
       <path d={TICKS.map((i) => `M${6 + i * 4.8} 37.5v-${i % 5 ? 6 : 11}`).join("")} stroke="#2b2e31" strokeWidth=".9" />
-      {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-        <text key={n} x={6 + n * 24} y="20" textAnchor="middle" fill="#2b2e31" className="nf4-num">
-          {n}
-        </text>
+      {CUT.map((d, i) => (
+        <path key={d} d={d} transform={`translate(${28 + i * 24} 12)`} fill="none" stroke="#2b2e31" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
       ))}
     </>
   ),
