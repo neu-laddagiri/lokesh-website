@@ -135,10 +135,10 @@ function Light({ dark, narrow }: { dark: boolean; narrow: boolean }) {
   useEffect(() => () => grid.dispose(), [grid]);
   return (
     <>
-      <BakedEnvironment intensity={dark ? 0.45 : 0.75} />
-      <hemisphereLight args={["#ffffff", "#e4d8c2", dark ? 0.35 : 0.75]} />
-      {/* From the north-west, as relief maps are lit. */}
-      <directionalLight ref={sun} position={[-56, 58, -34]} intensity={dark ? 1.5 : 2} color="#fff4e2" castShadow shadow-mapSize={map} shadow-bias={-0.0004} shadow-normalBias={0.03} />
+      <BakedEnvironment intensity={dark ? 0.12 : 0.22} />
+      <hemisphereLight args={["#9fb6f0", "#ccb8a4", dark ? 0.32 : 0.7]} />
+      {/* The last sun of the day, low from the west-north-west: gold on the slopes, long blue shadows behind them. */}
+      <directionalLight ref={sun} position={[-66, 50, -46]} intensity={dark ? 2.3 : 4.6} color="#ffdfb0" castShadow shadow-mapSize={map} shadow-bias={-0.0004} shadow-normalBias={0.03} />
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.3, 0]} receiveShadow>
         <planeGeometry args={[400, 400]} />
         <shadowMaterial transparent opacity={dark ? 0.5 : 0.3} />

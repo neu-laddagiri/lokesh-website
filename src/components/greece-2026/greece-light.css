@@ -1,0 +1,158 @@
+/*
+ * The day on the Greece page. It is painted down the page, so nothing has to run while it is read: day as far as the
+ * Parthenon, whose last step is the evening of June 18, then gold behind the photos, low sun through a window on the
+ * calendar, and dusk under the maps. The three pictures of the light come from tools/light/window.py.
+ */
+
+.gr-hour {
+  background: linear-gradient(var(--from), var(--to));
+  background: linear-gradient(in oklab, var(--from), var(--to));
+}
+.gr-hour[data-hour="gold"] {
+  --mat: #ecdcbd;
+  --from: #e8e6df;
+  --to: #ecd6ad;
+  --muted: #53503f;
+}
+.gr-hour[data-hour="low"] {
+  --mat: #e8cda3;
+  --from: #ecd6ad;
+  --to: #dcbb9a;
+  --muted: #504938;
+}
+.gr-hour[data-hour="dusk"] {
+  --mat: #c0c0cd;
+  --from: #dcbb9a;
+  --to: #a5b0ca;
+  --muted: #3b3b45;
+  padding-bottom: 112px;
+}
+html.dark .gr-hour[data-hour="gold"] {
+  --mat: #17140f;
+  --from: #111214;
+  --to: #1d1710;
+  --muted: #a8a294;
+}
+html.dark .gr-hour[data-hour="low"] {
+  --mat: #1d1610;
+  --from: #1d1710;
+  --to: #1e1513;
+  --muted: #aca395;
+}
+html.dark .gr-hour[data-hour="dusk"] {
+  --mat: #131520;
+  --from: #1e1513;
+  --to: #0e1220;
+  --muted: #a3a4ad;
+}
+@media (max-width: 767px) {
+  .gr-hour[data-hour="dusk"] {
+    padding-bottom: 80px;
+  }
+}
+
+/* ---------- Sun on the calendar ---------- */
+
+/* One frame for all three pictures: the sheet, and as much of the wall around it. */
+.gw-board {
+  --sheet: #fff4dc;
+  --print: #55514a;
+  --out: -7cqi -44cqi -9cqi -40cqi;
+  --dim: 0.2;
+}
+html.dark .gw-board {
+  --sheet: #2b261d;
+  --rule: #3d372c;
+  --print: #b5b1a6;
+  --dim: 0.36;
+}
+@container (min-width: 56rem) {
+  .gw-board {
+    --out: -5cqi -19cqi -6cqi;
+  }
+}
+.gw-sun,
+.gw-shade,
+.gw-branch {
+  grid-area: 1 / 1 / 3 / 2;
+  pointer-events: none;
+}
+.gw-sun,
+.gw-shade::before,
+.gw-branch {
+  background: url("/v5/greece/light/patch.webp") 0 0 / 100% 100% no-repeat;
+}
+.gw-sun,
+.gw-branch {
+  margin: var(--out);
+}
+.gw-sun {
+  opacity: 0.8;
+}
+.gw-shade {
+  position: relative;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.gw-shade::before {
+  content: "";
+  position: absolute;
+  inset: var(--out);
+  background-image: url("/v5/greece/light/shade.webp");
+  opacity: var(--dim);
+}
+.gw-branch {
+  position: relative;
+  z-index: 3;
+  background-image: url("/v5/greece/light/branch.webp");
+  opacity: calc(var(--dim) * 1.6);
+  transform-origin: 14% 2%;
+}
+html.dark .gw-sun {
+  opacity: 0.12;
+}
+/* The sun comes out once, when the second week is in view; then a breeze goes through the branch for a while. */
+.gw-sun,
+.gw-shade::before,
+.gw-branch {
+  transition: opacity 1.8s var(--ease-out);
+}
+.js .gw-board:not(:has(.gw-week:nth-child(2)[data-in])) :is(.gw-sun, .gw-branch),
+.js .gw-board:not(:has(.gw-week:nth-child(2)[data-in])) .gw-shade::before {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gw-board:has(.gw-week:nth-child(2)[data-in]) .gw-branch {
+    animation: gw-breeze 9s ease-in-out 5;
+  }
+}
+@keyframes gw-breeze {
+  22% {
+    transform: rotate(0.8deg);
+  }
+  41% {
+    transform: rotate(0.25deg) translateY(0.2%);
+  }
+  64% {
+    transform: rotate(1.05deg) translateY(0.3%);
+  }
+  83% {
+    transform: rotate(-0.2deg);
+  }
+}
+/* The shade's violet would light a dark sheet up. */
+html.dark :is(.gw-shade, .gw-branch) {
+  filter: brightness(0.1);
+}
+
+@media print {
+  .gr-hour {
+    background: none;
+  }
+  .gw-sun,
+  .gw-shade,
+  .gw-branch {
+    display: none;
+  }
+}

@@ -22,6 +22,7 @@
   --num: clamp(15px, 3.2cqi, 34px);
   --tape-top: calc(var(--num) + clamp(6px, 1.4cqi, 14px));
   --tape-h: clamp(15px, 2.8cqi, 29px);
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -46,7 +47,7 @@ html.dark .gw-board {
     0 6px 0 -1px var(--edge),
     0 8px 0 -1px var(--sheet),
     0 9px 0 -1px var(--edge),
-    0 30px 50px -28px rgba(0, 0, 0, 0.45);
+    22px 34px 50px -26px rgba(0, 0, 0, 0.45);
 }
 .gw-paper::before {
   content: "";

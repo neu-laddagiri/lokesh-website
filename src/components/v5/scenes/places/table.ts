@@ -13,7 +13,8 @@ const STAGGER = 0.22;
 
 const CARD = "#f1ede3";
 const CARD_EDGE = "#c9b48f";
-const SEA = "#86a9bf";
+/** Bluer than it looks: the sun on it is orange. */
+const SEA = "#6f9fee";
 
 type Height = { value: number };
 

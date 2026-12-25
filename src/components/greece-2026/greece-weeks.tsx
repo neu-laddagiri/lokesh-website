@@ -32,6 +32,7 @@ export function GreeceWeeks() {
 
       <div className="gw">
         <div className="gw-board">
+          <div className="gw-sun" aria-hidden />
           <div className="gw-paper" aria-hidden />
           <div className="gw-top" aria-hidden>
             <div className="gw-head">
@@ -105,6 +106,8 @@ export function GreeceWeeks() {
               );
             })}
           </ol>
+          <div className="gw-shade" aria-hidden />
+          <div className="gw-branch" aria-hidden />
         </div>
       </div>
     </section>

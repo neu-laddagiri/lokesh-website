@@ -3,15 +3,6 @@
  * Grouping comes from space and hairlines, not boxes (DESIGN.md).
  */
 
-.gr-page {
-  padding-bottom: 112px;
-}
-@media (max-width: 767px) {
-  .gr-page {
-    padding-bottom: 80px;
-  }
-}
-
 .gr-link {
   display: inline-flex;
   align-items: center;
