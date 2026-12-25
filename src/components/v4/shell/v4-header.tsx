@@ -1,6 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { holdPage } from "@/components/shell/layer";
+import { SOCIAL } from "@/components/shell/social-marks";
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { hasTracks, pagePlace } from "@/components/v5/kit/play-once";
 import Link from "next/link";
@@ -123,13 +125,45 @@ export function V4Header() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteLoaded, setPaletteLoaded] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuPath, setMenuPath] = useState(pathname);
   const [tab, setTab] = useState<{ left: number; width: number } | null>(null);
   const navRef = useRef<HTMLUListElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLElement>(null);
+  const sheetRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLButtonElement>(null);
   const active = NAV.find((n) => n.match?.(pathname))?.label ?? null;
 
-  // Ctrl or Cmd + K, or "/", opens search; Escape closes the menu.
+  // Another page closes the menu, however one gets there: a link in it, the name card, or Back.
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setMenuOpen(false);
+  }
+
+  const openSearch = () => {
+    setPaletteLoaded(true);
+    setPaletteOpen(true);
+  };
+
+  // The page behind the open menu stays where it is.
   useEffect(() => {
+    if (!menuOpen || !barRef.current || !sheetRef.current) return;
+    const letGo = [holdPage(barRef.current), holdPage(sheetRef.current)];
+    return () => letGo.forEach((f) => f());
+  }, [menuOpen]);
+
+  /** Tabbing on from the menu's last link goes to the page, so the menu gets out of its way. */
+  const leaveMenu = (e: React.FocusEvent) => {
+    const to = e.relatedTarget as Node | null;
+    if (menuOpen && to && !barRef.current?.contains(to) && !sheetRef.current?.contains(to)) setMenuOpen(false);
+  };
+
+  // Ctrl or Cmd + K, or "/", opens search, as a page's own search button does; Escape closes the menu.
+  useEffect(() => {
+    const onSearch = () => {
+      setPaletteLoaded(true);
+      setPaletteOpen(true);
+    };
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       const typing = t?.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t?.tagName ?? "");
@@ -139,12 +173,18 @@ export function V4Header() {
         setPaletteOpen((o) => !o);
       } else if (e.key === "/" && !typing) {
         e.preventDefault();
-        setPaletteLoaded(true);
-        setPaletteOpen(true);
-      } else if (e.key === "Escape") setMenuOpen(false);
+        onSearch();
+      } else if (e.key === "Escape") {
+        if (sheetRef.current?.contains(document.activeElement)) menuRef.current?.focus();
+        setMenuOpen(false);
+      }
     };
     addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
+    addEventListener("site:search", onSearch);
+    return () => {
+      removeEventListener("keydown", onKey);
+      removeEventListener("site:search", onSearch);
+    };
   }, []);
 
   // Scroll state for the bar's backdrop, and the progress line where CSS can't
@@ -192,10 +232,10 @@ export function V4Header() {
 
   return (
     <>
-      <header className="v4h" data-menu={menuOpen}>
+      <header ref={barRef} className="v4h" data-menu={menuOpen} onBlur={leaveMenu}>
         <div className="v4h__bar">
           <div className="v4h__left">
-            <Link href="/" className="v4h__mark">
+            <Link href="/" className="v4h__mark" onClick={() => setMenuOpen(false)}>
               <span className="v4h__card" aria-hidden="true">
                 <span className="v4h__card-face">LA</span>
                 <span className="v4h__card-back" />
@@ -203,7 +243,7 @@ export function V4Header() {
               <span className="v4h__name">Lokesh Addagiri</span>
               <span className="sr-only"> (home)</span>
             </Link>
-            <span className="v4h__section" aria-live="polite">
+            <span className="v4h__section" aria-hidden="true">
               <span key={section ?? "none"} className="v4h__section-roll">
                 {section ?? ""}
               </span>
@@ -249,15 +289,7 @@ export function V4Header() {
           </nav>
 
           <div className="v4h__right">
-            <button
-              type="button"
-              className="v4h__search"
-              onClick={() => {
-                setPaletteLoaded(true);
-                setPaletteOpen(true);
-              }}
-              aria-label="Search the site"
-            >
+            <button type="button" className="v4h__search" onClick={openSearch} aria-label="Search the site">
               <span aria-hidden="true">⌕</span>
               <kbd>/</kbd>
             </button>
@@ -268,11 +300,16 @@ export function V4Header() {
             </span>
             <LampSwitch />
             <button
+              ref={menuRef}
               type="button"
               className="v4h__menu"
               aria-expanded={menuOpen}
               aria-controls="v4h-sheet"
-              onClick={() => setMenuOpen((o) => !o)}
+              onClick={() => {
+                // Search comes along, so it opens at once from the menu.
+                setPaletteLoaded(true);
+                setMenuOpen((o) => !o);
+              }}
             >
               {menuOpen ? "Close" : "Menu"}
             </button>
@@ -281,7 +318,7 @@ export function V4Header() {
         <div ref={progressRef} className="v4h__progress" aria-hidden="true" />
       </header>
 
-      <div id="v4h-sheet" className="v4h-sheet" data-open={menuOpen} hidden={!menuOpen}>
+      <nav ref={sheetRef} id="v4h-sheet" className="v4h-sheet" aria-label="Menu" hidden={!menuOpen} onBlur={leaveMenu}>
         <ul>
           {NAV.map((n, i) => (
             <li key={n.label} style={{ "--i": i } as React.CSSProperties}>
@@ -290,14 +327,40 @@ export function V4Header() {
                   <span className="v4h-sheet__num">0{i + 1}</span> {n.label}
                 </a>
               ) : (
-                <Link href={n.href} onClick={() => setMenuOpen(false)}>
+                <Link href={n.href} aria-current={active === n.label ? "page" : undefined} onClick={() => setMenuOpen(false)}>
                   <span className="v4h-sheet__num">0{i + 1}</span> {n.label}
                 </Link>
               )}
             </li>
           ))}
         </ul>
-      </div>
+        <div className="v4h-sheet__more" style={{ "--i": NAV.length } as React.CSSProperties}>
+          <button
+            type="button"
+            className="v4h-sheet__search"
+            onClick={() => {
+              // Closing search gives the focus back to where it was: a button that is still there then.
+              menuRef.current?.focus();
+              setMenuOpen(false);
+              openSearch();
+            }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
+              <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+            Search projects, courses, documents
+          </button>
+          <span className="dk-social">
+            {SOCIAL.map(({ id, label, href, Mark }) => (
+              <a key={id} className="dk-btn dk-btn--mark" href={href} target="_blank" rel="noopener noreferrer">
+                <Mark size={19} />
+                <span className="sr-only">{label}</span>
+              </a>
+            ))}
+          </span>
+        </div>
+      </nav>
 
       {paletteLoaded ? <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} /> : null}
     </>

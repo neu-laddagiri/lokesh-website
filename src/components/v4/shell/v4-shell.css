@@ -353,9 +353,15 @@ html.dark .v4h__tab ~ li a:focus-visible {
   position: fixed;
   inset: 64px 0 0;
   z-index: 59;
-  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
   background: var(--mat);
   overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.v4h-sheet[hidden] {
+  display: none;
 }
 
 .v4h-sheet ul {
@@ -366,6 +372,9 @@ html.dark .v4h__tab ~ li a:focus-visible {
 
 .v4h-sheet li {
   border-bottom: 1px solid var(--line-strong);
+}
+.v4h-sheet li,
+.v4h-sheet__more {
   animation: v4h-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   animation-delay: calc(var(--i) * 50ms);
 }
@@ -377,14 +386,14 @@ html.dark .v4h__tab ~ li a:focus-visible {
   }
 }
 
-.v4h-sheet a {
+.v4h-sheet li a {
   display: flex;
   align-items: baseline;
   gap: 14px;
   padding: 14px 0;
   color: var(--ink);
   text-decoration: none;
-  font: 900 13vw/0.95 var(--font-v4-display), sans-serif;
+  font: 900 min(13vw, 72px) / 0.95 var(--font-v4-display), sans-serif;
   font-variation-settings: "wdth" 66;
   text-transform: uppercase;
 }
@@ -392,6 +401,71 @@ html.dark .v4h__tab ~ li a:focus-visible {
 .v4h-sheet__num {
   font: 500 12px/1 var(--font-v4-mono), monospace;
   color: var(--muted);
+}
+/* The page one is on, with the yellow dot of the site's captions. */
+.v4h-sheet a[aria-current="page"]::after {
+  content: "";
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--yellow);
+}
+/* Search and my profiles, at the bottom, where the thumb is. */
+.v4h-sheet__more {
+  display: grid;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 28px;
+}
+.v4h-sheet__search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 16px/1.25 var(--font-v4-display), sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.v4h-sheet a:focus-visible,
+.v4h-sheet button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* A phone on its side: two columns, and search beside the marks. */
+@media (max-height: 520px) {
+  .v4h-sheet {
+    padding-top: 10px;
+  }
+  .v4h-sheet ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 36px;
+  }
+  .v4h-sheet li a {
+    padding: 12px 0;
+    font-size: 38px;
+  }
+  .v4h-sheet__more {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-top: 16px;
+  }
+}
+
+/* From here on the bar has the links itself. */
+@media (min-width: 901px) {
+  .v4h-sheet {
+    display: none;
+  }
 }
 
 @media (max-width: 1080px) {
@@ -417,7 +491,8 @@ html.dark .v4h__tab ~ li a:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .v4h *,
-  .v4h-sheet li {
+  .v4h-sheet li,
+  .v4h-sheet__more {
     animation: none !important;
     transition: none !important;
   }

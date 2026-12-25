@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Quad } from "../coop-arrival";
-import { lockScroll } from "../scroll-lock";
+import { holdPage, lockScroll } from "@/components/shell/layer";
 import { FILM, FILM_SECONDS, TALL_CUT } from "./film";
 import "./coop-film.css";
 
@@ -40,13 +40,19 @@ function badgeOnPage(video: HTMLVideoElement, cut: (typeof FILM)["wide" | "tall"
 export function CoopFilm({ done, leaving, onDone, onGone }: Props) {
   const [cut] = useState(() => (window.matchMedia(TALL_CUT).matches ? FILM.tall : FILM.wide));
   const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rootRef = useRef<HTMLDivElement>(null);
   const skipRef = useRef<HTMLButtonElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   // Skip is focused first, and the page behind stops scrolling.
   useEffect(() => {
     skipRef.current?.focus({ preventScroll: true });
-    return lockScroll();
+    const unlock = lockScroll();
+    const letGo = rootRef.current && holdPage(rootRef.current);
+    return () => {
+      letGo?.();
+      unlock();
+    };
   }, []);
 
   useEffect(() => {
@@ -71,6 +77,7 @@ export function CoopFilm({ done, leaving, onDone, onGone }: Props) {
 
   return (
     <div
+      ref={rootRef}
       className="cf-root"
       role="dialog"
       aria-modal="true"

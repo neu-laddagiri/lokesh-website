@@ -6,6 +6,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCoop } from "@/components/coop/coop-provider";
 import { searchItems, withItems, type SearchItem } from "@/lib/search-index";
 import { EMAIL } from "@/lib/site-facts";
+import { holdPage, lockScroll } from "./layer";
 import { toggleSkim } from "./skim";
 import { copyEmail } from "./toast";
 
@@ -43,6 +44,8 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const listId = useId();
+  // Loaded in the browser only, so the window can be asked. The long hint is cut off beside a phone's Close button.
+  const [narrow] = useState(() => window.matchMedia("(max-width: 640px)").matches);
 
   const [more, setMore] = useState<SearchItem[]>([]);
   useEffect(() => {
@@ -72,6 +75,24 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
     } else if (!open && dialog.open) {
       dialog.close();
     }
+  }, [open]);
+
+  // The wheel and a finger scroll the results, not the page behind them.
+  useEffect(() => {
+    if (!open || !dialogRef.current) return;
+    const dialog = dialogRef.current;
+    const letGo = holdPage(dialog);
+    const unlock = lockScroll();
+    // What a phone's keyboard leaves free, so the last results don't end up under it.
+    const view = window.visualViewport;
+    const fit = () => dialog.style.setProperty("--free", `${Math.round(view?.height ?? innerHeight)}px`);
+    fit();
+    view?.addEventListener("resize", fit);
+    return () => {
+      view?.removeEventListener("resize", fit);
+      letGo();
+      unlock();
+    };
   }, [open]);
 
   useEffect(() => {
@@ -158,10 +179,14 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={grouped[active] ? `${listId}-${active}` : undefined}
-            placeholder="Search projects, courses, documents"
+            aria-label="Search projects, courses, documents"
+            placeholder={narrow ? "Name or course code" : "Search projects, courses, documents"}
             className="palette__input"
           />
           <kbd className="palette__esc">Esc</kbd>
+          <button type="button" className="palette__close" onClick={onClose}>
+            Close
+          </button>
         </div>
 
         <ul ref={listRef} id={listId} role="listbox" aria-label="Results" className="palette__list">
@@ -207,7 +232,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
         </ul>
 
         <div className="palette__foot">
-          <span>
+          <span className="palette__keys">
             <kbd>{"\u2191"}</kbd> <kbd>{"\u2193"}</kbd> to move,{" "}
             <kbd>Enter</kbd> to open
           </span>

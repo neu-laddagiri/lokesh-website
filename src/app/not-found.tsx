@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SearchButton } from "@/components/shell/search-button";
 import "./not-found.css";
 
 export const metadata: Metadata = {
@@ -26,8 +27,9 @@ export default function NotFound() {
         <p className="nf4-kicker">FIG. 404 / Shadow board</p>
         <h1 className="nf4-title">Nothing hangs here.</h1>
         <p className="nf4-body">
-          The link may be old, or the address has a typo. Press <kbd>/</kbd> to search every page, course, and
-          document, or pick something that is on the board:
+          The link may be old, or the address has a typo.{" "}
+          <SearchButton className="nf4-search">Search every page, course, and document</SearchButton> or pick something
+          that is on the board:
         </p>
         <ul className="nf4-links">
           {LINKS.map((l) => (

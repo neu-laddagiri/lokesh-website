@@ -266,7 +266,13 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
     (delta: number) => goTo(indexRef.current + delta),
     [goTo],
   );
-  const closeLightbox = useCallback(() => setLightboxOpen(false), []);
+  /** The focus goes back to the photo that is in front now, which may be another one than was opened. */
+  const closeLightbox = useCallback(() => {
+    setLightboxOpen(false);
+    window.setTimeout(() => {
+      stageRef.current?.querySelector<HTMLElement>('[data-ring-card][tabindex="0"]')?.focus({ preventScroll: true });
+    }, 0);
+  }, []);
 
   const selectGroup = (id: GalleryGroupId | "all") => {
     turnRef.current?.stop();

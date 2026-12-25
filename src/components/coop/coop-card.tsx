@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { holdPage, keepTab, lockScroll } from "@/components/shell/layer";
 import { useReducedMotion } from "@/components/v4/desk/kit/hooks";
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { CARD_STATS, COOP, COOP_MAP, SEARCH_CAPTION } from "@/lib/coop";
@@ -10,7 +11,6 @@ import type { Quad } from "./coop-arrival";
 import "./coop-card.css";
 import { CoopCountdown } from "./coop-countdown";
 import { CoopBadge, CoopSteps } from "./coop-lanyard";
-import { lockScroll } from "./scroll-lock";
 import { LOGO } from "./verisk-logo";
 
 /** The map's sheet of paper, while the map itself loads. */
@@ -34,7 +34,6 @@ const FETCH_AFTER = 5000;
 /** How long the card takes to fade off the page, in ms (coop-card.css). */
 const LEAVE = 240;
 
-const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 type Props = {
   open: boolean;
@@ -88,6 +87,7 @@ function Desk({ open, badgeFrom, onShown, onClose, onReplay }: Props) {
     dialogRef.current?.focus({ preventScroll: true });
     onShown();
     const unlock = lockScroll();
+    const letGo = dialogRef.current && holdPage(dialogRef.current);
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -97,27 +97,10 @@ function Desk({ open, badgeFrom, onShown, onClose, onReplay }: Props) {
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
+      letGo?.();
       unlock();
     };
   }, [open, onShown, onClose]);
-
-  /** Tab and Shift+Tab cycle inside the dialog. */
-  const trapFocus = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Tab" || !dialogRef.current) return;
-    // Visible ones only: getClientRects is empty under display: none, and unlike offsetParent it counts fixed elements.
-    const items = [...dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.getClientRects().length > 0);
-    if (items.length === 0) return;
-    const first = items[0];
-    const last = items[items.length - 1];
-    const active = document.activeElement;
-    if (event.shiftKey && (active === first || active === dialogRef.current)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
 
   return (
     <div
@@ -130,7 +113,7 @@ function Desk({ open, badgeFrom, onShown, onClose, onReplay }: Props) {
       tabIndex={-1}
       data-leaving={open ? undefined : ""}
       data-landing={badgeFrom ? "" : undefined}
-      onKeyDown={trapFocus}
+      onKeyDown={(e) => keepTab(e, dialogRef.current)}
     >
       <div className="ce-page">
         <div className="dk-mat" aria-hidden />

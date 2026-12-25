@@ -133,8 +133,14 @@
 /* ---------- Search palette: an ink-bordered card over a dimmed desk ---------- */
 
 .v4 .palette {
-  margin-top: 11vh;
+  --top: 11vh;
+  margin-top: var(--top);
   width: min(680px, calc(100vw - 24px));
+}
+
+.v4 .palette,
+.v4 .palette__panel {
+  max-height: min(72vh, calc(var(--free, 100vh) - var(--top) - 12px));
 }
 
 .v4 .palette::backdrop {
@@ -204,6 +210,31 @@ html.dark .v4 .palette__panel {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* Fingers have no Escape key: a button instead. */
+.v4 .palette__close {
+  display: none;
+  flex: none;
+  min-height: 44px;
+  padding: 0 4px 0 12px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 12px/1 var(--font-v4-mono), ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+@media (hover: none), (max-width: 640px) {
+  .v4 .palette__close {
+    display: block;
+  }
+  .v4 .palette__esc,
+  .v4 .palette__keys {
+    display: none;
+  }
 }
 
 .v4 .palette__list {
@@ -299,14 +330,28 @@ html.dark .v4 .palette__panel {
 
 @media (max-width: 640px) {
   .v4 .palette {
-    margin-top: 72px;
-  }
-  .v4 .palette__esc {
-    display: none;
+    --top: 72px;
   }
   .v4 .palette__input {
     height: 58px;
     font-size: 18px;
+  }
+}
+
+/* A phone on its side: every line counts. */
+@media (max-height: 520px) {
+  .v4 .palette {
+    --top: 8px;
+  }
+  .v4 .palette,
+  .v4 .palette__panel {
+    max-height: calc(var(--free, 100vh) - 16px);
+  }
+  .v4 .palette__input {
+    height: 50px;
+  }
+  .v4 .palette__foot {
+    display: none;
   }
 }
 

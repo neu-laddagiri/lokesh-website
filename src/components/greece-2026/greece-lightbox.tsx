@@ -2,8 +2,9 @@
 
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import Image from "next/image";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { holdPage, keepTab, lockScroll } from "@/components/shell/layer";
 import type { ResolvedPhoto } from "@/lib/greece-2026";
 import { useMounted } from "@/lib/use-mounted";
 
@@ -58,6 +59,9 @@ type Props = {
 export function GreeceLightbox({ photos, index, onClose, onStep }: Props) {
   const mounted = useMounted();
   const open = index !== null;
+  const layerRef = useRef<HTMLDivElement>(null);
+  /** Where a finger went down: a flick to the side goes to the next photo. */
+  const down = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -67,13 +71,19 @@ export function GreeceLightbox({ photos, index, onClose, onStep }: Props) {
       if (event.key === "ArrowLeft") onStep(-1);
     };
     window.addEventListener("keydown", onKey);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
+    const letGo = layerRef.current && holdPage(layerRef.current);
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previousOverflow;
+      letGo?.();
+      unlock();
     };
   }, [open, onClose, onStep]);
+
+  // The focus goes in with the photo; the carousel takes it back when it closes.
+  useEffect(() => {
+    if (open) layerRef.current?.focus({ preventScroll: true });
+  }, [open]);
 
   if (!mounted) return null;
   const current = index === null ? null : photos[index];
@@ -83,15 +93,30 @@ export function GreeceLightbox({ photos, index, onClose, onStep }: Props) {
       <AnimatePresence>
         {current && (
           <motion.div
+            ref={layerRef}
+            tabIndex={-1}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[160] flex flex-col items-center justify-center bg-black/94 p-4 sm:p-8"
+            className="fixed inset-0 z-[160] flex flex-col items-center justify-center bg-black/94 p-4 outline-none sm:p-8"
             role="dialog"
             aria-modal="true"
             aria-label={current.caption}
             onClick={onClose}
+            onKeyDown={(event) => keepTab(event, layerRef.current)}
+            onTouchStart={(event) => {
+              const one = event.touches.length === 1 && (window.visualViewport?.scale ?? 1) < 1.01;
+              down.current = one ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+            }}
+            onTouchEnd={(event) => {
+              const from = down.current;
+              down.current = null;
+              if (!from || photos.length < 2) return;
+              const dx = event.changedTouches[0].clientX - from.x;
+              const dy = event.changedTouches[0].clientY - from.y;
+              if (Math.abs(dx) > 48 && Math.abs(dx) > 1.5 * Math.abs(dy)) onStep(dx < 0 ? 1 : -1);
+            }}
           >
             <button
               type="button"

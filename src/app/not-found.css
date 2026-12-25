@@ -44,11 +44,26 @@
   line-height: 1.55;
 }
 
-.nf4-body kbd {
-  padding: 2px 7px;
-  border: 1px solid var(--line-strong);
-  border-radius: 5px;
-  font: 500 13px/1 var(--font-v4-mono), monospace;
+.nf4-search {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  text-decoration: underline 1.5px var(--red);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.nf4-search:hover {
+  text-decoration-thickness: 3px;
+}
+
+.nf4-search:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .nf4-links {
