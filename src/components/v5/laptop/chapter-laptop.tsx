@@ -61,7 +61,7 @@ function NowLine({ now }: { now: Now | null }) {
         <span>
           Krillion dive #{kr.dive}
           {kr.isToday ? " today" : `, ${shortDate(kr.date)}`}: {n(kr.depth)} m, {n(kr.points)} points
-          {kr.betterThan !== null ? `, better than ${share(kr.betterThan)} of that day's players` : null} (
+          {kr.betterThan !== null ? `, better than ${share(kr.betterThan)} of that day’s players` : null} (
           <a href={KRILLION_URL} target="_blank" rel="noopener noreferrer">
             add me, @{KRILLION_HANDLE}
           </a>
@@ -187,16 +187,16 @@ export function ChapterLaptop() {
               Projects, out of my laptop
             </h2>
             {none ? (
-              <p className="lpc-lede">The 3D laptop that belongs here didn&apos;t load, so here is every project as a list.</p>
+              <p className="lpc-lede">The 3D laptop that belongs here didn’t load, so here is every project as a list.</p>
             ) : reduced ? (
               <p className="lpc-lede">
-                This is my laptop, a white ROG Zephyrus G14. Its screen shows what I&apos;m playing on Spotify and my
+                This is my laptop, a white ROG Zephyrus G14. Its screen shows what I’m playing on Spotify and my
                 Krillion dive of the day, and my projects are filed in the drawer beside it. Click a card to open one.
               </p>
             ) : (
               <p className="lpc-lede">
                 This is my laptop, a white ROG Zephyrus G14. Scroll and it builds itself, part by part. Its screen shows
-                what I&apos;m playing on Spotify and my Krillion dive of the day; then my projects come out of it into the
+                what I’m playing on Spotify and my Krillion dive of the day; then my projects come out of it into the
                 drawer. Click a card to open one.
               </p>
             )}

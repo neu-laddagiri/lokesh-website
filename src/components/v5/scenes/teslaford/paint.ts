@@ -102,14 +102,14 @@ function paintIncome(f: Fonts, px: number) {
   rows.push({ label: "Gross margin", values: I.grossMargin.map((v) => fig(v, 2)), quiet: true });
   rows.push({ label: "Net income growth", values: I.growth.map((v) => fig(v, 2)), quiet: true });
   return statement(f, px, "Income statement", "TESLA, INC.  ·  $ MILLIONS", I.years.map(String), [11.75, 14.5, 17.25, 20.0], rows, [
-    "From the 10-K filings, as the report's exhibits give them.",
+    "From the 10-K filings, as the report’s exhibits give them.",
   ]);
 }
 
 /** Tesla's balance sheet lines, 2024 and 2023. */
 function paintBalance(f: Fonts, px: number) {
   const B = T.balance;
-  const totals = new Set(["Current assets", "Total assets", "Current liabilities", "Total liabilities", "Stockholders' equity"]);
+  const totals = new Set(["Current assets", "Total assets", "Current liabilities", "Total liabilities", "Stockholders’ equity"]);
   const rows = B.lines.map((l) => ({
     label: l.label,
     values: l.values.map((v) => fig(v)),

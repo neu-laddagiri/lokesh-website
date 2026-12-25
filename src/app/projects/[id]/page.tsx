@@ -12,6 +12,7 @@ import { StoryHeadingLevel } from "@/components/v5/story/heading-level";
 import { FeaturedBody } from "@/components/course/featured-body";
 import { CLASS_PROJECTS, classProject, courseOf, projectDocs, projectTeam, teamSize, teamWords, termLabel } from "@/lib/course-projects";
 import { CASE_DETAILS, CASE_ORDER, caseEntry } from "@/lib/project-cases";
+import { metaDescription } from "@/lib/meta-description";
 import { projects } from "@/lib/projects";
 import { linkedinUrl, type ProjectTeam } from "@/lib/teams";
 
@@ -47,7 +48,7 @@ export async function generateMetadata({ params }: Props, parent: ResolvingMetad
   const entry = found?.entry ?? (cp ? caseEntry(id) : undefined);
   if (!entry) return {};
   const project = { name: nameOf(id) };
-  const description = `${entry.title}. ${entry.summary}`.slice(0, 300);
+  const description = metaDescription(`${entry.title}. ${entry.summary}`);
   const url = `/projects/${id}`;
   // Setting openGraph replaces the parent's wholesale, so carry its image over.
   const images = (await parent).openGraph?.images ?? [];

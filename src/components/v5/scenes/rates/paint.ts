@@ -198,7 +198,7 @@ function printWords(g: CanvasRenderingContext2D, f: Fonts, at: { bx: number; bz:
   g.fillText("RATES", T0 + 0.45, ROWS.rate - 1.25);
   g.fillStyle = MUTED;
   g.font = `500 0.34px ${f.mono}`;
-  g.fillText("2-YEAR TREASURY YIELD AND THE FED'S RATE", T0 + 2.3, ROWS.rate - 1.25);
+  g.fillText("2-YEAR TREASURY YIELD AND THE FED’S RATE", T0 + 2.3, ROWS.rate - 1.25);
   // The hike, in red, beside its line.
   g.fillStyle = RED;
   g.font = `700 0.46px ${f.mono}`;
@@ -323,7 +323,7 @@ export function paintFlag(c: HTMLCanvasElement, f: Fonts | null, ppc: number) {
     g.textBaseline = "alphabetic";
     fitText(g, RATES.yieldQuarter.toUpperCase(), 0.42, 1.28, 850, 0.98, f.display, PENNANT.w - 0.8);
     fitText(g, "2-YEAR YIELD ABOVE", 0.42, 2.0, 700, 0.34, f.mono, PENNANT.w - 0.8);
-    fitText(g, "THE FED'S RATE", 0.42, 2.5, 700, 0.34, f.mono, PENNANT.w - 0.8);
+    fitText(g, "THE FED’S RATE", 0.42, 2.5, 700, 0.34, f.mono, PENNANT.w - 0.8);
   }
   g.setTransform(1, 0, 0, 1, 0, 0);
   grain(g, c.width, c.height, 6, 22);

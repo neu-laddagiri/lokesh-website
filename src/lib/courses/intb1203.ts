@@ -31,7 +31,7 @@ export const intb1203 = {
   term: "fall-2026",
 
   metaDescription:
-    "International business coursework on trade, foreign investment, culture, and ethics, featuring a seven-person plan for Costco to enter Chile and a team ethics debate.",
+    "International business: trade, foreign investment, culture, and ethics, with a seven-person plan for Costco to enter Chile and a team ethics debate.",
   summary:
     "How firms operate across borders: political economy, culture, trade, foreign direct investment, strategy, and ethics.",
   tags: [
@@ -55,10 +55,10 @@ export const intb1203 = {
       title: "Political economy",
       body: "National differences, economic development, legal systems",
     },
-    { title: "Culture", body: "Communication and Hofstede's dimensions" },
+    { title: "Culture", body: "Communication and Hofstede’s dimensions" },
     {
       title: "Ethics",
-      body: "Kant, Bentham, Mill, and Rawls through Sandel's Justice, then team debates",
+      body: "Kant, Bentham, Mill, and Rawls through Sandel’s Justice, then team debates",
     },
     { title: "Trade", body: "Trade theory and government trade policy" },
     { title: "Foreign direct investment", body: "Entering foreign markets" },
@@ -84,7 +84,7 @@ export const intb1203 = {
     "Political Economy",
     "International Trade",
     "Cross-Cultural Communication",
-    "Hofstede's Cultural Dimensions",
+    "Hofstede’s Cultural Dimensions",
     "Ethical Reasoning",
     "Debate",
     "Strategy of International Business",
@@ -125,7 +125,7 @@ export const intb1203 = {
         id: "figures-behind-the-analysis",
         kind: "table",
         title: "Figures behind the analysis",
-        alt: "Four figures behind the analysis: U.S. warehouse club and supercenter sales of $787.4B in 2025, up from $505.3B in 2015 (4.5% CAGR); Chile 31st of 182 on the 2025 Corruption Perceptions Index (score 63); Chile 41st of 177 on Yale's 2026 Environmental Performance Index (score 50.95); and a $31B Chile market size, with 20M people and 89% urban.",
+        alt: "Four figures behind the analysis: U.S. warehouse club and supercenter sales of $787.4B in 2025, up from $505.3B in 2015 (4.5% CAGR); Chile 31st of 182 on the 2025 Corruption Perceptions Index (score 63); Chile 41st of 177 on Yale’s 2026 Environmental Performance Index (score 50.95); and a $31B Chile market size, with 20M people and 89% urban.",
         columns: ["Figure", "What it measures"],
         rows: [
           [
@@ -135,7 +135,7 @@ export const intb1203 = {
           ["31st of 182", "Chile on the 2025 Corruption Perceptions Index (score 63)"],
           [
             "41st of 177",
-            "Chile on Yale's 2026 Environmental Performance Index (score 50.95)",
+            "Chile on Yale’s 2026 Environmental Performance Index (score 50.95)",
           ],
           ["$31B", "Chile market size, with 20M people and 89% urban"],
         ],
@@ -153,7 +153,7 @@ export const intb1203 = {
         "On 5 October 2026 our team argued the pro side in a class disputation, backed by a four-page team paper. A teammate and I wrote the pro section, and I presented the Mill paragraph. The paper opens by defining a poor country as a low-income economy with a GNI per capita of $1,175 or less. Of 195 countries, 25 qualify.",
       highlights: [
         "Kant: Making the poorest countries limit their growth treats their citizens as a means to an end, to fix a problem they did not mainly create.",
-        "Mill: High-income countries hold 15% of the world's population and produce 34% of emissions. Low-income countries hold 9% and produce under 1%. Development first can produce more happiness.",
+        "Mill: High-income countries hold 15% of the world’s population and produce 34% of emissions. Low-income countries hold 9% and produce under 1%. Development first can produce more happiness.",
         "Bentham: A country without electricity, clean water, or healthcare already suffers, and an added climate charge lands on people who cannot bear it.",
       ],
       deliverables: ["ethics-disputation"],
@@ -165,7 +165,7 @@ export const intb1203 = {
       id: "final-paper",
       title: "Final paper",
       description:
-        "Team I's 51-page market entry plan for Costco in Chile: host country analysis, strategy, model changes, financial analysis, and mode of entry.",
+        "Team I’s 51-page market entry plan for Costco in Chile: host country analysis, strategy, model changes, financial analysis, and mode of entry.",
       href: "/documents/intb1203-costco-chile-final-paper.pdf",
       kind: "report",
       authorship: "mine",
@@ -186,7 +186,7 @@ export const intb1203 = {
       id: "ethics-disputation",
       title: "Ethics disputation",
       description:
-        "The team's pro-side position paper: poor nations should be exempt from sustainability initiatives.",
+        "The team’s pro-side position paper: poor nations should be exempt from sustainability initiatives.",
       href: "/documents/intb1203-ethics-disputation.pdf",
       kind: "report",
       authorship: "mine",

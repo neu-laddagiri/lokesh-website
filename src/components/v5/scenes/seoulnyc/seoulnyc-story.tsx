@@ -35,7 +35,7 @@ const STEPS: readonly StoryStep[] = [
           visitors and preserving local quality of life: resident attitudes, policy responses, and the cultural norms that
           shape everyday interactions between hosts and guests.
         </p>
-        <p className="sty-note">On the model: a lane in Seoul&apos;s Bukchon Hanok Village and a block in Brooklyn, one axis between them.</p>
+        <p className="sty-note">On the model: a lane in Seoul’s Bukchon Hanok Village and a block in Brooklyn, one axis between them.</p>
       </>
     ),
   },
@@ -46,12 +46,12 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          Our deck traced each city&apos;s history. Seoul&apos;s runs from liberation in 1945 through the 1988 Olympics,
+          Our deck traced each city’s history. Seoul’s runs from liberation in 1945 through the 1988 Olympics,
           when {n(S.olympics.displaced)}{" "}
-          {"people were displaced, to the Korean Wave and today's overtourism: a timeline of conditional hospitality."}
+          {"people were displaced, to the Korean Wave and today’s overtourism: a timeline of conditional hospitality."}
         </p>
         <p>
-          New York&apos;s runs from redlining in the 1940s through the fiscal crisis of the 1970s, when the city rebranded
+          New York’s runs from redlining in the 1940s through the fiscal crisis of the 1970s, when the city rebranded
           itself as a tourism product, to {S.nyVisitors.year}, when visitors passed {num(`${S.nyVisitors.millions} million`)},
           twice the figure of the 1990s: a timeline of resentment.
         </p>
@@ -66,15 +66,15 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          Our deck read each city&apos;s norms through Hofstede and Hall. In Seoul, group harmony comes before individual
+          Our deck read each city’s norms through Hofstede and Hall. In Seoul, group harmony comes before individual
           rights, and tourists are expected to defer to elders and locals. In New York, each community defends its own
           turf, and no deference is expected.
         </p>
         <p>
-          In Hall&apos;s terms Seoul is high-context: silence, eye contact and queue order carry weight that outsiders
+          In Hall’s terms Seoul is high-context: silence, eye contact and queue order carry weight that outsiders
           miss. New York is low-context, and resentment toward tourists is stated bluntly.
         </p>
-        <p className="sty-note">Each tile carries the deck&apos;s words for its city.</p>
+        <p className="sty-note">Each tile carries the deck’s words for its city.</p>
       </>
     ),
   },
@@ -91,7 +91,7 @@ const STEPS: readonly StoryStep[] = [
           {n(B.complaints[1])}.
         </p>
         <p>
-          On one resident&apos;s street of {n(B.street.homes)} homes, only {WORDS[B.street.families]} local families
+          On one resident’s street of {n(B.street.homes)} homes, only {WORDS[B.street.families]} local families
           remain.
         </p>
         <p className="sty-note">The crowd shows where visitors walk; its size is not a count.</p>
@@ -149,8 +149,8 @@ const STEPS: readonly StoryStep[] = [
           the measures &ldquo;empty talk&rdquo;: hanok hotel guests were exempt.
         </p>
         <p>
-          New York&apos;s {S.localLaw18.name}, enacted in {S.localLaw18.enacted}, cut Airbnb listings by over{" "}
-          {num(`${S.localLaw18.listingsDropPct}%`)}. Rents kept rising and hotel prices went up; in the paper&apos;s words,
+          New York’s {S.localLaw18.name}, enacted in {S.localLaw18.enacted}, cut Airbnb listings by over{" "}
+          {num(`${S.localLaw18.listingsDropPct}%`)}. Rents kept rising and hotel prices went up; in the paper’s words,
           &ldquo;market power shifted rather than housing supply expanded.&rdquo;
         </p>
         <p>Seoul treated behavior as the problem, New York housing supply. In neither city was the growth model reconsidered.</p>

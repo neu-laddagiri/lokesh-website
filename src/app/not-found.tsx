@@ -25,7 +25,7 @@ export default function NotFound() {
     <main className="nf4">
       <div className="nf4-copy">
         <p className="nf4-kicker">FIG. 404 / Shadow board</p>
-        <h1 className="nf4-title">Nothing hangs here.</h1>
+        <h1 className="nf4-title">Nothing hangs here</h1>
         <p className="nf4-body">
           The link may be old, or the address has a typo.{" "}
           <SearchButton className="nf4-search">Search every page, course, and document</SearchButton> or pick something

@@ -19,7 +19,7 @@ export const cs3200 = {
   term: "fall-2026",
 
   metaDescription:
-    "Database design and SQL on MySQL 8, a gene-disease research poster, and Rate Shifts, a six-person study of how ten funds moved around the September 2026 Fed rate hike.",
+    "Database design and SQL on MySQL 8, a gene-disease research poster, and Rate Shifts, a six-person study of ten funds around the September 2026 Fed hike.",
   summary:
     "Database design and SQL on MySQL 8: querying, ER modeling, normalization, stored programs, and a team database project.",
   tags: ["MySQL 8", "SQL", "ER Modeling", "Stored Programs", "Team Project"],
@@ -27,7 +27,7 @@ export const cs3200 = {
   about: {
     heading: "From a single table to a database of our own.",
     paragraphs: [
-      "CS 3200 covered SQL querying with aggregation, subqueries, and joins; creating tables and importing data; conceptual and logical modeling with crow's foot ER diagrams and the MySQL Workbench EER tool; normalization and indexing; stored procedures, functions, cursors, triggers, and events; and transactions, ACID, locking, and deadlocks. We worked in MySQL Server and Workbench 8.0.",
+      "CS 3200 covered SQL querying with aggregation, subqueries, and joins; creating tables and importing data; conceptual and logical modeling with crow’s foot ER diagrams and the MySQL Workbench EER tool; normalization and indexing; stored procedures, functions, cursors, triggers, and events; and transactions, ACID, locking, and deadlocks. We worked in MySQL Server and Workbench 8.0.",
       "The work was six homeworks and a six-person group project. The homeworks ran from a banking database setup to a gene-disease research poster to a take-home final on a theater database. The project, Rate Shifts, asked whether institutional funds saw the September 2026 Fed rate hike coming, and was built on an 11-table MySQL database.",
     ],
   },
@@ -53,20 +53,20 @@ export const cs3200 = {
     question:
       "Did hedge funds and pension funds cut rate-sensitive stocks before the hike?",
     actionTitle:
-      "The bond market anticipated the hike, but institutional stock portfolios mostly didn't.",
+      "The bond market anticipated the hike, but institutional stock portfolios mostly didn’t",
     situation: [
-      "We tracked 10 funds, 5 hedge funds and 5 pension funds, from Q4 2025 to Q3 2026, around the Fed's September 16, 2026 rate hike. The data came from SEC 13F filings, OpenFIGI, Yahoo Finance, FRED Treasury yields, and Federal Reserve decisions. It lives in a MySQL database of 11 tables and one stored function, fund_rate_beta, holding 40 filings and 99,876 positions. A loader script validated every CSV before it was loaded, and six queries answered the research question.",
+      "We tracked 10 funds, 5 hedge funds and 5 pension funds, from Q4 2025 to Q3 2026, around the Fed’s September 16, 2026 rate hike. The data came from SEC 13F filings, OpenFIGI, Yahoo Finance, FRED Treasury yields, and Federal Reserve decisions. It lives in a MySQL database of 11 tables and one stored function, fund_rate_beta, holding 40 filings and 99,876 positions. A loader script validated every CSV before it was loaded, and six queries answered the research question.",
     ],
     role: [
       "My part was the schema, the rate data, and the EER diagram.",
-      "I created the group's GitHub repository.",
+      "I created the group’s GitHub repository.",
       "I built the database and EER diagram in Workbench.",
       "I made the database backup and code archive.",
       "I presented the data and EER slide at the final presentation.",
     ],
     findings: [
       {
-        body: "The bond market saw it first. The 2-year Treasury yield moved above the Fed's rate in Q2 2026, about a quarter before the September 16 hike.",
+        body: "The bond market saw it first. The 2-year Treasury yield moved above the Fed’s rate in Q2 2026, about a quarter before the September 16 hike.",
       },
       {
         body: "Most funds did not de-risk. Only 3 of 10 cut rate-sensitive weight from December to June, and 4 of 10 once price moves were removed.",
@@ -145,7 +145,7 @@ export const cs3200 = {
       code: "HW3",
       title: "Conceptual and Logical Modeling",
       description:
-        "Crow's foot ER diagrams for a museum and for whale adoption, and a Twitter-style EER diagram with CREATE TABLE and INSERT statements.",
+        "Crow’s foot ER diagrams for a museum and for whale adoption, and a Twitter-style EER diagram with CREATE TABLE and INSERT statements.",
     },
     {
       id: "hw4",
@@ -219,7 +219,7 @@ export const cs3200 = {
   reflection: {
     heading: "What I owned in Rate Shifts.",
     paragraphs: [
-      "The homeworks covered the pieces one at a time: a query, a diagram, a stored program. Rate Shifts put them together in one database. I built it and its EER diagram in MySQL Workbench, created the group's GitHub repository, and made the database backup and code archive.",
+      "The homeworks covered the pieces one at a time: a query, a diagram, a stored program. Rate Shifts put them together in one database. I built it and its EER diagram in MySQL Workbench, created the group’s GitHub repository, and made the database backup and code archive.",
       "At the December 4 presentations I presented the opening slide and the data and EER slide. The deck reports what the data showed: only 3 of 10 funds cut rate-sensitive weight before the hike.",
     ],
   },

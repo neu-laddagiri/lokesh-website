@@ -24,6 +24,8 @@ export const AVAILABILITY = {
   searchHeadline: "Summer internship, starting July 2027",
   /** Completes "Looking for ..." in the contact section and on /projects. */
   search: "a summer internship starting in July 2027 in data, analytics, or operations",
+  /** The same, where a search result has no room for the fields. */
+  searchShort: "a summer internship starting in July 2027",
   roles: [
     "Data Scientist",
     "Data Analyst",
@@ -44,7 +46,7 @@ export const EDUCATION = {
   concentrations: ["Supply Chain Management", "International Business"],
   graduation: "May 2029",
   gpa: "3.83 / 4.0",
-  honors: ["John Martinson Honors Program", "Dean's List"],
+  honors: ["John Martinson Honors Program", "Dean’s List"],
   studyAbroad: "American College of Greece, Athens, May to June 2026",
   languages: [
     "Telugu (native)",
@@ -208,7 +210,7 @@ export const experience: readonly ExperienceEntry[] = [
     period: COOP.period,
     points: [
       "Selected after an eight-person panel interview for one of two spring co-op openings on the Technology Services team.",
-      "Will support insurance clients running AIR's catastrophe-modeling software, installing, upgrading, and troubleshooting it.",
+      "Will support insurance clients running AIR’s catastrophe-modeling software, installing, upgrading, and troubleshooting it.",
       "Will partner with software QA to find and resolve issues, write test plans, and build virtual machine libraries of AIR products.",
     ],
   },
@@ -220,7 +222,7 @@ export const experience: readonly ExperienceEntry[] = [
     points: [
       "Selected to the officer board of an award-winning student chapter of INFORMS, the largest operations research society.",
       "Plan chapter seminars, member meetings, and social events alongside graduate officers and faculty.",
-      "Own the chapter's website and its move to a custom domain, showcasing its events and leadership to members.",
+      "Own the chapter’s website and its move to a custom domain, showcasing its events and leadership to members.",
     ],
   },
   {
@@ -231,7 +233,7 @@ export const experience: readonly ExperienceEntry[] = [
     points: [
       "Selected through case interviews for a newly created technical role at a 30-member student consultancy.",
       "Led the expansion strategy for Rifflect on a nine-person team, screening 195 New England schools down to six launch campuses with a weighted score and nine sensitivity tests.",
-      "Own the club's client-facing website, which I audited with the club president, ranking six fixes by priority.",
+      "Own the club’s client-facing website, which I audited with the club president, ranking six fixes by priority.",
       "Offered and accepted the Project Manager role for Spring 2027.",
     ],
     href: "/fbc",

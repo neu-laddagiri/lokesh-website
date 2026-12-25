@@ -89,7 +89,7 @@ export const FLEXED = (EX.budget / EX.planned) * EX.sold;
 /** A number as the copy and the prints write it. */
 export const fmt = (n: number) => Math.abs(n).toLocaleString("en-US");
 
-if (BREAK_EVEN !== 60 || PROFIT_AT_SOLD !== 400 || FLEXED !== 2400) throw new Error("AF 3116: the examples' arithmetic changed");
+if (BREAK_EVEN !== 60 || PROFIT_AT_SOLD !== 400 || FLEXED !== 2400) throw new Error("AF 3116: the examples’ arithmetic changed");
 if (EX.price % EX.coin || EX.variable % EX.coin) throw new Error("AF 3116: a price must be whole coins");
 
 /* The course page must still say what the story repeats. */
@@ -103,11 +103,11 @@ for (const s of [
 if (af3116.transferNote !== "Completed as AF 3116") throw new Error("AF 3116: the transfer note changed");
 const stat = (label: string) => af3116.stats?.find((s) => s.label === label)?.value;
 if (stat("Syllabus topics") !== String(AF3116.topicCount) || stat("Exams") !== String(AF3116.exams)) {
-  throw new Error("AF 3116: the course page's topic or exam count changed");
+  throw new Error("AF 3116: the course page’s topic or exam count changed");
 }
 if (!af3116.work?.[0]?.description.includes("performing break-even and contribution margin analysis, evaluating alternative courses of action")) {
   throw new Error("AF 3116: the case exercises no longer name break-even and contribution margin analysis");
 }
 if (AF3116.carried.join("|") !== "Costing a decision before it is made|Not all costs matter equally|Budgets are management tools") {
-  throw new Error("AF 3116: the reflection's points changed");
+  throw new Error("AF 3116: the reflection’s points changed");
 }

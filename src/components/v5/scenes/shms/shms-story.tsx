@@ -36,11 +36,11 @@ const STEPS: readonly StoryStep[] = [
         <p>
           My individual written project for MG 4057 plans the rollout of a Smart Health Monitoring System at Aegis General
           Hospital: wearable monitoring devices in <Num>{WARDS.length}</Num> inpatient wards, with their data integrated into
-          the {"hospital's"} electronic health record (EHR).
+          the {"hospital’s"} electronic health record (EHR).
         </p>
         <p className="sty-note">
           Aegis General is fictional, a course case, and its title block says so. The floor plan is schematic: the plan names{" "}
-          {WARDS.length} wards, not a layout. The schedule and the risks are the {"plan's"} own.
+          {WARDS.length} wards, not a layout. The schedule and the risks are the {"plan’s"} own.
         </p>
       </>
     ),
@@ -79,7 +79,7 @@ const STEPS: readonly StoryStep[] = [
     title: `${SHMS_RISKS.length} risks, ${high.length} rated high`,
     body: (
       <p>
-        The register rates each {"risk's"} probability and impact as categories, not scores, and gives each a response. EHR
+        The register rates each {"risk’s"} probability and impact as categories, not scores, and gives each a response. EHR
         integration failure, GDPR non-compliance and a cybersecurity breach are high on both. The other{" "}
         <Num>{SHMS_RISKS.length - high.length}</Num> are rated medium overall, among them a system outage during deployment: low
         probability, high impact.
@@ -128,7 +128,7 @@ const STEPS: readonly StoryStep[] = [
       <>
         <p>
           System testing and user acceptance testing close Execution on {long(SHMS_PHASES[2].end)}. Then training: materials,
-          user documentation and sessions for medical and nursing staff, toward the {"plan's"} goal of training {SHMS.trained}.
+          user documentation and sessions for medical and nursing staff, toward the {"plan’s"} goal of training {SHMS.trained}.
           A pilot, its fixes and go-live approval follow, by {noYear(SHMS_PHASES[3].end)}.
         </p>
         <p className="sty-note">On the model, the wards switch on at the go-live milestone.</p>

@@ -18,11 +18,11 @@ export const mktg2201 = {
   code: "MKTG 2201",
   title: "Marketing",
   term: "spring-2026",
-  school: "D'Amore-McKim School of Business",
+  school: "D’Amore-McKim School of Business",
   credits: 4,
 
   metaDescription:
-    "Marketing coursework covering strategy, consumer behavior, branding, digital marketing, the Spotify Match innovation project, and a semester-long competitive marketing simulation.",
+    "Marketing coursework: strategy, consumer behavior, branding, the Spotify Match class pitch, and a semester-long competitive marketing simulation.",
   summary:
     "This course explored marketing strategy, consumer behavior, branding, positioning, pricing, promotion, digital marketing, product strategy, and marketing simulations through presentations, case studies, and applied projects.",
 
@@ -141,7 +141,7 @@ export const mktg2201 = {
       badge: "Branding",
       tag: "Featured Assignment",
       description:
-        "Presented an analysis of Apple's value proposition, promotion strategy, retail stores, omnichannel distribution, and global competition.",
+        "Presented an analysis of Apple’s value proposition, promotion strategy, retail stores, omnichannel distribution, and global competition.",
       highlights: [
         "Quiz 2 presentation",
         "Promotion strategy",
@@ -213,7 +213,7 @@ export const mktg2201 = {
       badge: "Final Defense",
       tag: "Simulation Final",
       description:
-        "Closed the simulation by defending the team's decisions in a courtroom-style mock trial titled \u201cThe People v. Scuderia AddaDaas,\u201d using marketing theory, pricing strategy, segmentation, positioning, and simulation performance data.",
+        "Closed the simulation by defending the team’s decisions in a courtroom-style mock trial titled \u201cThe People v. Scuderia AddaDaas,\u201d using marketing theory, pricing strategy, segmentation, positioning, and simulation performance data.",
       deliverables: ["defense-presentation", "defense-script"],
     },
   ],

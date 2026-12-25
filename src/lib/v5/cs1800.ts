@@ -68,4 +68,4 @@ const ORDER = cs1800.extras?.find((e) => e.title === "How the semester progresse
 for (const t of ["formal logic", "number bases and circuits", "sets", "counting", "probability", "induction", "summations", "graph theory", "asymptotic complexity"]) {
   if (!ORDER.includes(t)) throw new Error(`CS 1800: the topic order no longer names "${t}"`);
 }
-if (CS1800.reflection.heading !== "Proofs before code") throw new Error("CS 1800: the reflection's heading changed");
+if (CS1800.reflection.heading !== "Proofs before code") throw new Error("CS 1800: the reflection’s heading changed");

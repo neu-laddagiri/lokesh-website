@@ -61,7 +61,7 @@ export const COOP = {
   location: coop.location,
   city,
   summary: coop.summary,
-  heading: `I'm joining ${coop.company} this spring`,
+  heading: `I’m joining ${coop.company} this spring`,
   placeAndDates: `${city}, ${coopDates}`,
   dates: coopDates,
   /** ISO dates ("2027-01-06"), for the card's live countdown. */

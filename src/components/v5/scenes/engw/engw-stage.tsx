@@ -15,7 +15,7 @@ function Key({ shown }: { shown: boolean }) {
   return (
     <p className="engw-key" data-shown={shown || undefined} aria-hidden="true">
       <span className="engw-key__flag" />
-      {"Flags: the StoryMap's slides, in order"}
+      {"Flags: the StoryMap’s slides, in order"}
     </p>
   );
 }

@@ -123,7 +123,7 @@ export function LaptopDesk() {
         </h1>
         {none ? (
           <p className="lp-lede">
-            The 3D laptop that belongs here didn&apos;t load. Every project is below, with its figure and its links.
+            The 3D laptop that belongs here didn’t load. Every project is below, with its figure and its links.
           </p>
         ) : (
           <>
@@ -178,14 +178,14 @@ export function LaptopDesk() {
           {fonts && awake ? (
             <LaptopScene stage={stage} fonts={fonts} store={store} onOpen={onOpen} onAim={onAim} onReady={() => setLive(true)} />
           ) : null}
-          <div className="lp-cabinet" role="group" aria-label="The filing cabinet's drawers">
+          <div className="lp-cabinet" role="group" aria-label="The filing cabinet’s drawers">
             {FILE_DRAWERS.map((d, i) => (
               <button
                 key={d.kind.id}
                 type="button"
                 className="lp-drawer"
                 aria-expanded={drawer === i}
-                aria-label={`${d.name}: ${d.rows.length} projects`}
+                aria-label={`${d.rows.length} ${d.name} projects`}
                 onClick={() => store.setDrawer(drawer === i ? -1 : i)}
                 onPointerEnter={() => store.setPeek(i)}
                 onPointerLeave={() => store.setPeek(-1)}
@@ -194,7 +194,7 @@ export function LaptopDesk() {
               >
                 <span className="lp-drawer__n" style={{ background: d.kind.color, color: d.kind.ink }}>
                   {d.rows.length}
-                </span>
+                </span>{" "}
                 {d.name}
               </button>
             ))}

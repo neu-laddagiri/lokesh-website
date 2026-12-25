@@ -68,7 +68,7 @@ export function Skyline({ minute }: { minute: string | null }) {
       ref={boxRef}
       className="v4f__city"
       role="img"
-      aria-label="Line drawing of Boston's skyline from across the Charles River, to scale: the Zakim Bridge, downtown, 200 Clarendon, the Prudential Tower and One Dalton."
+      aria-label="Line drawing of Boston’s skyline from across the Charles River, to scale: the Zakim Bridge, downtown, 200 Clarendon, the Prudential Tower and One Dalton."
       onPointerMove={(e) => e.pointerType === "mouse" && point(e)}
       onPointerLeave={(e) => e.pointerType === "mouse" && leave()}
       onPointerUp={(e) => {

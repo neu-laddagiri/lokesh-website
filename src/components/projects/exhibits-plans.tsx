@@ -154,7 +154,7 @@ export function ShmsRisks() {
   return (
     <FigureFrame
       title={`${high.length} of ${SHMS_RISKS.length} risks rated high: EHR integration, GDPR, and cybersecurity`}
-      sub="The risk register, placed by probability and impact. Both are the report's categories, not scores."
+      sub="The risk register, placed by probability and impact. Both are the report’s categories, not scores."
       caption={`${high.map((r) => r.id).join(", ")} are high on both probability and impact. The other seven are rated medium overall, including a system outage during deployment: low probability, high impact.`}
       source={
         <>
@@ -289,7 +289,7 @@ export function RifflectStability() {
     <FigureFrame
       title={`${heldInAll} of the ${RIFFLECT.launch} launch schools held in all ${tests} sensitivity tests`}
       sub="Each column is one sensitivity test of the ranking. A filled dot means the school stayed in the top six."
-      caption={`The same six schools won in ${sameSixWon} of the ${tests} tests, and ${heldInAll} of them stayed in the top six in every one. The sixth school gave up its seat in the other three. Test order here is arbitrary; the tests' settings and the schools stay with the client.`}
+      caption={`The same six schools won in ${sameSixWon} of the ${tests} tests, and ${heldInAll} of them stayed in the top six in every one. The sixth school gave up its seat in the other three. Test order here is arbitrary; the tests’ settings and the schools stay with the client.`}
       source={
         <>
           Source: the{" "}

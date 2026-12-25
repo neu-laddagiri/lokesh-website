@@ -26,7 +26,7 @@ export default function LogPage() {
         </p>
         <h1 className="klog-title">Log a dive</h1>
         <p className="klog-lede">
-          After the day&apos;s Krillion, tap Share and paste the text here, or just type your points. The laptop on the
+          After the day’s Krillion, tap Share and paste the text here, or just type your points. The laptop on the
           home page shows the newest dive.
         </p>
         <LogForm />

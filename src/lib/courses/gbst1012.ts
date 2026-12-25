@@ -26,7 +26,7 @@ export const gbst1012 = {
   term: "spring-2026",
 
   metaDescription:
-    "Global Learning Experience coursework covering global citizenship, intercultural communication, Hofstede cultural dimensions, and a comparative tourism research project on Seoul and New York City.",
+    "Global citizenship, intercultural communication, Hofstede’s cultural dimensions, and a research project comparing tourism in Seoul and New York City.",
   summary:
     "An interdisciplinary first-year seminar exploring global citizenship, intercultural communication, globalization, cultural identity, and ethical problem-solving through collaborative international research.",
   tags: [
@@ -42,7 +42,7 @@ export const gbst1012 = {
     heading: "Developing a global perspective.",
     paragraphs: [
       "GBST 1012 approached global issues as lived realities shaped by culture, economics, history, and power. The seminar built a foundation in global citizenship (understanding how individual choices connect to international systems) while examining how globalization accelerates the exchange of ideas, capital, and people across borders.",
-      "Through intercultural communication frameworks, including Hofstede's cultural dimensions and Hall's high- and low-context theory, I learned to read cultural identity as something dynamic rather than fixed. Intercultural praxis pushed that theory into practice: reflecting on my own assumptions, listening across difference, and collaborating on interdisciplinary research that addressed real global problems (from overtourism to social justice) with the rigor and empathy the subject demands.",
+      "Through intercultural communication frameworks, including Hofstede’s cultural dimensions and Hall’s high- and low-context theory, I learned to read cultural identity as something dynamic rather than fixed. Intercultural praxis pushed that theory into practice: reflecting on my own assumptions, listening across difference, and collaborating on interdisciplinary research that addressed real global problems (from overtourism to social justice) with the rigor and empathy the subject demands.",
     ],
   },
 
@@ -52,7 +52,7 @@ export const gbst1012 = {
     "Globalization",
     "Intercultural Communication",
     "Hofstede Framework",
-    "Hall's Context Theory",
+    "Hall’s Context Theory",
     "Intercultural Praxis",
     "Stakeholder Analysis",
     "Global Research",
@@ -65,9 +65,9 @@ export const gbst1012 = {
     id: "seoul-nyc-tourism",
     title: "Comparing Tourism in Seoul and New York City",
     badge: "Global Learning Final Research Project",
-    headline: "Tourism, norms, and perception across two global cities.",
+    headline: "Tourism, norms, and perception across two global cities",
     question:
-      "How do social norms affect locals' perception of tourists in Seoul vs. New York City?",
+      "How do social norms affect locals’ perception of tourists in Seoul vs. New York City?",
     situation: [
       "Drawing on overtourism, globalization, stakeholder analysis, social justice, economics, history, and intercultural communication, we compared how two major global cities navigate the tension between welcoming visitors and preserving local quality of life, analyzing resident attitudes, policy responses, and the cultural norms that shape everyday interactions between hosts and guests.",
     ],
@@ -94,7 +94,7 @@ export const gbst1012 = {
       id: "presentation",
       title: "Presentation",
       description:
-        "Group presentation on the two cities' histories, a Hofstede and Hall comparison, and how much say residents have in tourism decisions.",
+        "Group presentation on the two cities’ histories, a Hofstede and Hall comparison, and how much say residents have in tourism decisions.",
       href: "/documents/Tourism%20Presentation.pdf",
       kind: "slides",
       authorship: "mine",

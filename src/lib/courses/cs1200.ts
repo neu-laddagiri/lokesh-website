@@ -23,7 +23,7 @@ export const cs1200 = {
   term: "fall-2025",
 
   metaDescription:
-    "Khoury College first-year seminar covering Git, GitHub, version control, developer collaboration, Khoury Odyssey, and the foundations of professional software engineering.",
+    "Khoury’s first-year seminar: Git, GitHub, version control, working with other developers, Khoury Odyssey, and the basics of software engineering.",
   summary:
     "A first-year seminar on Northeastern and Khoury resources, degree and co-op planning, self-paced Odyssey droplets, and a GitHub submission.",
   tags: ["Khoury College", "Git", "GitHub", "Khoury Odyssey"],

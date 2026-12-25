@@ -54,10 +54,10 @@ const STEPS: readonly StoryStep[] = [
       <>
         <p>
           The second movement looks at who is affected. The barriers I saw growing up: {list(BARRIERS)}. Teens
-          don&apos;t choose where they live, or how easy it is to get to a clinic.
+          don’t choose where they live, or how easy it is to get to a clinic.
         </p>
         <p className="sty-note">
-          On the model, each string runs from a hometown to Boston Children&apos;s Hospital at the map&apos;s scale. Digital
+          On the model, each string runs from a hometown to Boston Children’s Hospital at the map’s scale. Digital
           access depends on more than a phone or Wi-Fi: on whether {CONDITIONS[0]} build it in, {CONDITIONS[1]} are trained
           to use it, {CONDITIONS[2]} trust it, and {CONDITIONS[3]} coordinate.
         </p>
@@ -71,13 +71,13 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          The third movement maps who is working on it. At Boston Children&apos;s Hospital, {ORGS.bch}. Its Digital
+          The third movement maps who is working on it. At Boston Children’s Hospital, {ORGS.bch}. Its Digital
           Wellness Lab {ORGS.dwl}.
         </p>
         <p>
           The Home for Little Wanderers {ORGS.home}. Minding Your Mind {ORGS.mym}.
         </p>
-        <p className="sty-note">The lab&apos;s pin stands beside the hospital&apos;s: the StoryMap puts them at one spot.</p>
+        <p className="sty-note">The lab’s pin stands beside the hospital’s: the StoryMap puts them at one spot.</p>
       </>
     ),
   },

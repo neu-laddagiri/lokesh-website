@@ -131,8 +131,8 @@ export const DESK_OBJECTS: readonly DeskObject[] = [
   },
   {
     id: "whistle",
-    label: "Referee's whistle",
-    note: "My DS 3000 study of 380 Premier League matches: one season can't show referees favor the home team.",
+    label: "Referee’s whistle",
+    note: "My DS 3000 study of 380 Premier League matches: one season can’t show referees favor the home team.",
     href: "/coursework/ds3000",
     size: [8.1, 3.5],
     height: 1.3,

@@ -56,7 +56,7 @@ function ShmsMini() {
       <div
         className="xp-gantt"
         role="img"
-        aria-label={`The schedule's five phases in working days: ${SHMS_PHASES.map((p) => `${p.name} ${p.days}`).join(", ")}. ${SHMS_TOTAL.workingDays} working days from June 1, 2026 to February 28, 2027.`}
+        aria-label={`The schedule’s five phases in working days: ${SHMS_PHASES.map((p) => `${p.name} ${p.days}`).join(", ")}. ${SHMS_TOTAL.workingDays} working days from June 1, 2026 to February 28, 2027.`}
       >
         {SHMS_PHASES.map((phase, i) => {
           const left = shmsX(phase.start);
@@ -174,7 +174,7 @@ function TermsMini() {
       <div
         className="xp-terms"
         role="img"
-        aria-label={`Documents published per term, counted from the site's data files: ${terms.map((t) => `${t.label} ${t.n}`).join(", ")}. ${documentsPublished} in all.`}
+        aria-label={`Documents published per term, counted from the site’s data files: ${terms.map((t) => `${t.label} ${t.n}`).join(", ")}. ${documentsPublished} in all.`}
       >
         <div className="xp-terms-plot">
           {terms.map((t, i) => (

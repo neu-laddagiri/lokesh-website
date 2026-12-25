@@ -25,7 +25,7 @@ export const ds3500 = {
   term: "fall-2026",
 
   metaDescription:
-    "Software engineering for data work: a command-line pipeline, a FastAPI service, SQLite with a cache, and Vibe Check, a team Spotify genre explorer with 51 tests.",
+    "Software engineering for data: a command-line pipeline, a FastAPI service, SQLite with a cache, and Vibe Check, a team Spotify genre explorer with 51 tests.",
   summary:
     "Software engineering for data work: Git workflow, config-driven cleaning pipelines, FastAPI services, SQLite storage, caching, and a team visualization project.",
   tags: ["Python", "FastAPI", "SQLite", "Caching", "Testing"],

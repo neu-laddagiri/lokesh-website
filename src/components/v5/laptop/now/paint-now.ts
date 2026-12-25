@@ -128,7 +128,7 @@ function paintSpotify(g: CanvasRenderingContext2D, f: DeskFonts, s: NowSpotify |
     g.fillText("Not playing right now", tx, y);
     g.fillStyle = "#b3b3b3";
     g.font = `500 23px ${f.display}`;
-    lines(g, "When I'm listening, the song shows up here.", tw, 2).forEach((ln, i) => g.fillText(ln, tx, y + 44 + i * 32));
+    lines(g, "When I’m listening, the song shows up here.", tw, 2).forEach((ln, i) => g.fillText(ln, tx, y + 44 + i * 32));
   } else {
     g.fillStyle = "#ffffff";
     g.font = `800 40px ${f.display}`;

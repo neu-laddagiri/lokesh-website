@@ -126,13 +126,13 @@ const reflection = cs1210.reflection.paragraphs.join(" ");
 
 if (!about.includes("a one-credit course that meets weekly and is required before a first co-op at Khoury")) fail("the About paragraph changed");
 if (!about.includes("walks students through the co-op process, resumes, the job search, networking, interviewing, and workplace conduct")) {
-  fail("the About paragraph's list changed");
+  fail("the About paragraph’s list changed");
 }
 if (!about.includes("Each assignment had a real counterpart: the resume went to employers")) fail("the real-counterpart sentence changed");
 if (!work("resume").includes("one-page resume to the module spec and a resume checklist, then revised it after a TA review")) fail("the resume changed");
-if (!work("resume").includes("The resume on this site is the later version")) fail("the resume's later version changed");
+if (!work("resume").includes("The resume on this site is the later version")) fail("the resume’s later version changed");
 if (!work("cover-letter").includes(`from about ${CS1210.letter.draft} words to ${CS1210.letter.final} to fit one page`)) fail("the cover letter changed");
-if (!work("cover-letter").includes("technology co-op posting")) fail("the cover letter's posting changed");
+if (!work("cover-letter").includes("technology co-op posting")) fail("the cover letter’s posting changed");
 if (!work("elevator-pitch").includes(`${CS1210.pitch.from} to ${CS1210.pitch.to} second`)) fail("the pitch changed");
 if (!work("technical-assessment").includes("data science track")) fail("the technical assessment changed");
 if (!work("mock-case-interview").includes("a profitability case for a family-owned regional restaurant group, followed by a short behavioral portion")) {
@@ -143,6 +143,6 @@ for (const lesson of ["Take 60 to 90 seconds to structure the answer before spea
 }
 if (CS1210.topics.length !== 10) fail("the course page no longer lists ten topics");
 if (months.reduce((n, m) => n + m.n, 0) !== SEARCH.applications) fail("the months do not add up to the applications");
-if (OFFER.appliedMonth < 0) fail("the Verisk application's month is not among the search's months");
+if (OFFER.appliedMonth < 0) fail("the Verisk application’s month is not among the search’s months");
 if (TIMELINE.length !== 5 || TIMELINE[TIMELINE.length - 1].label !== "Accepted") fail("the timeline changed");
 if (SEARCH.invites < 1 || SEARCH.invites > SEARCH.applications) fail("the invite count is out of range");

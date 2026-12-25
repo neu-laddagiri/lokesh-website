@@ -37,7 +37,7 @@ export const honr1102 = {
   kicker: "Honors Discovery",
 
   metaDescription:
-    "Honors Discovery coursework covering global citizenship, systems thinking, digital storytelling, community engagement, and an interactive Knight Lab StoryMap on youth mental health and digital access.",
+    "Honors Discovery: global citizenship, systems thinking, community engagement, and an interactive StoryMap on youth mental health and digital access.",
   summary:
     "An interdisciplinary Honors seminar exploring leadership, systems thinking, digital storytelling, community engagement, interdisciplinary research, and reflective learning.",
   tags: [
@@ -77,7 +77,7 @@ export const honr1102 = {
     badge: "Capstone project",
     headline: "Youth mental health, mapped place by place",
     situation: [
-      "My Honors StoryMap unfolds in three movements. It opens with my Honors student biography: the personal background that led me to youth mental health and digital access as an impact area. The narrative then explores that issue in depth, examining who is affected and how geography shapes access. The final section maps organizations creating change, from Boston Children's Hospital and the Digital Wellness Lab to JED, Crisis Text Line, and community programs across Massachusetts, showing how interdisciplinary teams address a challenge that one institution cannot solve alone.",
+      "My Honors StoryMap unfolds in three movements. It opens with my Honors student biography: the personal background that led me to youth mental health and digital access as an impact area. The narrative then explores that issue in depth, examining who is affected and how geography shapes access. The final section maps organizations creating change, from Boston Children’s Hospital and the Digital Wellness Lab to JED, Crisis Text Line, and community programs across Massachusetts, showing how interdisciplinary teams address a challenge that one institution cannot solve alone.",
       "The Honors StoryMap capstone unfolded across three major components, each building on the last to move from personal narrative toward community-centered research.",
     ],
     role: [],

@@ -56,7 +56,7 @@ const STEPS: readonly StoryStep[] = [
           {num(EX.fixed)} of fixed costs, the same however much it sells: the dark block on the left pan.
         </p>
         <p>
-          A sale brings in five coins of {EX.coin}. Three pay for the unit&apos;s variable costs and go to the tray. The
+          A sale brings in five coins of {EX.coin}. Three pay for the unit’s variable costs and go to the tray. The
           other two, its contribution margin, go onto the right pan, toward the fixed costs.
         </p>
         <p className="af-formula">
@@ -80,7 +80,7 @@ const STEPS: readonly StoryStep[] = [
         </p>
         <p className="sty-note">
           The tray grows with every unit, as variable costs do; the fixed costs never change. Break-even and
-          contribution margin analysis ran through the course&apos;s case exercises.
+          contribution margin analysis ran through the course’s case exercises.
         </p>
       </>
     ),
@@ -105,7 +105,7 @@ const STEPS: readonly StoryStep[] = [
   {
     id: "relevant",
     label: "Relevant costs",
-    title: "A cost on both pans can't tip them",
+    title: "A cost on both pans can’t tip them",
     body: (
       <>
         <p className="af-ex">

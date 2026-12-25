@@ -47,12 +47,12 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          In the pitch, an algorithm compares two people&apos;s listening history, top genres, playlists and Wrapped data, and
+          In the pitch, an algorithm compares two people’s listening history, top genres, playlists and Wrapped data, and
           turns the overlap into a percentage: a compatibility score with people nearby. Shared taste stands in for the curated
           profile.
         </p>
         <p className="sty-note">
-          Why music: Tinder&apos;s paying users had fallen from {num(`${INSIGHT.tinderPayingFrom}M`)} to {num(`${INSIGHT.tinderPayingTo}M`)}, while
+          Why music: Tinder’s paying users had fallen from {num(`${INSIGHT.tinderPayingFrom}M`)} to {num(`${INSIGHT.tinderPayingTo}M`)}, while
           Spotify holds years of listening data on {num(millions(INSIGHT.listeners))} people.
         </p>
       </>
@@ -80,12 +80,12 @@ const STEPS: readonly StoryStep[] = [
       <>
         <p>
           Match would cost nothing extra but need Premium, at {num(`${usd(PRICES.premium)} a month`)}: captive-product pricing,
-          like a cheap printer and its ink. By the deck&apos;s own estimate, about {num(pct(SIZING.eligibleShare))} of{" "}
+          like a cheap printer and its ink. By the deck’s own estimate, about {num(pct(SIZING.eligibleShare))} of{" "}
           {num(millions(SIZING.premium))} Premium subscribers are single and 18 to 34, and a {num(pct(SIZING.optInShare))} opt-in
           target makes {num(millions(SIZING.matchUsers))} Match users.
         </p>
         <p className="sty-note">
-          The deck&apos;s bigger lever is upgrades: if Match moved just {pct(SIZING.upgradeShare)} of {millions(SIZING.free)} free
+          The deck’s bigger lever is upgrades: if Match moved just {pct(SIZING.upgradeShare)} of {millions(SIZING.free)} free
           users to Premium, that is {millions(SIZING.upgrades)} new subscribers and about {perYear(SIZING.upgradeRevenue)}, next to about{" "}
           {perYear(SIZING.directRevenue)} from power-ups at {usd(PRICES.powerUps[0])} to {usd(PRICES.powerUps[1])} a month. Each
           sleeve here is 1%.

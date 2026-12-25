@@ -33,7 +33,7 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          The Parthenon was built for Athena, the city&apos;s patron. A row of columns runs all the way around a walled hall
+          The Parthenon was built for Athena, the city’s patron. A row of columns runs all the way around a walled hall
           with two rooms, and the larger one held a gold and ivory statue of her.
         </p>
         <p className="sty-note">
@@ -64,7 +64,7 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <p>
         By 1687 it had also been a church and a mosque. During a war with Venice, the gunpowder kept inside exploded. Parts
-        of the hall&apos;s walls and many of the side columns came down.
+        of the hall’s walls and many of the side columns came down.
       </p>
     ),
   },

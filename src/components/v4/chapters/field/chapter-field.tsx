@@ -271,7 +271,7 @@ function TripSummary() {
   return (
     <>
       <p className="fd-lede fd-lede--trip">
-        {upperFirst(D.weeksWord)} weeks based in Athens on Northeastern&apos;s summer program at {D.campus},{" "}
+        {upperFirst(D.weeksWord)} weeks based in Athens on Northeastern’s summer program at {D.campus},{" "}
         {D.termDates}: {D.coursesWord} courses, trips to Santorini and Crete, and one same-day run to Rome.
       </p>
       <ul className="fd-stats">
@@ -670,7 +670,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                 >
                   <div className="fd-mat" aria-hidden="true" />
                   <div className="fd-copy">
-                    <p className="fd-kicker">{fig("field")}A / The referee&apos;s kit</p>
+                    <p className="fd-kicker">{fig("field")}A / The referee’s kit</p>
                     <Kinetic id="fd-kit-title" className="fd-title" text="Six years as a referee" />
                     <p className="fd-lede">
                       I {lowerFirst(D.referee.points[0])} I {lowerFirst(D.referee.points[1])}

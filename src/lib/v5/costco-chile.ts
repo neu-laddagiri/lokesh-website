@@ -41,7 +41,7 @@ export const COSTCO_CHILE = {
     {
       id: "building",
       label: "Warehouse construction",
-      basis: "14,500 m² at Santiago's average of US$1,899 per m², plus 3% for 2026",
+      basis: "14,500 m² at Santiago’s average of US$1,899 per m², plus 3% for 2026",
       low: 28.4,
       high: 28.4,
     },

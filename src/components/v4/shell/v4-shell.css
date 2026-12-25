@@ -583,6 +583,7 @@ html.lenis.lenis-smooth {
   align-content: start;
   justify-items: start;
   gap: 10px;
+  --tap: 5px;
 }
 
 .v4f__col--end {
@@ -620,6 +621,13 @@ html.lenis.lenis-smooth {
 .v4f button:focus-visible {
   outline: 3px solid var(--yellow);
   outline-offset: 3px;
+}
+
+/* A link answers across half the gap on either side of its words, so the lists have no dead rows between them. */
+.v4f__col > a,
+.v4f__col > button:not(.v4f__top) {
+  margin-block: calc(-1 * var(--tap));
+  padding-block: var(--tap);
 }
 
 .v4f__clock {
@@ -776,6 +784,16 @@ html.dark .v4f {
   .v4f__row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 30px 20px;
+  }
+  .v4f__col {
+    gap: 18px;
+    --tap: 9px;
+  }
+  .v4f__col--end {
+    gap: 10px;
+  }
+  .v4f__label {
+    margin-bottom: 0;
   }
   .v4f__col:first-child {
     grid-column: 1 / -1;

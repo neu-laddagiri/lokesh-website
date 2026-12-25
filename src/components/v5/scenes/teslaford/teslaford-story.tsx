@@ -32,7 +32,7 @@ const STEPS: readonly StoryStep[] = [
       <>
         <p>{T.situation}</p>
         <p className="sty-note">
-          {T.code}, {T.term}, a team of four. Ford is the competitor: in the workbook&apos;s words, it “operates in the
+          {T.code}, {T.term}, a team of four. Ford is the competitor: in the workbook’s words, it “operates in the
           same automotive industry as Tesla and targets many customer segments, especially in the growing EV market.”
         </p>
       </>
@@ -41,18 +41,18 @@ const STEPS: readonly StoryStep[] = [
   {
     id: "statements",
     label: "Three statements",
-    title: "Tesla's figures, from the filings",
+    title: "Tesla’s figures, from the filings",
     body: (
       <>
         <p>
-          The workbook starts from Tesla&apos;s 10-K filings. On the line: its income statement, 2021 to 2024, and the
+          The workbook starts from Tesla’s 10-K filings. On the line: its income statement, 2021 to 2024, and the
           balance sheet lines the ratios use, 2023 and 2024.
         </p>
         <p>
           Net income rose from {num(money(NI[2021]))} in 2021 to {num(money(NI[2023]))} in 2023, then fell {num("52%")} in
           2024, to {num(money(NI[2024]))}.
         </p>
-        <p className="sty-note">Figures in $ millions, as the report&apos;s exhibits give them.</p>
+        <p className="sty-note">Figures in $ millions, as the report’s exhibits give them.</p>
       </>
     ),
   },
@@ -63,11 +63,11 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          Net income is where the three statements meet. Profits add to stockholders&apos; equity, which rose from{" "}
+          Net income is where the three statements meet. Profits add to stockholders’ equity, which rose from{" "}
           {num(money(T.equity[2023]))} to {num(money(T.equity[2024]))}, and the cash flow statement starts from net
           income.
         </p>
-        <p>The workbook&apos;s rule: type a figure in once, then link every other cell to it.</p>
+        <p>The workbook’s rule: type a figure in once, then link every other cell to it.</p>
         <p className="sty-note">
           Depreciation was not among the figures, so the report quotes cash from operations from Macrotrends:{" "}
           {num(money(T.cash.operating))} for Tesla in 2024, and {num(money(T.cash.fordOperating))} for Ford.
@@ -82,11 +82,11 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          Each 2024 ratio goes on the scale, Tesla&apos;s figure on the left and Ford&apos;s on the right, each weight in
+          Each 2024 ratio goes on the scale, Tesla’s figure on the left and Ford’s on the right, each weight in
           proportion to its figure. The pan with the larger figure sinks.
         </p>
         <p>
-          Ford&apos;s return on equity is higher, {r("roe", "ford")} to {r("roe", "tesla")}. Tesla&apos;s return on assets
+          Ford’s return on equity is higher, {r("roe", "ford")} to {r("roe", "tesla")}. Tesla’s return on assets
           ({r("roa", "tesla")} to {r("roa", "ford")}), profit margin ({r("margin", "tesla")} to {r("margin", "ford")}) and
           earnings per share ({r("eps", "tesla")} to {r("eps", "ford")}) are higher.
         </p>
@@ -101,12 +101,12 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          Tesla&apos;s receivables turnover is {r("receivables", "tesla")} to Ford&apos;s {r("receivables", "ford")}: the
-          report reads it as collecting from customers roughly twice as quickly. Ford&apos;s inventory turnover is higher,{" "}
+          Tesla’s receivables turnover is {r("receivables", "tesla")} to Ford’s {r("receivables", "ford")}: the
+          report reads it as collecting from customers roughly twice as quickly. Ford’s inventory turnover is higher,{" "}
           {r("inventory", "ford")} to {r("inventory", "tesla")}.
         </p>
         <p>
-          Tesla&apos;s current ratio, {r("current", "tesla")}, is above Ford&apos;s {r("current", "ford")}: more current
+          Tesla’s current ratio, {r("current", "tesla")}, is above Ford’s {r("current", "ford")}: more current
           assets for each dollar of current liabilities.
         </p>
       </>
@@ -115,15 +115,15 @@ const STEPS: readonly StoryStep[] = [
   {
     id: "leverage",
     label: "Debt and price",
-    title: "Leverage, then the market's price",
+    title: "Leverage, then the market’s price",
     body: (
       <>
         <p>
-          Ford&apos;s debt to equity is {r("de", "ford")}, Tesla&apos;s {r("de", "tesla")}: Ford relies much more heavily on
+          Ford’s debt to equity is {r("de", "ford")}, Tesla’s {r("de", "tesla")}: Ford relies much more heavily on
           debt financing.
         </p>
         <p>
-          Tesla&apos;s price to earnings is {r("pe", "tesla")}, Ford&apos;s {r("pe", "ford")}. The report reads Tesla&apos;s
+          Tesla’s price to earnings is {r("pe", "tesla")}, Ford’s {r("pe", "ford")}. The report reads Tesla’s
           two ways: the market pricing in substantial future growth, and a stock that may be richly valued against its
           current earnings.
         </p>

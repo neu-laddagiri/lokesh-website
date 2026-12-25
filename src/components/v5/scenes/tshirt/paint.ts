@@ -134,7 +134,7 @@ export function paintBoard(f: Fonts, ppc: number) {
   g.fillText("with calculus", tx, cy(40.15));
   g.fillStyle = soft;
   g.font = `500 0.56px ${f.display}`;
-  g.fillText(`Prices from the team's model of a`, tx, cy(38.9));
+  g.fillText(`Prices from the team’s model of a`, tx, cy(38.9));
   g.fillText(`${TSHIRT.poll}-person poll, not from sales.`, tx, cy(38.15));
   return c;
 }

@@ -73,7 +73,7 @@ export function ChapterMove() {
           Hiring for summer 2027?
         </h2>
         <p className="mv-lede">
-          I&apos;m at Verisk from January to June 2027, then looking for {AVAILABILITY.search}. Email is the fastest way
+          I’m at Verisk from January to June 2027, then looking for {AVAILABILITY.search}. Email is the fastest way
           to reach me.
         </p>
 

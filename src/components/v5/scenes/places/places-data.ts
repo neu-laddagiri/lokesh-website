@@ -30,8 +30,8 @@ export const PINS: readonly Pin[] = [
   { id: "forum", region: "rome", at: [2.27, 0.48, 2.44], name: "Forum" },
   { id: "pantheon", region: "rome", at: [0.22, 0.64, 0.46], name: "Pantheon" },
   { id: "navona", region: "rome", at: [-0.71, 0.64, 0.26], name: "Piazza Navona" },
-  { id: "angelo", region: "rome", at: [-2.36, 0.48, -1.01], name: "Castel Sant'Angelo" },
-  { id: "peters", region: "rome", at: [-5.38, 1.28, -0.72], name: "St. Peter's" },
+  { id: "angelo", region: "rome", at: [-2.36, 0.48, -1.01], name: "Castel Sant’Angelo" },
+  { id: "peters", region: "rome", at: [-5.38, 1.28, -0.72], name: "St. Peter’s" },
 ];
 
 /** Rome was one day, from St. Peter's in the morning to the Colosseum in the afternoon: a string from pin to pin. */

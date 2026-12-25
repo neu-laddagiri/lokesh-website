@@ -38,7 +38,7 @@ export const BUILD: readonly LaptopPart[] = [
     sub: [
       { anchor: "Cpu", label: "AMD Ryzen AI 9 HX 370", detail: "12 cores, 24 threads" },
       { anchor: "Gpu", label: "NVIDIA GeForce RTX 5080", detail: "Laptop GPU, 16 GB" },
-      { anchor: "Ram", label: "32 GB LPDDR5X", detail: "8000 MT/s, on the board's far side" },
+      { anchor: "Ram", label: "32 GB LPDDR5X", detail: "8000 MT/s, on the board’s far side" },
     ],
   },
   { id: "Cooling", label: "Four heat pipes", detail: "Liquid metal on the processor", anchor: "Cooling" },

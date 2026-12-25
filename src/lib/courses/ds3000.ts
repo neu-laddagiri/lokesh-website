@@ -17,7 +17,7 @@ export const ds3000 = {
   term: "fall-2026",
 
   metaDescription:
-    "Python data science coursework: NumPy, Pandas, and regression from first principles, applied to whether Premier League referees favor the home team across all 380 matches of the 2024-25 season.",
+    "Data science in Python: NumPy, Pandas, and regression coded by hand, used to ask whether Premier League referees favor the home team across 380 matches.",
   summary:
     "An online Python data science course: data wrangling, linear algebra, experimental design, statistical modeling, and machine learning.",
   tags: ["Python", "NumPy", "Pandas", "Regression", "scikit-learn"],

@@ -95,5 +95,5 @@ if (!/six sites/.test(SITUATION)) throw new Error("ENGW 1111: the StoryMap shoul
 if (SITES.length !== 6 || new Set(SITES.map((s) => s.name)).size !== 6) throw new Error("ENGW 1111: six sites, each once");
 const PAGE_NAMES: readonly string[] = STORYMAP.pageOrder;
 for (const s of SITES) {
-  if (!PAGE_NAMES.includes(s.name)) throw new Error(`ENGW 1111: ${s.name} is not one of the page's six`);
+  if (!PAGE_NAMES.includes(s.name)) throw new Error(`ENGW 1111: ${s.name} is not one of the page’s six`);
 }

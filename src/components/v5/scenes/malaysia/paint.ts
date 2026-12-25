@@ -89,7 +89,7 @@ export function paintTape(f: Fonts, ppc: number) {
   g.fillText("GDP per capita, constant prices, PPP dollars", tx(yearX(0)), ty(5.08));
   g.fillStyle = "rgba(35, 36, 40, 0.68)";
   g.font = `500 0.24px ${f.mono}`;
-  g.fillText(`${MALAYSIA.source}. Read off the poster's chart.`, tx(yearX(11)), ty(5.08));
+  g.fillText(`${MALAYSIA.source}. Read off the poster’s chart.`, tx(yearX(11)), ty(5.08));
   return c;
 }
 

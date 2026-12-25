@@ -69,7 +69,7 @@ stated(situation, "from Q4 2025 to Q3 2026");
 stated(situation, "September 16, 2026 rate hike");
 stated(situation, "11 tables and one stored function, fund_rate_beta");
 stated(situation, "40 filings and 99,876 positions");
-stated(findings[0], "moved above the Fed's rate in Q2 2026, about a quarter before the September 16 hike");
+stated(findings[0], "moved above the Fed’s rate in Q2 2026, about a quarter before the September 16 hike");
 stated(findings[1], "Only 3 of 10 cut rate-sensitive weight from December to June, and 4 of 10 once price moves were removed");
 stated(findings[3], "all 5 pension funds were net sellers of rate-sensitive stocks");
 stated(findings[3], "The 5 hedge funds split 3:2, with 3 moving money in");

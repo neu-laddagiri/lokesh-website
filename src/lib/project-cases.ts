@@ -339,7 +339,7 @@ export const CASE_DETAILS: Record<string, CaseDetail> = {
     keyNumbers: [
       { value: "1,028", label: "files in the real export it was tested on" },
       { value: "232", label: "JSON files in that export, parsed in the browser" },
-      { value: "About 246 MB", label: "the export's size, handled without a crash" },
+      { value: "About 246 MB", label: "the export’s size, handled without a crash" },
     ],
     documents: ownLinks(igWrapped),
     note: igWrapped.note,

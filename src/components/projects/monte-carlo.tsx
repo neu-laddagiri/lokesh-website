@@ -135,8 +135,8 @@ function caption(s: Settled) {
   const exact =
     s.lo <= MC_EXACT && MC_EXACT <= s.hi
       ? `The exact answer, ${pctText(MC_EXACT)}, is inside the interval.`
-      : `This run's interval missed the exact answer, ${pctText(MC_EXACT)}, which a 95% interval does about one run in 20.`;
-  return `After ${s.n.toLocaleString("en-US")} simulated deals this run's estimate is ${pctText(s.p)}, with a 95% interval from ${pctText(s.lo)} to ${pctText(s.hi)}. ${move} ${exact}`;
+      : `This run’s interval missed the exact answer, ${pctText(MC_EXACT)}, which a 95% interval does about one run in 20.`;
+  return `After ${s.n.toLocaleString("en-US")} simulated deals this run’s estimate is ${pctText(s.p)}, with a 95% interval from ${pctText(s.lo)} to ${pctText(s.hi)}. ${move} ${exact}`;
 }
 
 const DEALING =

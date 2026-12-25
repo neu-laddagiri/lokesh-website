@@ -142,7 +142,7 @@ export function paintBoard(c: HTMLCanvasElement, f: Fonts | null, ppc: number) {
   etch(CS1800.code, tx, tz2, 1.9, 800);
   etch(CS1800.title, tx, tz2 + 1.45, 0.9, 650);
   rule(tx - 6.5, tz2 + 2.25, tx + 6.5, tz2 + 2.25, 0.04);
-  etch(`${CS1800.term}  ·  nine topics, banded 1 to 9 in the syllabus's order`, tx, tz2 + 3.1, 0.5, 550, "center", f.mono);
+  etch(`${CS1800.term}  ·  nine topics, banded 1 to 9 in the syllabus’s order`, tx, tz2 + 3.1, 0.5, 550, "center", f.mono);
   return c;
 }
 

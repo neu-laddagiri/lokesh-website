@@ -77,7 +77,7 @@ export const greeceCourses: readonly GreeceCourse[] = [
     mode: "On campus in Agia Paraskevi",
     credits: "4 semester hours",
     summary:
-      "Managerial accounting from the decision maker's side: how cost behavior, contribution margin, and variance analysis drive operating choices.",
+      "Managerial accounting from the decision maker’s side: how cost behavior, contribution margin, and variance analysis drive operating choices.",
     topics: [
       "Cost behavior",
       "Contribution margin",
@@ -167,7 +167,7 @@ export const greeceTimeline: readonly GreeceTimelineMilestone[] = [
     date: "Jun 13",
     label: "Rome, same day",
     description:
-      "Out to Fiumicino in the morning and back to Athens that night: the Colosseum, the Forum, the Pantheon, and St. Peter's in one run.",
+      "Out to Fiumicino in the morning and back to Athens that night: the Colosseum, the Forum, the Pantheon, and St. Peter’s in one run.",
   },
   {
     id: "finals",
@@ -201,7 +201,7 @@ export const greecePlaces: readonly GreecePlace[] = [
     name: "The Acropolis",
     region: "Athens",
     note: "Climbed it in daylight and saw it lit from Areopagus at night.",
-    photo: "Two friends from behind, sitting in front of the Parthenon's columns",
+    photo: "Two friends from behind, sitting in front of the Parthenon’s columns",
   },
   {
     id: "plaka",
@@ -236,7 +236,7 @@ export const greecePlaces: readonly GreecePlace[] = [
     name: "Chania",
     region: "Crete",
     note: "Venetian harbor and the lighthouse at golden hour.",
-    photo: "A shopping street in Chania's old town in the last sun",
+    photo: "A shopping street in Chania’s old town in the last sun",
   },
   {
     id: "seitan",
@@ -256,7 +256,7 @@ export const greecePlaces: readonly GreecePlace[] = [
     id: "rome",
     name: "Rome and the Vatican",
     region: "Italy",
-    note: "One day, from St. Peter's across the city to the Colosseum: Castel Sant'Angelo, Piazza Navona, the Pantheon and the Forum on the way.",
+    note: "One day, from St. Peter’s across the city to the Colosseum: Castel Sant’Angelo, Piazza Navona, the Pantheon and the Forum on the way.",
     photo: "The Roman Forum from the Capitoline, with the Colosseum behind it",
   },
 ] as const;
@@ -385,25 +385,25 @@ export const galleryEntries: readonly GalleryEntry[] = [
   {
     slug: "rome-pantheon-navona-castel",
     group: "italy",
-    alt: "The Pantheon, Piazza Navona, and Castel Sant'Angelo in Rome",
-    caption: "Pantheon, Piazza Navona, Castel Sant'Angelo",
+    alt: "The Pantheon, Piazza Navona, and Castel Sant’Angelo in Rome",
+    caption: "Pantheon, Piazza Navona, Castel Sant’Angelo",
   },
   {
     slug: "rome-vatican-stpeters",
     group: "italy",
-    alt: "St. Peter's Basilica facade and the fountain in St. Peter's Square",
-    caption: "St. Peter's Square",
+    alt: "St. Peter’s Basilica facade and the fountain in St. Peter’s Square",
+    caption: "St. Peter’s Square",
   },
   {
     slug: "rome-vatican-interior",
     group: "italy",
-    alt: "Interior of St. Peter's Basilica including the baldachin and the dome",
-    caption: "Inside St. Peter's",
+    alt: "Interior of St. Peter’s Basilica including the baldachin and the dome",
+    caption: "Inside St. Peter’s",
   },
   {
     slug: "rome-tiber-stpeters",
     group: "italy",
-    alt: "The Tiber river, a Roman street, and the dome of St. Peter's",
+    alt: "The Tiber river, a Roman street, and the dome of St. Peter’s",
     caption: "Walking in along the Tiber",
   },
   {

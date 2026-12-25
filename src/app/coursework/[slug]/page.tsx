@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CoursePage } from "@/components/course/course-page";
 import type { CourseData } from "@/lib/course-schema";
 import { courses, type MigratedSlug } from "@/lib/courses";
+import { metaDescription } from "@/lib/meta-description";
 
 /**
  * Every course renders through one template from its data file in
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Props, parent: ResolvingMetad
   const course = find(slug);
   if (!course) return {};
   const title = `${course.code}: ${course.title}`;
-  const description = course.metaDescription ?? course.summary;
+  const description = metaDescription(course.metaDescription ?? course.summary);
   // Setting openGraph here replaces the parent's wholesale, so its preview image (the index box,
   // src/app/coursework/opengraph-image.png) is carried over explicitly.
   const images = (await parent).openGraph?.images ?? [];

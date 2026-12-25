@@ -39,7 +39,7 @@ const STEPS: readonly StoryStep[] = [
     title: "Every count, written once",
     body: (
       <p>
-        Counts and facts live in data files, so the home page, the archive and this page can&apos;t disagree. Each term&apos;s
+        Counts and facts live in data files, so the home page, the archive and this page can’t disagree. Each term’s
         count and the total of {documentsPublished} are read from the same files when the site builds.
       </p>
     ),

@@ -288,7 +288,7 @@ export function DeskHero() {
         </h1>
         <p className="dk-lede">
           Data science and business at Northeastern. In January 2027 I start a Technology Services Group co-op at
-          Verisk. After that, I&apos;m looking for a summer 2027 internship in data, analytics, or
+          Verisk. After that, I’m looking for a summer 2027 internship in data, analytics, or
           operations.
         </p>
         <div className="dk-actions">

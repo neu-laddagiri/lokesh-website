@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
+
+const description =
+  "Five weeks based in Athens on Northeastern’s summer program: three courses, a 4.0, ten flights across six airports, and one detour to Rome.";
+
 export const metadata: Metadata = {
   alternates: { canonical: "/greece-2026" },
   title: "Greece 2026",
-  description:
-    "Study abroad in Athens, Greece. Academic growth, international business, and unforgettable experiences at the American College of Greece.",
+  description,
   // The preview image is opengraph-image.png beside this file.
   openGraph: {
     title: "Greece 2026 | Lokesh Addagiri",
-    description:
-      "A documentary-style archive of my study abroad experience in Athens, Greece.",
+    description,
     url: "/greece-2026",
   },
   twitter: {
     card: "summary_large_image",
     title: "Greece 2026 | Lokesh Addagiri",
-    description:
-      "A documentary-style archive of my study abroad experience in Athens, Greece.",
+    description,
   },
 };
 

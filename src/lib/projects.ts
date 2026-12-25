@@ -67,7 +67,7 @@ export const projects: readonly Project[] = [
     tagline:
       "Screened 195 New England schools down to six launch campuses for a college startup, then tested the ranking nine ways.",
     bullets: [
-      "Screened 195 New England schools down to 11 candidates, then 6 launch campuses, with one score out of 100 built from eight factors weighted by the client's own priorities.",
+      "Screened 195 New England schools down to 11 candidates, then 6 launch campuses, with one score out of 100 built from eight factors weighted by the client’s own priorities.",
       "Ran nine sensitivity tests on the ranking: the same six schools came out on top in six of them, and five held in all nine.",
       "Built a campus data tool over 410 colleges in five states from public federal and college data, with filters, weights, and per-college source links.",
       "Cleaned 609 Instagram and TikTok posts from a competitor to separate the campuses it listed from the ones where it was active.",
@@ -224,7 +224,7 @@ export const projects: readonly Project[] = [
     bullets: [
       "Publishes every course report, presentation, model, and poster as a linkable document.",
       "Server-rendered on the App Router with a light and dark theme, indexed through Google Search Console.",
-      "Counts and facts live in source-of-truth data files, so the homepage and archive can't disagree.",
+      "Counts and facts live in source-of-truth data files, so the homepage and archive can’t disagree.",
     ],
     stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind 4", "Vercel"],
     links: [{ label: "Browse the archive", href: "/coursework", internal: true }],

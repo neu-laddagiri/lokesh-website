@@ -85,7 +85,7 @@ export const VIBE = {
 } as const;
 
 const team = courseTeams.ds3500;
-if (team && team.members.length + 1 !== VIBE.team) throw new Error("vibecheck: teams.ts and the key number disagree on the team's size");
+if (team && team.members.length + 1 !== VIBE.team) throw new Error("vibecheck: teams.ts and the key number disagree on the team’s size");
 if (!VIBE.repo) throw new Error("vibecheck: the course file has no repo link");
 
 /** "three", for a team of three. */

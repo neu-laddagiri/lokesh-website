@@ -138,7 +138,7 @@ export function CfpbBanks() {
   return (
     <FigureFrame
       title="Share of each bank’s complaints about checking or savings"
-      sub={`Each bank's ${count(CFPB_WINDOW.perBank)} complaints, by the share about checking or savings accounts.`}
+      sub={`Each bank’s ${count(CFPB_WINDOW.perBank)} complaints, by the share about checking or savings accounts.`}
       caption="Wells Fargo had the highest share, 45.5%, eight years after its 2016 scandal over unauthorized checking and savings accounts. The report calls that notable but makes no causal claim: the window is about four months and counts are not normalized by bank size."
       source={
         <>
@@ -155,8 +155,8 @@ export function CfpbBanks() {
         max={50}
         ticks={[0, 10, 20, 30, 40, 50]}
         tick={(t) => (t === 0 ? "0" : `${t}%`)}
-        label={`Share of each bank's complaints about checking or savings accounts: ${CFPB_CHECKING_SHARE.map((b) => `${b.bank} ${b.pct}%`).join(", ")}.`}
-        axisTitle="Share of the bank's complaints"
+        label={`Share of each bank’s complaints about checking or savings accounts: ${CFPB_CHECKING_SHARE.map((b) => `${b.bank} ${b.pct}%`).join(", ")}.`}
+        axisTitle="Share of the bank’s complaints"
       />
     </FigureFrame>
   );

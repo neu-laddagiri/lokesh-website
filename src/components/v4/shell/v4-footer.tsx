@@ -8,6 +8,9 @@ import { CopyEmail } from "./copy-email";
 import { Skyline } from "./skyline/skyline";
 import { useWidthWave } from "./width-wave";
 
+/** "December 2026", set when the site is built (next.config.ts). */
+const UPDATED = process.env.SITE_UPDATED ?? "";
+
 const clock = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
 
 /**
@@ -100,7 +103,9 @@ export function V4Footer() {
         </p>
         <div className="v4f__base">
           <span>Every object here is drawn to scale, Boston included. Every project number links to its report.</span>
-          <span>© 2026 Lokesh Addagiri</span>
+          <span>
+            © {UPDATED.slice(-4)} Lokesh Addagiri. Updated {UPDATED}.
+          </span>
           <span className="v4f__credit">
             The sun, the moon and the stars are where Boston sees them right now. Building shapes ©{" "}
             <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">

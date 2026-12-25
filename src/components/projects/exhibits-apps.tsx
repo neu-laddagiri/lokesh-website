@@ -22,7 +22,7 @@ export function PrivacyFlow() {
   return (
     <FigureFrame
       title="What leaves your device, and what never does"
-      sub="How IG Wrapped handles an Instagram export. No numbers here: the app ships with synthetic demo data, and nobody's real data is shown."
+      sub="How IG Wrapped handles an Instagram export. No numbers here: the app ships with synthetic demo data, and nobody’s real data is shown."
       caption="The export is read and analyzed inside the browser, so the raw file never leaves the device. Anything that does leave is opt-in and is the parsed analysis, never the ZIP. A fail-closed Presentation Mode also hides identity, DM, and search views while you share your screen."
       source={
         <>
@@ -93,8 +93,8 @@ export function SourceOfTruth() {
   return (
     <FigureFrame
       title="Every count on this site is written once, in a data file"
-      sub="Documents published per term, counted from the site's data files when it builds."
-      caption={`Each column counts the documents published for a term's courses, and the line is the running total, ending at ${documentsPublished}. The home page, the archive, and this page all read those same files, so they can't disagree.`}
+      sub="Documents published per term, counted from the site’s data files when it builds."
+      caption={`Each column counts the documents published for a term’s courses, and the line is the running total, ending at ${documentsPublished}. The home page, the archive, and this page all read those same files, so they can’t disagree.`}
       source={
         <>
           Browse{" "}

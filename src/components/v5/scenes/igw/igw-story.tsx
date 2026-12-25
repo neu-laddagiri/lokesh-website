@@ -41,7 +41,7 @@ const STEPS: readonly StoryStep[] = [
     title: `${EXPORT.json} JSON files read`,
     body: (
       <p>
-        It reads the export&apos;s JSON files, in formats that vary by region and app version, and builds a social graph of
+        It reads the export’s JSON files, in formats that vary by region and app version, and builds a social graph of
         follows, DMs and interactions, day-by-hour activity heatmaps and monthly timelines.
       </p>
     ),
@@ -76,7 +76,7 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>Presentation mode fails closed: while you share your screen, the identity, DM and search views are blocked.</p>
-        <p className="sty-note">The views here are drawn, like the app&apos;s synthetic demo data. No real account is shown.</p>
+        <p className="sty-note">The views here are drawn, like the app’s synthetic demo data. No real account is shown.</p>
       </>
     ),
   },

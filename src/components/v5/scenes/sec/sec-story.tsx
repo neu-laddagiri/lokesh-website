@@ -19,7 +19,7 @@ const STEPS: readonly StoryStep[] = [
       <>
         <p>
           Our Business Statistics team of four took every SEC football program-season from 2020 to 2024 and asked whether
-          a school&apos;s total athletic department spending predicts where its team finishes in the conference.
+          a school’s total athletic department spending predicts where its team finishes in the conference.
         </p>
         <p className="sty-note">Spending from the federal EADA database; standings from the SEC.</p>
       </>

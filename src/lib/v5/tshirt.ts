@@ -114,10 +114,10 @@ export const price = (v: number) => (Number.isInteger(v) ? `$${v}` : `$${v.toFix
 if (ANSWERS.reduce((n, a) => n + a.count, 0) !== TSHIRT.poll) throw new Error("T-shirt: the answers are not the poll");
 {
   const mean = ANSWERS.reduce((s, a) => s + a.price * a.count, 0) / TSHIRT.poll;
-  if (Math.abs(mean - TSHIRT.averageAnswer) > 0.005) throw new Error("T-shirt: the answers miss slide 16's average");
+  if (Math.abs(mean - TSHIRT.averageAnswer) > 0.005) throw new Error("T-shirt: the answers miss slide 16’s average");
   for (const row of Object.values(TABLES)) {
     if (Math.abs(revenueAt(row.price) - row.revenue) > 0.6 || Math.abs(profitAt(row.price) - row.profit) > 0.6 || Math.round(demandAt(row.price)) !== row.demand) {
-      throw new Error(`T-shirt: slide 17's functions miss the table at ${row.price}`);
+      throw new Error(`T-shirt: slide 17’s functions miss the table at ${row.price}`);
     }
   }
 }

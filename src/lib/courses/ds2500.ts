@@ -24,7 +24,7 @@ export const ds2500 = {
   term: "spring-2026",
 
   metaDescription:
-    "Data science coursework featuring Python, Pandas, APIs, exploratory analysis, machine learning foundations, and a CFPB banking complaints capstone research project.",
+    "Data science coursework: Python, Pandas, APIs, exploratory analysis, machine learning foundations, and a team study of CFPB banking complaints.",
   summary:
     "Intermediate Python programming, APIs, exploratory data analysis, statistical modeling, machine learning foundations, and collaborative software development.",
   tags: ["Python", "Data Science", "Pandas", "APIs", "Machine Learning"],
@@ -33,7 +33,7 @@ export const ds2500 = {
     heading: "The first course where the dataset was real.",
     paragraphs: [
       "DS 2500 focused on intermediate Python programming for data science, object-oriented design, working with APIs, cleaning messy real-world datasets, building visualizations, and introducing machine learning fundamentals within a collaborative software engineering workflow.",
-      "The semester's team project analyzed consumer banking complaints using live CFPB data. We collected 35,000 records through the CFPB API and compared complaint patterns across seven banks, with enforcement actions as context. Our conclusions stayed descriptive. It was my first complete end-to-end data science pipeline.",
+      "The semester’s team project analyzed consumer banking complaints using live CFPB data. We collected 35,000 records through the CFPB API and compared complaint patterns across seven banks, with enforcement actions as context. Our conclusions stayed descriptive. It was my first complete end-to-end data science pipeline.",
     ],
   },
 
@@ -56,7 +56,7 @@ export const ds2500 = {
     id: "banking-fraud",
     title: "Banking Fraud and Corporate Misconduct",
     badge: "Capstone Research Project",
-    headline: "Banking fraud and corporate misconduct.",
+    headline: "Banking fraud and corporate misconduct",
     question: "When regulators hit banks with huge penalties, do the same problems keep coming back?",
     situation: [
       "Using 35,000 CFPB consumer complaints collected through the CFPB API, our team compared complaint patterns across seven large banks and read them alongside public enforcement actions. The window is short, so the report makes no causal claims. The project combined API-based data collection, exploratory analysis, visualization, and summary statistics across the banks.",
@@ -137,7 +137,7 @@ export const ds2500 = {
       title: "Wells Fargo analysis",
       alt: "Wells Fargo complaint analysis visualization",
       caption:
-        "Institution-level view of Wells Fargo complaint patterns, set against the bank's enforcement history.",
+        "Institution-level view of Wells Fargo complaint patterns, set against the bank’s enforcement history.",
     },
     {
       src: "/images/coursework/ds2500/ds2500-td-bank-trends.png",

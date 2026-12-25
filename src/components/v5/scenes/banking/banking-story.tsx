@@ -39,7 +39,7 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          The CFPB API needs each bank&apos;s exact company name, so the team mapped those to the plain names on these labels.
+          The CFPB API needs each bank’s exact company name, so the team mapped those to the plain names on these labels.
           Then they pulled the complaints page by page, one bank at a time. They run from {B.from} to {B.to}.
         </p>
         <p className="sty-note">
@@ -56,7 +56,7 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          Sort each drawer and its checking or savings complaints come to the front. Their share of the bank&apos;s own
+          Sort each drawer and its checking or savings complaints come to the front. Their share of the bank’s own
           complaints runs from {pct(low.checking)} at {low.name} to {pct(high.checking)} at {high.name}.
         </p>
         <p className="sty-note">
@@ -89,7 +89,7 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          The complaints end on {B.to}. TD Bank&apos;s {B.td.penalty} penalty followed on {B.td.date}, so its drawer is a
+          The complaints end on {B.to}. TD Bank’s {B.td.penalty} penalty followed on {B.td.date}, so its drawer is a
           baseline before the penalty, for a later before-and-after study.
         </p>
         <p>
@@ -112,7 +112,7 @@ const STEPS: readonly StoryStep[] = [
         </p>
         <p>
           The report found the same pattern at all seven banks, which suggests an industry-wide concentration rather than one
-          bank&apos;s problem.
+          bank’s problem.
         </p>
       </>
     ),

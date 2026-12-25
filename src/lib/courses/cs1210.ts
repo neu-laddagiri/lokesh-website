@@ -29,7 +29,7 @@ export const cs1210 = {
   term: "fall-2026",
 
   metaDescription:
-    "Khoury's co-op preparation course: resume, elevator pitch, cover letter, and a mock case interview, run alongside a search that ended in a Verisk co-op offer.",
+    "Khoury’s co-op preparation course: resume, elevator pitch, cover letter, and a mock case interview, run alongside a search that ended in a Verisk co-op offer.",
   summary:
     "The required co-op preparation course. I used it to build my resume, practice interviewing, and run a real search that ended in a co-op offer from Verisk.",
   tags: ["CS 1210", "Khoury College", "Co-op Prep", "Resume", "Interviewing"],
@@ -38,7 +38,7 @@ export const cs1210 = {
     heading: "The course that gates a first co-op",
     paragraphs: [
       "CS 1210 is a one-credit course that meets weekly and is required before a first co-op at Khoury. It walks students through the co-op process, resumes, the job search, networking, interviewing, and workplace conduct, and clearing it is part of becoming eligible to search.",
-      "I took it in fall 2026 while searching for my first co-op. Each assignment had a real counterpart: the resume went to employers, and the search it prepared me for ended in an offer from Verisk's Technology Services Group, a January to June 2027 co-op.",
+      "I took it in fall 2026 while searching for my first co-op. Each assignment had a real counterpart: the resume went to employers, and the search it prepared me for ended in an offer from Verisk’s Technology Services Group, a January to June 2027 co-op.",
       "Beyond the weekly sessions, the course included Talent Connect, alumni and employer panels, student panels, and TA workshops. It also covered personal finance, salary negotiation, and how to report discrimination and harassment at work.",
     ],
   },
@@ -125,7 +125,7 @@ export const cs1210 = {
       id: "resume",
       title: "Resume",
       description:
-        "The one-page resume that grew out of this course's draft, checklist, and TA review.",
+        "The one-page resume that grew out of this course’s draft, checklist, and TA review.",
       href: RESUME_PDF,
       kind: "report",
       authorship: "mine",

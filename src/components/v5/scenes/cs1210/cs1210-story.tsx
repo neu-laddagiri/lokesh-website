@@ -40,7 +40,7 @@ const STEPS: readonly StoryStep[] = [
           students through the co-op process, resumes, the job search, networking, interviewing, and workplace conduct.
         </p>
         <p>I took it in fall 2026 while searching for my first co-op, and each assignment had a real counterpart.</p>
-        <p className="sty-note">The first card in the file lists the course&apos;s {num(CS1210.topics.length)} topics.</p>
+        <p className="sty-note">The first card in the file lists the course’s {num(CS1210.topics.length)} topics.</p>
       </>
     ),
   },

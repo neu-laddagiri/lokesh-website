@@ -29,7 +29,7 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          {`In ${RATES.code} our six-person team asked whether hedge funds and pension funds cut rate-sensitive stocks before the Fed's ${RATES.hike} rate hike.`}
+          {`In ${RATES.code} our six-person team asked whether hedge funds and pension funds cut rate-sensitive stocks before the Fed’s ${RATES.hike} rate hike.`}
         </p>
         <p className="sty-note">
           We tracked {RATES.funds} funds, {RATES.hedge} of each kind, from Q4 2025 to Q3 2026. On the board each fund has a
@@ -50,7 +50,7 @@ const STEPS: readonly StoryStep[] = [
           holds {num(RATES.prices)} daily prices.
         </p>
         <p className="sty-note">
-          A card for each fund&apos;s 13F filing in each quarter; on the spindle, a disc for each table under a yellow cap for
+          A card for each fund’s 13F filing in each quarter; on the spindle, a disc for each table under a yellow cap for
           the function. A loader script validated every CSV before it was loaded.
         </p>
       </>
@@ -63,7 +63,7 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          The 2-year Treasury yield moved above the Fed&apos;s rate in {num("Q2 2026")}, about a quarter before the September 16
+          The 2-year Treasury yield moved above the Fed’s rate in {num("Q2 2026")}, about a quarter before the September 16
           hike.
         </p>
         <p className="sty-note">The flag marks the quarter, not a day. I loaded the rate data.</p>
@@ -111,7 +111,7 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          My part was the schema, the rate data, and the EER diagram. I created the group&apos;s GitHub repository, built the
+          My part was the schema, the rate data, and the EER diagram. I created the group’s GitHub repository, built the
           database and its EER diagram in MySQL Workbench, and made the database backup and code archive.
         </p>
         <p className="sty-note">

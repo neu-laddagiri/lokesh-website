@@ -30,7 +30,7 @@ export const engw1111 = {
   kicker: "Writing and Communication",
 
   metaDescription:
-    "First-Year Writing coursework covering professional communication, digital storytelling, rhetorical analysis, and an interactive Knight Lab StoryMap on how Boston's sports spaces shape the city's identity.",
+    "First-year writing: professional communication, rhetorical analysis, and an interactive StoryMap on how Boston’s sports spaces shape the city’s identity.",
   summary:
     "Developing professional communication through storytelling, rhetoric, research, digital media, and audience-focused writing.",
   tags: [
@@ -45,7 +45,7 @@ export const engw1111 = {
     heading: "Writing beyond the classroom.",
     paragraphs: [
       "ENGW 1111 introduced writing as a process of communication, with the essay as one form of it. Throughout the semester I developed skills in rhetorical analysis, audience awareness, storytelling, revision, and research-based writing while learning how effective communication changes depending on purpose and audience.",
-      "The mid-course Knight Lab StoryMap project pushed that work further, combining research, historical analysis, and multimedia storytelling into one interactive narrative about how Boston's sports spaces shape the city's identity. Building the project taught me that strong writing extends beyond the page into digital environments where readers explore ideas through maps, images, and place-based narrative.",
+      "The mid-course Knight Lab StoryMap project pushed that work further, combining research, historical analysis, and multimedia storytelling into one interactive narrative about how Boston’s sports spaces shape the city’s identity. Building the project taught me that strong writing extends beyond the page into digital environments where readers explore ideas through maps, images, and place-based narrative.",
     ],
   },
 
@@ -117,11 +117,11 @@ export const engw1111 = {
 
   featured: {
     id: "more-than-a-game",
-    title: "More Than a Game: How Sports Spaces Shape Boston's Identity",
+    title: "More Than a Game: How Sports Spaces Shape Boston’s Identity",
     badge: "Knight Lab StoryMap",
-    headline: "Boston, mapped through its sports venues.",
+    headline: "Boston, mapped through its sports venues",
     situation: [
-      "This interactive StoryMap has six sites: Fenway Park, TD Garden, Matthews Arena, the Huntington Avenue Grounds, the Boston Marathon finish line, and Boston Garden. It explores how these places have shaped Boston's identity, neighborhoods, history, and culture. Built using Knight Lab StoryMap, the project combines research, writing, geography, historical analysis, and multimedia storytelling into one interactive experience.",
+      "This interactive StoryMap has six sites: Fenway Park, TD Garden, Matthews Arena, the Huntington Avenue Grounds, the Boston Marathon finish line, and Boston Garden. It explores how these places have shaped Boston’s identity, neighborhoods, history, and culture. Built using Knight Lab StoryMap, the project combines research, writing, geography, historical analysis, and multimedia storytelling into one interactive experience.",
     ],
     role: [],
     links: [{ label: "Launch the StoryMap", href: ENGW1111_STORYMAP_PUBLIC_URL }],
@@ -153,7 +153,7 @@ export const engw1111 = {
     heading: "Communication as a technical skill.",
     paragraphs: [
       "Building the StoryMap changed how I think about writing for digital audiences. Rather than delivering a single linear essay, I had to organize a long-form narrative across slides, maps, and media, deciding what readers see first, how geography anchors each argument, and how visual storytelling keeps complex ideas accessible. Combining research with interactive storytelling forced me to think about audience engagement at every step.",
-      "The project also showed me that technical writing extends into web-based environments. Communicating Boston's sports history through Knight Lab meant balancing credibility, concision, and multimedia design, skills I now carry into data reports, project documentation, and this portfolio. ENGW 1111 proved that clear communication is one of the most transferable skills I have developed at Northeastern, whether the medium is a page, a presentation, or an interactive map.",
+      "The project also showed me that technical writing extends into web-based environments. Communicating Boston’s sports history through Knight Lab meant balancing credibility, concision, and multimedia design, skills I now carry into data reports, project documentation, and this portfolio. ENGW 1111 proved that clear communication is one of the most transferable skills I have developed at Northeastern, whether the medium is a page, a presentation, or an interactive map.",
     ],
   },
 

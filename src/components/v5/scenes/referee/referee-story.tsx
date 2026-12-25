@@ -68,7 +68,7 @@ const STEPS: readonly StoryStep[] = [
           cards per match; holding possession and the halftime score too, to {cards(R.estimate)}.
         </p>
         <p className="sty-note">
-          Part of the away teams&apos; extra cards comes from the situations away teams tend to be in: less of the ball and
+          Part of the away teams’ extra cards comes from the situations away teams tend to be in: less of the ball and
           more often behind.
         </p>
       </>

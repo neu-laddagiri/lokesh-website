@@ -19,7 +19,7 @@ const { input, genre, loaded } = VIBE.errors;
 
 // The model's countable parts are the data's: a drawer per genre, a port per endpoint, a pin per test function.
 if (GENRES !== VIBE.genres || PORTS.x.length !== VIBE.endpoints || TESTS.n !== VIBE.tests) {
-  throw new Error("Vibe Check story: the model's parts and the course page's numbers disagree");
+  throw new Error("Vibe Check story: the model’s parts and the course page’s numbers disagree");
 }
 
 /*
@@ -128,7 +128,7 @@ const STEPS: readonly StoryStep[] = [
           I created the repo and project setup, wrote the data load script and the genres endpoint, and wrote the README and
           the home page.
         </p>
-        <p className="sty-note">Each of those has a yellow flag here. The screen shows the explorer&apos;s ten ranges and leaves out the values.</p>
+        <p className="sty-note">Each of those has a yellow flag here. The screen shows the explorer’s ten ranges and leaves out the values.</p>
       </>
     ),
   },

@@ -42,7 +42,7 @@ function makeSteps(store: DealStore): readonly StoryStep[] {
             You hold the 5 and 4 of hearts. The flop brings the king and 7 of hearts and the 2 of clubs: four hearts, so one
             more heart makes a flush.
           </p>
-          <p className="sty-note">A demo of CardEdge&apos;s method on a textbook spot: not CardEdge data, and not its code.</p>
+          <p className="sty-note">A demo of CardEdge’s method on a textbook spot: not CardEdge data, and not its code.</p>
         </>
       ),
     },
@@ -79,7 +79,7 @@ function makeSteps(store: DealStore): readonly StoryStep[] {
             about {num(pct(MC_EXACT))}. That is above the {be0} break-even.
           </p>
           <p>
-            CardEdge&apos;s method is to simulate: deal the last two cards again and again, and report the estimate with a 95%
+            CardEdge’s method is to simulate: deal the last two cards again and again, and report the estimate with a 95%
             interval.
           </p>
         </>
@@ -126,7 +126,7 @@ function makeSteps(store: DealStore): readonly StoryStep[] {
             {end.verdict === "call" ? `The whole interval sits above the ${be} break-even, so the method says call.` : `${MOVE[end.verdict]}.`}{" "}
             {end.lo <= MC_EXACT && MC_EXACT <= end.hi
               ? `The exact answer, ${pct(MC_EXACT)}, is inside the interval; a 95% interval misses it about one run in 20.`
-              : `This run's interval missed the exact answer, ${pct(MC_EXACT)}, which a 95% interval does about one run in 20.`}
+              : `This run’s interval missed the exact answer, ${pct(MC_EXACT)}, which a 95% interval does about one run in 20.`}
           </p>
           <DealMore store={store} />
           <p className="sty-note">The run uses a fixed seed, so it deals the same cards on every visit.</p>

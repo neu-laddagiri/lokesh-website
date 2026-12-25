@@ -50,7 +50,7 @@ export const RATIOS: readonly Ratio[] = [
   { id: "receivables", family: "efficiency", name: "Receivables turnover", formula: "Net credit sales ÷ average receivables", tesla: 24.651, ford: 12.201 },
   { id: "inventory", family: "efficiency", name: "Inventory turnover", formula: "Cost of goods sold ÷ average inventory", tesla: 6.258, ford: 10.354 },
   { id: "current", family: "liquidity", name: "Current ratio", formula: "Current assets ÷ current liabilities", tesla: 2.025, ford: 1.165 },
-  { id: "de", family: "solvency", name: "Debt to equity", formula: "Total liabilities ÷ stockholders' equity", tesla: 0.664, ford: 5.353 },
+  { id: "de", family: "solvency", name: "Debt to equity", formula: "Total liabilities ÷ stockholders’ equity", tesla: 0.664, ford: 5.353 },
   { id: "pe", family: "market", name: "Price to earnings", formula: "Price per share ÷ earnings per share", tesla: 197.961, ford: 7.705 },
 ];
 
@@ -95,7 +95,7 @@ export const TESLA_FORD = {
       { label: "Total assets", values: [122_070, 106_618] },
       { label: "Current liabilities", values: [28_821, 28_748] },
       { label: "Total liabilities", values: [48_390, 43_009] },
-      { label: "Stockholders' equity", values: [72_913, 62_634], key: "equity" },
+      { label: "Stockholders’ equity", values: [72_913, 62_634], key: "equity" },
     ],
   },
   /** The report's operating cash flow: it starts from net income; the total is quoted from Macrotrends. */

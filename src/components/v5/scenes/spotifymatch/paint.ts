@@ -181,7 +181,7 @@ export function paintDivider(tier: "premium" | "free", f: Fonts, ppc: number) {
   g.font = `500 0.82px ${f.mono}`;
   g.fillText("EACH SLEEVE HERE: 1%", 1.55, 14.8);
   g.font = `500 0.62px ${f.mono}`;
-  g.fillText("FROM THE DECK'S OWN ESTIMATE", 1.55, 16.0);
+  g.fillText("FROM THE DECK’S OWN ESTIMATE", 1.55, 16.0);
   // A rule under the tab line, as printed dividers have.
   g.fillStyle = premium ? "#ffd21f" : "rgba(27,27,28,0.18)";
   g.fillRect(1.5, 4.4, w - 3, 0.18);

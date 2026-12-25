@@ -25,7 +25,7 @@ export const econ1115 = {
   term: "fall-2025",
 
   metaDescription:
-    "Macroeconomics coursework covering GDP, inflation, fiscal and monetary policy, international trade, and a partnered Malaysia savings and investment analysis built on IMF World Economic Outlook data.",
+    "Macroeconomics: GDP, inflation, fiscal and monetary policy, trade, and a partnered analysis of Malaysia’s savings and investment on IMF data.",
   summary:
     "Studying economic growth, inflation, unemployment, fiscal policy, monetary policy, international trade, and global capital flows through real-world macroeconomic analysis.",
   tags: [
@@ -65,7 +65,7 @@ export const econ1115 = {
     badge: "Partnered project",
     headline: "Malaysia: savings, investment and capital flows",
     situation: [
-      "Done with a partner, Nevin Kannalath. We analyzed Malaysia's long-run economic performance using IMF World Economic Outlook data (April 2025) by examining GDP per capita, national savings, investment, current account balances, and government fiscal policy. The poster asks how domestic saving finances investment, how policy responded to global crises, and whether Malaysia invests enough.",
+      "Done with a partner, Nevin Kannalath. We analyzed Malaysia’s long-run economic performance using IMF World Economic Outlook data (April 2025) by examining GDP per capita, national savings, investment, current account balances, and government fiscal policy. The poster asks how domestic saving finances investment, how policy responded to global crises, and whether Malaysia invests enough.",
     ],
     role: [],
     links: [
@@ -79,7 +79,7 @@ export const econ1115 = {
       id: "poster",
       title: "Malaysia analysis poster",
       description:
-        "Research poster on Malaysia's savings, investment, and net capital flows using IMF WEO data, made with a partner.",
+        "Research poster on Malaysia’s savings, investment, and net capital flows using IMF WEO data, made with a partner.",
       href: "/documents/econ1115-malaysia-analysis-poster.pdf",
       kind: "poster",
       authorship: "mine",

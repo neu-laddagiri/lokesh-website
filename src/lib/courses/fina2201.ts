@@ -24,7 +24,7 @@ export const fina2201 = {
   term: "spring-2026",
 
   metaDescription:
-    "Corporate finance coursework covering DCF valuation, capital budgeting, CAPM, bond and stock valuation, and cost of capital, worked on a BA II Plus financial calculator.",
+    "Corporate finance worked on a BA II Plus calculator: DCF valuation, capital budgeting, CAPM, bond and stock valuation, and cost of capital.",
   summary:
     "Studying corporate finance, valuation, capital budgeting, financial markets, and investment decision making through quantitative financial analysis.",
   tags: [
@@ -62,7 +62,7 @@ export const fina2201 = {
     id: "corporate-finance-toolkit",
     title: "Corporate Finance Toolkit",
     badge: "Course Toolkit",
-    headline: "Corporate finance in practice.",
+    headline: "Corporate finance in practice",
     situation: [
       "A collection of finance concepts, valuation methods, spreadsheet modeling techniques, and quantitative decision-making tools developed throughout the semester.",
     ],

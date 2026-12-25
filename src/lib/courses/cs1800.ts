@@ -23,7 +23,7 @@ export const cs1800 = {
   term: "fall-2025",
 
   metaDescription:
-    "Discrete Structures coursework covering logic, proofs, sets, combinatorics, probability, mathematical induction, graph theory, and asymptotic analysis at Northeastern Khoury College.",
+    "Discrete structures at Northeastern’s Khoury College: logic, proofs, sets, combinatorics, probability, induction, graph theory, and asymptotic analysis.",
   summary:
     "Building the mathematical foundations behind computer science, algorithms, proofs, graph theory, probability, and logical reasoning.",
   tags: ["Khoury College", "Mathematics", "Computer Science", "Proofs", "Graph Theory"],
@@ -43,7 +43,7 @@ export const cs1800 = {
     },
     {
       title: "Discrete Mathematics",
-      body: "Sets, combinatorics, and probability provided the counting tools. From permutations and combinations to stars and bars, Bayes' rule, and expected value, this block built fluency in quantifying discrete possibilities.",
+      body: "Sets, combinatorics, and probability provided the counting tools. From permutations and combinations to stars and bars, Bayes’ rule, and expected value, this block built fluency in quantifying discrete possibilities.",
     },
     {
       title: "Graph Theory & Algorithms",
@@ -71,7 +71,7 @@ export const cs1800 = {
     {
       id: "syllabus",
       title: "CS 1800 syllabus",
-      description: "Fall 2025 syllabus for Khoury's Discrete Structures course.",
+      description: "Fall 2025 syllabus for Khoury’s Discrete Structures course.",
       href: "/documents/cs1800-syllabus.pdf",
       kind: "syllabus",
       authorship: "instructor",
@@ -103,7 +103,7 @@ export const cs1800 = {
     {
       kind: "note",
       title: "Discrete Mathematics",
-      body: "Sets & set operations; Permutations & combinations; Pigeonhole principle; Conditional probability & Bayes' rule; Expected value.",
+      body: "Sets & set operations; Permutations & combinations; Pigeonhole principle; Conditional probability & Bayes’ rule; Expected value.",
     },
     {
       kind: "note",

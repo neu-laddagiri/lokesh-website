@@ -383,7 +383,7 @@ function useReader({ stage, clock, store, get, invalidate }: ReaderArgs) {
       if (s.picked < 0) {
         store.own(clock.shown);
         s.picked = peg;
-        announce(`Peg ${peg + 1} picked. Type another peg's number.`);
+        announce(`Peg ${peg + 1} picked. Type another peg’s number.`);
         return invalidate();
       }
       const a = s.picked;

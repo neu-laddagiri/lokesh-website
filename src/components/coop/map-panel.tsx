@@ -162,7 +162,7 @@ export function MapPanel() {
             onClick={moved ? recenter : () => setPaused((now) => !now)}
           >
             {moved ? "Recenter" : paused ? "Play" : "Pause"}
-            <span className="sr-only">{moved ? " the map" : " the map's turn"}</span>
+            <span className="sr-only">{moved ? " the map" : " the map’s turn"}</span>
           </button>
         )}
       </div>

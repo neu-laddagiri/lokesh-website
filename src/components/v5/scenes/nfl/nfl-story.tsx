@@ -52,7 +52,7 @@ const STEPS: readonly StoryStep[] = [
           At the midway check, quarterback spending tracked win percentage only weakly: a correlation of about {num("0.13")}.
           On a scale from −1 to 1, the needle barely leaves zero.
         </p>
-        <p className="sty-note">A midway number, not the final result. The final model results live in the team&apos;s GitHub.</p>
+        <p className="sty-note">A midway number, not the final result. The final model results live in the team’s GitHub.</p>
       </>
     ),
   },

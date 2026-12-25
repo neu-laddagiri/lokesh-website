@@ -99,7 +99,7 @@ export function LogForm() {
         setOutcome({ tone: "error", message });
       }
     } catch {
-      setOutcome({ tone: "error", message: "Couldn't reach the site. Check the connection and try again." });
+      setOutcome({ tone: "error", message: "Couldn’t reach the site. Check the connection and try again." });
     } finally {
       setSaving(false);
     }

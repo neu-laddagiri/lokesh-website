@@ -26,7 +26,7 @@ const STEPS: readonly StoryStep[] = [
           foreign direct investment. Our team of seven chose Costco and Chile.
         </p>
         <p className="sty-note">
-          This is the plan as a model. The map is real; every figure is the plan&apos;s estimate. Road data: OpenStreetMap
+          This is the plan as a model. The map is real; every figure is the plan’s estimate. Road data: OpenStreetMap
           contributors.
         </p>
       </>
@@ -69,7 +69,7 @@ const STEPS: readonly StoryStep[] = [
       <p>
         {/* An entity in a text run right after a closing tag loses the run's leading space, so the space is explicit. */}
         <span className="sty-num">{n(C.site.warehouseM2)} m²</span>{" "}
-        {"at Santiago's average construction cost of $1,899 per m², plus 3% for 2026: "}
+        {"at Santiago’s average construction cost of $1,899 per m², plus 3% for 2026: "}
         {cost("building")}.
       </p>
     ),
@@ -159,7 +159,7 @@ const STEPS: readonly StoryStep[] = [
     label: "Scale",
     // Before the iris closes on the way back to the region.
     rest: 0.85,
-    title: "Under 1% of a year's cash flow",
+    title: "Under 1% of a year’s cash flow",
     body: (
       <p>
         That is less than 1% of the ${C.cashFlowB}B in operating cash flow Costco generated in FY2026, so Costco could fund

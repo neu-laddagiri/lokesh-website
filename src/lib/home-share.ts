@@ -12,5 +12,5 @@ export const HOME_SHARE = {
   title: "Lokesh Addagiri | Data science and business at Northeastern",
   description:
     `Projects with their numbers, ${coursesCompleted} courses and ${documentsPublished} published documents. ` +
-    `Co-op at ${COOP.company} from ${COOP.starts}; looking for ${AVAILABILITY.search}.`,
+    `Co-op at ${COOP.company} from ${COOP.starts}; looking for ${AVAILABILITY.searchShort}.`,
 } as const;

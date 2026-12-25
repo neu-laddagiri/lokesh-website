@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 const description =
-  "Every project by Lokesh Addagiri with its numbers and sources: 35,000 CFPB complaints, a Premier League referee study, the Rifflect campus strategy, Rate Shifts, SEC athletic spending, a 195-working-day rollout plan, and the CardEdge and IG Wrapped apps.";
+  "Every project with its numbers and sources: 35,000 bank complaints, Premier League referees, ten funds around a Fed hike, a campus strategy, and two apps.";
 
 export const metadata: Metadata = {
   title: "Projects",

@@ -37,7 +37,7 @@ const STEPS: readonly StoryStep[] = [
           The weekly modules covered logistics, involvement and campus resources, academic planning, the Domains Trial,
           experiential education, and registration.
         </p>
-        <p className="sty-note">The bottom rod counts the schedule&apos;s {num(CS1200.weeks.length)} weeks, a bead a week.</p>
+        <p className="sty-note">The bottom rod counts the schedule’s {num(CS1200.weeks.length)} weeks, a bead a week.</p>
       </>
     ),
   },

@@ -33,7 +33,7 @@ const STEPS: readonly StoryStep[] = [
           {num(C.quizzes)} in-lecture quizzes.
         </p>
         <p>
-          Its nine topics, in the syllabus&apos;s order: {topics.slice(0, -1).join(", ")} and {topics[topics.length - 1]}.
+          Its nine topics, in the syllabus’s order: {topics.slice(0, -1).join(", ")} and {topics[topics.length - 1]}.
           Each is a peg here, and a band joins each one to the next.
         </p>
         <p className="sty-note">Each part of the board works one topic with a textbook-style example, not coursework.</p>
@@ -70,7 +70,7 @@ const STEPS: readonly StoryStep[] = [
         </p>
         <p className="sty-note">
           Counting went on to the product and sum rules, permutations and combinations, stars and bars and the pigeonhole
-          principle; then probability, with Bayes&apos; rule and expected value.
+          principle; then probability, with Bayes’ rule and expected value.
         </p>
       </>
     ),
@@ -105,7 +105,7 @@ const STEPS: readonly StoryStep[] = [
           Move it back and the graph holds together again.
         </p>
         <p className="sty-note">
-          Your turn: drag a band&apos;s end to another peg, or drag from a cap to add one. With nine pegs and eight bands,
+          Your turn: drag a band’s end to another peg, or drag from a cap to add one. With nine pegs and eight bands,
           the board holds together exactly when it has no loop.
         </p>
       </>
@@ -151,7 +151,7 @@ function Stage({ clock }: { clock: StoryClock }) {
     <ModelStage clock={clock} Scene={Cs1800Scene} labels={LABELS}>
       <div className="c18-keys" data-c18-keys="" tabIndex={0} role="group" aria-label="The nine topic pegs" aria-describedby={how} />
       <p id={how} className="sr-only">
-        Pegs 1 to 9 are the course&apos;s topics in order, joined by bands. From the graph step on, type two peg numbers
+        Pegs 1 to 9 are the course’s topics in order, joined by bands. From the graph step on, type two peg numbers
         to add a band between them, or to take that band off. Each change is read out with whether the graph holds
         together.
       </p>

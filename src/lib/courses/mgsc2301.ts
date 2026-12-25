@@ -160,15 +160,15 @@ export const mgsc2301 = {
     paragraphs: [],
     points: [
       {
-        title: "Data tells a story. Statistics proves it.",
+        title: "Data tells a story, statistics proves it",
         body: "Statistical analysis transforms observations into evidence-based conclusions.",
       },
       {
-        title: "Models are only as good as their assumptions.",
+        title: "Models are only as good as their assumptions",
         body: "Understanding limitations counts as much as interpreting results.",
       },
       {
-        title: "Significance does not equal importance.",
+        title: "Significance does not equal importance",
         body: "A relationship can be statistically significant while still predicting little.",
       },
     ],

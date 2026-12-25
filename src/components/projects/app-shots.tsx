@@ -31,7 +31,7 @@ export function CardEdgeShots() {
           width={560}
           height={1212}
           sizes="(max-width: 640px) 46vw, 280px"
-          alt="CardEdge's poker screen on a phone: pot $30 with $10 to call, equity 46.6%, move Call, and the flop of king of hearts, seven of hearts, and two of clubs on the table."
+          alt="CardEdge’s poker screen on a phone: pot $30 with $10 to call, equity 46.6%, move Call, and the flop of king of hearts, seven of hearts, and two of clubs on the table."
         />
         <Image
           className="pj-shot"
@@ -39,7 +39,7 @@ export function CardEdgeShots() {
           width={560}
           height={1212}
           sizes="(max-width: 640px) 46vw, 280px"
-          alt="CardEdge's odds screen: a Monte Carlo equity estimate of 46.6% with a 95% interval of plus or minus 1.5 percentage points, and the recommendation Call, because 46.6% clears the 25.0% break-even threshold."
+          alt="CardEdge’s odds screen: a Monte Carlo equity estimate of 46.6% with a 95% interval of plus or minus 1.5 percentage points, and the recommendation Call, because 46.6% clears the 25.0% break-even threshold."
         />
       </div>
     </FigureFrame>

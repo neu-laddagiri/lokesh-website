@@ -57,7 +57,7 @@ const STEPS: readonly StoryStep[] = [
   {
     id: "demand",
     label: "Demand",
-    title: "The stack's outline is demand",
+    title: "The stack’s outline is demand",
     body: (
       <>
         <p>
@@ -81,7 +81,7 @@ const STEPS: readonly StoryStep[] = [
           Its area is largest at {num(price(TABLES.revenue.price))}, where the model has demand for {num(TABLES.revenue.demand)}{" "}
           shirts and revenue of {num(money(TABLES.revenue.revenue))}.
         </p>
-        <p className="sty-note">Above it, a wire plots each rectangle&apos;s area: revenue at every price.</p>
+        <p className="sty-note">Above it, a wire plots each rectangle’s area: revenue at every price.</p>
       </>
     ),
   },

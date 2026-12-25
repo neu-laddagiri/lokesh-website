@@ -69,7 +69,7 @@ const STEPS: readonly StoryStep[] = [
         <p className="fn-ex">Example: what is 1,000 in ten years worth today, at 6% a year?</p>
         <Keys step={STEP.tvm} />
         <p>
-          PV = <Num>-558.39</Num>. The minus is the calculator&apos;s sign convention: money paid out today for 1,000
+          PV = <Num>-558.39</Num>. The minus is the calculator’s sign convention: money paid out today for 1,000
           later.
         </p>
       </>
@@ -100,7 +100,7 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          A bond&apos;s price is its coupons and its face value, discounted at the market&apos;s yield. N = 10 and FV =
+          A bond’s price is its coupons and its face value, discounted at the market’s yield. N = 10 and FV =
           1,000 are still in the TVM keys from the first example.
         </p>
         <p className="fn-ex">Example: a 40 coupon each year on 1,000 of face value, with yields at 5%.</p>
@@ -118,7 +118,7 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          When a dividend grows at a constant rate forever, the price today is next year&apos;s dividend divided by the
+          When a dividend grows at a constant rate forever, the price today is next year’s dividend divided by the
           required return minus the growth rate.
         </p>
         <p className="fn-ex">Example: a 2.10 dividend next year, growing 4% a year, at a 9% required return.</p>
@@ -154,7 +154,7 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          CAPM sets a stock&apos;s required return from its risk: the risk-free rate plus beta times the market&apos;s
+          CAPM sets a stock’s required return from its risk: the risk-free rate plus beta times the market’s
           premium over that rate.
         </p>
         <p className="fn-ex">Example: a 3% risk-free rate, an 8% market return and a beta of 1.2.</p>

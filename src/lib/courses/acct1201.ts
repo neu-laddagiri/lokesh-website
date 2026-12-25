@@ -31,7 +31,7 @@ export const acct1201 = {
   term: "fall-2025",
 
   metaDescription:
-    "Financial Accounting coursework including SEC research, financial statement analysis, Excel financial modeling, Tesla vs Ford valuation, and an exercise in structuring prompts.",
+    "Financial accounting coursework: SEC research, financial statement analysis, Excel modeling, and a Tesla vs Ford comparison built from their 10-K filings.",
   summary:
     "Analyzing public companies using financial statements, SEC filings, Excel financial modeling, ratio analysis, and professional reporting, plus an exercise in structuring prompts.",
 
@@ -79,7 +79,7 @@ export const acct1201 = {
       title: "Accounting Alumni Panel",
       badge: "Industry event",
       description:
-        "Attended Northeastern University's Accounting Alumni Panel featuring professionals from Deloitte, PwC, EY, and KPMG discussing public accounting careers, internships, recruiting, and industry expectations.",
+        "Attended Northeastern University’s Accounting Alumni Panel featuring professionals from Deloitte, PwC, EY, and KPMG discussing public accounting careers, internships, recruiting, and industry expectations.",
       deliverables: ["alumni-panel"],
     },
   ],
@@ -120,7 +120,7 @@ export const acct1201 = {
       id: "alumni-panel",
       title: "Accounting Alumni Panel flyer",
       description:
-        "Event flyer from Northeastern's Accounting Alumni Panel on public accounting careers and recruiting.",
+        "Event flyer from Northeastern’s Accounting Alumni Panel on public accounting careers and recruiting.",
       href: "/documents/acct1201-accounting-alumni-panel.pdf",
       kind: "poster",
       authorship: "instructor",

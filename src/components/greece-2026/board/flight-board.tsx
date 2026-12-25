@@ -84,10 +84,10 @@ export function FlightBoard() {
         </p>
         <div className="fb-trips" role="group" aria-label="Which flights the board shows">
           {TRIPS.map((t) => (
-            <button key={t.id} type="button" className="fb-trip" aria-pressed={trip === t.id} aria-label={`${t.label}: ${t.count} flights`} onClick={() => pick(t.id)}>
+            <button key={t.id} type="button" className="fb-trip" aria-pressed={trip === t.id} aria-label={`${t.count} ${t.label} flights`} onClick={() => pick(t.id)}>
               <span className="fb-trip__n" style={{ background: t.color, color: t.ink }}>
                 {t.count}
-              </span>
+              </span>{" "}
               {t.label}
             </button>
           ))}

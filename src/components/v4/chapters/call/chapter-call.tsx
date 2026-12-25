@@ -350,7 +350,7 @@ export function ChapterCall() {
                 <button type="button" className="dk-btn cl-replay" onClick={replay}>
                   <span aria-hidden="true">↻</span> Replay
                 </button>
-                <p className="cl-note">Toy cards don&apos;t count.</p>
+                <p className="cl-note">Toy cards don’t count.</p>
               </div>
             )}
             <p className="cl-links">

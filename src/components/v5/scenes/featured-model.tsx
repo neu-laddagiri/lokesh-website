@@ -18,7 +18,7 @@ const STORIES = {
 } as const;
 
 if (process.env.NODE_ENV !== "production" && Object.keys(STORIES).some((k) => !FEATURED_MODEL_SLUGS.has(k))) {
-  console.warn("featured-model: every story's course must be listed in featured-slugs.ts");
+  console.warn("featured-model: every story’s course must be listed in featured-slugs.ts");
 }
 
 export function FeaturedModel({ slug }: { slug: string }) {

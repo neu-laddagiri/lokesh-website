@@ -15,7 +15,7 @@ export const LABELS: readonly ModelLabel[] = [
   { id: "hike", text: HIKE, kind: "pin", from: STEP.question + 0.72, until: STEP.data + 0.25 },
   { id: "filings", text: "0 filings", kind: "count", from: STEP.data + 0.58, until: STEP.bond + 0.25 },
   { id: "tables", text: `${RATES.tables} tables, one stored function`, kind: "part", from: STEP.data + 0.6, until: STEP.bond + 0.25 },
-  { id: "yield", text: `${RATES.yieldQuarter}: 2-year yield above the Fed's rate`, kind: "pin", from: STEP.bond + 0.32, until: STEP.derisk + 0.25 },
+  { id: "yield", text: `${RATES.yieldQuarter}: 2-year yield above the Fed’s rate`, kind: "pin", from: STEP.bond + 0.32, until: STEP.derisk + 0.25 },
   { id: "early", text: "About a quarter before the hike", kind: "part", from: STEP.bond + 0.66, until: STEP.derisk + 0.25 },
   { id: "hike2", text: HIKE, kind: "pin", from: STEP.bond + 0.5, until: STEP.derisk + 0.25 },
   { id: "cut", text: `${RATES.cut.count} of ${RATES.cut.of} cut`, kind: "count", from: STEP.derisk + 0.54, until: STEP.hike + 0.25 },

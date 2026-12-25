@@ -24,10 +24,10 @@ const STEPS: readonly StoryStep[] = [
       <>
         <p>
           For {STORYMAP.course} I built an interactive Knight Lab StoryMap with six sites: {list(STORYMAP.pageOrder)}. It
-          explores how these places have shaped Boston&apos;s identity, neighborhoods, history, and culture.
+          explores how these places have shaped Boston’s identity, neighborhoods, history, and culture.
         </p>
         <p className="sty-note">
-          The model is central Boston at 1:5,000, built from OpenStreetMap&apos;s buildings, streets, parks and water. Map
+          The model is central Boston at 1:5,000, built from OpenStreetMap’s buildings, streets, parks and water. Map
           data: OpenStreetMap contributors.
         </p>
       </>
@@ -40,11 +40,11 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          The StoryMap closed the course&apos;s module on psychogeography: stories in the landscape, Boston as a palimpsest of
+          The StoryMap closed the course’s module on psychogeography: stories in the landscape, Boston as a palimpsest of
           the old and new, maps versus tours. It started as a list of sites and photos; then came an introduction, a draft
           for peer review, and a presentation in class.
         </p>
-        <p className="sty-note">Each flag is a slide, numbered in the StoryMap&apos;s order.</p>
+        <p className="sty-note">Each flag is a slide, numbered in the StoryMap’s order.</p>
       </>
     ),
   },
@@ -68,7 +68,7 @@ const STEPS: readonly StoryStep[] = [
     title: "Boston Garden, then TD Garden",
     body: (
       <p>
-        The line&apos;s longest leg crosses the city to Boston Garden. Then the map hardly moves: the StoryMap pins TD Garden
+        The line’s longest leg crosses the city to Boston Garden. Then the map hardly moves: the StoryMap pins TD Garden
         almost on the same spot.
       </p>
     ),
@@ -99,7 +99,7 @@ const STEPS: readonly StoryStep[] = [
           and how visual storytelling keeps complex ideas accessible.
         </p>
         <p>
-          Communicating Boston&apos;s sports history through Knight Lab meant balancing credibility, concision, and multimedia
+          Communicating Boston’s sports history through Knight Lab meant balancing credibility, concision, and multimedia
           design, skills I now carry into data reports, project documentation, and this portfolio.
         </p>
       </>

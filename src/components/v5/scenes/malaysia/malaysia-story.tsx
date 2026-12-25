@@ -26,11 +26,11 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          For ECON 1115&apos;s partnered poster, {MALAYSIA.partner} and I took the savings, investment and net capital flows
+          For ECON 1115’s partnered poster, {MALAYSIA.partner} and I took the savings, investment and net capital flows
           topic for Malaysia, on IMF World Economic Outlook data (April 2025) from 2000 to 2026.
         </p>
         <p className="sty-note">
-          Each ply plate is a year of gross national saving as a share of GDP, read off the poster&apos;s chart: from the high
+          Each ply plate is a year of gross national saving as a share of GDP, read off the poster’s chart: from the high
           30s in the early 2000s to the low 20s by 2026. Six millimetres is one percentage point.
         </p>
       </>
@@ -75,7 +75,7 @@ const STEPS: readonly StoryStep[] = [
         <p>
           In the Global Financial Crisis, investment fell to about {num("18%")}
           {
-            " of GDP, its low on the poster's chart, and GDP per capita dipped. Under the rail hangs the government's budget balance: its deficit deepened to about "
+            " of GDP, its low on the poster’s chart, and GDP per capita dipped. Under the rail hangs the government’s budget balance: its deficit deepened to about "
           }
           {num("6%")} of GDP.
         </p>
@@ -107,7 +107,7 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          Is Malaysia investing enough? The poster&apos;s answer: investment rates above {num("20%")} of GDP, with real GDP
+          Is Malaysia investing enough? The poster’s answer: investment rates above {num("20%")} of GDP, with real GDP
           per capita rising from about {num("$18,000")} to about {num("$38,000")} (PPP), suggest Malaysia has invested enough
           to support strong growth, though recent declines are a concern.
         </p>
