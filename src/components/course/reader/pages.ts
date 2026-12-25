@@ -31,8 +31,9 @@ export function prepare(): Promise<Reads> {
 
 export async function openDoc(href: string): Promise<Doc> {
   const { pdfjs, worker } = await prepare();
-  // Only the parts of the file that the open pages need: one of the slide decks is 23 MB.
-  const task = pdfjs.getDocument({ url: href, worker, disableAutoFetch: true, disableStream: true, rangeChunkSize: 1 << 18, enableHWA: true, verbosity: 0 });
+  // Only the parts of the file that the open pages need: one of the slide decks is 23 MB. The processor draws them: on
+  // the graphics card, large text lost letters (enableHWA).
+  const task = pdfjs.getDocument({ url: href, worker, disableAutoFetch: true, disableStream: true, rangeChunkSize: 1 << 18, enableHWA: false, verbosity: 0 });
   const pdf = await task.promise;
   return {
     draw(n, width, height) {
