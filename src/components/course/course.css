@@ -1126,3 +1126,4 @@ html.dark .crs-sheet-paper {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* A finger's worth of room around the way back. */

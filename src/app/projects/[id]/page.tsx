@@ -1,4 +1,4 @@
-import type { Metadata, ResolvingMetadata } from "next";
+import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { courseColors } from "@/lib/course-colors";
 import Link from "next/link";
@@ -43,7 +43,7 @@ function load(id: string) {
   return { project, entry, detail };
 }
 
-export async function generateMetadata({ params }: Props, parent: ResolvingMetadata): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const found = load(id);
   const cp = classProject(id);
@@ -52,8 +52,8 @@ export async function generateMetadata({ params }: Props, parent: ResolvingMetad
   const project = { name: nameOf(id) };
   const description = metaDescription(`${entry.title}. ${entry.summary}`);
   const url = `/projects/${id}`;
-  // Setting openGraph replaces the parent's wholesale, so carry its image over.
-  const images = (await parent).openGraph?.images ?? [];
+  // Its own link picture (tools/v5/og/pages.mjs): the title beside the model the page builds.
+  const images = [{ url: `/og/${id}.jpg`, width: 1200, height: 630, alt: `${entry.title}. ${project.name}, by Lokesh Addagiri.` }];
   return {
     title: project.name,
     description,
@@ -68,6 +68,7 @@ export async function generateMetadata({ params }: Props, parent: ResolvingMetad
       card: "summary_large_image",
       title: `${project.name} | Lokesh Addagiri`,
       description,
+      images,
     },
   };
 }
