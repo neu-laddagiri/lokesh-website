@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import type { CourseAccent } from "@/components/coursework/artifact-cards";
+import type { CourseAccent } from "@/lib/course-colors";
 import type { CourseSlug } from "@/lib/course-colors";
 import { courseLinks, type Instructor } from "@/lib/course-links";
 import { linkedinUrl, type Teammate } from "@/lib/teams";

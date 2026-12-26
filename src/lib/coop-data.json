@@ -101,59 +101,49 @@
   "organizations": [
     {
       "name": "Khoury College of Computer Sciences, Northeastern University",
-      "role": "Data Science half of my combined major",
-      "logo": "khoury.png"
+      "role": "Data Science half of my combined major"
     },
     {
       "name": "D'Amore-McKim School of Business, Northeastern University",
-      "role": "Business half of my combined major",
-      "logo": "dmsb.png"
+      "role": "Business half of my combined major"
     },
     {
       "name": "John Martinson Honors Program",
-      "role": "Honors student",
-      "logo": "honors.jpeg"
+      "role": "Honors student"
     },
     {
       "name": "Family Business Consulting Club",
       "role": "Junior Technology Consultant",
-      "dates": "Sep 2026 to present",
-      "logo": "fbc.jpg"
+      "dates": "Sep 2026 to present"
     },
     {
       "name": "INFORMS at Northeastern",
       "role": "Webmaster",
-      "dates": "Oct 2026 to present",
-      "logo": "informs.png"
+      "dates": "Oct 2026 to present"
     },
     {
       "name": "DATA Club @ Northeastern University",
       "role": "Project Lead",
-      "dates": "Jan to Apr 2026",
-      "logo": "data-club.jpeg"
+      "dates": "Jan to Apr 2026"
     },
     {
       "name": "Alliance of Civically Engaged Students (NU|ACES)",
       "role": "Civic Engagement Volunteer",
-      "dates": "Sep to Dec 2025",
-      "logo": "nu-aces.png"
+      "dates": "Sep to Dec 2025"
     },
     {
       "name": "Lead360 at Northeastern",
       "role": "Blueprint Participant",
-      "dates": "Sep to Dec 2025",
-      "logo": "lead360.jpeg"
+      "dates": "Sep to Dec 2025"
     },
     {
       "name": "NU Votes",
       "role": "General Ambassador",
-      "dates": "Sep to Dec 2025",
-      "logo": "nu-votes.png"
+      "dates": "Sep to Dec 2025"
     },
     {
       "name": "The American College of Greece",
-      "role": "Summer 2026 study abroad, Athens",
-      "logo": "acg.jpg"
+      "role": "Summer 2026 study abroad, Athens"
     }
   ],
   "links": {
@@ -164,16 +154,13 @@
   },
   "projects": [
     {
-      "name": "IG Wrapped",
-      "logo": "ig-wrapped.png"
+      "name": "IG Wrapped"
     },
     {
-      "name": "CardEdge",
-      "logo": "cardedge.png"
+      "name": "CardEdge"
     },
     {
-      "name": "lokeshaddagiri.com",
-      "logo": "site-icon.png"
+      "name": "lokeshaddagiri.com"
     }
   ]
 }

@@ -170,23 +170,6 @@ export const COOP_MAP = {
   originLabel: map.origin.label,
 } as const;
 
-export type CoopLogo = { name: string; src: string; file: string };
-
-const logo = (entry: { name: string; logo: string | null }): CoopLogo[] =>
-  entry.logo ? [{ name: entry.name, file: entry.logo, src: `/coop/logos/${entry.logo}` }] : [];
-
-/** Organizations first, then the project marks, all from the data file. */
-export const ORBIT_LOGOS: readonly CoopLogo[] = [
-  ...data.organizations.flatMap(logo),
-  ...data.projects.flatMap(logo),
-];
-
-/** The spec caps the phone orbit at five. These are the two halves of the major, the two new roles, and Greece. */
-const PHONE_ORBIT_FILES = ["khoury.png", "dmsb.png", "informs.png", "fbc.jpg", "acg.jpg"];
-export const PHONE_ORBIT_LOGOS: readonly CoopLogo[] = PHONE_ORBIT_FILES.flatMap((file) =>
-  ORBIT_LOGOS.filter((entry) => entry.file === file),
-);
-
 /** Cheap guards so an edit to the data file cannot quietly put wrong numbers on screen. */
 if (process.env.NODE_ENV !== "production") {
   const problems: string[] = [];

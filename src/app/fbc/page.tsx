@@ -1,7 +1,7 @@
 import "./fbc.css";
 import Link from "next/link";
 import { ViewTransition } from "react";
-import type { CourseAccent } from "@/components/coursework/artifact-cards";
+import type { CourseAccent } from "@/lib/course-colors";
 import { TeamCredits } from "@/components/coursework/course-credits";
 import { CountUp } from "@/components/motion/count-up";
 import { SplitWords } from "@/components/motion/split-words";

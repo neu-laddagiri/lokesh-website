@@ -19,8 +19,7 @@ const NEWEST = ROLES[ROLES.length - 1].id;
 
 /**
  * The home page's work history: every role along a steel rule, the newest the Verisk co-op. The co-op search is a
- * line here and the video (the hero's play button); the full search chapter (chapter-badge.tsx) is no longer on the
- * home page.
+ * line here and the video (the hero's play button).
  */
 export function ChapterWork() {
   const { playIntro } = useCoop();
