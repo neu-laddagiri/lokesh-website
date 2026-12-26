@@ -326,9 +326,7 @@ export function V4Header() {
               <kbd>/</kbd>
             </button>
             <span className="v4h__clock">
-              <span className="v4h__dot" aria-hidden="true" />
-              <span aria-hidden="true">{now ? `${now} BOS` : "BOSTON"}</span>
-              <span className="sr-only">{now ? `${now} in Boston` : "Boston, Eastern Time"}</span>
+              {now ? `${now} in Boston` : "Boston"}
             </span>
             <LampSwitch />
             <button
@@ -361,11 +359,11 @@ export function V4Header() {
             <li key={n.label} style={{ "--i": i } as React.CSSProperties}>
               {n.file ? (
                 <a href={n.href} target="_blank" rel="noopener noreferrer">
-                  <span className="v4h-sheet__num">0{i + 1}</span> {n.label}
+                  {n.label}
                 </a>
               ) : (
                 <Link href={n.href} aria-current={active === n.label ? "page" : undefined} replace={menuOpen} onClick={(e) => followLink(e, n.href)}>
-                  <span className="v4h-sheet__num">0{i + 1}</span> {n.label}
+                  {n.label}
                 </Link>
               )}
             </li>

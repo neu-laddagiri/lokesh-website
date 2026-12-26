@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useDarkTheme, useDeskFonts, useNarrow, useReducedMotion, useServerRender, useWebGL } from "../../desk/kit/hooks";
 import { guarded } from "../../desk/kit/scene-guard";
 import { CanvasStill, type StillSources } from "../../desk/kit/canvas-still";
-import { fig } from "../order";
 import { IX_COURSES } from "./index-data";
 import type { CardLayout } from "./course-card-scene";
 import "./course-card.css";
@@ -105,7 +104,7 @@ export function CourseCard({ href, children }: { href: string; children: ReactNo
               ) : null}
             </div>
           </div>
-          <p className="crs-card-fig">{fig("index")} / From the index box, to scale</p>
+          <p className="crs-card-fig">Its card from the index box, to scale</p>
         </>
       ) : null}
     </div>

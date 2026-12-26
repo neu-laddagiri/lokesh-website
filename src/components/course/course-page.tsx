@@ -1,8 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
-import type { CourseAccent } from "@/lib/course-colors";
-import { TeamCredits } from "@/components/coursework/course-credits";
+import { TeamList } from "@/components/team-list";
 import { CountUp } from "@/components/motion/count-up";
 import { SplitWords } from "@/components/motion/split-words";
 import { courseColors } from "@/lib/course-colors";
@@ -169,16 +168,6 @@ function WorkBlock({ item, children, docs }: { item: WorkItem; children?: React.
   );
 }
 
-function SkillList({ skills }: { skills: readonly string[] }) {
-  return (
-    <ul className="crs-tags crs-skills" aria-label="Skills">
-      {skills.map((s) => (
-        <li key={s}>{s}</li>
-      ))}
-    </ul>
-  );
-}
-
 const TONE_LABEL = { positive: "Strength", caution: "Caution", neutral: "" } as const;
 
 function Extras({ extras }: { extras: readonly CourseExtra[] }) {
@@ -227,12 +216,6 @@ function Extras({ extras }: { extras: readonly CourseExtra[] }) {
 
 export function CoursePage({ course }: { course: CourseData }) {
   const colors = courseColors[course.slug];
-  const accent: CourseAccent = {
-    accent: colors.accent,
-    accentLight: colors.light,
-    accentRgb: colors.rgb,
-    accentGlow: `rgba(${colors.rgb}, 0.25)`,
-  };
   const badge = badgeColors(colors.accent);
   const term = academicSemesters.find((t) => t.id === course.term);
   const links = courseLinks[course.refs.instructors];
@@ -299,11 +282,10 @@ export function CoursePage({ course }: { course: CourseData }) {
             ) : null}
           </p>
           {course.tags?.length ? (
-            <ul className="crs-tags" aria-label="Tools and topics">
-              {course.tags.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
+            <p className="crs-tags">
+              <span className="sr-only">Tools and topics: </span>
+              {course.tags.join(", ")}
+            </p>
           ) : null}
         </div>
       </header>
@@ -389,7 +371,7 @@ export function CoursePage({ course }: { course: CourseData }) {
             </h2>
             <p className="section-intro">{team.project}</p>
           </header>
-          <TeamCredits members={team.members} accent={accent} className="crs-team" />
+          <TeamList members={team.members} />
         </section>
       ) : null}
 
@@ -425,7 +407,7 @@ export function CoursePage({ course }: { course: CourseData }) {
               </li>
             ))}
           </ul>
-          {course.skills.length ? <SkillList skills={course.skills} /> : null}
+          {course.skills.length ? <p className="crs-skills">Skills: {course.skills.join(", ")}.</p> : null}
         </section>
       ) : course.skills.length ? (
         <section className="section-pad wrap" aria-labelledby="crs-skills">
@@ -434,7 +416,7 @@ export function CoursePage({ course }: { course: CourseData }) {
               {copy(course, "skills").heading ?? "Skills from this course"}
             </h2>
           </header>
-          <SkillList skills={course.skills} />
+          <p className="crs-skills">{course.skills.join(", ")}.</p>
         </section>
       ) : null}
 

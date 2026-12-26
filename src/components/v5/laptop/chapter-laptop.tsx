@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { useDeskFonts, useReducedMotion, useWebGL } from "@/components/v4/desk/kit/hooks";
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { usePhoneWake } from "@/components/v4/desk/kit/canvas-still";
-import { fig, sectionLabel } from "@/components/v4/chapters/order";
+import { sectionLabel } from "@/components/v4/chapters/order";
 import { Swap } from "@/components/v4/shell/swap";
 import { useFetchAhead, useMountAhead, whenPaused } from "@/components/v5/kit/mount-ahead";
 import { usePlayOnce } from "@/components/v5/kit/play-once";
@@ -180,9 +180,6 @@ export function ChapterLaptop() {
             ))}
           </ol>
           <div className="lpc-copy">
-            <p className="dk-kicker">
-              <span className="dk-dot" /> Projects / My laptop
-            </p>
             <h2 id="lpc-title" className="lpc-title">
               Projects, out of my laptop
             </h2>
@@ -223,12 +220,12 @@ export function ChapterLaptop() {
           {none ? null : (
             <p className="lpc-fig" aria-hidden="true">
               <span className="lpc-fig__what">
-                {fig("deck")} / My laptop, part by part{!built ? " / Scroll to build it" : apart ? "" : " / "}
+                My laptop, part by part.{!built ? " Scroll to build it." : apart ? "" : " "}
               </span>
               {built && !apart ? (
                 <span className="lpc-fig__tip">
                   <span className="lpc-fig__mouse">Point at</span>
-                  <span className="lpc-fig__finger">Tap</span> the keyboard to see inside
+                  <span className="lpc-fig__finger">Tap</span> the keyboard to see inside.
                 </span>
               ) : null}
             </p>

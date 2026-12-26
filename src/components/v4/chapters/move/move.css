@@ -45,7 +45,6 @@ html.dark .mv-mat {
   transform: translateY(-50%);
 }
 
-.mv-kicker,
 .mv-fig {
   margin: 0;
   font: var(--label);
@@ -61,6 +60,7 @@ html.dark .mv-mat {
   font-variation-settings: "wdth" 64;
   letter-spacing: -0.005em;
   text-wrap: balance;
+  margin-top: 0;
 }
 
 .mv-lede {
@@ -94,7 +94,7 @@ html.dark .mv-mat {
   align-items: center;
   min-height: 44px;
   padding: 0 16px;
-  border: 1.5px solid var(--line-strong);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 32%, transparent);
   border-radius: 4px;
   font: 600 var(--text-s)/1 var(--font-v4-display), sans-serif;
   cursor: pointer;
@@ -132,8 +132,6 @@ html.dark .mv-mat {
 .mv-subject span {
   margin-right: 8px;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   font-size: var(--text-s);
 }
 
@@ -172,16 +170,17 @@ html.dark .mv-mat {
 }
 
 .mv-btn--primary {
-  background: var(--yellow);
-  border-color: var(--yellow);
-  color: #131313;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--mat);
+  padding-inline: 32px;
 }
 
 @media (hover: hover) {
   .mv-btn--primary:hover {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--mat);
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: #131313;
   }
 }
 

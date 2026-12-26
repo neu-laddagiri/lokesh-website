@@ -15,7 +15,6 @@ export default function ProjectsPage() {
       <LaptopDesk />
       <section className="wrap pj-body pj-detail" aria-labelledby="pj-detail-title">
         <header className="pj-head">
-          <p className="pj-kicker">Projects / In detail</p>
           <h2 id="pj-detail-title" className="pj-title">
             Each one with its figure and its sources
           </h2>

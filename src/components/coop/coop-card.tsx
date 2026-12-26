@@ -130,9 +130,7 @@ function Desk({ open, badgeFrom, onShown, onClose, onReplay }: Props) {
           <CoopBadge still={still} from={badgeFrom} />
 
           <div className="ce-copy">
-            <p className="dk-kicker">
-              <span className="dk-dot" aria-hidden /> {SEARCH_CAPTION}
-            </p>
+            <p className="dk-kicker">{SEARCH_CAPTION}</p>
             <h2 id={titleId} className="ce-title">
               {COOP.heading}
             </h2>

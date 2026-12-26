@@ -26,14 +26,6 @@ export type CourseColor = {
   rgb: string;
 };
 
-/** The color as a course page hands it to its parts. */
-export type CourseAccent = {
-  accent: string;
-  accentLight: string;
-  accentRgb: string;
-  accentGlow: string;
-};
-
 export const courseColors = {
   /** Calculus for Business. Northeastern red, and the only course that keeps it. */
   math1231: { accent: "#C8102E", light: "#E8324A", rgb: "200, 16, 46" },

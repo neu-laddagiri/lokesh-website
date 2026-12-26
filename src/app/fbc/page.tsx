@@ -1,10 +1,9 @@
 import "./fbc.css";
 import Link from "next/link";
 import { ViewTransition } from "react";
-import type { CourseAccent } from "@/lib/course-colors";
-import { TeamCredits } from "@/components/coursework/course-credits";
 import { CountUp } from "@/components/motion/count-up";
 import { SplitWords } from "@/components/motion/split-words";
+import { TeamList } from "@/components/team-list";
 import { ChapterFunnel } from "@/components/v4/chapters/funnel/chapter-funnel";
 import { RIFFLECT } from "@/lib/lab/findings";
 import { rifflectClient, rifflectTeam, websiteAuditPartner } from "@/lib/teams";
@@ -16,18 +15,6 @@ import { rifflectClient, rifflectTeam, websiteAuditPartner } from "@/lib/teams";
  * named, and the process numbers below are safe. School names, scores, launch
  * dates, budgets, and intern pay are the client's and never appear here.
  */
-
-/**
- * Teammate cards in ink rather than a project color: Rifflect pink is kept for
- * the six launch campuses in the funnel. The RGB triple is a CSS variable
- * (fbc.css), so the cards follow the theme.
- */
-const inkAccent: CourseAccent = {
-  accent: "var(--ink)",
-  accentLight: "var(--ink)",
-  accentRgb: "var(--fbc-ink-rgb)",
-  accentGlow: "transparent",
-};
 
 const TITLE = `Rifflect should launch at ${RIFFLECT.launch} of ${RIFFLECT.schools} New England campuses`;
 
@@ -42,7 +29,6 @@ const rifflectStats = [
     value: RIFFLECT.schools,
     label: `New England schools screened, down to ${RIFFLECT.shortlist} candidates and then ${RIFFLECT.launch}`,
   },
-  { value: RIFFLECT.tests, label: "sensitivity tests; the same six schools won in six, and five held in all nine" },
   { value: 410, label: "colleges in five states in the campus data tool I built" },
   { value: 609, label: "competitor posts cleaned and read, from Instagram and TikTok" },
 ] as const;
@@ -51,10 +37,6 @@ const rifflectWork = [
   {
     title: "A ranking the client could audit",
     body: "I screened 195 New England schools down to 11 candidates, then scored each out of 100 on eight factors weighted by the client\u2019s own stated priorities. Six came out as launch campuses.",
-  },
-  {
-    title: "Tested before it was trusted",
-    body: "I ran nine sensitivity tests on the weights. The same six schools came out on top in six of them, and five of the six held in all nine.",
   },
   {
     title: "A campus data tool",
@@ -237,17 +219,11 @@ export default function FbcPage() {
         <SectionHead
           id="fbc-team"
           title="Nine of us on the team, two people at Rifflect"
-          intro={
-            <p>
-              Nine of us across the expansion and monetization workstreams, and the two people we worked with at
-              Rifflect.
-            </p>
-          }
         />
         <div className="fbc-people">
-          <TeamCredits members={rifflectTeam.members} accent={inkAccent} className="mt-0" />
+          <TeamList members={rifflectTeam.members} />
           <h3 className="fbc-people-title">At Rifflect</h3>
-          <TeamCredits members={rifflectClient.members} accent={inkAccent} className="mt-0" />
+          <TeamList members={rifflectClient.members} />
         </div>
       </section>
 
@@ -271,7 +247,7 @@ export default function FbcPage() {
           </div>
           <div className="fbc-people">
             <h3 className="fbc-people-title">Audited with</h3>
-            <TeamCredits members={[websiteAuditPartner]} accent={inkAccent} className="fbc-solo mt-0" />
+            <TeamList members={[websiteAuditPartner]} />
           </div>
         </div>
       </section>

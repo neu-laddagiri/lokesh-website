@@ -156,15 +156,6 @@ html.dark .v4 .ix-word--num {
   color: var(--muted);
 }
 
-.v4 .ix-through__dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 2px;
-  background: var(--c);
-  box-shadow: 0 0 0 1.5px var(--ink);
-  transition: background 0.3s;
-}
-
 .v4 .ix-counts {
   display: flex;
   gap: clamp(22px, 3vw, 46px);
@@ -344,7 +335,7 @@ html.dark .v4 .ix-word--num {
   gap: 7px;
   height: 36px;
   padding: 0 13px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 32%, transparent);
   border-radius: 4px;
   background: transparent;
   color: var(--ink);
@@ -368,6 +359,7 @@ html.dark .v4 .ix-word--num {
 .v4 .ix-chip[aria-pressed="true"] {
   background: var(--ink);
   color: var(--mat);
+  border-color: var(--ink);
 }
 
 .v4 .ix-chip__n {
@@ -553,8 +545,8 @@ html.dark .v4 .ix-tip__kicker {
   height: 44px;
   margin-top: 4px;
   border-radius: 4px;
-  background: var(--yellow);
-  color: #131313;
+  background: var(--mat);
+  color: var(--ink);
   font: 700 var(--text-s)/1 var(--font-v4-display), sans-serif;
   text-decoration: none;
 }

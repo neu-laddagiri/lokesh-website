@@ -16,7 +16,7 @@ import { PROFILE_LINKS } from "@/lib/profile-links";
 import { CoopPlayButton } from "@/components/coop/coop-play-button";
 import { SOCIAL } from "@/components/shell/social-marks";
 import { useWidthWave } from "../shell/width-wave";
-import { fig, sectionLabel } from "../chapters/order";
+import { sectionLabel } from "../chapters/order";
 import { Arrow } from "@/components/v4/shell/arrow";
 
 const fetchDesk = () => import("../desk/desk-scene");
@@ -292,9 +292,7 @@ export function DeskHero() {
         <div className="dk-play">
           <CoopPlayButton />
         </div>
-        <p className="dk-kicker">
-          <span className="dk-dot" /> Northeastern University / Boston
-        </p>
+        <p className="dk-kicker">Northeastern University, Boston</p>
         <h1 id="dk-name" ref={nameRef} className="dk-name">
           {NAME.map((word) => (
             <span key={word} className="dk-line wv-line">
@@ -421,7 +419,7 @@ export function DeskHero() {
       </ul>
 
       <p className="dk-fig" aria-hidden="true">
-        {fig("hero")} / The desk, to scale{webgl === false ? "" : " / Drag anything"}
+        The desk, to scale.{webgl === false ? "" : " Drag anything."}
       </p>
 
       {webgl && fonts && wake && (

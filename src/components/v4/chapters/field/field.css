@@ -168,14 +168,6 @@ html.dark .v4 .fd-mat {
   white-space: nowrap;
 }
 
-.v4 .fd-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--yellow);
-  box-shadow: 0 0 0 1.5px var(--ink);
-}
-
 .v4 .fd-steps {
   display: flex;
   gap: 6px;
@@ -185,10 +177,9 @@ html.dark .v4 .fd-mat {
 .v4 .fd-step {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   height: 44px;
-  padding: 0 16px 0 8px;
-  border: 1.5px solid var(--line-strong);
+  padding: 0 16px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 32%, transparent);
   border-radius: 4px;
   background: color-mix(in srgb, var(--mat) 88%, transparent);
   color: var(--ink);
@@ -201,20 +192,6 @@ html.dark .v4 .fd-mat {
     color 0.25s,
     border-color 0.25s,
     scale var(--dur-press) var(--ease-out);
-}
-
-.v4 .fd-step__n {
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-  font:
-    600 11px/1 var(--font-v4-mono),
-    monospace;
-  font-variant-numeric:
-    tabular-nums;
 }
 
 @media (hover: hover) {
@@ -249,18 +226,11 @@ html.dark .v4 .fd-mat {
 }
 
 .v4 .fd-kicker,
-.v4 .fd-eyebrow,
 .v4 .fd-fig {
   margin: 0;
   font:
     var(--label);
   color: var(--muted);
-}
-
-.v4 .fd-eyebrow {
-  margin-top: 18px;
-  color: var(--ink);
-  font-weight: 600;
 }
 
 .v4 .fd-title {
@@ -272,10 +242,6 @@ html.dark .v4 .fd-mat {
   text-transform: uppercase;
   font-variation-settings: "wdth" 64;
   text-wrap: balance;
-}
-
-.v4 .fd-court .fd-title {
-  margin-top: 4px;
 }
 
 .v4 .fd-trip .fd-title {
@@ -434,6 +400,7 @@ html.dark .v4 .fd-mat {
 .v4 .fd-btn--primary {
   background: var(--ink);
   color: var(--mat);
+  padding-inline: 32px;
 }
 
 @media (hover: hover) {
@@ -764,13 +731,8 @@ html.dark .v4 .fd-still {
     font-size: var(--text-s);
   }
   .v4 .fd-step {
-    gap: 6px;
-    padding: 0 12px 0 6px;
+    padding: 0 12px;
     font-size: var(--text-s);
-  }
-  .v4 .fd-step__n {
-    width: 22px;
-    height: 22px;
   }
   .v4 .fd-bar__title .fd-bar__long {
     position: absolute;
@@ -839,7 +801,7 @@ html.dark .v4 .fd-still {
   }
   /* The desk sits in the middle of what the words leave free (--fd-room, chapter-field.tsx), over its caption. */
   .v4 .fd-panel {
-    --fd-under: 54px;
+    --fd-under: 60px;
     --fd-free: calc(var(--fd-room, calc(100svh - 500px)) - var(--fd-under) - 12px);
   }
   .v4 .fd-region {
@@ -853,7 +815,7 @@ html.dark .v4 .fd-still {
     left: 20px;
     bottom: 14px;
     max-width: calc(100% - 40px);
-    font-size: var(--text-s);
+    font-size: var(--text-tag);
     line-height: 1.35;
   }
   .v4 .fd-kit {
@@ -877,7 +839,7 @@ html.dark .v4 .fd-still {
   /* One line, always: the map under it must not change size as the pencil goes on to the next flight. */
   .v4 .fd-now {
     margin: 8px 0 6px;
-    font-size: min(12px, 3.05vw);
+    font-size: min(14px, 3.6vw);
     white-space: nowrap;
   }
   .v4 .fd-lede--trip {
@@ -910,9 +872,6 @@ html.dark .v4 .fd-still {
     font-size: 11.6vw;
     margin-top: 0;
     margin-bottom: 10px;
-  }
-  .v4 .fd:not(.fd--trip) .fd-eyebrow {
-    margin: 0 0 6px;
   }
   .v4 .fd:not(.fd--trip) .fd-lede {
     font-size: var(--text-m);

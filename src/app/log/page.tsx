@@ -20,10 +20,7 @@ export default function LogPage() {
   return (
     <main className="klog">
       <div className="klog-sheet">
-        <p className="dk-kicker">
-          <span className="dk-dot" aria-hidden="true" />
-          Owner only
-        </p>
+        <p className="dk-kicker">Only for me</p>
         <h1 className="klog-title">Log a dive</h1>
         <p className="klog-lede">
           After the day’s Krillion, tap Share and paste the text here, or just type your points. The laptop on the

@@ -24,7 +24,6 @@ export default function PageError({ error, unstable_retry }: { error: Error & { 
   return (
     <main className="nf4">
       <div className="nf4-copy">
-        <p className="nf4-kicker">FIG. 500 / Dropped</p>
         <h1 className="nf4-title">Something fell off the desk</h1>
         <p className="nf4-body">
           This page hit an error while it loaded. Try it again, or go to a page that is still on the desk:

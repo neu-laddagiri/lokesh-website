@@ -24,7 +24,7 @@ export function RoleDetail({ role, id, off = false }: { role: Role; id?: string;
   return (
     <div className="bdg-detail" id={id} data-off={off || undefined}>
       <p className="bdg-detail__kicker">
-        {role.band} / {role.period}
+        {role.band}, {role.period}
       </p>
       <p className="bdg-detail__role">{role.role}</p>
       <p className="bdg-detail__org">

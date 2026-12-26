@@ -7,7 +7,6 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { useDarkTheme, useDeskFonts, useNarrow, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
 import { guarded } from "../../desk/kit/scene-guard";
 import { usePhoneWake } from "../../desk/kit/canvas-still";
-import { fig } from "../order";
 import { DECK, printLength } from "./deck-data";
 import type { CaseCardGeometry } from "./case-card-scene";
 
@@ -114,9 +113,6 @@ export function CaseCard({ id }: { id: string }) {
           )}
         </div>
       </div>
-      <p className="dcc-fig">
-        {fig("deck")} / Card {String(at + 1).padStart(2, "0")} of {DECK.length}
-      </p>
     </div>
   );
 }

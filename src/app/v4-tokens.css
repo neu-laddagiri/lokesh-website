@@ -12,6 +12,13 @@
   --cm: clamp(8px, calc(100vw / 76), 26px);
   /* Focus rings on the mat: yellow is about 1.2:1 on the light mat, so ink; yellow in the dark. */
   --focus: #131313;
+  /* Text comes in three sizes, a little larger on a big screen; titles and big numbers have their own. --text-tag is for words pinned to a drawing on a phone. */
+  --text-s: clamp(14px, calc(12.5px + 0.1vw), 15px);
+  --text-m: clamp(16px, calc(14px + 0.14vw), 18px);
+  --text-l: clamp(18px, calc(14.5px + 0.32vw), 22px);
+  --text-tag: 13px;
+  /* A label, a caption, the name of a number. */
+  --label: 600 var(--text-s) / 1.3 var(--font-v4-display), system-ui, sans-serif;
   font-family: var(--font-v4-display), system-ui, sans-serif;
   color: var(--ink);
   background: var(--mat);
@@ -23,7 +30,10 @@ html.dark .v4 {
   --line: rgba(255, 255, 255, 0.035);
   --line-strong: rgba(255, 255, 255, 0.07);
   --muted: #a3a19b;
-  --focus: #ffd21f;
+  /* The same two colours, turned down for a dark room. */
+  --yellow: #f0c63a;
+  --red: #e8574f;
+  --focus: #f0c63a;
 }
 
 /* "Increase contrast" in the system's settings: quiet text comes close to ink and thin lines turn into full ones

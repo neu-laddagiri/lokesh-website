@@ -26,7 +26,7 @@ import {
 } from "./index-data";
 import type { HoverTarget } from "./index-scene";
 import "./index-box.css";
-import { fig, sectionLabel } from "../order";
+import { sectionLabel } from "../order";
 import { Arrow } from "@/components/v4/shell/arrow";
 
 /**
@@ -281,7 +281,7 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
           aria-hidden={tip.touch ? undefined : true}
         >
           <span className="ix-tip__kicker">
-            {c.code} / {t.label}
+            {c.code}, {t.label}
           </span>
           <span className="ix-tip__title">{c.title}</span>
           <span className="ix-tip__meta">
@@ -339,9 +339,6 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
         <div className="ix-mat" data-grid={!(has3d && ready) || undefined} aria-hidden="true" />
 
         <div className="ix-head">
-          <p className="dk-kicker">
-            <span className="dk-dot" /> Coursework / The index box
-          </p>
           <Heading id="ix-title" className="ix-title">
             <span className="sr-only">{HEADLINE}</span>
             <span aria-hidden="true">
@@ -361,10 +358,7 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
         </div>
 
         <div className="ix-readout">
-          <p className="ix-through">
-            <span className="ix-through__dot" style={{ "--c": term?.color ?? "var(--ink)" } as CSSProperties} />
-            {read.label}
-          </p>
+          <p className="ix-through">{read.label}</p>
           <dl className="ix-counts">
             <div className="ix-count">
               <dt>Courses</dt>
@@ -486,7 +480,7 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
         {tipBody}
 
         <p className="dk-fig ix-fig" aria-hidden="true">
-          {fig("index")} / The index box, 5 x 3 in cards, to scale
+          Index cards, 5 by 3 inches, to scale.
         </p>
       </div>
     </section>

@@ -9,7 +9,7 @@ import { changeInPlace } from "@/components/v4/shell/scroll-place";
 import { useMountAhead } from "@/components/v5/kit/mount-ahead";
 import { COMPANIES, COOP_LINE, DAYS_TO_OFFER, FIRST_ROLE_YEAR, FIRST_YEAR, ROLES, TOTAL, WATCH } from "./badge-data";
 import { RoleDetail, useNarrow } from "./role-detail";
-import { fig, sectionLabel } from "../order";
+import { sectionLabel } from "../order";
 import "./badge.css";
 
 const WorkScene = guarded(dynamic(() => import("./work-scene"), { ssr: false }));
@@ -74,9 +74,6 @@ export function ChapterWork() {
       <div className="bdg-after">
         <div ref={work} className="bdg-work">
           <div className="bdg-work__copy">
-            <p className="bdg-kicker">
-              <span className="bdg-dot" aria-hidden="true" /> {fig("badge")} / Work, in order
-            </p>
             <h2 id="bdg-work-title" className="bdg-h">
               {NUMBER_WORDS[ROLES.length] ?? ROLES.length} roles since {FIRST_ROLE_YEAR}, the newest at {COOP_LINE.company}
             </h2>

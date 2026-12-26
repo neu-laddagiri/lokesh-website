@@ -45,7 +45,7 @@ import {
   rowSlot,
 } from "./funnel-layout";
 import type { FunnelApi, FunnelLayout } from "./funnel-scene";
-import { fig, sectionLabel } from "../order";
+import { sectionLabel } from "../order";
 import { Arrow } from "@/components/v4/shell/arrow";
 
 const FunnelScene = guarded(dynamic(() => import("./funnel-scene"), { ssr: false }));
@@ -104,9 +104,7 @@ function Head({ variant }: { variant: "stage" | "flow" }) {
   let i = 0;
   return (
     <header className={`fn-head fn-head--${variant}`}>
-      <p className="dk-kicker">
-        <span className="dk-dot" /> Consulting / Rifflect / Fall 2026
-      </p>
+      <p className="dk-kicker">Consulting for Rifflect, fall 2026</p>
       <h2 ref={ref} id={variant === "stage" ? "fn-title" : undefined} className="fn-title" data-in={shown || undefined}>
         <span className="sr-only">{HEADLINE}</span>
         <span aria-hidden="true">
@@ -443,7 +441,7 @@ export function ChapterFunnel({ head = true }: { head?: boolean } = {}) {
           </div>
 
           <p className="dk-fig fn-fig" aria-hidden="true">
-            {fig("funnel")} / {SCHOOLS} counters, to scale / Positions illustrative
+            {SCHOOLS} counters, to scale. Where they stand is illustrative.
           </p>
 
           {scene && (

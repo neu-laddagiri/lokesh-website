@@ -179,8 +179,8 @@ html[data-v4-scrolled] .v4h__name {
 .v4h__section {
   position: relative;
   overflow: hidden;
-  height: 14px;
-  font: var(--label);
+  height: 20px;
+  font: 600 var(--text-s) / 20px var(--font-v4-display), system-ui, sans-serif;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -215,8 +215,9 @@ html[data-v4-scrolled] .v4h__name {
   padding: 0 12px;
   border-radius: 4px;
   color: var(--ink);
-  font: var(--label);
+  font: 600 var(--text-m) / 1 var(--font-v4-display), system-ui, sans-serif;
   text-decoration: none;
+  letter-spacing: -0.005em;
 }
 
 .v4h__nav a[aria-current="page"] {
@@ -281,20 +282,11 @@ html.dark .v4h__tab ~ li a:focus-visible {
 }
 
 .v4h__clock {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  display: block;
   font: 500 var(--text-s)/1 var(--font-v4-display), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
   white-space: nowrap;
-}
-
-.v4h__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #1f9d6b;
 }
 
 /* The lamp switch: a rocker whose knob slides over and turns yellow at night. */
@@ -397,7 +389,7 @@ html.dark .v4h__tab ~ li a:focus-visible {
   border-radius: 4px;
   background: transparent;
   color: var(--ink);
-  font: var(--label);
+  font: 650 var(--text-m) / 1 var(--font-v4-display), system-ui, sans-serif;
   cursor: pointer;
 }
 
@@ -507,22 +499,15 @@ html[data-v4-scrolled] .v4h-shade::before {
   text-transform: uppercase;
 }
 
-.v4h-sheet__num {
-  font: 500 var(--text-s)/1 var(--font-v4-display), system-ui, sans-serif;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
+/* The page one is on, underlined in yellow like in the bar. */
+
+.v4h-sheet a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--yellow);
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.09em;
 }
 /* The page one is on, with the yellow dot of the site's captions. */
-.v4h-sheet a[aria-current="page"]::after {
-  content: "";
-  align-self: center;
-  width: 14px;
-  height: 14px;
-  margin-left: auto;
-  border: 1.5px solid var(--ink);
-  border-radius: 50%;
-  background: var(--yellow);
-}
 /* Search and my profiles, at the bottom, where the thumb is. */
 .v4h-sheet__more {
   display: grid;

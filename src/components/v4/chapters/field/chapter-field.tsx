@@ -18,7 +18,7 @@ import { useMountAhead, whenPaused } from "@/components/v5/kit/mount-ahead";
 import { giveWith, keepStory, recallStory, usePlayOnce } from "@/components/v5/kit/play-once";
 import { FlightBoard } from "@/components/greece-2026/board/flight-board";
 import "./field.css";
-import { CHAPTERS, fig, sectionLabel } from "../order";
+import { sectionLabel } from "../order";
 import { Arrow } from "@/components/v4/shell/arrow";
 
 const FieldScene = guarded(dynamic(() => import("./field-scene"), { ssr: false }));
@@ -646,7 +646,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
       className={tripOnly ? "fd fd--trip" : "fd"}
       id={tripOnly ? "route" : "off-the-field"}
       data-mode={mode}
-      data-section={tripOnly ? `${CHAPTERS.field.n} / ${D.greeceTitle}` : sectionLabel("field")}
+      data-section={tripOnly ? D.greeceTitle : sectionLabel("field")}
       aria-labelledby={tripOnly ? "greece-title" : "fd-title"}
     >
       <div
@@ -658,7 +658,6 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
           {!tripOnly && (
             <div ref={bar} className="fd-bar">
               <h2 id="fd-title" className="fd-bar__title">
-                <span className="fd-dot" aria-hidden="true" />
                 <span className="fd-bar__long">{sectionLabel("field")}</span>
               </h2>
               <nav className="fd-steps" aria-label="Off the field">
@@ -694,7 +693,6 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                 >
                   <div className="fd-mat" aria-hidden="true" />
                   <div className="fd-copy">
-                    <p className="fd-kicker">{fig("field")}A / The referee’s kit</p>
                     <Kinetic id="fd-kit-title" className="fd-title" text="Six years as a referee" />
                     <p className="fd-lede">
                       I {lowerFirst(D.referee.points[0])} I {lowerFirst(D.referee.points[1])}
@@ -758,7 +756,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                     </span>
                   </div>
                   <p className="fd-fig" aria-hidden="true">
-                    {fig("field")}A / The kit, to scale.{noGL ? null : " Tap the card or the whistle."}
+                    The kit, to scale.{noGL ? null : " Tap the card or the whistle."}
                   </p>
                   {ready && live[0] && (
                     <div className="fd-canvas" aria-hidden="true">
@@ -790,8 +788,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                 >
                   <div className="fd-mat" aria-hidden="true" />
                   <div className="fd-copy">
-                    <p className="fd-kicker">{fig("field")}B / The court</p>
-                    <p className="fd-eyebrow">Tennis</p>
+                    <p className="fd-kicker">Tennis</p>
                     <Kinetic id="fd-court-title" className="fd-title" text={D.TENNIS} />
                     {!noGL && (
                       <div className="fd-actions">
@@ -819,7 +816,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                     ))}
                   </div>
                   <p className="fd-fig" aria-hidden="true">
-                    {fig("field")}B / The court, to scale.
+                    The court, to scale.
                     {noGL ? null : " Drag the ball and let go. The play on the clipboard is illustrative."}
                   </p>
                   {ready && live[1] && (
@@ -867,9 +864,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
               <div className="fd-copy">
                 {tripOnly ? (
                   <>
-                    <p className="fd-kicker">
-                      {fig("field")}C / {D.greeceEyebrow}
-                    </p>
+                    <p className="fd-kicker">{D.greeceEyebrow}</p>
                     {/* Plain text, not risen letter by letter: as the page title it should be on screen at
                         first paint (letters split into spans are each too small to be the largest paint, so
                         the page waited on script for its LCP). The pencil on the map is the motion here. */}
@@ -894,7 +889,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                   </>
                 ) : (
                   <>
-                    <p className="fd-kicker">{fig("field")}C / Greece 2026</p>
+                    <p className="fd-kicker">Greece 2026</p>
                     <Kinetic
                       id="fd-trip-title"
                       className="fd-title"
@@ -974,7 +969,7 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                 ))}
               </div>
               <p className="fd-fig" aria-hidden="true">
-                {fig("field")}C / The trip. Not to scale: the Atlantic is shortened and the Aegean enlarged.
+                The trip. Not to scale: the Atlantic is shortened and the Aegean enlarged.
               </p>
               {ready && live[T] && (!tripOnly || (idle && wake)) && (
                 <div className="fd-canvas" aria-hidden="true">

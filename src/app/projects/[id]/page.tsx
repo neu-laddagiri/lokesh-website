@@ -14,7 +14,8 @@ import { CLASS_PROJECTS, classProject, courseOf, projectDocs, projectTeam, teamS
 import { CASE_DETAILS, CASE_ORDER, caseEntry } from "@/lib/project-cases";
 import { metaDescription } from "@/lib/meta-description";
 import { projects } from "@/lib/projects";
-import { linkedinUrl, type ProjectTeam } from "@/lib/teams";
+import type { ProjectTeam } from "@/lib/teams";
+import { TeamList } from "@/components/team-list";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -165,13 +166,9 @@ export default async function CasePage({ params }: Props) {
               <h2 id="pj-stack" className="pj-h2">
                 Stack and methods
               </h2>
-              <ul className="pj-stack">
-                {project.stack.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
+              <p className="pj-stack">{project.stack.join(", ")}</p>
             </section>
-            {detail.team ? <TeamList team={detail.team} /> : null}
+            {detail.team ? <Team team={detail.team} /> : null}
           </div>
         </div>
 
@@ -194,31 +191,13 @@ function PrimaryLink({ label: name, href }: { label: string; href: string }) {
   return <EntryLink link={{ label: DOES[name] ?? name, href }} className="btn-primary press" />;
 }
 
-function TeamList({ team }: { team: ProjectTeam }) {
+function Team({ team }: { team: ProjectTeam }) {
   return (
     <section aria-labelledby="pj-team">
       <h2 id="pj-team" className="pj-h2">
         Team
       </h2>
-      <ul className="pj-plain">
-        {team.members.map((m) => (
-          <li key={m.name}>
-            {m.linkedin ? (
-              <a href={linkedinUrl(m.linkedin)} target="_blank" rel="noopener noreferrer">
-                {m.name}
-                <span className="sr-only"> on LinkedIn (opens in a new tab)</span>
-              </a>
-            ) : m.link ? (
-              <a href={m.link.href} target="_blank" rel="noopener noreferrer">
-                {m.name}
-                <span className="sr-only">, {m.link.label} (opens in a new tab)</span>
-              </a>
-            ) : (
-              <span className="pj-plain-name">{m.name}</span>
-            )}
-          </li>
-        ))}
-      </ul>
+      <TeamList members={team.members} />
     </section>
   );
 }
@@ -354,7 +333,7 @@ function ClassCase({ id }: { id: string }) {
                 </li>
               </ul>
             </section>
-            {team ? <TeamList team={team} /> : null}
+            {team ? <Team team={team} /> : null}
           </div>
         </div>
 

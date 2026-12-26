@@ -1,7 +1,7 @@
 /*
  * The desk kit's shared classes, loaded on every page: the cutting mat, the
- * kicker and its dot, the pill buttons, FIG captions, the canvas layer, and
- * the hover tip. Chapters use them wherever they appear (home, /projects,
+ * line over a title, the buttons, captions, the canvas layer, and the hover
+ * tip. Chapters use them wherever they appear (home, /projects,
  * /coursework, /fbc), so they cannot live in the home page's stylesheet.
  */
 
@@ -36,20 +36,9 @@ html.dark .dk-mat {
 }
 
 .dk-kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   font: var(--label);
   color: var(--muted);
   margin: 0;
-}
-
-.dk-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--yellow);
-  box-shadow: 0 0 0 1.5px var(--ink);
 }
 
 .dk-btn {
@@ -91,7 +80,9 @@ html.dark .dk-mat {
   }
 }
 
+/* The main button, one at most in each part of a page. */
 .dk-btn--primary {
+  padding-inline: 32px;
   background: var(--ink);
   color: var(--mat);
 }
@@ -226,6 +217,9 @@ html.dark .dk-tip__kicker {
     height: 46px;
     padding: 0 18px;
     font-size: var(--text-s);
+  }
+  .dk-btn--primary {
+    padding-inline: 26px;
   }
   .dk-btn--mark {
     width: 46px;

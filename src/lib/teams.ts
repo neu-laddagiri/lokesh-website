@@ -9,7 +9,7 @@ import type { CourseSlug } from "@/lib/course-colors";
  * The site does not say who did what inside a team.
  *
  * LinkedIn's own embeddable profile badge was retired (its script returns
- * 404), so TeamCredits draws these as cards in the site's style.
+ * 404), so the site lists the names itself (components/team-list.tsx).
  */
 
 export type Teammate = {

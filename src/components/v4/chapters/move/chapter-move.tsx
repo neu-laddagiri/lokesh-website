@@ -10,7 +10,7 @@ import { guarded } from "../../desk/kit/scene-guard";
 import { CopyEmail } from "../../shell/copy-email";
 import type { MoveLayout } from "./move-scene";
 import "./move.css";
-import { fig, sectionLabel } from "../order";
+import { sectionLabel } from "../order";
 import { Arrow } from "@/components/v4/shell/arrow";
 
 const MoveScene = guarded(dynamic(() => import("./move-scene"), { ssr: false }));
@@ -69,7 +69,6 @@ export function ChapterMove() {
     <section ref={stage} className="mv" id="contact" data-section={sectionLabel("move")} aria-labelledby="mv-title">
       <div className="mv-mat" aria-hidden="true" />
       <div className="mv-copy">
-        <p className="mv-kicker">{fig("move")} / Your move</p>
         <h2 id="mv-title" className="mv-title">
           Hiring for summer 2027?
         </h2>

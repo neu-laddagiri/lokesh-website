@@ -22,7 +22,6 @@ export default function NotFound() {
   return (
     <main className="nf4">
       <div className="nf4-copy">
-        <p className="nf4-kicker">FIG. 404 / Shadow board</p>
         <h1 className="nf4-title">
           <span>Nothing</span> <span>hangs here</span>
         </h1>

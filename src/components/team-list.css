@@ -1,0 +1,39 @@
+/* Teammates: names in columns, no boxes. */
+.team {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 0 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team a,
+.team li > b {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 0;
+  color: var(--ink);
+  font-size: var(--text-l);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.team b {
+  font-weight: 650;
+}
+
+.team a > span:not(.sr-only) {
+  color: var(--muted);
+  font-size: var(--text-s);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .team a:hover b {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+}
