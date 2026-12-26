@@ -16,8 +16,14 @@ export async function GET() {
   await connection();
 
   const [spotify, krillion] = await Promise.all([getSpotifyNow(), getKrillionNow()]);
-  const payload: NowPayload = { spotify: spotify.value, krillion: krillion.value };
   const healthy = spotify.ok && krillion.ok;
+  const payload: NowPayload = { spotify: spotify.value, krillion: krillion.value };
+  if (!healthy) {
+    payload.down = {
+      ...(!spotify.ok && !spotify.value && { spotify: true }),
+      ...(!krillion.ok && !krillion.value && { krillion: true }),
+    };
+  }
 
   return Response.json(payload, {
     headers: {

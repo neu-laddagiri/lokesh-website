@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 
 /*
  * What the home page laptop shows on its screen: what I'm listening to on Spotify and my Krillion dive of the day,
- * from /api/now (see src/app/api/now). Either half is null when it isn't available (not connected, nothing logged,
- * the request failed); the screen then says so plainly.
+ * from /api/now (see src/app/api/now). Either half is null when there is nothing to show, or nothing came back; the
+ * screen says which.
  */
 
 export type { KrillionNow as NowKrillion, NowPayload as Now, SpotifyNow as NowSpotify } from "@/lib/now/types";
@@ -23,13 +23,19 @@ export const KRILLION_HANDLE = "lilkeesh";
 export const SPOTIFY_PROFILE_URL = "https://open.spotify.com/user/314xrzw22klh5f52xltqhhea3ge4";
 export const KRILLION_MAX = { points: 700, depth: 7000 } as const;
 
-const EMPTY: Now = { spotify: null, krillion: null };
+const DOWN: Now = { spotify: null, krillion: null, down: { spotify: true, krillion: true } };
+/** How long an answer may take, in ms. */
+const PATIENCE = 10_000;
+
+/** Why a half is empty: the first answer is still on its way, its source didn't answer, or there is nothing to show. */
+export type Empty = "asking" | "down" | "nothing";
+export const whyEmpty = (now: Now | null, half: "spotify" | "krillion"): Empty => (!now ? "asking" : now.down?.[half] ? "down" : "nothing");
 
 function valid(x: unknown): x is Now {
   return typeof x === "object" && x !== null && "spotify" in x && "krillion" in x;
 }
 
-/** Reads /api/now while `on`, again every `every` ms. Keeps the last good answer. */
+/** Reads /api/now while `on`, again every `every` ms. Null until the first answer; a later failure keeps the last one. */
 export function useNow(on: boolean, every = 30_000): Now | null {
   const [now, setNow] = useState<Now | null>(null);
   useEffect(() => {
@@ -38,11 +44,11 @@ export function useNow(on: boolean, every = 30_000): Now | null {
     let timer = 0;
     const read = async () => {
       try {
-        const r = await fetch("/api/now", { cache: "no-store" });
+        const r = await fetch("/api/now", { cache: "no-store", signal: AbortSignal.timeout(PATIENCE) });
         const j: unknown = r.ok ? await r.json() : null;
-        if (live) setNow((prev) => (valid(j) ? j : (prev ?? EMPTY)));
+        if (live) setNow((prev) => (valid(j) ? j : (prev ?? DOWN)));
       } catch {
-        if (live) setNow((prev) => prev ?? EMPTY);
+        if (live) setNow((prev) => prev ?? DOWN);
       }
       if (live && !document.hidden) timer = window.setTimeout(read, every);
     };

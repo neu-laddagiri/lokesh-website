@@ -2,7 +2,7 @@ import { KRILLION_TIERS, roundPoints } from "@/lib/now/krillion";
 import { drawCreature } from "./krillion-art";
 import { KR, TIER_COLOR } from "./krillion-colors";
 import { typist, wordmark, wordmarkAt, type Typist } from "./krillion-type";
-import { KRILLION_HANDLE, KRILLION_MAX, n, share, shortDate, type NowKrillion } from "./now-data";
+import { KRILLION_HANDLE, KRILLION_MAX, n, share, shortDate, type Empty, type NowKrillion } from "./now-data";
 import { NOW_LAYOUT, krillionLayout, logX, logY, type KrillionLayout, type KrillionShows } from "./now-layout";
 
 /*
@@ -277,8 +277,14 @@ function paintRuler(g: Pen, t: Typist, strength: number) {
   t.right("0m", x - 20, top + 6, 17, alpha(KR.drift, strength * 1.6), 0.02);
 }
 
-/** No dive yet: Krillion's front page, and in place of its button, where mine will show up. */
-function paintFront(g: Pen, t: Typist, l: KrillionLayout) {
+const NO_DIVE: Record<Empty, string> = {
+  asking: "CHECKING TODAY'S DIVE",
+  down: "TODAY'S DIVE DIDN'T LOAD",
+  nothing: "TODAY'S DIVE ISN'T IN YET",
+};
+
+/** No dive to show: Krillion's front page, and in place of its button, why. */
+function paintFront(g: Pen, t: Typist, l: KrillionLayout, why: Empty) {
   const mid = K.x + K.w / 2;
   wordmarkAt(t, mid, K.y + 226, 116, 5);
   g.save();
@@ -299,7 +305,7 @@ function paintFront(g: Pen, t: Typist, l: KrillionLayout) {
   g.fillRect(l.left, y, l.wide, 76);
   g.fillStyle = KR.shallow;
   g.fillRect(l.left + 4, y + 4, l.wide - 8, 68);
-  t.middle("TODAY'S DIVE ISN'T IN YET", mid, y + 49, 31, KR.foam, 0.1);
+  t.middle(NO_DIVE[why], mid, y + 49, 31, KR.foam, 0.1);
   t.middle("I dive every day. My result shows up here.", mid, y + 112, 22, KR.drift, 0);
 }
 
@@ -314,7 +320,7 @@ export const krillionShows = (k: NowKrillion | null): KrillionShows => ({
  * Paints Krillion's half over whatever was there. `landed`: while the dive plays, how many of its rounds have landed
  * (left out: all of them, and the page is whole).
  */
-export function paintKrillion(g: Pen, font: string, k: NowKrillion | null, hover: boolean, landed?: number) {
+export function paintKrillion(g: Pen, font: string, k: NowKrillion | null, why: Empty, hover: boolean, landed?: number) {
   g.save();
   g.beginPath();
   g.roundRect(K.x, K.y, K.w, K.h, 26);
@@ -326,7 +332,7 @@ export function paintKrillion(g: Pen, font: string, k: NowKrillion | null, hover
   const t = typist(g, font);
   const shows = krillionShows(k);
   const l = krillionLayout(shows);
-  if (!k) paintFront(g, t, l);
+  if (!k) paintFront(g, t, l, why);
   else {
     const rounds = k.rounds ?? [];
     const down = landed === undefined ? rounds.length : Math.min(rounds.length, landed);

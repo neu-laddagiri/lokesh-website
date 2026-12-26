@@ -1,6 +1,6 @@
 import type { DeskFonts } from "@/components/v4/desk/paint";
 import { NOW_LAYOUT, SPLIT } from "./now-layout";
-import { SPOTIFY_GREEN, SPOTIFY_PATH, clock, progressNow, type Now, type NowSpotify } from "./now-data";
+import { SPOTIFY_GREEN, SPOTIFY_PATH, clock, progressNow, whyEmpty, type Empty, type Now, type NowSpotify } from "./now-data";
 import { paintKrillion } from "./paint-krillion";
 
 /*
@@ -84,8 +84,15 @@ function tracked(g: CanvasRenderingContext2D, text: string, x: number, y: number
 
 /* ---------------------------------------------------------------- Spotify */
 
+/** With no song: a line, and one under it. */
+const NO_SONG: Record<Empty, [string, string]> = {
+  asking: ["Checking Spotify", "The song shows up here."],
+  down: ["Spotify isn’t answering", "When it does, the song shows up here."],
+  nothing: ["Not playing right now", "When I’m listening, the song shows up here."],
+};
+
 /** Paints the Spotify half; returns where the label ends, for the equaliser the shader draws beside it. */
-function paintSpotify(g: CanvasRenderingContext2D, f: DeskFonts, s: NowSpotify | null, art: HTMLImageElement | null, hover: boolean) {
+function paintSpotify(g: CanvasRenderingContext2D, f: DeskFonts, s: NowSpotify | null, why: Empty, art: HTMLImageElement | null, hover: boolean) {
   const { x: x0, y: y0, w, h } = NOW_LAYOUT.spotify;
   rounded(g, x0, y0, w, h, 26);
   g.fillStyle = hover ? "#202020" : "#181818";
@@ -125,10 +132,10 @@ function paintSpotify(g: CanvasRenderingContext2D, f: DeskFonts, s: NowSpotify |
   if (!s) {
     g.fillStyle = "#ffffff";
     g.font = `800 38px ${f.display}`;
-    g.fillText("Not playing right now", tx, y);
+    g.fillText(NO_SONG[why][0], tx, y);
     g.fillStyle = "#b3b3b3";
     g.font = `500 23px ${f.display}`;
-    lines(g, "When I’m listening, the song shows up here.", tw, 2).forEach((ln, i) => g.fillText(ln, tx, y + 44 + i * 32));
+    lines(g, NO_SONG[why][1], tw, 2).forEach((ln, i) => g.fillText(ln, tx, y + 44 + i * 32));
   } else {
     g.fillStyle = "#ffffff";
     g.font = `800 40px ${f.display}`;
@@ -184,12 +191,12 @@ export function paintNow(g: CanvasRenderingContext2D, f: NowFonts, p: NowPaint, 
   let eq: { x: number; y: number } | null = null;
   if (only !== 1) {
     g.fillRect(0, 0, split, H);
-    eq = { x: paintSpotify(g, f, p.now?.spotify ?? null, p.art, p.hover === 0) + 14, y: NOW_LAYOUT.spotify.y + 63 };
+    eq = { x: paintSpotify(g, f, p.now?.spotify ?? null, whyEmpty(p.now, "spotify"), p.art, p.hover === 0) + 14, y: NOW_LAYOUT.spotify.y + 63 };
   }
   if (only !== 0) {
     g.fillStyle = "#0b0b0c";
     g.fillRect(split, 0, W - split, H);
-    paintKrillion(g, f.pixel, p.now?.krillion ?? null, p.hover === 1, p.landed);
+    paintKrillion(g, f.pixel, p.now?.krillion ?? null, whyEmpty(p.now, "krillion"), p.hover === 1, p.landed);
   }
   g.setTransform(1, 0, 0, 1, 0, 0);
   return eq;

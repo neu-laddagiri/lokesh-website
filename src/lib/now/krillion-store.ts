@@ -98,7 +98,6 @@ export async function getKrillionNow(now: Date = new Date()): Promise<NowPart<Kr
         points: entry.points,
         depth: entry.depth,
         date: entry.date,
-        loggedAt: entry.loggedAt,
         isToday: entry.date === krillionToday(now),
         rounds: entry.rounds ?? null,
         betterThan: entry.betterThan ?? null,

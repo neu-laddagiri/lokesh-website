@@ -2,7 +2,7 @@
  * Spotify for the laptop screen: what he's playing, or what he played last.
  * Server only.
  *
- * The owner connects once at /api/spotify/login?key=OWNER_KEY. Redis keeps
+ * The owner connects once at /api/spotify/login, with OWNER_KEY. Redis keeps
  * the refresh token (and Spotify's replacement, whenever it rotates one), plus
  * an access token until two minutes before it expires. Spotify ends a sign-in
  * six months after it's given and refreshing doesn't extend it, so when
@@ -148,7 +148,7 @@ function albumArt(album: Record<string, unknown> | null): string | null {
 
 type TrackFields = Pick<
   SpotifyNow,
-  "track" | "artists" | "album" | "art" | "trackUrl" | "artistUrls" | "albumUrl" | "durationMs"
+  "track" | "artists" | "album" | "art" | "trackUrl" | "artistUrls" | "durationMs"
 >;
 
 /** A music track Spotify can link to. Podcasts, ads and local files come back null. */
@@ -176,7 +176,6 @@ function readTrack(item: unknown): TrackFields | null {
     art: albumArt(album),
     trackUrl,
     artistUrls,
-    albumUrl: spotifyLink(album, "album") ?? trackUrl,
     durationMs: wholeNumber(item.duration_ms),
   };
 }
@@ -399,7 +398,6 @@ async function readPlayback(accessToken: string, profileUrl: string): Promise<Sp
     status: "recent",
     ...track,
     profileUrl,
-    playedAt: text(item.played_at) ?? undefined,
     fetchedAt,
   };
 }
