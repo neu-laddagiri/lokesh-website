@@ -140,7 +140,7 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
       <DeskLights dark={dark} pointer={pointer} areaW={84} areaH={56} lampRest={() => [look.x, look.z]} />
       {fonts ? (
         <>
-          <Phone fonts={fonts} />
+          <Phone fonts={fonts} clock={clock} />
           <Views fonts={fonts} clock={clock} />
           <Switches fonts={fonts} clock={clock} />
           <Card fonts={fonts} clock={clock} />
@@ -155,7 +155,19 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
 
 /* ---------------------------------------------------------------- the phone (the one on the home desk) */
 
-function Phone({ fonts }: { fonts: Fonts }) {
+/** It opens the story standing on its lower edge, turned to the reader, and lies down before the first file leaves it. */
+const STANDS = { tilt: 1.16, turn: -0.3, from: 0.02, until: 0.2 } as const;
+
+function lie(phone: THREE.Group | null, t: number) {
+  if (!phone) return;
+  const k = Math.min(1, Math.max(0, (t - STANDS.from) / (STANDS.until - STANDS.from)));
+  const up = 1 - k * k * (3 - 2 * k);
+  phone.rotation.set(up * STANDS.tilt, up * STANDS.turn, 0, "YXZ");
+}
+
+function Phone({ fonts, clock }: { fonts: Fonts; clock: StoryClock }) {
+  const phone = useRef<THREE.Group>(null);
+  useFrame(() => lie(phone.current, clock.shown));
   const gl = useThree((s) => s.gl);
   const app = use(phoneShot());
   const parts = useMemo(() => {
@@ -187,9 +199,12 @@ function Phone({ fonts }: { fonts: Fonts }) {
     [parts],
   );
   return (
-    <group position={[PHONE.x, 0, PHONE.z]}>
-      <mesh geometry={parts.body} material={[parts.glass, parts.frame]} castShadow receiveShadow />
-      <mesh geometry={parts.face} material={[parts.screen, parts.glass]} position={[0, PHONE.t + 0.001, 0]} receiveShadow />
+    // It turns on the edge nearest the reader.
+    <group ref={phone} position={[PHONE.x, 0, PHONE.z + PHONE.d / 2]}>
+      <group position={[0, 0, -PHONE.d / 2]}>
+        <mesh geometry={parts.body} material={[parts.glass, parts.frame]} castShadow receiveShadow />
+        <mesh geometry={parts.face} material={[parts.screen, parts.glass]} position={[0, PHONE.t + 0.001, 0]} receiveShadow />
+      </group>
     </group>
   );
 }
