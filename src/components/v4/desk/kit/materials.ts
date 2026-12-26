@@ -98,6 +98,9 @@ function detail(url: string, w: number, d: number, tileCm: number) {
   return t;
 }
 
+/** A picture used once and as it is, waited for like the tiles. */
+export const picture = (url: string) => detailBase(url);
+
 /** Resolves once every detail tile asked for so far has loaded (or failed). */
 export function detailTexturesReady(): Promise<void> {
   return Promise.all(detailLoads.values()).then(() => undefined);

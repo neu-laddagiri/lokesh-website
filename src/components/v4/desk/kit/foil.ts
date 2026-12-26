@@ -1,14 +1,23 @@
 import * as THREE from "three";
+import { picture } from "./materials";
 
 /**
- * The security foil on the ID badge: an engraved rosette whose grooves split the light, so its colours run as the card
- * leans or the light moves. It is lit by whichever lamp of its scene is on (followLight), and costs one small draw.
+ * The security foil on the co-op ID: Verisk's own mark, cut into a round of silver whose grooves split the light, so the
+ * colours run as the card leans or the light moves. It is lit by whichever lamp of its scene is on (followLight), and
+ * costs one small draw.
  */
 
 /** Where it is stuck on the 5.4 x 8.6 cm card: in the white beside the black square, measured from the card's middle. */
-export const FOIL_AT = [1.05, -0.58] as const;
+export const FOIL_AT = [1.24, -0.6] as const;
+/** In cm. */
+const RADIUS = 1.1;
 
-export const foilShape = () => new THREE.CircleGeometry(1, 56).rotateX(-Math.PI / 2).scale(0.92, 1, 1.12);
+export const foilShape = () => new THREE.CircleGeometry(RADIUS, 64).rotateX(-Math.PI / 2);
+
+/** The logo's mark as distances to its edges (tools/v5/verisk-mark.py): red for the dark stripes, green for the light stroke. */
+const MARK = { url: "/v4/textures/verisk-mark.webp", box: 340, radius: 153, spread: 17 } as const;
+/** How much of the foil's radius the mark takes. */
+const FILLS = 0.8;
 
 const vertexShader = /* glsl */ `
 varying vec2 vAt;
@@ -30,35 +39,48 @@ void main() {
 const fragmentShader = /* glsl */ `
 uniform vec3 uLight;
 uniform float uPower;
+uniform sampler2D uMark;
 varying vec2 vAt;
 varying vec3 vPos;
 varying vec3 vAcross;
 varying vec3 vDown;
 varying vec3 vUp;
+const float FILLS = ${FILLS.toFixed(3)};
+const float TO_BOX = ${(MARK.radius / MARK.box).toFixed(4)};
+// One radius of the foil in steps of the mark's distances.
+const float STEPS = ${(MARK.radius / (FILLS * 2 * MARK.spread)).toFixed(4)};
+
+vec3 bothWays;
+/** What grooves cut that way send to the eye: the colours of the spectrum they are at, and how much they flash. */
+vec4 grooves(vec2 cut, float phase) {
+  float bend = dot(bothWays, cut.x * vAcross + cut.y * vDown);
+  float along = dot(vAt, cut);
+  vec3 colours = 0.5 + 0.5 * cos(6.2831853 * (bend * 3.6 + along * 0.34 + phase + vec3(0.0, 0.33, 0.67)));
+  float flash = pow(0.5 + 0.5 * cos(6.2831853 * (bend * 2.3 + along * 0.3 + phase * 1.25)), 2.0);
+  return vec4(colours, flash);
+}
+
 void main() {
   float r = length(vAt);
   float soft = fwidth(r);
-  // The foil is an oval, the flower on it is round.
-  vec2 at = vAt * vec2(1.0, 1.217);
-  float a = atan(at.y, at.x);
-  float flower = length(at) - 0.7 * (0.82 + 0.18 * cos(a * 8.0));
-  float bud = length(at) - 0.28 * (0.86 + 0.14 * cos(a * 8.0 + 3.1416));
-  float inFlower = smoothstep(-soft, soft, bud) - smoothstep(-soft, soft, flower);
+  vec2 edge = texture2D(uMark, vAt / FILLS * TO_BOX + 0.5).rg;
+  float px = 0.7 * soft * STEPS;
+  float bands = smoothstep(0.5 - px, 0.5 + px, edge.r);
+  float stroke = smoothstep(0.5 - px, 0.5 + px, edge.g);
 
-  vec3 toEye = normalize(cameraPosition - vPos);
-  vec3 toLight = normalize(uLight - vPos);
-  vec3 both = toEye + toLight;
-  // The flower is cut across the ground's grooves: when one lights up, the other goes dark.
-  vec2 cut = mix(vec2(0.87, 0.5), vec2(-0.5, 0.87), inFlower);
-  float bend = dot(both, cut.x * vAcross + cut.y * vDown);
-  float along = dot(vAt, cut);
-  vec3 colours = 0.5 + 0.5 * cos(6.2831853 * (bend * 3.6 + along * 0.34 + inFlower * 0.4 + vec3(0.0, 0.33, 0.67)));
-  float flash = pow(0.5 + 0.5 * cos(6.2831853 * (bend * 2.3 + along * 0.3 + inFlower * 0.5)), 2.0);
+  bothWays = normalize(cameraPosition - vPos) + normalize(uLight - vPos);
+  // Three sets of grooves, each across the others: when one lights up, its neighbours go dark.
+  vec4 g = grooves(vec2(0.87, 0.5), 0.0);
+  vec4 b = grooves(vec2(-0.5, 0.87), 0.4);
+  vec4 s = grooves(vec2(0.26, 0.97), 0.7);
 
-  vec3 seen = mix(vec3(0.5, 0.52, 0.55), vec3(0.14) + colours * 0.8, 0.42 + 0.45 * flash) * (0.72 + 0.42 * flash);
-  // Engraved lines: the edge of the flower, its bud and the rim.
-  float line = min(min(abs(flower), abs(bud)), abs(r - 0.86));
-  seen *= 0.55 + 0.45 * smoothstep(0.4 * soft, 1.6 * soft, line);
+  vec3 seen = mix(vec3(0.56, 0.58, 0.61), vec3(0.2) + g.rgb * 0.8, 0.34 + 0.4 * g.a) * (0.86 + 0.34 * g.a);
+  // The mark keeps the logo's two blues, and flashes in the spectrum over them.
+  vec3 dark = vec3(0.0, 0.034, 0.27) * (0.8 + 0.9 * b.a) + b.rgb * b.a * b.a * 0.3;
+  vec3 light = vec3(0.02, 0.18, 0.72) * (0.82 + 0.5 * s.a) + s.rgb * s.a * s.a * 0.2;
+  seen = mix(mix(seen, dark, bands), light, stroke);
+  // The engraved rim.
+  seen *= 0.6 + 0.4 * smoothstep(0.4 * soft, 1.6 * soft, abs(r - 0.93));
   gl_FragColor = vec4(seen * uPower, 1.0 - smoothstep(1.0 - 1.6 * soft, 1.0, r));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -68,7 +90,7 @@ export const foilInk = () =>
   new THREE.ShaderMaterial({
     vertexShader,
     fragmentShader,
-    uniforms: { uLight: { value: new THREE.Vector3(-80, 85, -95) }, uPower: { value: 1 } },
+    uniforms: { uLight: { value: new THREE.Vector3(-80, 85, -95) }, uPower: { value: 1 }, uMark: { value: picture(MARK.url) } },
     transparent: true,
     depthWrite: false,
     polygonOffset: true,
