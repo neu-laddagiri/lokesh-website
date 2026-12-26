@@ -2,8 +2,8 @@
 
 import "lenis/dist/lenis.css";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
-import { setSmoother } from "./scroll-place";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { setSmoother, stopGlide } from "./scroll-place";
 
 /**
  * Momentum scrolling for the v4 pages. It drives the real window scroll, so
@@ -16,6 +16,7 @@ import { setSmoother } from "./scroll-place";
  * frames for it.
  */
 export function SmoothScroll() {
+  useGlideEnds();
   useStraightBack();
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -35,6 +36,30 @@ export function SmoothScroll() {
     };
   }, []);
   return null;
+}
+
+/** A press, a key, the Back button: from here on something else may move the page. */
+const TAKEOVERS = ["pointerdown", "keydown", "popstate"] as const;
+
+/**
+ * A glide lasts about a second after the wheel, and people click before it is over. It ends there:
+ * - with the page: it would go on across the change and pull the new page from its top to wherever the old one was headed;
+ * - with a press: it would win over the scrolling a link or a button starts, and slide a link away from under the pointer.
+ */
+function useGlideEnds() {
+  const path = usePathname();
+  useLayoutEffect(() => {
+    stopGlide();
+    // The framework puts the page at its top in this same commit; from there the wheel goes on.
+    queueMicrotask(stopGlide);
+  }, [path]);
+  useEffect(() => {
+    const first = { capture: true, passive: true };
+    for (const e of TAKEOVERS) addEventListener(e, stopGlide, first);
+    return () => {
+      for (const e of TAKEOVERS) removeEventListener(e, stopGlide, first);
+    };
+  }, []);
 }
 
 /** How long a page someone goes back to has to be put where it was, in ms. */

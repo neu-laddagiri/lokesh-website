@@ -5,12 +5,17 @@
 
 import { flushSync } from "react-dom";
 
-type Smoother = { scrollTo(y: number, o: { immediate: boolean; force: boolean }): void };
+type Smoother = { scrollTo(y: number, o: { immediate: boolean; force: boolean }): void; reset(): void };
 
 let smoother: Smoother | null = null;
 
 export function setSmoother(s: Smoother | null) {
   smoother = s;
+}
+
+/** Ends the wheel's glide where the page is now. Left alone, it goes on to where it was headed, whatever else moves the page. */
+export function stopGlide() {
+  smoother?.reset();
 }
 
 export function scrollWas(y: number) {
