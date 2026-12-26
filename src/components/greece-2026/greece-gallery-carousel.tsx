@@ -18,6 +18,7 @@ import { flushSync } from "react-dom";
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   useSyncExternalStore,
@@ -313,6 +314,51 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
     const distance = Math.min(Math.abs(target - position.get()), 3);
     goTo(target, { ...TURN, duration: 0.7 + 0.18 * distance });
   };
+
+  /** Two fingers sideways on a trackpad turn the ring with them (the browser would have gone back a page). */
+  const wheelRef = useRef({ base: 0, width: 300, rest: 0, upright: -1000 });
+  const onWheel = useEffectEvent((event: WheelEvent) => {
+    const wheel = wheelRef.current;
+    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) {
+      wheel.upright = event.timeStamp;
+      return;
+    }
+    // A scroll down the page that drifts sideways stays one.
+    if (viewer || count < 2 || (!wheel.rest && event.timeStamp - wheel.upright < 200)) return;
+    // Kept from the page's own smooth scrolling too, or the drift would still move it.
+    event.preventDefault();
+    event.stopPropagation();
+    if (!wheel.rest) {
+      turnRef.current?.stop();
+      wheel.base = Math.round(position.get());
+      wheel.width = stageRef.current?.querySelector<HTMLElement>("[data-ring-card]")?.offsetWidth || 300;
+      setDragging(true);
+    }
+    const by = (event.deltaX * (event.deltaMode === 1 ? 16 : 1)) / wheel.width;
+    position.set(Math.max(wheel.base - 3, Math.min(wheel.base + 3, position.get() + by)));
+    window.clearTimeout(wheel.rest);
+    wheel.rest = window.setTimeout(() => {
+      wheel.rest = 0;
+      // A short swipe, or one notch of a wheel, is meant for the next photo.
+      const moved = position.get() - wheel.base;
+      const target = Math.abs(moved) > 0.15 && Math.abs(moved) < 0.5 ? wheel.base + Math.sign(moved) : Math.round(position.get());
+      goTo(target, { type: "spring", stiffness: 140, damping: 26 });
+      setDragging(false);
+    }, 120);
+  });
+  useEffect(() => {
+    const stage = stageRef.current;
+    const wheel = wheelRef.current;
+    if (!stage) return;
+    // Not React's onWheel: that one may not stop the browser.
+    const turn = (event: WheelEvent) => onWheel(event);
+    stage.addEventListener("wheel", turn, { passive: false });
+    return () => {
+      stage.removeEventListener("wheel", turn);
+      window.clearTimeout(wheel.rest);
+      wheel.rest = 0;
+    };
+  }, []);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (viewer || count < 2) return;
