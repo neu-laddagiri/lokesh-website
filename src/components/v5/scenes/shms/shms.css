@@ -120,15 +120,24 @@
 /* A phase's name beside its rows, on a slip edged in its bar's colour. */
 .sh-label[data-kind="phase"] {
   padding: 3px 8px 4px 8px;
-  border-left: 4px solid var(--sw, var(--ink));
   border-radius: 2px;
   background: var(--mat);
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
 
 .sh-label[data-side="left"][data-kind="phase"] {
-  border-left: 0;
-  border-right: 4px solid var(--sw, var(--ink));
+  flex-direction: row-reverse;
+}
+
+.sh-label[data-kind="phase"]::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--sw, var(--ink));
 }
 
 /* The risks' pins: their ids on small tags, the high ones in red. */

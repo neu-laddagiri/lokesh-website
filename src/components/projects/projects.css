@@ -1547,10 +1547,6 @@
   padding: 0;
   list-style: none;
 }
-.pj-flow-optin li {
-  padding-left: 14px;
-  border-left: 2px solid var(--rule-strong);
-}
 
 /* Counts from data files (this site) */
 .pj-sot {
@@ -2140,57 +2136,35 @@
   }
 }
 
-/* A class project's mini figure: the course chip, then up to three of the course page's key numbers. */
-.xp-class {
-  display: grid;
-  gap: 10px;
+/* A class project's figure: the model from its page, finished, with room only where it has some. */
+.xp-model {
+  aspect-ratio: 1 / 0.8;
+  overflow: hidden;
 }
-.xp-class-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  justify-self: start;
-  margin: 0;
-  padding: 4px 9px 5px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--c) 22%, transparent);
-  box-shadow: inset 3px 0 0 var(--c);
-  font: 650 var(--text-s)/1.1 var(--font-v4-mono, ui-monospace), monospace;
-  font-variant-numeric: tabular-nums;
+.xp-model img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  scale: 1.12;
+}
+.xp-model [data-theme="dark"],
+.dark .xp-model [data-theme="light"] {
+  display: none;
+}
+.dark .xp-model [data-theme="dark"] {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark) .xp-model [data-theme="light"] {
+    display: none;
+  }
+  :root:not(.light):not(.dark) .xp-model [data-theme="dark"] {
+    display: block;
+  }
 }
 /* Secondary, but nearer the ink than --muted: the chip is tinted with the course colour, and on the bluer tints
    --muted fell to 4.2:1. This mix stays above 6:1 on every tint. */
-.xp-class-chip span + span {
-  color: color-mix(in srgb, var(--muted) 60%, var(--ink));
-}
-.xp-class-keys {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-}
-.xp-class-keys > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 5px;
-  border-bottom: 1px solid var(--rule, rgba(0, 0, 0, 0.12));
-}
-.xp-class-keys dt {
-  font-size: var(--text-s);
-  color: var(--muted);
-}
-.xp-class-keys dd {
-  margin: 0;
-  font-weight: 750;
-  font-size: var(--text-m);
-  white-space: nowrap;
-}
-.xp-class-badge {
-  margin: 0;
-  font-size: var(--text-s);
-  color: var(--muted);
-}
 
 /* A caption whose words change as the demo runs: every version shares one cell, so its height never moves. */
 .pj-fig-cap--stack {

@@ -161,63 +161,39 @@ export function paintPass(f: DeskFonts, k = 1) {
   return c;
 }
 
-/** 6.6 x 14.1 cm phone screen, IG Wrapped, 100 px per cm. */
-export function paintPhone(f: DeskFonts, k = 1) {
+/** IG Wrapped itself, as its public demo (made-up data) opens on a phone. Null when it could not be loaded. */
+let shot: Promise<HTMLImageElement | null> | undefined;
+export function phoneShot() {
+  return (shot ??= new Promise((done) => {
+    const img = new Image();
+    img.onload = () => done(img);
+    img.onerror = () => done(null);
+    img.src = "/v4/textures/ig-wrapped.webp";
+  }));
+}
+
+/** 6.6 x 14.1 cm phone screen, 100 px per cm: IG Wrapped under the status bar. */
+export function paintPhone(f: DeskFonts, app: CanvasImageSource | null, k = 1) {
   const [c, g, s] = make(660, 1410, k);
-  const grd = g.createLinearGradient(0, 0, s.width * 0.5, s.height);
-  grd.addColorStop(0, "#22113f");
-  grd.addColorStop(0.5, "#3a0f45");
-  grd.addColorStop(1, "#14091f");
-  g.fillStyle = grd;
-  g.fillRect(0, 0, s.width, s.height);
-  const blob = (x: number, y: number, r: number, col: string) => {
-    const rg = g.createRadialGradient(x, y, 0, x, y, r);
-    rg.addColorStop(0, col);
-    rg.addColorStop(1, "rgba(0,0,0,0)");
-    g.fillStyle = rg;
-    g.fillRect(0, 0, s.width, s.height);
-  };
-  blob(600, 300, 460, "rgba(255,80,130,0.65)");
-  blob(40, 1180, 560, "rgba(120,70,255,0.55)");
-
-  // Status bar and camera cutout
-  g.fillStyle = "#fff";
-  g.font = `600 34px ${f.mono}`;
-  g.fillText("9:41", 56, 80);
-  g.fillRect(s.width - 118, 56, 62, 28);
+  const BAR = 104;
   g.fillStyle = "#000";
-  g.beginPath();
-  g.roundRect(s.width / 2 - 96, 28, 192, 58, 29);
-  g.fill();
-
+  g.fillRect(0, 0, s.width, s.height);
+  if (app) g.drawImage(app, 0, BAR, s.width, (s.width * 1143) / 528);
+  else {
+    const grd = g.createLinearGradient(0, BAR, s.width, s.height);
+    grd.addColorStop(0, "#ffb800");
+    grd.addColorStop(0.45, "#ff0069");
+    grd.addColorStop(1, "#7638fa");
+    g.fillStyle = grd;
+    g.fillRect(0, BAR, s.width, s.height);
+  }
   g.fillStyle = "#fff";
-  g.font = `600 40px ${f.mono}`;
-  spaced(g, "IG WRAPPED", 56, 214, 7);
-
-  const big = "1,028";
-  fit(g, big, (px) => `900 ${px}px ${f.display}`, 230, s.width - 100);
-  g.fillText(big, 48, 470);
-  g.font = `700 46px ${f.display}`;
-  g.fillText("files in a real export", 56, 540);
-
-  const tile = (y: number, bigText: string, small: string) => {
-    g.fillStyle = "rgba(255,255,255,0.12)";
-    g.beginPath();
-    g.roundRect(44, y, s.width - 88, 236, 30);
-    g.fill();
-    g.fillStyle = "#fff";
-    fit(g, bigText, (px) => `850 ${px}px ${f.display}`, 120, s.width - 150);
-    g.fillText(bigText, 80, y + 128);
-    g.fillStyle = "rgba(255,255,255,0.78)";
-    g.font = `600 32px ${f.mono}`;
-    g.fillText(small, 84, y + 196);
-  };
-  tile(640, "232", "JSON FILES READ");
-  tile(904, "246 MB", "NEVER UPLOADED");
-
+  g.font = `600 34px ${f.display}`;
+  g.fillText("9:41", 60, 74);
+  g.fillRect(s.width - 122, 50, 62, 28);
   g.fillStyle = "rgba(255,255,255,0.9)";
   g.beginPath();
-  g.roundRect(s.width / 2 - 110, s.height - 44, 220, 11, 6);
+  g.roundRect(s.width / 2 - 110, s.height - 34, 220, 11, 6);
   g.fill();
   return c;
 }

@@ -38,7 +38,6 @@ export type ClassProject = {
 };
 
 export const CLASS_PROJECTS: readonly ClassProject[] = [
-  { id: "costco-chile", slug: "intb1203", kind: "consulting", title: "A market entry plan for Costco in Chile", docs: ["final-paper", "presentation"] },
   { id: "rate-shifts", slug: "cs3200", kind: "analysis" },
   { id: "referee", slug: "ds3000", kind: "analysis" },
   { id: "vibe-check", slug: "ds3500", kind: "apps", stat: 0 },
@@ -49,6 +48,7 @@ export const CLASS_PROJECTS: readonly ClassProject[] = [
   { id: "malaysia-poster", slug: "econ1115", kind: "analysis", title: "Malaysia: savings, investment and capital flows, 2000 to 2026" },
   { id: "honors-storymap", slug: "honr1102", kind: "research" },
   { id: "tshirt-campaign", slug: "math1231", kind: "analysis", stat: 3 },
+  { id: "costco-chile", slug: "intb1203", kind: "consulting", title: "A market entry plan for Costco in Chile", docs: ["final-paper", "presentation"] },
 ];
 
 /** A course's project page, for the course page's link: class projects, plus the three older ones. */

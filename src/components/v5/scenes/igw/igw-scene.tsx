@@ -2,13 +2,13 @@
 
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
+import { use, Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
 import { rectSlab } from "@/components/v4/desk/kit/geometry";
 import { useDarkTheme, useDeskFonts, writeStyle } from "@/components/v4/desk/kit/hooks";
 import { showLabel } from "@/components/v5/story/declutter";
 import { metal, printTexture, withFibres } from "@/components/v4/desk/kit/materials";
 import { DeskCanvas, DeskLights, usePointer } from "@/components/v4/desk/kit/stage";
-import { paintPhone } from "@/components/v4/desk/paint";
+import { paintPhone, phoneShot } from "@/components/v4/desk/paint";
 import { warmUp } from "@/components/v5/kit/warm-up";
 import { hold, placeCamera, type Shot } from "@/components/v5/story/camera";
 import { ease, settle, span, type StoryClock } from "@/components/v5/story/clock";
@@ -157,9 +157,10 @@ function World({ stage, clock }: { stage: RefObject<HTMLDivElement | null>; cloc
 
 function Phone({ fonts }: { fonts: Fonts }) {
   const gl = useThree((s) => s.gl);
+  const app = use(phoneShot());
   const parts = useMemo(() => {
     const k = typeof window !== "undefined" && window.innerWidth < 761 ? 0.5 : 0.8;
-    const screen = printTexture(paintPhone(fonts, k), gl);
+    const screen = printTexture(paintPhone(fonts, app, k), gl);
     return {
       body: rectSlab(PHONE.w, PHONE.d, PHONE.t, 1.05, 0.24),
       face: rectSlab(6.6, 14.1, 0.004, 0.86),
@@ -175,7 +176,7 @@ function Phone({ fonts }: { fonts: Fonts }) {
         clearcoatRoughness: 0.02,
       }),
     };
-  }, [fonts, gl]);
+  }, [fonts, gl, app]);
   useEffect(
     () => () => {
       parts.body.dispose();

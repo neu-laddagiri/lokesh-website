@@ -75,9 +75,10 @@ async function prepareDesk(fonts: P.DeskFonts, k: number) {
     await yieldToMain();
     return make();
   };
+  const app = await P.phoneShot();
   const prints = {
     pass: await step(() => P.paintPass(fonts, k)),
-    phone: await step(() => P.paintPhone(fonts, k)),
+    phone: await step(() => P.paintPhone(fonts, app, k)),
     index: await step(() => P.paintIndexCard(fonts, TERMS, 19, 29, k)),
     cards: [] as HTMLCanvasElement[],
     badge: await step(() => P.paintBadge(fonts, k)),

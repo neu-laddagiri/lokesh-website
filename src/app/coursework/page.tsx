@@ -3,7 +3,6 @@ import "./coursework.css";
 import { CoursePeek } from "./course-peek";
 import { KeyFigures } from "@/components/key-figures";
 import { SplitWords } from "@/components/motion/split-words";
-import { Transcript } from "@/components/scenes/transcript";
 import { ChapterIndex } from "@/components/v4/chapters/index-box/chapter-index";
 import { COURSES, countWord, groupCount } from "@/components/scenes/transcript-data";
 import { courseColors, type CourseSlug } from "@/lib/course-colors";
@@ -59,36 +58,19 @@ export default function CourseworkPage() {
         />
       </section>
 
-      <section className="section-pad" data-section="All courses" aria-labelledby="cw-grid-title">
-        <div className="wrap">
-          <header className="section-head">
-            <SplitWords
-              as="h2"
-              id="cw-grid-title"
-              className="section-title"
-              text={`${countWord(groupCount("data"), true)} courses in data and CS, ${countWord(groupCount("business"))} in business`}
-            />
-            <div className="section-intro">
-              <p>
-                The two halves of the combined major, term by term. Filter by subject, or switch to the table to sort
-                by any column. Every course links to its page.
-              </p>
-            </div>
-          </header>
-        </div>
-        <Transcript variant="full" />
-      </section>
-
       <section className="section-pad wrap" aria-labelledby="cw-terms-title">
         <header className="section-head">
           <SplitWords
             as="h2"
             id="cw-terms-title"
             className="section-title"
-            text="Term by term: what each course covered, and who taught it"
+            text={`${countWord(groupCount("data"), true)} courses in data and CS, ${countWord(groupCount("business"))} in business`}
           />
           <div className="section-intro">
-            <p>Descriptions, skills, instructors, and documents for all {coursesCompleted} courses.</p>
+            <p>
+              The two halves of the combined major, and the {countWord(coursesCompleted - groupCount("data") - groupCount("business"))} courses around
+              them: what each one covered, what I made in it, and who taught it.
+            </p>
             <nav aria-label="Jump to a term">
               <ul className="cw-jump">
                 {academicSemesters.map((term) => (
@@ -139,6 +121,7 @@ function CourseEntryRow({ course }: { course: CourseEntry }) {
   const tint = courseColors[slug];
   const people = courseLinks[slug]?.instructors ?? [];
   const docs = documentsFor(course.code);
+  const made = COURSES.find((c) => c.code === course.code)?.made;
   const notes = [
     course.transferNote && course.institutionBadge
       ? `${course.transferNote} at the ${course.institutionBadge}.`
@@ -163,16 +146,12 @@ function CourseEntryRow({ course }: { course: CourseEntry }) {
       {notes.length > 0 ? <p className="cw-note">{notes.join(" ")}</p> : null}
       <p className="cw-desc">{course.description}</p>
       <dl className="cw-facts">
-        {course.courseComponents && course.courseComponents.length > 0 ? (
+        {made ? (
           <div>
-            <dt>Components</dt>
-            <dd>{course.courseComponents.join(". ")}</dd>
+            <dt>I made</dt>
+            <dd>{made}</dd>
           </div>
         ) : null}
-        <div>
-          <dt>Skills</dt>
-          <dd>{course.skills.join(", ")}</dd>
-        </div>
         {people.length > 0 ? (
           <div>
             <dt>Taught by</dt>

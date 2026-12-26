@@ -323,8 +323,8 @@ html.dark .bdg-after {
   gap: 6px;
   max-width: 34em;
   padding: calc(1 * var(--cm)) calc(1.1 * var(--cm));
-  border-left: 3px solid var(--yellow);
   background: color-mix(in srgb, var(--mat) 86%, var(--ink) 4%);
+  border-radius: 4px;
 }
 
 .bdg-detail p {

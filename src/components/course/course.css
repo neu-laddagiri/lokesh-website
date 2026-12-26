@@ -241,10 +241,6 @@
   padding: 0;
   list-style: none;
 }
-.crs-facets li {
-  padding-top: 14px;
-  border-top: 2px solid var(--c);
-}
 .crs-facets p,
 .crs-topics p,
 .crs-findings p {

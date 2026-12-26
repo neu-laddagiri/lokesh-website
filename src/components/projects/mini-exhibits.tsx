@@ -7,8 +7,7 @@ import type { CSSProperties } from "react";
 import { useExhibitMotion } from "@/components/scenes/exhibit-motion";
 import { ExhibitPreview } from "@/components/scenes/exhibit-preview";
 import { documentsFor } from "@/lib/course-documents";
-import { courseColors } from "@/lib/course-colors";
-import { classProject, courseOf, termLabel } from "@/lib/course-projects";
+import { classProject, courseOf } from "@/lib/course-projects";
 import { academicSemesters } from "@/lib/coursework-archive";
 import { SHMS_PHASES, SHMS_TOTAL } from "@/lib/project-figures";
 import { documentsPublished } from "@/lib/site-facts";
@@ -104,7 +103,7 @@ function FlowMini() {
             ))}
           </ol>
         </div>
-        <p className="xp-flow-out xm-fade" style={{ "--d": "1000ms" } as Vars}>
+        <p className="xp-flow-out xm-fade" style={{ "--d": "350ms" } as Vars}>
           Opt-in cloud save: the parsed analysis only, never the ZIP or media
         </p>
       </div>
@@ -202,32 +201,30 @@ function TermsMini() {
   );
 }
 
-/** A class project's figure: its course as a coloured chip, and up to three of the course page's key numbers. */
+/** What the finished model on each class project's page looks like, for people who can't see its picture. */
+const MODELS: Record<string, string> = {
+  "costco-chile": "A relief map of central Chile with a road drawn from the coast into the mountains",
+  "vibe-check": "A rack with the app\u2019s screens on top, its server in the middle and its data underneath",
+  "spotify-match": "A turntable, two crates of records and two records that overlap",
+  "seoul-nyc-tourism": "Two street models side by side, one of Seoul and one of New York",
+  "more-than-a-game": "A street model of Boston with flags on the places of the story",
+  "tesla-vs-ford": "A balance between two annual reports, with three statements hung above it",
+  "malaysia-poster": "A row of upright bars, one for each year, over a long strip of paper",
+  "honors-storymap": "A relief map with the places of the story pinned on it",
+  "tshirt-campaign": "Revenue and profit curves on a board, above a folded T-shirt",
+};
+
+/** A class project's figure: the model its page tells the story with, finished (public/v5/peek, one for each theme). */
 function ClassMini({ id }: { id: string }) {
-  const ref = useExhibitMotion<HTMLElement>();
-  const p = classProject(id)!;
-  const c = courseOf(p);
-  const color = courseColors[c.slug]?.accent ?? "var(--ink)";
-  const keys = (c.featured.keyNumbers ?? []).slice(0, 3);
+  const c = courseOf(classProject(id)!);
+  const src = `/v5/peek/${c.slug}`;
   return (
-    <figure ref={ref} className="xp" data-xp="ssr">
-      <div className="xp-class" style={{ "--c": color } as Vars}>
-        <p className="xp-class-chip">
-          <span>{c.code}</span>
-          <span>{termLabel(c.term)}</span>
-        </p>
-        {keys.length ? (
-          <dl className="xp-class-keys">
-            {keys.map((k) => (
-              <div key={k.label}>
-                <dt>{k.label}</dt>
-                <dd className="pnum">{k.value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : (
-          <p className="xp-class-badge">{c.featured.badge}</p>
-        )}
+    <figure className="xp">
+      <div className="xp-model">
+        {(["light", "dark"] as const).map((theme) => (
+          // eslint-disable-next-line @next/next/no-img-element -- drawn once at the size it is shown; the hidden theme's one is never fetched
+          <img key={theme} src={`${src}-${theme}.webp`} alt={MODELS[id] ?? ""} width={680} height={680} loading="lazy" decoding="async" data-theme={theme} />
+        ))}
       </div>
       <figcaption className="xp-cap">{`From ${c.code}, ${c.title}.`}</figcaption>
     </figure>

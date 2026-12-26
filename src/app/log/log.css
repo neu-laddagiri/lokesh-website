@@ -154,8 +154,9 @@ html.dark .klog {
 
 .klog-warning {
   margin-top: 10px;
-  padding-left: 14px;
-  border-left: 3px solid var(--yellow);
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--yellow) 26%, transparent);
 }
 
 .klog-keyrow {

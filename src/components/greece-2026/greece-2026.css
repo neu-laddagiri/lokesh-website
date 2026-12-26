@@ -67,8 +67,6 @@
 .gr-course {
   display: flex;
   flex-direction: column;
-  padding-top: 18px;
-  border-top: 3px solid var(--gr-course, var(--ink));
 }
 .gr-course__codes {
   display: flex;
