@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { afterStep, takeStep, useBackCloses } from "@/components/shell/back-closes";
 import { covers, letClicksThrough } from "@/components/shell/click-through";
 import { holdPage } from "@/components/shell/layer";
 import { clickedAt, type Point } from "@/components/shell/search-button";
@@ -167,6 +168,25 @@ export function V4Header() {
     if (menuOpen && to && !barRef.current?.contains(to) && !sheetRef.current?.contains(to)) setMenuOpen(false);
   };
 
+  /** The focus goes back to the button when it was in the menu. */
+  const closeMenu = () => {
+    if (sheetRef.current?.contains(document.activeElement)) menuRef.current?.focus();
+    setMenuOpen(false);
+  };
+  useBackCloses(menuOpen, closeMenu);
+
+  /** A link pressed in the open menu: its page takes the menu's step in the history. To this same page: back to its top. */
+  const followLink = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!menuOpen) return;
+    setMenuOpen(false);
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (href !== pathname) takeStep();
+    else {
+      e.preventDefault();
+      afterStep(() => scrollTo({ top: 0 }));
+    }
+  };
+
   // Ctrl or Cmd + K, or "/", opens search, as a page's own search button does; Escape closes the menu.
   useEffect(() => {
     const onSearch = (e?: Event) => {
@@ -248,7 +268,7 @@ export function V4Header() {
       <header ref={barRef} className="v4h" data-menu={menuOpen} onBlur={leaveMenu}>
         <div className="v4h__bar">
           <div className="v4h__left">
-            <Link href="/" className="v4h__mark" onClick={() => setMenuOpen(false)}>
+            <Link href="/" className="v4h__mark" replace={menuOpen} onClick={(e) => followLink(e, "/")}>
               <span className="v4h__card" aria-hidden="true">
                 <span className="v4h__card-face">LA</span>
                 <span className="v4h__card-back" />
@@ -344,7 +364,7 @@ export function V4Header() {
                   <span className="v4h-sheet__num">0{i + 1}</span> {n.label}
                 </a>
               ) : (
-                <Link href={n.href} aria-current={active === n.label ? "page" : undefined} onClick={() => setMenuOpen(false)}>
+                <Link href={n.href} aria-current={active === n.label ? "page" : undefined} replace={menuOpen} onClick={(e) => followLink(e, n.href)}>
                   <span className="v4h-sheet__num">0{i + 1}</span> {n.label}
                 </Link>
               )}

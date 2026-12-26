@@ -7,6 +7,7 @@ import { useCoop } from "@/components/coop/coop-provider";
 import { Lens } from "@/components/v4/shell/lens";
 import { nearestQuery, searchItems, withItems, type SearchItem } from "@/lib/search-index";
 import { EMAIL } from "@/lib/site-facts";
+import { takeStep, useBackCloses } from "./back-closes";
 import { crumble } from "./crumble";
 import { holdPage, lockScroll } from "./layer";
 import type { Point } from "./search-button";
@@ -26,8 +27,12 @@ const GROUP_ORDER = ["Pages", "Projects", "Courses", "Documents", "Elsewhere", "
 let projectsOnce: Promise<SearchItem[]> | null = null;
 function loadProjects() {
   projectsOnce ??= fetch("/api/search-projects")
-    .then((r) => (r.ok ? (r.json() as Promise<SearchItem[]>) : []))
+    .then((r) => {
+      if (!r.ok) throw new Error(`${r.status}`);
+      return r.json() as Promise<SearchItem[]>;
+    })
     .catch(() => {
+      // Asked for again the next time the palette opens.
       projectsOnce = null;
       return [];
     });
@@ -133,6 +138,13 @@ export default function CommandPalette({ open, from, onClose }: CommandPalettePr
     el?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
+  useBackCloses(open, onClose);
+  /** The page found takes the search's step in the history. */
+  const go = (href: string) => {
+    if (takeStep()) router.replace(href);
+    else router.push(href);
+  };
+
   const run = (item: SearchItem | undefined) => {
     if (!item) return;
     onClose();
@@ -146,13 +158,13 @@ export default function CommandPalette({ open, from, onClose }: CommandPalettePr
     }
     if (item.action === "toggle-skim") {
       if (window.location.pathname === "/") toggleSkim();
-      else router.push("/?skim=1");
+      else go("/?skim=1");
       return;
     }
     if (item.action === "play-coop-intro") {
       // Elsewhere, the home page's play button reads ?intro=1 on arrival and starts it.
       if (window.location.pathname === "/") playIntro();
-      else router.push("/?intro=1");
+      else go("/?intro=1");
       return;
     }
     if (!item.href) return;
@@ -161,7 +173,7 @@ export default function CommandPalette({ open, from, onClose }: CommandPalettePr
       else window.open(item.href, "_blank", "noopener,noreferrer");
       return;
     }
-    router.push(item.href);
+    if (item.href !== window.location.pathname) go(item.href);
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -224,6 +236,7 @@ export default function CommandPalette({ open, from, onClose }: CommandPalettePr
             aria-label="Search projects, courses, documents"
             placeholder={narrow ? "Name or course code" : "Search projects, courses, documents"}
             className="palette__input"
+            maxLength={120}
             enterKeyHint="go"
             autoComplete="off"
             autoCorrect="off"

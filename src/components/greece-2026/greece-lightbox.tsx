@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
+import { useBackCloses } from "@/components/shell/back-closes";
 import { holdPage, keepTab, lockScroll } from "@/components/shell/layer";
 import { RollNumber } from "@/components/v5/kit/roll-number";
 import type { ResolvedPhoto } from "@/lib/greece-2026";
@@ -147,6 +148,8 @@ export function GreeceLightbox({ photos, index, keyed, spot, onStep, onClose }: 
     flight.current = f;
     void f.done.then(onClose);
   };
+
+  useBackCloses(true, () => close(false));
 
   const step = (dir: 1 | -1, quick: boolean) => {
     const layer = layerRef.current, photo = photoRef.current;

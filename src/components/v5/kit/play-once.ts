@@ -144,8 +144,8 @@ function nextGift(): ReturnType<Giver> {
  * browser's layout-shift score counts it.
  */
 function giveBack() {
-  // Not under a finger; lifting it starts the wait again.
-  if (fingers > 0) return;
+  // Not under a finger; lifting it starts the wait again. Nor under a menu or a photo: the next scroll does.
+  if (fingers > 0 || document.documentElement.hasAttribute("data-covered")) return;
   const give = nextGift();
   if (!give) return;
   const y = scrollY;

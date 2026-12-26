@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useBackCloses } from "@/components/shell/back-closes";
 import { useFailed } from "@/components/v4/desk/kit/hooks";
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
 import { usePathname } from "next/navigation";
@@ -81,7 +82,7 @@ export function CoopProvider({ children }: { children: ReactNode }) {
     setCardOpen(true);
   }
 
-  // A route change (the browser's back button still works under the overlay) closes everything.
+  // A route change closes everything.
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
     setLastPath(pathname);
@@ -104,6 +105,9 @@ export function CoopProvider({ children }: { children: ReactNode }) {
     setFilmKey(null);
     restoreFocus();
   }, [restoreFocus]);
+
+  // Back gives the page back, from the film as well as from its card.
+  useBackCloses(filmVisible || cardOpen, closeCard);
 
   /** Starts the film out of a button, or with a fade when there is none. */
   const play = useCallback((from: HTMLElement | null) => {

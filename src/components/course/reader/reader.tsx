@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useBackCloses } from "@/components/shell/back-closes";
 import { holdPage, lockScroll } from "@/components/shell/layer";
 import { Cross, Swap } from "@/components/v4/shell/swap";
 import { RollNumber } from "@/components/v5/kit/roll-number";
@@ -149,6 +150,8 @@ export function Reader({ reading, onClosed }: { reading: Reading; onClosed: () =
     openRef.current = open;
     return open.end;
   }, [reading, onClosed]);
+
+  useBackCloses(true, () => openRef.current?.close());
 
   const { pages, title, href } = reading;
   const many = pages > 1;
