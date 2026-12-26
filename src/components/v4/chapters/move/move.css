@@ -197,14 +197,14 @@ html.dark .mv-mat {
   display: flex;
   flex-wrap: wrap;
   gap: 0 26px;
-  margin: 12px 0 0;
+  margin: 5px 0 -7px;
   font: 650 15px/1.2 var(--font-v4-display), sans-serif;
 }
 
 /* Plain links, with room above and below to tap. */
 .mv-profiles a {
   display: inline-block;
-  padding: 6px 0;
+  padding: 13px 0;
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 4px;

@@ -296,6 +296,15 @@
   padding: 0;
   list-style: none;
 }
+@media (pointer: coarse) {
+  .cw-docs {
+    gap: 0 18px;
+  }
+  .cw-docs a {
+    display: inline-block;
+    padding-block: 9px;
+  }
+}
 
 @media (max-width: 1023px) {
   .cw-term {

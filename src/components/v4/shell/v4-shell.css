@@ -85,6 +85,7 @@ html[data-v4-scrolled] .v4h__progress {
 .v4h__mark {
   display: inline-flex;
   align-items: center;
+  min-height: 48px;
   gap: 12px;
   color: var(--ink);
   text-decoration: none;
@@ -300,6 +301,18 @@ html.dark .v4h__tab ~ li a:focus-visible {
 }
 
 /* The lamp switch: a rocker whose knob slides over and turns yellow at night. */
+/* The bar is 64 px high, and so is what a finger can hit. */
+.v4h-lamp,
+.v4h__menu {
+  position: relative;
+}
+.v4h-lamp::before,
+.v4h__menu::before {
+  content: "";
+  position: absolute;
+  inset: -8px -3px;
+}
+
 .v4h-lamp {
   display: inline-flex;
   align-items: center;

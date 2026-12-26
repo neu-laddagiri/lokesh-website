@@ -228,7 +228,9 @@
   border-radius: 8px 8px 0 0;
   color: var(--ink);
   text-decoration: none;
-  transition: background-color var(--dur-hover) var(--ease-out);
+  transition:
+    background-color var(--dur-hover) var(--ease-out),
+    scale var(--dur-press) var(--ease-out);
 }
 .tx-line {
   display: flex;

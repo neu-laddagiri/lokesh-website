@@ -659,7 +659,9 @@ html.theme-wipe :not(.v4h-lamp *) {
   text-decoration-thickness: 1px;
   text-decoration-color: var(--rule-strong);
   text-underline-offset: 5px;
-  transition: text-decoration-color var(--dur-hover) var(--ease-out);
+  transition:
+    text-decoration-color var(--dur-hover) var(--ease-out),
+    scale var(--dur-press) var(--ease-out);
 }
 @media (hover: hover) {
   .btn-quiet:hover {

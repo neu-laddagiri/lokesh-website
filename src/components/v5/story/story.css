@@ -345,19 +345,21 @@ html.dark .sty-card {
   }
   .sty-rail {
     top: auto;
-    bottom: 8px;
+    bottom: 2px;
     translate: none;
     left: 0;
     right: 0;
   }
   .sty-rail ol {
     grid-auto-flow: column;
+    /* As wide as a finger needs, and narrower only in the stories with many steps. */
+    grid-auto-columns: minmax(24px, 44px);
     justify-content: center;
     gap: 0;
   }
   .sty-rail__btn {
-    min-height: 32px;
-    min-width: 24px;
+    min-height: 44px;
+    width: 100%;
     justify-content: center;
     padding: 0;
   }
@@ -370,7 +372,7 @@ html.dark .sty-card {
   }
   .sty-rail__tick,
   .sty-rail__btn[aria-current] .sty-rail__tick {
-    width: 10px;
+    width: 42%;
     scale: none;
   }
   .sty-rail__btn[aria-current] .sty-rail__tick {

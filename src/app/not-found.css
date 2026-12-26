@@ -37,6 +37,12 @@
   font-variation-settings: "wdth" 62;
 }
 
+/* Its two lines are set: Next doesn't load the fonts early on this page, and the wider stand-in would need a third. */
+.nf4-title > span {
+  display: block;
+  white-space: nowrap;
+}
+
 .nf4-body {
   max-width: 34em;
   margin: 0;
@@ -45,6 +51,7 @@
 }
 
 .nf4-search {
+  position: relative;
   padding: 0;
   border: 0;
   background: none;
@@ -55,6 +62,12 @@
   text-decoration: underline 1.5px var(--red);
   text-underline-offset: 4px;
   cursor: pointer;
+}
+
+.nf4-search::before {
+  content: "";
+  position: absolute;
+  inset: -9px 0;
 }
 
 @media (hover: hover) {
@@ -90,7 +103,8 @@
   transition:
     background 0.2s,
     color 0.2s,
-    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    scale var(--dur-press) var(--ease-out);
 }
 
 .nf4-links li:first-child a {
@@ -271,7 +285,7 @@ html.dark .nf4-shade {
 
 @media (max-width: 860px) {
   .nf4 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
