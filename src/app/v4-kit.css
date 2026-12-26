@@ -278,37 +278,6 @@ html.dark .dk-tip__kicker {
   transition: scale var(--dur-press) var(--ease-out);
 }
 
-:is(
-    .press,
-    .dk-btn,
-    .fd-btn,
-    .fd-step,
-    .mv-btn,
-    .mv-chip,
-    .ix-chip,
-    .ix-code,
-    .ix-term,
-    .ix-all,
-    .dck-chip,
-    .bdg-role__btn,
-    .bdg-watch,
-    .cl-step,
-    .fn-step,
-    .cf-skip,
-    .coop-play,
-    .pl-all,
-    .tx-sort,
-    .sty-rail__btn,
-    .v4f__top,
-    .v4f__col button,
-    .nf4-search,
-    .nf4-links a,
-    .btn-quiet,
-    .v4h__menu
-  ):active:not(:disabled, [aria-disabled="true"]) {
-  scale: 0.97;
-}
-
 /* Small ones have to give more for it to show, wide ones less. */
 :is(.dk-btn--mark, .fd-btn--icon, .v4h__search, .palette__close, .pl-pin):active:not(:disabled) {
   scale: 0.93;
@@ -322,39 +291,6 @@ html.dark .dk-tip__kicker {
   touch-action: manipulation;
 }
 /* These answer by themselves, so a phone's grey flash is off. */
-:is(
-    .press,
-    .dk-btn,
-    .fd-btn,
-    .fd-step,
-    .mv-btn,
-    .mv-chip,
-    .ix-chip,
-    .ix-code,
-    .ix-term,
-    .ix-all,
-    .dck-chip,
-    .bdg-role__btn,
-    .bdg-watch,
-    .cl-step,
-    .fn-step,
-    .cf-skip,
-    .coop-play,
-    .pl-all,
-    .pl-pin,
-    .tx-sort,
-    .v4f__top,
-    .v4h__menu,
-    .v4h__search,
-    .v4h-lamp,
-    .v4h-sheet__search,
-    .palette__close,
-    .palette__option,
-    .sty-card__row,
-    .sty-rail__btn
-  ) {
-  -webkit-tap-highlight-color: transparent;
-}
 
 /* A finger's worth to press. Padding above and below a link in a line of text doesn't move the lines around it. */
 @media (pointer: coarse) {

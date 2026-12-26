@@ -9,15 +9,6 @@
 .cw-hero {
   padding-top: 56px;
 }
-.cw-title {
-  max-width: 13em;
-  margin: 0;
-  font-size: clamp(2.5rem, 1rem + 5vw, 5.5rem);
-  line-height: 1;
-  letter-spacing: -0.035em;
-  font-weight: 700;
-  text-wrap: balance;
-}
 .cw-lede {
   max-width: 34em;
   margin: 28px 0 0;

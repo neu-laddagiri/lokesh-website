@@ -32,31 +32,6 @@
     color: var(--ink);
   }
 }
-.fbc-back-arrow {
-  position: relative;
-  width: 14px;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-  transition: transform var(--dur-hover) var(--ease-out);
-}
-.fbc-back-arrow::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  border-left: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translate(0, -50%) rotate(45deg);
-  transform-origin: center;
-}
-@media (hover: hover) {
-  .fbc-back:hover .fbc-back-arrow {
-    transform: translateX(-3px);
-  }
-}
 
 .fbc-title {
   margin: 20px 0 0;

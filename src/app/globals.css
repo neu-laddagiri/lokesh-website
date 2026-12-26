@@ -228,18 +228,9 @@ html {
 /* ---------- Legacy shims (pages that predate the remodel) ---------- */
 
 /* Glass was decoration; it is now a plain hairline surface. */
-.glass,
-.glass-strong {
+.glass {
   background: var(--card);
   border: 1px solid var(--rule);
-}
-
-.hide-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.hide-scrollbar::-webkit-scrollbar {
-  display: none;
 }
 
 /* Greece gallery: the autoplay timer is this bar filling, and the carousel
