@@ -680,25 +680,6 @@
   border: 2px solid var(--estimate);
   border-top: 0;
 }
-.pj-hb-axis {
-  position: relative;
-  height: 20px;
-  margin: 10px var(--pad) 0 calc(var(--lw) + var(--gap));
-  font-size: var(--text-s);
-  color: var(--graphite);
-}
-.pj-hb-axis span {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-.pj-hb-axis span:first-child {
-  transform: none;
-}
-.pj-hb-axis span:last-child {
-  transform: translateX(-100%);
-}
 .pj-hb-axtitle {
   margin: 4px 0 0 calc(var(--lw) + var(--gap));
   font-size: var(--text-s);
@@ -2028,46 +2009,6 @@
   color: var(--graphite);
 }
 
-.xp-nfl {
-  display: grid;
-  gap: 6px;
-}
-.xp-nfl-seasons {
-  display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 3px;
-  height: 34px;
-}
-.xp-nfl-s {
-  background: var(--ink);
-}
-.xp-nfl-years {
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--text-s);
-  color: var(--graphite);
-}
-.xp-nfl-brace {
-  display: block;
-  height: 8px;
-  border: 1.5px solid var(--rule-strong);
-  border-top: 0;
-}
-.xp-nfl-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.xp-nfl-steps li {
-  padding-top: 4px;
-  border-top: 2px solid var(--ink);
-  font-size: var(--text-s);
-  line-height: 1.25;
-}
-
 .xp-terms-plot {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -2167,4 +2108,69 @@
 
 .pj-cap-room {
   visibility: hidden;
+}
+
+/* A correlation on its scale from -1 to 1. */
+
+.xp-corr {
+  position: relative;
+  height: 74px;
+}
+
+.xp-corr-line,
+.xp-corr-zero,
+.xp-corr-gap {
+  position: absolute;
+  top: 40px;
+  height: 2px;
+}
+
+.xp-corr-line {
+  inset-inline: 0;
+  background: var(--rule-strong);
+}
+
+.xp-corr-zero {
+  top: 32px;
+  left: 50%;
+  width: 2px;
+  height: 18px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+
+.xp-corr-gap {
+  top: 38px;
+  left: 50%;
+  height: 6px;
+  background: var(--estimate);
+}
+
+.xp-corr-dot {
+  position: absolute;
+  top: 34px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: var(--estimate);
+}
+
+.xp-corr-dot span {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  translate: -50% 0;
+  font-size: var(--text-m);
+  line-height: 1;
+}
+
+.xp-corr-ends {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-s);
+  line-height: 1;
+  color: var(--muted);
 }

@@ -12,16 +12,12 @@ type Bar = { label: string; value: number; text: string; hi?: boolean; count?: {
 function HBars({
   rows,
   max,
-  ticks,
-  tick,
   label,
   group,
   axisTitle,
 }: {
   rows: readonly Bar[];
   max: number;
-  ticks: readonly number[];
-  tick: (v: number) => string;
   label: string;
   /** An annotation row after the first `after` bars. */
   group?: { after: number; note: string };
@@ -31,9 +27,7 @@ function HBars({
     <div className="pj-hb" role="img" aria-label={label}>
       <div className="pj-hb-body">
         <div className="pj-hb-grid" aria-hidden>
-          {ticks.map((t) => (
-            <span key={t} style={{ left: `${(t / max) * 100}%` }} className={t === 0 ? "is-zero" : undefined} />
-          ))}
+          <span className="is-zero" />
         </div>
         {rows.map((row, i) => {
           const w = Math.round((row.value / max) * 1000) / 10;
@@ -73,13 +67,6 @@ function HBars({
           );
         })}
       </div>
-      <div className="pj-hb-axis" aria-hidden>
-        {ticks.map((t) => (
-          <span key={t} style={{ left: `${(t / max) * 100}%` }}>
-            {tick(t)}
-          </span>
-        ))}
-      </div>
       <p className="pj-hb-axtitle">{axisTitle}</p>
     </div>
   );
@@ -117,8 +104,6 @@ export function CfpbProducts() {
       <HBars
         rows={rows}
         max={10000}
-        ticks={[0, 2500, 5000, 7500, 10000]}
-        tick={(t) => count(t)}
         label={`Complaints by product, of 35,000: ${CFPB_PRODUCTS.map((p) => `${p.label} ${count(p.count)}, ${p.pct}%`).join("; ")}. The top three hold over 82%.`}
         group={{ after: 3, note: "These three: over 82% of all 35,000 complaints" }}
         axisTitle="Number of complaints"
@@ -153,8 +138,6 @@ export function CfpbBanks() {
       <HBars
         rows={rows}
         max={50}
-        ticks={[0, 10, 20, 30, 40, 50]}
-        tick={(t) => (t === 0 ? "0" : `${t}%`)}
         label={`Share of each bank’s complaints about checking or savings accounts: ${CFPB_CHECKING_SHARE.map((b) => `${b.bank} ${b.pct}%`).join(", ")}.`}
         axisTitle="Share of the bank’s complaints"
       />

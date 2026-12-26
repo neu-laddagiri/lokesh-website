@@ -25,7 +25,7 @@ export function IndexExhibit({ id }: { id: string }) {
     case "ig-wrapped":
       return <FlowMini />;
     case "nfl":
-      return <SeasonsMini />;
+      return <CorrelationMini />;
     case "portfolio":
       return <TermsMini />;
     default:
@@ -112,36 +112,28 @@ function FlowMini() {
   );
 }
 
-const SEASONS = Array.from({ length: 10 }, (_, i) => 2013 + i);
+/** Quarterback spending against win percentage, at the midway check (project-cases.ts). */
+const NFL_R = 0.13;
 
-function SeasonsMini() {
+function CorrelationMini() {
   const ref = useExhibitMotion<HTMLElement>();
+  const at = `${((NFL_R + 1) / 2) * 100}%`;
   return (
     <figure ref={ref} className="xp" data-xp="ssr">
-      <div
-        className="xp-nfl"
-        role="img"
-        aria-label="Ten seasons, 2013 to 2022, merged into one modeling dataset, then a scikit-learn model and a Panel and Plotly dashboard."
-      >
-        <div className="xp-nfl-seasons" aria-hidden>
-          {SEASONS.map((year, i) => (
-            <span key={year} className="xp-nfl-s xm-y" style={{ "--d": `${i * 70}ms`, "--t": "520ms" } as Vars} />
-          ))}
-        </div>
-        <div className="xp-nfl-years" aria-hidden>
-          <span>2013</span>
-          <span>2022</span>
-        </div>
-        <span className="xp-nfl-brace xm-wipe" style={{ "--d": "760ms", "--t": "600ms" } as Vars} aria-hidden />
-        <ol className="xp-nfl-steps">
-          {["One dataset", "scikit-learn model", "Dashboard"].map((s, i) => (
-            <li key={s} className="xm-rise" style={{ "--d": `${1100 + i * 180}ms` } as Vars}>
-              {s}
-            </li>
-          ))}
-        </ol>
+      <div className="xp-corr" role="img" aria-label="A scale from minus 1 to 1. The correlation of quarterback spending with win percentage stands at about 0.13, close to 0.">
+        <span className="xp-corr-line" aria-hidden />
+        <span className="xp-corr-zero" aria-hidden />
+        <span className="xp-corr-gap xm-wipe" style={{ width: `${(NFL_R / 2) * 100}%`, "--t": "700ms" } as Vars} aria-hidden />
+        <b className="xp-corr-dot pnum" style={{ left: at }} aria-hidden>
+          <span>0.13</span>
+        </b>
+        <span className="xp-corr-ends" aria-hidden>
+          <span>\u22121</span>
+          <span>0</span>
+          <span>+1</span>
+        </span>
       </div>
-      <figcaption className="xp-cap">One block per season of salary and results data.</figcaption>
+      <figcaption className="xp-cap">Correlation of quarterback spending with win percentage. 0 is no relation, 1 a perfect one.</figcaption>
     </figure>
   );
 }
