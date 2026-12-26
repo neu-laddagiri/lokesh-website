@@ -27,7 +27,7 @@ const STEPS: readonly StoryStep[] = [
   {
     id: "filings",
     label: "Two filings",
-    title: "Tesla and Ford, from their 10-Ks",
+    title: "How do Tesla and Ford compare?",
     body: (
       <>
         <p>{T.situation}</p>

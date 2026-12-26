@@ -32,7 +32,7 @@ html.dark .klog {
 }
 
 .klog-title {
-  margin: 14px 0 12px;
+  margin: 16px 0 12px;
   font-size: clamp(44px, 7vw, 76px);
   font-weight: 900;
   font-variation-settings: "wdth" 66;
@@ -50,7 +50,7 @@ html.dark .klog {
 
 .klog-form {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .klog-label,
@@ -63,7 +63,7 @@ html.dark .klog {
 .klog-key {
   width: 100%;
   min-width: 0;
-  padding: 12px 14px;
+  padding: 12px 16px;
   border: 1.5px solid var(--ink);
   border-radius: 4px;
   background: transparent;
@@ -86,8 +86,8 @@ html.dark .klog {
 
 .klog-preview {
   min-height: 3.4rem;
-  margin: 6px 0 18px;
-  padding: 16px 18px;
+  margin: 8px 0 20px;
+  padding: 16px 20px;
   border: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent);
   border-radius: 4px;
 }
@@ -95,12 +95,12 @@ html.dark .klog {
 .klog-facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px 12px;
+  gap: 16px 12px;
   margin: 0;
 }
 
 .klog-facts dd {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   font-size: clamp(21px, 6vw, 28px);
   white-space: nowrap;
   font-weight: 900;
@@ -129,7 +129,7 @@ html.dark .klog {
 }
 
 .klog-rounds {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   font-size: 22px;
   line-height: 1.2;
 }
@@ -153,8 +153,8 @@ html.dark .klog {
 }
 
 .klog-warning {
-  margin-top: 10px;
-  padding: 10px 12px;
+  margin-top: 12px;
+  padding: 12px 12px;
   border-radius: 4px;
   background: color-mix(in srgb, var(--yellow) 26%, transparent);
 }
@@ -166,7 +166,7 @@ html.dark .klog {
 
 .klog-forget {
   flex: none;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 1.5px dashed var(--ink);
   border-radius: 4px;
   background: transparent;
@@ -176,7 +176,7 @@ html.dark .klog {
 }
 
 .klog-note {
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   font-size: var(--text-s);
   color: var(--muted);
 }
@@ -185,7 +185,7 @@ html.dark .klog {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px 18px;
+  gap: 16px 20px;
   margin-top: 4px;
 }
 

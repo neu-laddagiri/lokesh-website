@@ -158,7 +158,7 @@
 }
 
 .lpc-title {
-  margin: 14px 0 16px;
+  margin: 16px 0 16px;
   font: 860 clamp(32px, 3.4vw, 54px) / 0.92 var(--font-v4-display), sans-serif;
   letter-spacing: -0.005em;
   text-transform: uppercase;
@@ -167,7 +167,7 @@
 }
 
 .lpc-lede {
-  margin: 0 0 22px;
+  margin: 0 0 24px;
   max-width: 34em;
   font: 450 var(--text-m)/1.5 var(--font-v4-display), sans-serif;
   color: color-mix(in srgb, var(--ink) 84%, transparent);
@@ -218,7 +218,7 @@
 }
 
 .lpc-index__title {
-  margin: 0 0 18px;
+  margin: 0 0 20px;
   font: var(--label);
   color: var(--muted);
 }
@@ -235,7 +235,7 @@
   grid-template-columns: 40px minmax(0, 1fr) auto;
   gap: 16px;
   align-items: baseline;
-  padding: 14px 4px;
+  padding: 16px 4px;
   border-bottom: 1px solid var(--line-strong);
   color: var(--ink);
   text-decoration: none;
@@ -288,12 +288,12 @@
     width: auto;
   }
   .lpc-title {
-    margin: 10px 0 10px;
+    margin: 12px 0 12px;
     font-size: clamp(30px, 9vw, 40px);
   }
   .lpc-lede {
     font-size: var(--text-s);
-    margin-bottom: 14px;
+    margin-bottom: 16px;
   }
   /* Only what the keyboard does, in the room beside the drawer. */
   .lpc-fig {
@@ -398,7 +398,7 @@
   bottom: 8px;
   display: grid;
   gap: 2px;
-  padding: 6px 9px 7px;
+  padding: 8px 8px 8px;
   white-space: nowrap;
   background: var(--ink, #161616);
   color: var(--paper, #f3f0e8);
@@ -424,13 +424,13 @@
 .lpc-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
 }
 
 @media (max-width: 760px) {
   .lpc-label__box {
     font-size: var(--text-s);
-    padding: 5px 7px 6px;
+    padding: 4px 8px 8px;
   }
   .lpc-label__box small {
     font-size: var(--text-s);
@@ -526,7 +526,7 @@
     top: 172px;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 5px 14px;
+    gap: 4px 16px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -538,7 +538,7 @@
     display: grid;
     grid-template-columns: 17px minmax(0, 1fr);
     align-items: start;
-    gap: 6px;
+    gap: 8px;
   }
   .lpc-legend b {
     display: inline-grid;

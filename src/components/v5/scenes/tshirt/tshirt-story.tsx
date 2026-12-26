@@ -23,7 +23,7 @@ const STEPS: readonly StoryStep[] = [
   {
     id: "shirt",
     label: "The shirt",
-    title: TSHIRT.headline,
+    title: "What should a T-shirt cost?",
     body: (
       <>
         <p>

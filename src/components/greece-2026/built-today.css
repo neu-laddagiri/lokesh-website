@@ -1,0 +1,135 @@
+/* The Parthenon finished and today, with a line to drag (built-today.tsx). */
+@property --p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.5;
+}
+.bt {
+  margin-block: 0 96px;
+}
+.bt-say {
+  max-width: 34em;
+}
+.bt-title {
+  margin: 0;
+  font-size: clamp(22px, 1.1rem + 0.8vw, 30px);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+}
+.bt-say p {
+  margin: 8px 0 0;
+  font-size: var(--text-m);
+  color: var(--muted);
+}
+.bt-view {
+  /* Where the line stands: the middle of the slider's thumb, which is 44 px wide. */
+  --x: calc(22px + (100% - 44px) * var(--p));
+  position: relative;
+  aspect-ratio: 1904 / 829;
+  margin-top: 24px;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+}
+.bt-view[data-arriving="off"] {
+  --p: 0.94 !important;
+}
+.bt-view[data-arriving="on"]:not(:active) {
+  transition: --p 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.bt-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.bt-img--built {
+  clip-path: inset(0 calc(100% - var(--x)) 0 0);
+}
+.bt-img--today {
+  clip-path: inset(0 0 0 var(--x));
+}
+.bt-line {
+  position: absolute;
+  inset-block: 0;
+  left: var(--x);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+  pointer-events: none;
+}
+.bt-grip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--mat);
+  transition: scale var(--dur-press) var(--ease-out);
+}
+.bt-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.bt-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 44px;
+  height: 100cqh;
+  min-height: 160px;
+}
+.bt-range::-moz-range-thumb {
+  width: 44px;
+  height: 100%;
+  border: 0;
+}
+.bt-range:active + .bt-line .bt-grip {
+  scale: 0.94;
+}
+.bt-range:focus-visible + .bt-line .bt-grip {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.bt-when {
+  position: absolute;
+  bottom: 4px;
+  font: 750 var(--text-m) / 1 var(--font-v4-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.bt-when--built {
+  left: 0;
+}
+.bt-when--today {
+  right: 0;
+}
+@media (max-width: 760px) {
+  .bt {
+    margin-bottom: 64px;
+  }
+  /* Nearer on a phone: the temple, not the empty ends of its base. */
+  .bt-view {
+    aspect-ratio: 4 / 3;
+    margin-inline: -20px;
+  }
+  .bt-img {
+    object-fit: cover;
+    object-position: 46% 50%;
+  }
+  .bt-when--built {
+    left: 20px;
+  }
+  .bt-when--today {
+    right: 20px;
+  }
+}

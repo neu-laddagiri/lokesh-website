@@ -44,9 +44,9 @@ html.dark .dk-mat {
 .dk-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   height: 50px;
-  padding: 0 22px;
+  padding: 0 24px;
   border: 1.5px solid var(--ink);
   border-radius: 4px;
   background: transparent;
@@ -127,7 +127,7 @@ html.dark .dk-mat {
 /* A profile link as its mark: a square button the height of the others. */
 .dk-social {
   display: inline-flex;
-  gap: 10px;
+  gap: 12px;
 }
 
 .dk-btn--mark {
@@ -171,9 +171,9 @@ html.dark .dk-mat {
   top: 0;
   z-index: 5;
   display: grid;
-  gap: 6px;
+  gap: 8px;
   width: 270px;
-  padding: 13px 15px 12px;
+  padding: 12px 16px 12px;
   border-radius: 12px;
   background: var(--ink);
   color: var(--mat);
@@ -215,11 +215,11 @@ html.dark .dk-tip__kicker {
 @media (max-width: 760px) {
   .dk-btn {
     height: 46px;
-    padding: 0 18px;
+    padding: 0 20px;
     font-size: var(--text-s);
   }
   .dk-btn--primary {
-    padding-inline: 26px;
+    padding-inline: 28px;
   }
   .dk-btn--mark {
     width: 46px;
@@ -281,7 +281,7 @@ html.dark .dk-tip__kicker {
 /* A finger's worth to press. Padding above and below a link in a line of text doesn't move the lines around it. */
 @media (pointer: coarse) {
   :is(.v4f__credit, .crs-kicker, .crs-meta, .crs-frame-cap, .pj-case-meta dd, .pj-fig-src, .cw-facts dd, .sty-card__body) a {
-    padding-block: 13px;
+    padding-block: 12px;
   }
 }
 
@@ -296,7 +296,7 @@ html.dark .dk-tip__kicker {
   grid-area: 1 / 1;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   white-space: nowrap;
   transition:
     opacity 0.14s,

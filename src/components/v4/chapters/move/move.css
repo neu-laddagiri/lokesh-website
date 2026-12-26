@@ -78,7 +78,7 @@ html.dark .mv-mat {
 }
 
 .mv-roles legend {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   font: var(--label);
   color: var(--muted);
 }
@@ -138,16 +138,16 @@ html.dark .mv-mat {
 .mv-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 18px;
+  gap: 12px;
+  margin-top: 20px;
 }
 
 .mv-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   height: 50px;
-  padding: 0 22px;
+  padding: 0 24px;
   border: 1.5px solid var(--ink);
   border-radius: 4px;
   background: transparent;
@@ -192,15 +192,15 @@ html.dark .mv-mat {
 .mv-profiles {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 26px;
-  margin: 5px 0 -7px;
+  gap: 0 28px;
+  margin: 4px 0 -8px;
   font: 650 var(--text-m)/1.2 var(--font-v4-display), sans-serif;
 }
 
 /* Plain links, with room above and below to tap. */
 .mv-profiles a {
   display: inline-block;
-  padding: 13px 0;
+  padding: 12px 0;
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -218,7 +218,7 @@ html.dark .mv-mat {
 }
 
 .mv-email {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   font: 500 var(--text-s)/1 var(--font-v4-display), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   color: var(--muted);

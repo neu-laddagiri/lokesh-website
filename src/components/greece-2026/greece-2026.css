@@ -34,7 +34,7 @@
   }
 }
 .gr-fact {
-  padding: 14px 0 18px;
+  padding: 16px 0 20px;
   border-top: 1px solid var(--rule);
 }
 .gr-fact__label {
@@ -71,7 +71,7 @@
 .gr-course__codes {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 14px;
+  gap: 2px 16px;
   margin: 0;
   font-size: var(--text-s);
   line-height: 1.4;
@@ -95,7 +95,7 @@
   color: var(--graphite);
 }
 .gr-course__summary {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   font-family: var(--font-source-serif), Georgia, serif;
   font-weight: 400;
   font-size: var(--text-l);
@@ -110,7 +110,7 @@
 }
 .gr-course .gr-link {
   margin-top: auto;
-  padding-top: 14px;
+  padding-top: 16px;
 }
 
 /* ---------- Places ---------- */

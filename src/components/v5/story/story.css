@@ -6,7 +6,7 @@
   display: grid;
   grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1.6fr);
   column-gap: clamp(20px, 3.5vw, 56px);
-  margin-block: clamp(24px, 6vh, 72px);
+  margin-block: 0 clamp(24px, 6vh, 72px);
   /* The stage runs on to the window's right edge; the copy stays in the page's column. */
   margin-right: min(0px, calc(50% - 50vw));
 }
@@ -27,7 +27,7 @@
   grid-row: 1;
   list-style: none;
   margin: 0;
-  padding: 22svh 0 38svh;
+  padding: 10svh 0 38svh;
 }
 
 .sty-step {
@@ -64,13 +64,13 @@ html.dark .sty-card {
 }
 
 .sty-card__label {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font: 600 var(--text-s)/1.2 var(--font-v4-display), sans-serif;
   color: var(--muted);
 }
 
 .sty-card__title {
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   color: var(--sty-text);
   transition: color 0.35s ease;
   font: 800 clamp(24px, 2.3vw, 34px) / 1.04 var(--font-v4-display), sans-serif;
@@ -146,7 +146,7 @@ html.dark .sty-card {
   top: 0;
   translate: -50% calc(-100% - 6px);
   opacity: 0;
-  padding: 4px 8px 5px;
+  padding: 4px 8px 4px;
   border-radius: 4px;
   white-space: nowrap;
   background: var(--mat);
@@ -224,7 +224,7 @@ html.dark .sty-card {
 .sty-rail__btn {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-height: 28px;
   padding: 2px 8px 2px 0;
   border: 0;

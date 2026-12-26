@@ -18,7 +18,7 @@ const STEPS: readonly StoryStep[] = [
   {
     id: "brief",
     label: "The brief",
-    title: "A plan for Costco in Chile",
+    title: "How would Costco enter Chile?",
     body: (
       <>
         <p>

@@ -42,7 +42,7 @@
   isolation: isolate;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin: 36px 0 20px;
 }
 .pj-at {
@@ -143,7 +143,7 @@
   }
 }
 .pj-entry-meta {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   font-size: var(--text-m);
   line-height: 1.45;
   color: var(--graphite);
@@ -161,7 +161,7 @@
 .pj-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 22px;
+  gap: 0 24px;
   margin: 8px 0 0;
   padding: 0;
   list-style: none;
@@ -200,7 +200,7 @@
   color: var(--graphite);
 }
 .pj-entry-fig {
-  margin-top: 18px;
+  margin-top: 20px;
 }
 /* The two apps have no sample size, so their figure takes the top of the column. */
 @media (min-width: 768px) {
@@ -226,8 +226,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0 10px;
-    margin-bottom: 10px;
+    gap: 0 12px;
+    margin-bottom: 12px;
   }
   .pj-entry-n {
     font-size: 22px;
@@ -277,13 +277,13 @@
   }
   .pj-case-head > .dcc {
     grid-area: card;
-    margin-top: 14px;
+    margin-top: 16px;
   }
 }
 /* Phones: a band of mat above the title. */
 @media (max-width: 760px) {
   .pj-case-head > .dcc {
-    margin: 10px 0 26px;
+    margin: 12px 0 28px;
   }
 }
 .pj-crumb {
@@ -427,19 +427,19 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
 .pj-stack li {
-  padding: 6px 10px;
+  padding: 8px 12px;
   border: 1px solid var(--rule-strong);
   border-radius: 4px;
   font-size: var(--text-m);
   line-height: 1.2;
 }
 .pj-plain {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -532,7 +532,7 @@
   color: var(--graphite);
 }
 .pj-fig-cap {
-  margin: 22px 0 0;
+  margin: 24px 0 0;
   max-width: 42em;
   font-family: var(--font-source-serif), Georgia, serif;
   font-weight: 400;
@@ -565,7 +565,7 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 20px;
   border: 1px solid var(--ink);
   border-radius: 4px;
   background: transparent;
@@ -598,7 +598,7 @@
 .pj-hb-body {
   position: relative;
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 .pj-hb-grid {
   position: absolute;
@@ -663,14 +663,14 @@
 .pj-hb-group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   margin: -2px 0 6px calc(var(--lw) + var(--gap));
   font-size: var(--text-m);
   font-weight: 700;
   color: var(--estimate);
 }
 .pj-hb-note {
-  padding-right: 6px;
+  padding-right: 8px;
   background: var(--paper);
 }
 .pj-hb-brace {
@@ -697,7 +697,7 @@
   }
   .pj-hb-l {
     justify-self: start;
-    padding-right: 6px;
+    padding-right: 8px;
     background: var(--paper);
     text-align: left;
   }
@@ -761,7 +761,7 @@
 .pj-var-axis {
   position: relative;
   height: 20px;
-  margin-top: 6px;
+  margin-top: 8px;
   font-size: var(--text-s);
   color: var(--graphite);
 }
@@ -779,7 +779,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 6px 24px;
+  gap: 8px 24px;
   margin-top: 8px;
   font-size: var(--text-m);
   color: var(--graphite);
@@ -800,7 +800,7 @@
   margin-top: 28px;
 }
 .pj-fit-ytitle {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-size: var(--text-s);
   color: var(--graphite);
 }
@@ -863,7 +863,7 @@
   position: absolute;
   width: 12px;
   height: 12px;
-  margin: -6px 0 0 -6px;
+  margin: -8px 0 0 -8px;
   border-radius: 50%;
   background: var(--estimate);
   box-shadow: 0 0 0 2.5px var(--paper);
@@ -924,7 +924,7 @@
 .pj-nfl-seasons {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
   height: 92px;
   margin: 0;
   padding: 0;
@@ -964,7 +964,7 @@
   list-style: none;
 }
 .pj-nfl-steps li {
-  padding-top: 10px;
+  padding-top: 12px;
   border-top: 2px solid var(--ink);
 }
 .pj-nfl-steps b {
@@ -1049,7 +1049,7 @@
   top: 50%;
   width: 11px;
   height: 11px;
-  margin: -5.5px 0 0 -5.5px;
+  margin: -4px 0 0 -4px;
   background: var(--ink);
   box-shadow: 0 0 0 2px var(--paper);
   transform: rotate(45deg);
@@ -1060,8 +1060,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
-  margin: 14px 0 0;
+  gap: 8px 8px;
+  margin: 16px 0 0;
   font-size: var(--text-s);
   color: var(--graphite);
 }
@@ -1069,7 +1069,7 @@
   display: inline-block;
   width: 18px;
   height: 7px;
-  margin-left: 10px;
+  margin-left: 12px;
   background: var(--graphite);
 }
 .pj-gantt-swatch:first-child {
@@ -1100,7 +1100,7 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0 10px;
+    gap: 0 12px;
   }
 }
 
@@ -1192,7 +1192,7 @@
 }
 .pj-risk-rl {
   align-self: center;
-  padding-right: 10px;
+  padding-right: 12px;
   font-size: var(--text-s);
   color: var(--graphite);
   text-align: right;
@@ -1202,8 +1202,8 @@
   flex-wrap: wrap;
   align-content: center;
   justify-content: center;
-  gap: 6px;
-  padding: 10px;
+  gap: 8px;
+  padding: 12px;
   background: var(--paper-2);
 }
 .pj-risk-cell.is-hot {
@@ -1229,7 +1229,7 @@
   color: var(--on-estimate);
 }
 .pj-risk-cl {
-  padding-top: 6px;
+  padding-top: 8px;
   font-size: var(--text-s);
   color: var(--graphite);
   text-align: center;
@@ -1263,7 +1263,7 @@
     padding-left: 68px;
   }
   .pj-risk-cell {
-    padding: 6px;
+    padding: 8px;
     gap: 4px;
   }
   .pj-risk-chip {
@@ -1306,7 +1306,7 @@
 .pj-funnel-stages li {
   display: grid;
   grid-template-columns: 14px minmax(0, 1fr);
-  column-gap: 14px;
+  column-gap: 16px;
   align-items: baseline;
 }
 .pj-funnel-stages .xp-sw {
@@ -1335,7 +1335,7 @@
   display: grid;
   grid-template-columns: 96px repeat(9, minmax(0, 1fr));
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 42px;
   border-bottom: 1px solid var(--rule);
 }
@@ -1370,7 +1370,7 @@
 .pj-stab-key .pj-stab-cell {
   width: 14px;
   height: 14px;
-  margin-left: 10px;
+  margin-left: 12px;
 }
 .pj-stab-key .pj-stab-cell:first-child {
   margin-left: 0;
@@ -1400,7 +1400,7 @@
   }
 }
 .pj-flow-device {
-  padding: 20px 22px 18px;
+  padding: 20px 24px 20px;
   border: 1.5px dashed var(--ink);
   border-radius: 12px;
 }
@@ -1416,7 +1416,7 @@
 }
 .pj-flow-track {
   position: relative;
-  padding-left: 30px;
+  padding-left: 32px;
 }
 /* Three equal rows, so the markers sit at known heights: row k starts at
    k * (H + 20px) / 3, and each marker's center is 10px below its row's top. */
@@ -1534,7 +1534,7 @@
 }
 .pj-sot-facts {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   margin: 0;
 }
 .pj-sot-facts div {
@@ -1588,7 +1588,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   font-size: var(--text-s);
   color: var(--ink-2);
   text-align: center;
@@ -1641,7 +1641,7 @@
   display: inline-block;
   width: 12px;
   height: 12px;
-  margin-left: 10px;
+  margin-left: 12px;
   background: var(--graphite);
 }
 .pj-sot-swatch:first-child {
@@ -1691,7 +1691,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
+  gap: 8px 16px;
   margin: 12px 0 0;
   font-size: var(--text-s);
   color: var(--graphite);
@@ -1699,7 +1699,7 @@
 .pj-mc-item {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   white-space: nowrap;
 }
 .pj-mc-key {
@@ -1775,7 +1775,7 @@
   position: absolute;
   width: 11px;
   height: 11px;
-  margin: -5.5px 0 0 -5.5px;
+  margin: -4px 0 0 -4px;
   border-radius: 50%;
   background: var(--estimate);
   box-shadow: 0 0 0 2px var(--paper);
@@ -1809,7 +1809,7 @@
 .pj-mc-xaxis {
   position: relative;
   height: 18px;
-  margin: 6px 0 0 36px;
+  margin: 8px 0 0 36px;
   font-size: var(--text-s);
   color: var(--graphite);
 }
@@ -1840,9 +1840,9 @@
 .pj-mc-readout {
   display: grid;
   grid-template-columns: 84px 92px 196px minmax(0, 1fr);
-  gap: 10px 32px;
+  gap: 12px 32px;
   margin: 24px 0 0;
-  padding-top: 14px;
+  padding-top: 16px;
   border-top: 1px solid var(--rule);
 }
 .pj-mc-readout dt {
@@ -1864,13 +1864,13 @@
 .pj-mc-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 18px;
+  gap: 12px;
+  margin-top: 20px;
 }
 @media (max-width: 640px) {
   .pj-mc-readout {
     grid-template-columns: 64px 74px minmax(0, 1fr);
-    gap: 10px 16px;
+    gap: 12px 16px;
   }
   .pj-mc-readout dd {
     font-size: var(--text-l);
@@ -1894,14 +1894,14 @@
 }
 .pj-mc-mini .pj-mc-plot {
   height: 150px;
-  margin-left: 30px;
+  margin-left: 32px;
 }
 .pj-mc-mini .pj-mc-label {
   font-size: var(--text-s);
 }
 .pj-mc-mini .pj-mc-xaxis,
 .pj-mc-mini .pj-mc-xtitle {
-  margin-left: 30px;
+  margin-left: 32px;
 }
 .pj-mc-mini .pj-mc-xtitle {
   font-size: var(--text-s);
@@ -1928,7 +1928,7 @@
 .xp-g-row {
   display: grid;
   grid-template-columns: 70px 28px minmax(0, 1fr);
-  gap: 6px;
+  gap: 8px;
   align-items: center;
 }
 .xp-g-name {
@@ -1955,7 +1955,7 @@
 .xp-g-axis {
   display: flex;
   justify-content: space-between;
-  margin-left: 110px;
+  margin-left: 112px;
   padding-top: 3px;
   border-top: 1px solid var(--rule-strong);
   font-size: var(--text-s);
@@ -1967,27 +1967,27 @@
   gap: 8px;
 }
 .xp-flow-device {
-  padding: 8px 10px 10px;
+  padding: 8px 12px 12px;
   border: 1.5px dashed var(--ink);
   border-radius: 10px;
 }
 .xp-flow-tag {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   font-size: var(--text-s);
   font-weight: 700;
 }
 .xp-flow-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .xp-flow-steps li {
   position: relative;
-  padding: 6px;
+  padding: 8px;
   border: 1px solid var(--rule-strong);
   font-size: var(--text-s);
   line-height: 1.25;
@@ -2151,7 +2151,7 @@
   top: 34px;
   width: 14px;
   height: 14px;
-  margin-left: -7px;
+  margin-left: -8px;
   border-radius: 50%;
   background: var(--estimate);
 }

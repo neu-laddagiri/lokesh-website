@@ -35,7 +35,7 @@ function makeSteps(store: DealStore): readonly StoryStep[] {
     {
       id: "spot",
       label: "The spot",
-      title: "A flush draw after the flop",
+      title: "Is a flush draw worth a call?",
       body: (
         <>
           <p>

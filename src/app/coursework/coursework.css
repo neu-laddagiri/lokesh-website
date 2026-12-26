@@ -85,7 +85,7 @@
   font-weight: 700;
 }
 .cw-term-meta p {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   font-size: var(--text-m);
   line-height: 1.5;
   color: var(--graphite);
@@ -215,7 +215,7 @@
   color: var(--graphite);
 }
 .cw-desc {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   max-width: 40em;
   font-family: var(--font-source-serif), Georgia, serif;
   font-weight: 400;
@@ -226,7 +226,7 @@
 .cw-facts {
   display: grid;
   gap: 8px;
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   font-size: var(--text-m);
   line-height: 1.5;
 }
@@ -245,18 +245,18 @@
 .cw-docs {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 14px;
+  gap: 2px 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 @media (pointer: coarse) {
   .cw-docs {
-    gap: 0 18px;
+    gap: 0 20px;
   }
   .cw-docs a {
     display: inline-block;
-    padding-block: 9px;
+    padding-block: 8px;
   }
 }
 
@@ -287,7 +287,7 @@
 @media (pointer: coarse) {
   .cw-course-title a,
   .cw-docs a {
-    padding-block: 10px;
+    padding-block: 12px;
   }
   .cw-course-title a {
     background-origin: content-box;

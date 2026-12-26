@@ -11,7 +11,7 @@
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
   height: 64px;
   padding: 0 clamp(16px, calc(3.6 * var(--cm)), 72px);
   border-bottom: 1px solid transparent;
@@ -77,7 +77,7 @@ html[data-v4-scrolled] .v4h__progress {
 .v4h__left {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
   flex: 1;
 }
@@ -256,7 +256,7 @@ html.dark .v4h__tab ~ li a:focus-visible {
 .v4h__right {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 
 .v4h__search {
@@ -264,7 +264,7 @@ html.dark .v4h__tab ~ li a:focus-visible {
   align-items: center;
   gap: 8px;
   height: 36px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 1px solid var(--line-strong);
   border-radius: 4px;
   background: transparent;
@@ -276,7 +276,7 @@ html.dark .v4h__tab ~ li a:focus-visible {
 
 .v4h__search kbd {
   font: 500 11px/1 var(--font-v4-mono), monospace;
-  padding: 3px 6px;
+  padding: 3px 8px;
   border-radius: 4px;
   background: var(--line-strong);
 }
@@ -384,7 +384,7 @@ html.dark .v4h__tab ~ li a:focus-visible {
 .v4h__menu {
   display: none;
   height: 36px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 1.5px solid var(--ink);
   border-radius: 4px;
   background: transparent;
@@ -490,8 +490,8 @@ html[data-v4-scrolled] .v4h-shade::before {
 .v4h-sheet li a {
   display: flex;
   align-items: baseline;
-  gap: 14px;
-  padding: 14px 0;
+  gap: 16px;
+  padding: 16px 0;
   color: var(--ink);
   text-decoration: none;
   font: 900 min(13vw, 72px) / 0.95 var(--font-v4-display), sans-serif;
@@ -538,7 +538,7 @@ html[data-v4-scrolled] .v4h-shade::before {
 /* A phone on its side: two columns, and search beside the marks. */
 @media (max-height: 520px) {
   .v4h-sheet {
-    padding-top: 74px;
+    padding-top: 76px;
   }
   .v4h-sheet ul {
     display: grid;
@@ -651,7 +651,7 @@ html.lenis.lenis-smooth {
   display: grid;
   align-content: start;
   justify-items: start;
-  gap: 10px;
+  gap: 12px;
   --tap: 5px;
 }
 
@@ -661,7 +661,7 @@ html.lenis.lenis-smooth {
 }
 
 .v4f__label {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font: var(--label);
   color: color-mix(in srgb, var(--f-fg) 62%, transparent);
 }
@@ -706,7 +706,7 @@ html.lenis.lenis-smooth {
 .v4f__top {
   white-space: nowrap;
   margin-top: 12px;
-  padding: 12px 18px !important;
+  padding: 12px 20px !important;
   border: 1.5px solid var(--f-fg) !important;
   border-radius: 4px;
 }
@@ -724,7 +724,7 @@ html.lenis.lenis-smooth {
 .v4f .v4f__tip {
   display: flex;
   align-items: baseline;
-  gap: 9px;
+  gap: 8px;
   width: auto;
   padding: 8px 12px;
   border-radius: 4px;
@@ -792,7 +792,7 @@ html:not(.js) .v4f__city {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 6px 16px;
+  gap: 8px 16px;
   padding-top: 16px;
   border-top: 1px solid color-mix(in srgb, var(--f-fg) 18%, transparent);
   font: 500 var(--text-s)/1.4 var(--font-v4-display), system-ui, sans-serif;
@@ -852,14 +852,14 @@ html.dark .v4f {
   /* The address is as wide as a phone's column and a half: it takes a row, and the two lists of links share the next. */
   .v4f__row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 30px 20px;
+    gap: 32px 20px;
   }
   .v4f__col {
-    gap: 18px;
+    gap: 20px;
     --tap: 9px;
   }
   .v4f__col--end {
-    gap: 10px;
+    gap: 12px;
   }
   .v4f__label {
     margin-bottom: 0;
@@ -868,7 +868,7 @@ html.dark .v4f {
     grid-column: 1 / -1;
   }
   .v4f__top {
-    padding: 12px 14px !important;
+    padding: 12px 16px !important;
   }
 }
 

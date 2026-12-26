@@ -72,7 +72,7 @@
   text-underline-offset: 4px;
 }
 .crs-title {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   font-size: clamp(2.2rem, 1rem + 3.6vw, 4rem);
   line-height: 1.02;
   letter-spacing: -0.03em;
@@ -80,7 +80,7 @@
   text-wrap: balance;
 }
 .crs-summary {
-  margin: 18px 0 0;
+  margin: 20px 0 0;
   max-width: 38em;
   font-family: var(--font-source-serif), Georgia, serif;
   font-weight: 400;
@@ -91,8 +91,8 @@
 .crs-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
-  margin: 18px 0 0;
+  gap: 8px 20px;
+  margin: 20px 0 0;
   font-size: var(--text-m);
   color: var(--graphite);
 }
@@ -129,7 +129,7 @@
     flex-direction: row;
     align-items: baseline;
     gap: 16px;
-    padding: 16px 18px;
+    padding: 16px 20px;
   }
   .crs-badge-code {
     font-size: 26px;
@@ -200,13 +200,13 @@
   margin-top: 28px;
 }
 .crs-bullets {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
 .crs-bullets li {
   position: relative;
-  padding: 6px 0 6px 22px;
+  padding: 8px 0 8px 24px;
   font-size: var(--text-l);
   line-height: 1.5;
 }
@@ -355,7 +355,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 20px;
-  margin: 10px 0 0;
+  margin: 12px 0 0;
 }
 .crs-doclink {
   display: inline-flex;
@@ -383,7 +383,7 @@
 }
 .crs-timeline li {
   position: relative;
-  padding: 0 0 18px;
+  padding: 0 0 20px;
 }
 .crs-timeline li::before {
   content: "";
@@ -438,7 +438,7 @@
   }
 }
 .crs-gallery-cap {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   font-size: var(--text-m);
   color: var(--graphite);
 }
@@ -466,7 +466,7 @@
   color: var(--graphite);
 }
 .crs-table td {
-  padding: 10px 16px 10px 0;
+  padding: 12px 16px 12px 0;
   border-bottom: 1px solid var(--rule);
   vertical-align: baseline;
 }
@@ -504,8 +504,8 @@
   .crs-table tr {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 18px;
-    padding: 14px 0;
+    gap: 8px 20px;
+    padding: 16px 0;
     border-bottom: 1px solid var(--rule);
   }
   .crs-table td {
@@ -747,7 +747,7 @@ html.dark .crs-sheet-paper {
 }
 .exb-bars {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -840,7 +840,7 @@ html.dark .crs-sheet-paper {
 }
 .exb-props {
   display: grid;
-  gap: 18px;
+  gap: 20px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -858,7 +858,7 @@ html.dark .crs-sheet-paper {
 .exb-squares {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 .exb-squares > span {
   width: 22px;
@@ -899,8 +899,8 @@ html.dark .crs-sheet-paper {
 .exb-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
-  margin: 10px 0 0;
+  gap: 4px 20px;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
   font-size: var(--text-s);
@@ -910,7 +910,7 @@ html.dark .crs-sheet-paper {
   display: inline-block;
   width: 14px;
   height: 3px;
-  margin-right: 6px;
+  margin-right: 8px;
   vertical-align: middle;
   border-radius: 2px;
 }
@@ -932,7 +932,7 @@ html.dark .crs-sheet-paper {
   transition: stroke-dashoffset 1200ms var(--ease-out) 700ms;
 }
 .exb-table-wrap {
-  margin-top: 14px;
+  margin-top: 16px;
   overflow-x: auto;
 }
 .exb-table {
@@ -944,7 +944,7 @@ html.dark .crs-sheet-paper {
   text-align: left;
   font-weight: 500;
   color: var(--graphite);
-  padding: 6px 12px 6px 0;
+  padding: 8px 12px 8px 0;
   border-bottom: 1px solid var(--ink);
 }
 .exb-table td {
@@ -998,8 +998,8 @@ html.dark .crs-sheet-paper {
 .crs-frame-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 10px 14px;
+  gap: 8px;
+  padding: 12px 16px;
   border: 1px solid var(--rule);
   border-bottom: 0;
   border-radius: 12px 12px 0 0;
@@ -1012,7 +1012,7 @@ html.dark .crs-sheet-paper {
   background: var(--rule-strong);
 }
 .crs-frame-bar > p {
-  margin: 0 0 0 10px;
+  margin: 0 0 0 12px;
   font-size: var(--text-s);
   color: var(--graphite);
 }
@@ -1050,7 +1050,7 @@ html.dark .crs-sheet-paper {
   color: var(--graphite);
 }
 .crs-frame-cap {
-  margin-top: 10px;
+  margin-top: 12px;
 }
 .crs-frame-cap a {
   font-weight: 700;
@@ -1084,7 +1084,7 @@ html.dark .crs-sheet-paper {
   list-style: none;
 }
 .crs-callouts li {
-  padding: 14px 0 16px;
+  padding: 16px 0 16px;
 }
 .crs-callout-tone {
   margin: 0 0 4px;
@@ -1098,12 +1098,12 @@ html.dark .crs-sheet-paper {
   line-height: 1.35;
 }
 .crs-callout-value {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   font-size: 26px;
   font-weight: 700;
 }
 .crs-callout-body {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   font-size: var(--text-m);
   line-height: 1.55;
   color: var(--ink-2);

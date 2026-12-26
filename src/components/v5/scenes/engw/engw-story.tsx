@@ -19,7 +19,7 @@ const STEPS: readonly StoryStep[] = [
   {
     id: "project",
     label: "The project",
-    title: "Six sites, one StoryMap",
+    title: "How do sports spaces shape Boston?",
     body: (
       <>
         <p>

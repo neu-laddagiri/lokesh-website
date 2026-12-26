@@ -27,7 +27,7 @@
 }
 
 .nf4-title {
-  margin: 14px 0 18px;
+  margin: 16px 0 20px;
   font-size: clamp(56px, 8.4vw, 136px);
   font-weight: 900;
   line-height: 0.86;
@@ -82,8 +82,8 @@
 .nf4-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin: 22px 0 0;
+  gap: 12px;
+  margin: 24px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -92,7 +92,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 20px;
   border: 1.5px solid var(--ink);
   border-radius: 4px;
   color: var(--ink);

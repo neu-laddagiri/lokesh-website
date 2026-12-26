@@ -20,7 +20,7 @@
 .fbc-back {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-height: 44px;
   color: var(--graphite);
   font-size: var(--text-m);
@@ -56,7 +56,7 @@
   text-wrap: pretty;
 }
 .fbc-about {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   max-width: 40em;
   color: var(--graphite);
   font-size: var(--text-l);
@@ -80,7 +80,7 @@
   margin: 40px 0 0;
 }
 .fbc-fact {
-  padding: 14px 24px 4px 0;
+  padding: 16px 24px 4px 0;
 }
 .fbc-fact dt {
   font-size: var(--text-s);
@@ -106,7 +106,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-block: -10px;
+  margin-block: -12px;
   color: var(--ink);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -132,7 +132,7 @@
   text-wrap: pretty;
 }
 .fbc-body + .fbc-body {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 .fbc-term {
   margin: 0;
@@ -262,7 +262,7 @@
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   gap: 4px 32px;
-  padding: 14px 0;
+  padding: 16px 0;
   border-bottom: 1px solid var(--rule);
 }
 .fbc-talk dt {
