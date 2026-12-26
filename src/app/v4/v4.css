@@ -230,7 +230,7 @@
   .dk-stage {
     display: block;
     min-height: 0;
-    padding: 0 0 calc(43 * var(--cm));
+    padding: 0 0 calc(44.5 * var(--cm));
   }
   .dk-copy {
     width: auto;
@@ -247,7 +247,7 @@
   .dk-region {
     top: auto;
     right: 50%;
-    bottom: calc(2.2 * var(--cm));
+    bottom: calc(3.7 * var(--cm));
     transform: translateX(50%);
   }
 }
