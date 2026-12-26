@@ -104,7 +104,7 @@ export const acct1201 = {
       href: "/documents/acct1201-financial-model.xlsx",
       kind: "model",
       authorship: "mine",
-      sizeBytes: 26154,
+      sizeBytes: 21376,
     },
     {
       id: "deliverable-2",

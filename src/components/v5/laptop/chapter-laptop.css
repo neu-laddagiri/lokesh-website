@@ -351,6 +351,18 @@
   color: color-mix(in srgb, var(--ink) 84%, transparent);
 }
 
+/* So does the list of projects, whose place the drawer takes. */
+.v4 .lpc-index.sr-only:focus-within {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: calc(3 * var(--cm)) calc(3.6 * var(--cm));
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
+
 .v4 .lpc-now__mark {
   display: inline-block;
   vertical-align: -2px;

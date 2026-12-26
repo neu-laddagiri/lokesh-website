@@ -1,5 +1,6 @@
 import { CountUp } from "@/components/motion/count-up";
 import type { CourseData, FeaturedProject } from "@/lib/course-schema";
+import { EntryLink } from "@/components/projects/entry-link";
 import { ExhibitFigure } from "./exhibits";
 import "./course.css";
 
@@ -85,13 +86,7 @@ export function FeaturedBody({
         <p className="crs-actions">
           {f.links.map((l) => {
             const href = l.deliverable ? docs.get(l.deliverable)?.href : l.href;
-            if (!href) return null;
-            return (
-              <a key={l.label} href={href} target="_blank" rel="noopener noreferrer" className="btn-primary press crs-btn">
-                {l.label}
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            );
+            return href ? <EntryLink key={l.label} link={{ label: l.label, href }} className="btn-primary press crs-btn" /> : null;
           })}
         </p>
       ) : null}

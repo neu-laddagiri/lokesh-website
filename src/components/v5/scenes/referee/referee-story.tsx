@@ -83,7 +83,7 @@ const STEPS: readonly StoryStep[] = [
         <p>
           Model 1, a linear regression we coded by hand, puts home teams about {cards(R.estimate)} yellow cards per match
           below away teams. Refit on {num(R.resamples)} resamples of the {R.matches} matches, the middle {R.level}% of its
-          estimates runs from {num(signed(R.lo))} to {num(signed(R.hi))}: across zero.
+          estimates runs from {num(signed(R.lo))} to {num(signed(R.hi))}: across zero. On the bar, yellow is below zero.
         </p>
         <p className="sty-note">
           {R.belowZeroPct}% of those estimates fell below zero. Model 2, a Poisson regression in scikit-learn, agrees:{" "}

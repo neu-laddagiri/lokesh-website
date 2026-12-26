@@ -17,7 +17,11 @@ const nextConfig: NextConfig = {
     SITE_UPDATED: new Date().toLocaleDateString("en-US", { timeZone: "America/New_York", month: "long", year: "numeric" }),
   },
   async headers() {
-    return [{ source: "/:path*", headers: Object.entries(HEADERS).map(([key, value]) => ({ key, value })) }];
+    return [
+      { source: "/:path*", headers: Object.entries(HEADERS).map(([key, value]) => ({ key, value })) },
+      // Other sites can't load the photos, pictures and models off this one. Link previews have theirs outside these folders.
+      { source: "/:folder(images|v4|v5)/:path*", headers: [{ key: "Cross-Origin-Resource-Policy", value: "same-site" }] },
+    ];
   },
   // AGENTS.md is written by hand.
   agentRules: false,

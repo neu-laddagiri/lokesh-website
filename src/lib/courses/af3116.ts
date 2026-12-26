@@ -16,8 +16,9 @@ import type { CourseData } from "@/lib/course-schema";
  * deliverable needs a file, so they stay as a fact on that work item. The
  * syllabus is the page's one document link, from its hero.
  *
- * Credits: this page says 3 US credits, while greece-2026.ts says 4 semester
- * hours for the same course. Kept as this page has it until Lokesh settles it.
+ * Credits: Deree's syllabus counts the course as 15 UK credits and 3 US credits,
+ * shown here as Deree's. At Northeastern it transfers as ACCT 2301, 4 semester
+ * hours, which is what the Greece page shows beside that code.
  *
  * The layout set no description, so `metaDescription` is left out and the
  * route falls back to the summary. That is also why this object is typed
@@ -75,8 +76,8 @@ export const af3116: CourseData & { slug: "af3116" } = {
   stats: [
     { value: "6", label: "Syllabus topics" },
     { value: "2", label: "Exams" },
-    { value: "15", label: "UK credits" },
-    { value: "3", label: "US credits" },
+    { value: "15", label: "UK credits at Deree" },
+    { value: "3", label: "US credits at Deree" },
   ],
 
   work: [

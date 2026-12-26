@@ -160,6 +160,11 @@ body {
   font-synthesis-weight: none;
 }
 
+/* Text doesn't end on one lone word, wherever a style doesn't say otherwise. */
+:where(p, li, dd, figcaption, blockquote) {
+  text-wrap-style: pretty;
+}
+
 /* Paper grain, baked into the page background (not a fixed layer), so it
    scrolls with the page and never shows as a band in full-page captures. */
 :root {

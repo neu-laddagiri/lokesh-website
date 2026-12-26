@@ -99,7 +99,7 @@ export function useRoles() {
     const sheet = withFibres(new THREE.MeshStandardMaterial({ map: glTFPrint(blank("#f6f3ea"), gl), roughness: 0.82 }), SHEET.w, SHEET.d, 0.4);
     const leaf = withFibres(new THREE.MeshStandardMaterial({ map: glTFPrint(blank("#f4f1e8"), gl), roughness: 0.82 }), SHEET.w, SHEET.d, 0.4);
     return {
-      // The v4 desk's referee card (call-objects.tsx useCardKit): glossy moulded faces, a duller cut edge.
+      // A referee's card: glossy moulded faces, a duller cut edge.
       CardFace: plastic(DESK_COLORS.yellow),
       CardEdge: new THREE.MeshPhysicalMaterial({ color: "#f4c000", roughness: 0.46, clearcoat: 0.25, clearcoatRoughness: 0.35 }),
       Ply: new THREE.MeshStandardMaterial({ color: "#e6d1a6", roughness: 0.74 }),
@@ -439,7 +439,17 @@ export function pinLift(t: number) {
 
 const PIN_REST = -0.35; // pushed into the mat
 
-function placeRig(h: { jawL: THREE.Object3D | null; jawR: THREE.Object3D | null; bridge: THREE.Object3D | null; pin: THREE.Object3D | null }, t: number) {
+type Rig<T> = Record<"jawL" | "jawR" | "below" | "above" | "pin", T | null>;
+
+/** One stretch of the bar behind the rule, from x0 to x1. */
+function stretch(bar: THREE.Object3D | null, x0: number, x1: number, lift: number, on: boolean) {
+  if (!bar) return;
+  bar.visible = on && x1 - x0 > 0.02;
+  bar.position.set((x0 + x1) / 2, lift, BRIDGE_Z);
+  bar.scale.set(Math.max(0.02, x1 - x0), 1, 1);
+}
+
+function placeRig(h: Rig<THREE.Object3D>, t: number) {
   const { lo, hi } = jawValues(t);
   const lift = jawLift(t);
   const on = t >= W.jawsDown.from;
@@ -453,11 +463,10 @@ function placeRig(h: { jawL: THREE.Object3D | null; jawR: THREE.Object3D | null;
     h.jawR.visible = on;
     h.jawR.position.set(xR + JAW.x / 2, lift, RULE.z);
   }
-  if (h.bridge) {
-    h.bridge.visible = on;
-    h.bridge.position.set((xL + xR) / 2, lift, BRIDGE_Z);
-    h.bridge.scale.set(xR - xL + 0.6, 1, 1);
-  }
+  // The bar changes color at zero, so the part past it shows as the bracket opens.
+  const zero = Math.min(axisX(0), xR + 0.3);
+  stretch(h.below, xL - 0.3, zero, lift, on);
+  stretch(h.above, zero, xR + 0.3, lift, on);
   if (h.pin) {
     h.pin.visible = t >= W.pin.from - 0.005;
     h.pin.position.set(PIN.x, PIN_REST + pinLift(t), PIN.z);
@@ -466,12 +475,8 @@ function placeRig(h: { jawL: THREE.Object3D | null; jawR: THREE.Object3D | null;
 
 /** The steel rule lies in front of the board from the start; the pin and the bracket arrive in the interval step. */
 export function RuleSet({ kit, roles, clock }: { kit: Kit; roles: Roles; clock: StoryClock }) {
-  const handles = useRef<{ jawL: THREE.Group | null; jawR: THREE.Group | null; bridge: THREE.Group | null; pin: THREE.Group | null }>({
-    jawL: null,
-    jawR: null,
-    bridge: null,
-    pin: null,
-  });
+  const handles = useRef<Rig<THREE.Group>>({ jawL: null, jawR: null, below: null, above: null, pin: null });
+  const yellow = useMemo(() => ({ ...roles, Anodised: roles.CardFace }), [roles]);
   const { scene: pinScene } = useGLTF(PIN_GLB, false, true);
   const pin = useMemo(() => {
     const c = pinScene.clone(true);
@@ -517,7 +522,15 @@ export function RuleSet({ kit, roles, clock }: { kit: Kit; roles: Roles; clock: 
       </group>
       <group
         ref={(g) => {
-          handles.current.bridge = g;
+          handles.current.below = g;
+        }}
+        visible={false}
+      >
+        <PartMesh part={kit.get("Proto_Bridge")} roles={yellow} />
+      </group>
+      <group
+        ref={(g) => {
+          handles.current.above = g;
         }}
         visible={false}
       >

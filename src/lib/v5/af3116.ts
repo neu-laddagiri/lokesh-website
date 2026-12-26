@@ -25,8 +25,8 @@ import { af3116 } from "@/lib/courses/af3116";
  * Framing: the course has no class project, no team and no figures of its own; the three deliverable labels on its
  * page have no files behind them. Every number on the balance (a price of 50, a variable cost of 30, fixed costs of
  * 1,200, a make-or-buy choice, a budget) is a textbook-style example of a topic the course lists, never coursework,
- * and the copy says so. The course page and greece-2026.ts disagree on its credits (3 US credits against 4 semester
- * hours), so no credit figure appears here.
+ * and the copy says so. Deree counts it as 3 US credits and Northeastern as 4 semester hours, so no credit
+ * figure appears here.
  */
 export const AF3116 = {
   code: af3116.code,

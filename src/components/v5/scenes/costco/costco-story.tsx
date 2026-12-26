@@ -26,8 +26,8 @@ const STEPS: readonly StoryStep[] = [
           foreign direct investment. Our team of seven chose Costco and Chile.
         </p>
         <p className="sty-note">
-          This is the plan as a model. The map is real; every figure is the plan’s estimate. Road data: OpenStreetMap
-          contributors.
+          This is the plan as a model. The map is real; every figure is the plan’s estimate. Land heights: Mapzen, from
+          U.S. Geological Survey and NOAA data. Road data: OpenStreetMap contributors.
         </p>
       </>
     ),

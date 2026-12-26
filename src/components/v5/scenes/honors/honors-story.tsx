@@ -29,7 +29,8 @@ const STEPS: readonly StoryStep[] = [
         </p>
         <p className="sty-note">
           The map is real: eastern Massachusetts at true proportions, cut along the state line, with the height of the land
-          exaggerated. Every pin is a place from the StoryMap. Coast and state line: OpenStreetMap contributors.
+          exaggerated. Every pin is a place from the StoryMap. Land heights: Mapzen, from U.S. Geological Survey and NOAA
+          data. Coast and state line: OpenStreetMap contributors.
         </p>
       </>
     ),

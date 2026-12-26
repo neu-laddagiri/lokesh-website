@@ -103,7 +103,7 @@ export function V4Footer() {
           )}
         </p>
         <div className="v4f__base">
-          <span>Every object here is drawn to scale, Boston included.</span>
+          <span>The skyline is Boston’s, drawn to scale.</span>
           <span>
             © {UPDATED.slice(-4)} Lokesh Addagiri. Updated {UPDATED}.
           </span>

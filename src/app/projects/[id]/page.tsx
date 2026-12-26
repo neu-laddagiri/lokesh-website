@@ -191,21 +191,7 @@ const DOES: Record<string, string> = {
 };
 
 function PrimaryLink({ label: name, href }: { label: string; href: string }) {
-  const label = DOES[name] ?? name;
-  if (href.startsWith("/") && !href.endsWith(".pdf")) {
-    return (
-      <Link href={href} transitionTypes={["nav-forward"]} className="btn-primary press">
-        {label}
-      </Link>
-    );
-  }
-  const pdf = href.endsWith(".pdf");
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="btn-primary press">
-      {label}
-      <span className="sr-only">{pdf ? " (PDF, opens in a new tab)" : " (opens in a new tab)"}</span>
-    </a>
-  );
+  return <EntryLink link={{ label: DOES[name] ?? name, href }} className="btn-primary press" />;
 }
 
 function TeamList({ team }: { team: ProjectTeam }) {
