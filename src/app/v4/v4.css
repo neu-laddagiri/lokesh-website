@@ -110,6 +110,14 @@
   text-wrap: pretty;
 }
 
+/* An open foldable or a small tablet: the things on the desk start out scattered to the left of their places, so the text leaves them room. */
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .dk-lede {
+    max-width: 38vw;
+  }
+}
+
 .dk-actions {
   position: relative;
   z-index: 3;
