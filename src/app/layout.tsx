@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://www.lokeshaddagiri.com"),
 
   title: {
-    default: SITE_TITLE,
+    default: HOME_SHARE.tab,
     template: "%s | Lokesh Addagiri",
   },
 

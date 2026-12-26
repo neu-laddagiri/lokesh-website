@@ -16,6 +16,7 @@ const PUBLISHED = new Date().toISOString();
 
 /** What a search result or a shared link says: the work first, then the co-op and the search. */
 export const metadata: Metadata = {
+  title: { absolute: HOME_SHARE.tab },
   alternates: { canonical: "/" },
   other: { publish_date: PUBLISHED },
   openGraph: {

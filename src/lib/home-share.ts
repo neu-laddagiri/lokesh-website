@@ -9,6 +9,8 @@ import { AVAILABILITY, coursesCompleted, documentsPublished } from "@/lib/site-f
  * image (tools/v4/og/home.mjs) if these numbers change.
  */
 export const HOME_SHARE = {
+  /** What the browser's tab says, short enough to be read there. */
+  tab: "Lokesh Addagiri | DSBA @ NEU",
   title: "Lokesh Addagiri | Data science and business at Northeastern",
   description:
     `Projects with their numbers, ${coursesCompleted} courses and ${documentsPublished} published documents. ` +
