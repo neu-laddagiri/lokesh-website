@@ -271,7 +271,8 @@ export function ScrollStory({
                   {i === open && !reduced ? <span className="sty-card__again">Play again</span> : null}
                 </button>
               ) : (
-                <p className="sty-card__label">{s.label}</p>
+                // Over a title only a date says something the title does not.
+                /\d/.test(s.label) && <p className="sty-card__label">{s.label}</p>
               )}
               <Title className="sty-card__title" tabIndex={-1}>
                 {s.title}

@@ -78,14 +78,9 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 40px 0 0;
-  border-top: 1px solid var(--ink);
 }
 .fbc-fact {
   padding: 14px 24px 4px 0;
-}
-.fbc-fact + .fbc-fact {
-  padding-left: 24px;
-  border-left: 1px solid var(--rule);
 }
 .fbc-fact dt {
   font-size: var(--text-s);
@@ -105,9 +100,6 @@
   .fbc-fact:nth-child(odd) {
     padding-left: 0;
     border-left: 0;
-  }
-  .fbc-fact:nth-child(n + 3) {
-    border-top: 1px solid var(--rule);
   }
 }
 .fbc-link {
@@ -161,7 +153,6 @@
 .fbc-role + .fbc-role {
   padding-left: 64px;
   margin-left: -64px;
-  border-left: 1px solid var(--rule);
 }
 .fbc-role-title {
   margin: 4px 0 12px;
@@ -179,8 +170,6 @@
     padding-left: 0;
     margin-left: 0;
     padding-top: 28px;
-    border-left: 0;
-    border-top: 1px solid var(--rule);
   }
 }
 
@@ -237,7 +226,6 @@
   /* Title above its paragraph: the number column this once had is gone. */
   display: block;
   padding: 24px 0 28px;
-  border-top: 1px solid var(--rule);
 }
 .fbc-work-title {
   margin: 0 0 8px;
@@ -297,13 +285,13 @@
 }
 .fbc-note {
   margin: 16px 0 0;
-  max-width: 46em;
+  max-width: 42em;
   font-size: var(--text-m);
   line-height: 1.5;
   color: var(--graphite);
 }
 
-/* ---------- People (TeamCredits, restyled here without touching its props) ---------- */
+/* ---------- People ---------- */
 
 .fbc-people-title {
   margin: 32px 0 12px;
@@ -317,40 +305,7 @@
 .fbc-people ul {
   gap: 0 32px;
 }
-.fbc-people ul > li > :is(a, .glass),
-.fbc-people ul > li.glass {
-  border: 0 !important;
-  border-top: 1px solid var(--rule) !important;
-  border-radius: 0;
-  background: none;
-  padding: 14px 2px;
-  min-height: 72px;
-  /* Tailwind 4 lifts with the translate property; the rows here stay put. */
-  translate: none !important;
-  transition: background-color var(--dur-hover) var(--ease-out);
-}
-@media (hover: hover) {
-  .fbc-people ul > li > a:hover {
-    background: var(--card);
-  }
-}
-@media (hover: hover) {
-  .fbc-people ul > li > a:hover .truncate {
-    text-decoration: underline;
-    text-decoration-color: var(--estimate);
-    text-underline-offset: 4px;
-  }
-}
-.fbc-people .truncate {
-  font-weight: 700;
-  letter-spacing: -0.005em;
-  font-size: var(--text-l);
-}
 /* The "LinkedIn profile" caption sits under 14 px in the shared component. */
-.fbc-people ul span.inline-flex {
-  font-size: var(--text-s);
-  color: var(--graphite);
-}
 .fbc-solo {
   grid-template-columns: minmax(0, 1fr) !important;
 }

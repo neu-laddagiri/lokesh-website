@@ -14,7 +14,7 @@ export const greeceTheme = {
 } as const;
 
 export const greeceHero = {
-  eyebrow: "Study Abroad",
+  eyebrow: "Study abroad",
   title: "Greece 2026",
   subtitle: "Athens, the islands, and one detour to Rome",
   description:

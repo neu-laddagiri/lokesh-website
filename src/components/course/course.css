@@ -259,7 +259,6 @@
 }
 .crs-findings li {
   padding-top: 16px;
-  border-top: 1px solid var(--ink);
 }
 @media (max-width: 767px) {
   .crs-findings {
@@ -296,10 +295,6 @@
   padding: 0;
   list-style: none;
 }
-.crs-topics li {
-  padding-top: 14px;
-  border-top: 1px solid var(--rule);
-}
 @media (max-width: 899px) {
   .crs-topics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -323,7 +318,6 @@
 }
 .crs-work-item {
   padding: 24px 0;
-  border-bottom: 1px solid var(--rule);
 }
 .crs-work-meta {
   margin: 0;
@@ -1091,7 +1085,6 @@ html.dark .crs-sheet-paper {
 }
 .crs-callouts li {
   padding: 14px 0 16px;
-  border-top: 1px solid var(--rule);
 }
 .crs-callout-tone {
   margin: 0 0 4px;

@@ -53,24 +53,21 @@ await (async () => {
     background-size: auto, 100px 100px, 100px 100px, 20px 20px, 20px 20px; }
   .desk { position: absolute; right: -14px; top: -36px; height: 716px; }
   .copy { position: absolute; left: 60px; top: 54px; width: 640px; }
-  .kicker { display: flex; align-items: center; gap: 12px; font: 500 15px/1 "Geist Mono", monospace; letter-spacing: .09em; text-transform: uppercase; color: #55534d; }
-  .dot { width: 11px; height: 11px; border-radius: 50%; background: #ffd21f; box-shadow: 0 0 0 2px #131313; }
+  .kicker { font: 600 20px/1.2 "Archivo", sans-serif; color: #55534d; }
   h1 { margin: 22px 0 0 -6px; font-weight: 900; font-variation-settings: "wdth" 64; font-size: 138px; line-height: .84; letter-spacing: -.004em; text-transform: uppercase; }
   .sub { margin-top: 22px; max-width: 34ch; font-weight: 500; font-size: 23px; line-height: 1.28; color: #2a2926; }
-  .stats { position: absolute; left: 60px; bottom: 54px; display: flex; gap: 40px; padding-top: 18px; border-top: 1.5px solid #131313; }
-  .v { font-weight: 900; font-variation-settings: "wdth" 70; font-size: 60px; line-height: .9; }
-  .v.hi span { background: #ffd21f; padding: 0 8px; box-shadow: 0 0 0 1.5px #131313 inset; }
-  .l { margin-top: 10px; font: 500 12.5px/1.25 "Geist Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #55534d; width: min-content; }
-  .fig { position: absolute; left: 60px; bottom: 22px; font: 500 12px/1 "Geist Mono", monospace; letter-spacing: .09em; text-transform: uppercase; color: #55534d; }
+  .stats { position: absolute; left: 60px; bottom: 46px; display: flex; gap: 40px; align-items: baseline; }
+  .v { font-weight: 900; font-variation-settings: "wdth" 66; font-size: 46px; line-height: .9; }
+  .v.hi { font-size: 104px; line-height: .8; }
+  .l { margin-top: 10px; font: 500 18px/1.25 "Archivo", sans-serif; color: #55534d; white-space: nowrap; }
 </style></head><body>
 <img class="desk" src="data:image/webp;base64,${still}" alt="">
 <div class="copy">
-  <p class="kicker"><span class="dot"></span>Northeastern University / Boston</p>
+  <p class="kicker">Northeastern University, Boston</p>
   <h1>Lokesh<br>Addagiri</h1>
   <p class="sub">Data science and business. Looking for ${looking}.</p>
 </div>
 <div class="stats">${stats.map((s) => `<div><div class="v${s.hi ? " hi" : ""}"><span>${s.v}</span></div><div class="l">${s.l}</div></div>`).join("")}</div>
-<p class="fig">FIG. 00 / The desk, to scale</p>
 </body></html>`;
   const hf = resolve(out + ".html");
   writeFileSync(hf, page);

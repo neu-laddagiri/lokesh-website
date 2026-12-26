@@ -104,10 +104,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--ink);
-}
-.pj-list > li {
-  border-bottom: 1px solid var(--rule);
 }
 .pj-entry {
   display: grid;
@@ -338,8 +334,6 @@
   flex-wrap: wrap;
   gap: 12px 48px;
   margin: 28px 0 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--rule);
 }
 .pj-case-meta dt {
   font-size: var(--text-s);
@@ -405,7 +399,6 @@
 .pj-did li {
   position: relative;
   padding: 12px 0 12px 36px;
-  border-bottom: 1px solid var(--rule);
   font-family: var(--font-source-serif), Georgia, serif;
   font-weight: 400;
   font-size: var(--text-l);
@@ -449,9 +442,6 @@
   margin: 10px 0 0;
   padding: 0;
   list-style: none;
-}
-.pj-plain li {
-  border-bottom: 1px solid var(--rule);
 }
 .pj-plain a,
 .pj-plain .pj-plain-name {
@@ -536,14 +526,14 @@
 }
 .pj-fig-sub {
   margin: 8px 0 0;
-  max-width: 62em;
+  max-width: 42em;
   font-size: var(--text-m);
   line-height: 1.5;
   color: var(--graphite);
 }
 .pj-fig-cap {
   margin: 22px 0 0;
-  max-width: 44em;
+  max-width: 42em;
   font-family: var(--font-source-serif), Georgia, serif;
   font-weight: 400;
   font-size: var(--text-l);
