@@ -57,15 +57,20 @@ export function htmlPage(title: string, body: string, status = 200): NextRespons
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--mat); color: var(--ink);
     font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
   main { max-width: 34rem; padding: 32px 24px; }
-  .kicker { font: 500 11px/1.2 ui-monospace, monospace; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  .kicker { font-size: 15px; color: var(--muted); margin: 0 0 12px; }
   h1 { margin: 0 0 16px; font-size: 32px; line-height: 1.05; }
   code { font: 14px ui-monospace, monospace; overflow-wrap: anywhere; }
   a { color: inherit; }
+  label { display: block; margin: 24px 0 8px; font-weight: 600; }
+  input, button { box-sizing: border-box; width: 100%; height: 50px; border: 1.5px solid var(--ink); border-radius: 4px; font: inherit; }
+  input { padding: 0 14px; background: transparent; color: inherit; }
+  button { margin-top: 12px; background: var(--ink); color: var(--mat); font-weight: 650; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 </style>
 </head>
 <body>
 <main>
-<p class="kicker">lokeshaddagiri.com / now playing</p>
+<p class="kicker">Now playing on lokeshaddagiri.com</p>
 <h1>${escapeHtml(title)}</h1>
 ${body}
 </main>

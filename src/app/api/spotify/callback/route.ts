@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
 
   const params = request.nextUrl.searchParams;
   const origin = publicOrigin(request);
-  const startAgain = `<p>Start again at <code>${escapeHtml(origin)}/api/spotify/login?key=</code> followed by your key.</p>`;
+  const startAgain = '<p><a href="/api/spotify/login">Start again</a></p>';
 
   // Whatever happens, the state cookie has done its job.
   const finish = (response: NextResponse): NextResponse => {
@@ -111,7 +111,7 @@ export async function GET(request: NextRequest) {
     htmlPage(
       "Spotify is connected",
       `<p>Connected${who}. The laptop on the home page now shows what you're playing, or what you played last.</p>
-<p>Spotify ends this sign-in on <strong>${escapeHtml(ends)}</strong>, six months from today, and refreshing doesn't extend it. Sign in again before then at <code>${escapeHtml(origin)}/api/spotify/login?key=</code> followed by your key. Each sign-in starts a new six months.</p>
+<p>Spotify ends this sign-in on <strong>${escapeHtml(ends)}</strong>, six months from today, and refreshing doesn't extend it. Sign in again before then at <a href="/api/spotify/login">${escapeHtml(origin)}/api/spotify/login</a>. Each sign-in starts a new six months.</p>
 <p><a href="/">Back to the desk</a></p>`,
     ),
   );

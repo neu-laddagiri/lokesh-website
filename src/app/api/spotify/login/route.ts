@@ -10,29 +10,48 @@ import {
 import { redisConfigured } from "@/lib/now/redis";
 import { SPOTIFY_SCOPES, spotifyCredentials } from "@/lib/now/spotify";
 
-/**
- * GET /api/spotify/login?key=OWNER_KEY: the owner's link to connect Spotify.
- * Checks the key, then sends him to Spotify's sign-in page, which returns to
- * /api/spotify/callback on the same address.
- */
+/** Spotify won't send anyone back to "localhost", so carry on at 127.0.0.1, where the state cookie will live. */
+function toLoopback(request: NextRequest): NextResponse | null {
+  const origin = new URL(publicOrigin(request));
+  if (origin.hostname !== "localhost") return null;
+  const loopback = `${origin.protocol}//127.0.0.1${origin.port ? `:${origin.port}` : ""}`;
+  return NextResponse.redirect(new URL(request.nextUrl.pathname, loopback), { status: 307, headers: PRIVATE_HEADERS });
+}
+
+/** The key is typed, or filled in by the browser: in the address it would stay in the history and in server logs. */
+function keyPage(wrong: boolean): NextResponse {
+  return htmlPage(
+    "Connect Spotify",
+    `<p>This page is for the site's owner. The key is <code>OWNER_KEY</code>, as set in Vercel.</p>
+${wrong ? '<p id="wrong" role="alert"><strong>That key doesn\'t match. Try again.</strong></p>' : ""}
+<form method="post" action="/api/spotify/login">
+<label for="key">Owner key</label>
+<input id="key" name="key" type="password" autocomplete="current-password" required autofocus${wrong ? ' aria-invalid="true" aria-describedby="wrong"' : ""}>
+<button type="submit">Continue to Spotify</button>
+</form>`,
+    wrong ? 401 : 200,
+  );
+}
+
+/** GET /api/spotify/login: where the owner types the key to connect Spotify. */
 export async function GET(request: NextRequest) {
   await connection();
+  return toLoopback(request) ?? keyPage(false);
+}
 
+/**
+ * POST /api/spotify/login: checks the key, then sends him to Spotify's sign-in page, which returns to
+ * /api/spotify/callback on the same address.
+ */
+export async function POST(request: NextRequest) {
+  await connection();
+
+  const elsewhere = toLoopback(request);
+  if (elsewhere) return elsewhere;
   const origin = new URL(publicOrigin(request));
-  if (origin.hostname === "localhost") {
-    // Spotify won't send anyone back to "localhost", so carry on at 127.0.0.1, where the state cookie will live.
-    const loopback = `${origin.protocol}//127.0.0.1${origin.port ? `:${origin.port}` : ""}`;
-    const target = new URL(`${request.nextUrl.pathname}${request.nextUrl.search}`, loopback);
-    return NextResponse.redirect(target, { status: 307, headers: PRIVATE_HEADERS });
-  }
 
-  if (!isOwnerKey(request.nextUrl.searchParams.get("key"))) {
-    return htmlPage(
-      "Wrong key",
-      "<p>That key doesn't match <code>OWNER_KEY</code>. Open <code>/api/spotify/login?key=</code> followed by the key set in Vercel, or in <code>.env.local</code> on this computer.</p>",
-      401,
-    );
-  }
+  const form = await request.formData().catch(() => null);
+  if (!isOwnerKey(form?.get("key"))) return keyPage(true);
 
   const credentials = spotifyCredentials();
   if (!credentials) {
@@ -70,7 +89,8 @@ export async function GET(request: NextRequest) {
     show_dialog: "true",
   }).toString();
 
-  const response = NextResponse.redirect(authorize, { status: 302, headers: PRIVATE_HEADERS });
+  // 303: the form was posted, Spotify's page is fetched.
+  const response = NextResponse.redirect(authorize, { status: 303, headers: PRIVATE_HEADERS });
   response.cookies.set(SPOTIFY_STATE_COOKIE, cookie, {
     httpOnly: true,
     secure: origin.protocol === "https:",
