@@ -13,6 +13,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { PROFILE_LINKS } from "@/lib/profile-links";
+import { Lens } from "./lens";
 import { Swap } from "./swap";
 import { Arrow } from "@/components/v4/shell/arrow";
 import "./v4-shell.css";
@@ -301,7 +302,7 @@ export function V4Header() {
 
           <div className="v4h__right">
             <button type="button" className="v4h__search" onClick={openSearch} aria-label="Search the site">
-              <span aria-hidden="true">⌕</span>
+              <Lens size={16} />
               <kbd>/</kbd>
             </button>
             <span className="v4h__clock">
@@ -361,10 +362,7 @@ export function V4Header() {
               setMenuOpen(false);
             }}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
-              <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
+            <Lens size={20} />
             Search projects, courses, documents
           </button>
           <span className="dk-social">

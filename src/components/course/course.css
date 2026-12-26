@@ -509,10 +509,11 @@
 .crs-table td {
   padding: 10px 16px 10px 0;
   border-bottom: 1px solid var(--rule);
-  vertical-align: top;
+  vertical-align: baseline;
 }
 .crs-table .crs-num {
   text-align: right;
+  font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
 }
 .crs-doc-desc {

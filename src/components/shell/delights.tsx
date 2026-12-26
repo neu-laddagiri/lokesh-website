@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./delights.css";
 import { EMAIL } from "@/lib/site-facts";
 import { PROFILE_LINKS } from "@/lib/profile-links";
@@ -19,7 +19,45 @@ const KONAMI = [
   "a",
 ];
 
-type Toast = ToastDetail & { id: number; leaving?: boolean };
+type Toast = ToastDetail & { id: number };
+
+/** One note. It goes after 3.6 s, but not while the pointer rests on it, and then not before it could be read. */
+function Note({ toast, onGone }: { toast: Toast; onGone: (id: number) => void }) {
+  const [held, setHeld] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const left = useRef(3600);
+  useEffect(() => {
+    if (held || leaving) return;
+    const start = performance.now();
+    const timer = window.setTimeout(() => setLeaving(true), left.current);
+    return () => {
+      window.clearTimeout(timer);
+      left.current = Math.max(1200, left.current - (performance.now() - start));
+    };
+  }, [held, leaving]);
+  useEffect(() => {
+    if (!leaving) return;
+    // It fades for 160 ms, then goes.
+    const timer = window.setTimeout(() => onGone(toast.id), 160);
+    return () => window.clearTimeout(timer);
+  }, [leaving, onGone, toast.id]);
+  return (
+    <div
+      data-leaving={leaving || undefined}
+      onPointerEnter={() => setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      className="delight-toast pointer-events-auto flex max-w-md items-center gap-3 rounded-xl border border-rule bg-paper px-4 py-3 text-[15px] leading-snug text-ink shadow-pop"
+    >
+      {toast.tone === "card" ? (
+        <span
+          aria-hidden
+          className="delight-card block h-9 w-6 shrink-0 rounded-[3px] bg-card-yellow shadow-[0_2px_6px_rgb(0_0_0/0.25)]"
+        />
+      ) : null}
+      <span>{toast.message}</span>
+    </div>
+  );
+}
 
 /**
  * Small things that reward curiosity: a note in the console, a yellow card
@@ -29,15 +67,13 @@ type Toast = ToastDetail & { id: number; leaving?: boolean };
  */
 export function Delights() {
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const gone = useCallback((id: number) => setToasts((list) => list.filter((t) => t.id !== id)), []);
 
   useEffect(() => {
     const onToast = (event: Event) => {
       const detail = (event as CustomEvent<ToastDetail>).detail;
       const id = Date.now() + Math.random();
       setToasts((list) => [...list.slice(-2), { ...detail, id }]);
-      // Out after 3.6 s: it fades for 160 ms, then goes.
-      window.setTimeout(() => setToasts((list) => list.map((t) => (t.id === id ? { ...t, leaving: true } : t))), 3600);
-      window.setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 3760);
     };
     window.addEventListener("site:toast", onToast);
     return () => window.removeEventListener("site:toast", onToast);
@@ -81,19 +117,7 @@ export function Delights() {
       aria-live="polite"
     >
       {toasts.map((t) => (
-        <div
-          key={t.id}
-          data-leaving={t.leaving || undefined}
-          className="delight-toast pointer-events-auto flex max-w-md items-center gap-3 rounded-xl border border-rule bg-paper px-4 py-3 text-[15px] leading-snug text-ink shadow-pop"
-        >
-          {t.tone === "card" ? (
-            <span
-              aria-hidden
-              className="delight-card block h-9 w-6 shrink-0 rounded-[3px] bg-card-yellow shadow-[0_2px_6px_rgb(0_0_0/0.25)]"
-            />
-          ) : null}
-          <span>{t.message}</span>
-        </div>
+        <Note key={t.id} toast={t} onGone={gone} />
       ))}
     </div>
   );

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCoop } from "@/components/coop/coop-provider";
+import { Lens } from "@/components/v4/shell/lens";
 import { nearestQuery, searchItems, withItems, type SearchItem } from "@/lib/search-index";
 import { EMAIL } from "@/lib/site-facts";
 import { crumble } from "./crumble";
@@ -206,10 +207,7 @@ export default function CommandPalette({ open, from, onClose }: CommandPalettePr
     >
       <div className="palette__panel">
         <div className="palette__search">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden className="palette__icon">
-            <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.6" />
-            <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
+          <Lens size={20} className="palette__icon" />
           <input
             ref={inputRef}
             value={query}

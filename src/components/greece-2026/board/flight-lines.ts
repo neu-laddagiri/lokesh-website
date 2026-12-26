@@ -17,8 +17,8 @@ export const TRIPS: readonly { id: TripId; label: string; color: string; ink: st
     [
       { id: "main", label: "Boston", color: "#ffd21f", ink: "#131313" },
       { id: "santorini", label: "Santorini", color: "#2f6fe4", ink: "#ffffff" },
-      { id: "crete", label: "Crete", color: "#1f9d6b", ink: "#ffffff" },
-      { id: "rome", label: "Rome", color: "#e2302a", ink: "#ffffff" },
+      { id: "crete", label: "Crete", color: "#1f9d6b", ink: "#131313" },
+      { id: "rome", label: "Rome", color: "#dc2b25", ink: "#ffffff" },
     ] as const
   ).map((t) => ({ ...t, count: FLIGHTS.filter((f) => f.category === t.id).length })),
 ];

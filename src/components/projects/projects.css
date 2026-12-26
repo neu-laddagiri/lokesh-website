@@ -1203,6 +1203,10 @@
   text-align: left;
   vertical-align: top;
 }
+.pj-table .pj-table-num {
+  padding-right: 28px;
+  text-align: right;
+}
 .pj-table thead th {
   font-size: 13px;
   font-weight: 500;

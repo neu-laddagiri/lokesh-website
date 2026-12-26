@@ -269,7 +269,8 @@ html.dark .v4 .palette__panel {
   gap: 14px;
   margin: 0 8px;
   padding: 10px 12px;
-  border-radius: 10px;
+  /* The panel's corner less the gap to it. */
+  border-radius: 8px;
   cursor: pointer;
   transition: background-color 0.12s;
 }

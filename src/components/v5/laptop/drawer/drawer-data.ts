@@ -28,12 +28,12 @@ export type DrawerItem =
   | { index: number; kind: "guide"; k: number }
   | { index: number; kind: "card"; k: number; deck: number; tabX: number; tab: string };
 
-/** The divider colours, the same family as the index box's terms. */
+/** The divider colours, the same family as the index box's terms, each a touch darker or with dark words where the words need it. */
 const COLORS: Record<CaseKind, { color: string; ink: string; tab: string }> = {
   analysis: { color: "#ffd21f", ink: "#161616", tab: "ANALYSIS" },
-  consulting: { color: "#e2302a", ink: "#fbf8f0", tab: "STRATEGY" },
-  research: { color: "#2f6fe4", ink: "#fbf8f0", tab: "RESEARCH" },
-  apps: { color: "#1f9d6b", ink: "#fbf8f0", tab: "APPS" },
+  consulting: { color: "#dc2b25", ink: "#ffffff", tab: "STRATEGY" },
+  research: { color: "#2f6fe4", ink: "#ffffff", tab: "RESEARCH" },
+  apps: { color: "#1f9d6b", ink: "#161616", tab: "APPS" },
 };
 
 const COURSE_CODE = /^[A-Z]{2,4} \d{4}$/;

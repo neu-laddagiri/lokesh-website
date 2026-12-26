@@ -104,7 +104,9 @@ export function ShmsGantt() {
             <thead>
               <tr>
                 <th scope="col">Task</th>
-                <th scope="col">Working days</th>
+                <th scope="col" className="pj-table-num">
+                  Working days
+                </th>
                 <th scope="col">Start</th>
                 <th scope="col">Finish</th>
                 <th scope="col">Critical path</th>
@@ -121,7 +123,7 @@ export function ShmsGantt() {
                   {phase.tasks.map((task) => (
                     <tr key={task.id}>
                       <td>{task.name}</td>
-                      <td className="tnum">{task.days}</td>
+                      <td className="tnum pj-table-num">{task.days}</td>
                       <td>{dateText(task.start)}</td>
                       <td>{dateText(task.end)}</td>
                       <td>{task.critical ? "Yes" : "No"}</td>
