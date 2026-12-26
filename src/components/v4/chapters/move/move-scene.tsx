@@ -2,11 +2,11 @@
 
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
+import { Suspense, useEffect, useRef, type RefObject } from "react";
 import { rectSlab } from "../../desk/kit/geometry";
 import { metal, paper, printTexture } from "../../desk/kit/materials";
 import { pen } from "@/components/v4/desk/kit/pen";
-import { DeskCanvas, DeskLights, cssToDesk, useCompiled, usePointer, useTopDownCamera } from "../../desk/kit/stage";
+import { DeskCanvas, DeskLights, cssToDesk, useCompiled, useLayoutRead, usePointer, useTopDownCamera } from "../../desk/kit/stage";
 import { useStepped } from "../../desk/kit/stepped";
 import * as P from "./move-paint";
 
@@ -136,7 +136,7 @@ function World(props: MoveSceneProps) {
   const a = useAssets(fonts, { role, season });
   const { size, invalidate } = useThree();
   const pointer = usePointer(stage);
-  const scale = useMemo(() => readLayout()?.scale ?? 19, [readLayout, size.width, size.height]); // eslint-disable-line react-hooks/exhaustive-deps
+  const scale = useLayoutRead(readLayout)?.scale ?? 19;
   useTopDownCamera(scale);
 
   const compiled = useCompiled();

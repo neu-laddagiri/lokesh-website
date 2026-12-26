@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import type { DeskFonts } from "../../desk/paint";
-import { DeskCanvas, DeskLights, usePointer, useTopDownCamera } from "../../desk/kit/stage";
+import { DeskCanvas, DeskLights, useLayoutRead, usePointer, useTopDownCamera } from "../../desk/kit/stage";
 import { useCoursePair, type ItemObject } from "./index-objects";
 import { CARD, GUIDE } from "./index-data";
 
@@ -110,7 +110,8 @@ function World(props: CourseCardSceneProps) {
     lz: { x: 0, v: 0 },
   });
 
-  const layout = useMemo(() => readLayout() ?? { scale: 19, x: 0, z: 0 }, [readLayout, size.width, size.height]); // eslint-disable-line react-hooks/exhaustive-deps
+  const read = useLayoutRead(readLayout);
+  const layout = useMemo(() => read ?? { scale: 19, x: 0, z: 0 }, [read]);
   useTopDownCamera(layout.scale);
 
   useEffect(() => {

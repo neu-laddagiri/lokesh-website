@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useEffectEvent, useMemo, useRef, type MutableRefObject, type RefObject } from "react";
 import type { DeskFonts } from "../../desk/paint";
-import { DeskCanvas, DeskLights, usePointer, useTopDownCamera } from "../../desk/kit/stage";
+import { DeskCanvas, DeskLights, useLayoutRead, usePointer, useTopDownCamera } from "../../desk/kit/stage";
 import { LAUNCH, RANKED, SCHOOLS, TESTS, seatHeld } from "./funnel-data";
 import { DIMS, PLATE_TOP, holeLocal } from "./funnel-layout";
 import { Instanced, Parts, useFunnelKit } from "./funnel-objects";
@@ -49,7 +49,7 @@ function World(props: FunnelSceneProps) {
   const pointer = usePointer(stage);
 
   // The page's layout, read from the DOM whenever the canvas changes size.
-  const layout = useMemo(() => readLayout(), [readLayout, size.width, size.height]); // eslint-disable-line react-hooks/exhaustive-deps
+  const layout = useLayoutRead(readLayout);
   const scale = layout?.scale ?? 19;
   useTopDownCamera(scale);
 

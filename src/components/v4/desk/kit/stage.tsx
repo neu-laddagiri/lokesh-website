@@ -12,7 +12,7 @@ import { LATE, UNREADY, compileContact, compileInTurns, compileShadows, readyAll
 import { detailTexturesReady } from "./materials";
 import { awaitingFonts, markWebGLFailed, useNarrow } from "./hooks";
 import { sendTextures, texturesUnder } from "./send-textures";
-import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 
 export { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "./hooks";
 
@@ -88,6 +88,16 @@ export function useTopDownCamera(scale: number, fov = 18) {
     cam.updateProjectionMatrix();
     invalidate();
   }, [get, size.width, size.height, scale, fov]);
+}
+
+/**
+ * What a scene reads off the page (where its slots are, how many px to a cm), read again whenever its canvas changes
+ * size: a phone is turned, a tablet unfolded. The size is handed over, not only listed: React's compiler drops what a
+ * memo lists and never uses, and in a finished build the first reading then stood for good.
+ */
+export function useLayoutRead<T>(read: (canvas: { width: number; height: number }) => T): T {
+  const size = useThree((s) => s.size);
+  return useMemo(() => read(size), [read, size]);
 }
 
 /** CSS position inside the canvas (px) to table coordinates (cm). */

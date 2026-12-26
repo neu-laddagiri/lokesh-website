@@ -82,6 +82,23 @@ html.dark .v4 .fd {
   min-height: 680px;
 }
 
+/* Where the words can be taller than the window, the panel is as tall as they are. */
+@media (min-width: 761px) and (max-height: 760px) {
+  .v4 .fd[data-mode="stack"] .fd-panel {
+    display: grid;
+    align-content: center;
+    height: auto;
+    min-height: 100svh;
+    padding-block: 88px 76px;
+  }
+
+  .v4 .fd[data-mode="stack"] .fd-copy {
+    position: relative;
+    top: auto;
+    transform: none;
+  }
+}
+
 .v4 .fd[data-mode="stack"] .fd-panel + .fd-panel {
   border-top: 1px solid var(--line-strong);
 }

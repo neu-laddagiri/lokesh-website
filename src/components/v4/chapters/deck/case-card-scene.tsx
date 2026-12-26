@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { DeskCanvas, DeskLights, usePointer, useTopDownCamera } from "../../desk/kit/stage";
+import { DeskCanvas, DeskLights, useLayoutRead, usePointer, useTopDownCamera } from "../../desk/kit/stage";
 import type { DeskFonts } from "../../desk/paint";
 import type { CardPrint } from "./deck-data";
 import { CARD } from "./deck-layout";
@@ -132,7 +132,7 @@ function Card(props: CaseCardSceneProps) {
   // The kit holds frames until the shaders compile; the drop starts on the first frame drawn.
   const shown = useRef(false);
 
-  const scale = useMemo(() => readGeometry()?.scale ?? 19, [readGeometry, width, height]); // eslint-disable-line react-hooks/exhaustive-deps
+  const scale = useLayoutRead(readGeometry)?.scale ?? 19;
   useTopDownCamera(scale);
 
   useEffect(() => {

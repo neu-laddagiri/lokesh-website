@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { flushSync } from "react-dom";
 import { preload } from "react-dom";
 import { useMounted } from "@/lib/use-mounted";
-import { useAfterIdle, useDarkTheme, useDeskFonts, useReducedMotion, useWebGL, writeStyle } from "../../desk/kit/hooks";
+import { useAfterIdle, useDarkTheme, useDeskFonts, useMedia, useReducedMotion, useWebGL, writeStyle } from "../../desk/kit/hooks";
 import { guarded } from "../../desk/kit/scene-guard";
 import { LEGS, pencilAt, progressAfterLeg } from "./field-geo";
 import * as D from "./field-data";
@@ -358,7 +358,9 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
   const dark = useDarkTheme();
   const webgl = useWebGL(FieldScene);
   const fonts = useDeskFonts(section);
-  const mode: "track" | "stack" = mounted && !reduced ? "track" : "stack";
+  // A window too low for a desk (a phone on its side) would never show the bottom of a pinned one.
+  const roomy = useMedia("(min-height: 520px)");
+  const mode: "track" | "stack" = mounted && roomy && !reduced ? "track" : "stack";
 
   const [live, setLive] = useState<readonly boolean[]>(() => Array<boolean>(n).fill(false));
   /** The live desks as the scroll handler last set them (it decides from what is live now). */

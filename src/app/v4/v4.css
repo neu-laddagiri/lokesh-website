@@ -99,7 +99,8 @@
 }
 
 .dk-lede {
-  max-width: 31em;
+  /* Up to the desk's things, which on a small tablet start sooner than 31 em. */
+  max-width: min(31em, calc(38 * var(--cm)));
   margin: 0;
   font-size: clamp(15px, calc(0.98 * var(--cm)), 21px);
   font-weight: 450;
@@ -112,6 +113,7 @@
 .dk-actions {
   position: relative;
   z-index: 3;
+  max-width: calc(38 * var(--cm));
   display: flex;
   flex-wrap: wrap;
   gap: 10px;

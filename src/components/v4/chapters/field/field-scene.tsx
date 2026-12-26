@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, type MutableRefObject, type ReactNode, type RefObject } from "react";
-import { DeskCanvas, DeskLights, cssToDesk, usePointer, useTopDownCamera } from "../../desk/kit/stage";
+import { DeskCanvas, DeskLights, cssToDesk, useLayoutRead, usePointer, useTopDownCamera } from "../../desk/kit/stage";
 import { LEGS, SHEET, pencilAt, type Pt } from "./field-geo";
 import {
   FIELD_MODELS,
@@ -100,7 +100,7 @@ function useFrameCount(name: string) {
 /** Camera and slot positions shared by the three desks. */
 function useDesk(readLayout: () => FieldLayout | null) {
   const { size, invalidate } = useThree();
-  const scale = useMemo(() => readLayout()?.scale ?? 19, [readLayout, size.width, size.height]); // eslint-disable-line react-hooks/exhaustive-deps
+  const scale = useLayoutRead(readLayout)?.scale ?? 19;
   useTopDownCamera(scale);
   const at = useRef<Record<string, [number, number]>>({});
   const layout = useRef<FieldLayout | null>(null);

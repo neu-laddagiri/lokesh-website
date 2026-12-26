@@ -11,7 +11,7 @@ import { DECK } from "../chapters/deck/deck-data";
 import { FOIL_AT, foilInk, foilShape, followLight } from "./kit/foil";
 import { dividerShape, rectSlab, roundedRect, slab } from "./kit/geometry";
 import { DESK_COLORS, coatedCard, matte, metal, paper, plastic, printTexture, withFibres, withGrain } from "./kit/materials";
-import { DeskCanvas, DeskLights, cssToDesk, useCompiled, usePointer, useTopDownCamera } from "./kit/stage";
+import { DeskCanvas, DeskLights, cssToDesk, useCompiled, useLayoutRead, usePointer, useTopDownCamera } from "./kit/stage";
 import { useNarrow, yieldToMain } from "./kit/hooks";
 
 export type Slot = { cx: number; cy: number; w: number; h: number };
@@ -422,7 +422,7 @@ function World(props: DeskSceneProps & { prepared: Promise<Prepared> }) {
   const tidyState = useRef(true);
   const introDone = useRef(false);
 
-  const scale = useMemo(() => readLayout()?.scale ?? 19, [readLayout, size.width, size.height]); // eslint-disable-line react-hooks/exhaustive-deps
+  const scale = useLayoutRead(readLayout)?.scale ?? 19;
   useTopDownCamera(scale);
 
   // Slots and bounds follow the layout.
