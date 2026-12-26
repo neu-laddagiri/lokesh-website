@@ -148,7 +148,7 @@ export const SEARCH_CAPTION = `The co-op search, fall ${dateParts(search.firstAp
 /** The map scene's two captions: one sentence, read across the trip from Athens to the office. */
 export const COOP_CAPTIONS = {
   origin: "From a summer studying abroad in Athens",
-  destination: `to ${coop.company}'s office in downtown ${city}`,
+  destination: `to ${coop.company}’s office in downtown ${city}`,
 } as const;
 
 /** One dot per application, and how many of them dim and glow. */

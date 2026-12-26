@@ -93,6 +93,7 @@ export const acct1201 = {
       href: "/documents/acct1201-financial-report.pdf",
       kind: "report",
       authorship: "mine",
+      pages: 11,
       sizeBytes: 334733,
     },
     {

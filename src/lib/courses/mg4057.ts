@@ -54,7 +54,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
     heading: "Delivering projects through structured planning and execution",
     paragraphs: [
       "MG 4057 introduced project management methodologies used to plan, execute, monitor, and close complex projects. The course emphasized scope definition, stakeholder engagement, scheduling, risk management, governance, and project delivery frameworks.",
-      "Through the Smart Health Monitoring System (SHMS) implementation project, I gained hands-on experience creating work breakdown structures, project schedules, stakeholder analyses, risk assessments, and implementation plans.",
+      "For the Smart Health Monitoring System (SHMS) implementation project, I created work breakdown structures, project schedules, stakeholder analyses, risk assessments, and implementation plans.",
     ],
   },
 

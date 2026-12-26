@@ -12,18 +12,22 @@ export function FeaturedBody({
   course,
   f,
   keyNumbers = true,
+  said = "",
 }: {
   course: CourseData;
   f: FeaturedProject;
   /** Off where the page already shows the key numbers (the project page's header). */
   keyNumbers?: boolean;
+  /** What stands under the page's title: where the write-up opens with the same words, they are not printed again. */
+  said?: string;
 }) {
   const docs = new Map(course.deliverables.map((d) => [d.id, d]));
+  const situation = f.situation.map((p) => (said && p.startsWith(said) ? p.slice(said.length).trim() : p)).filter(Boolean);
   return (
     <>
       <div className="crs-featured">
         <div className="crs-prose">
-          {f.situation.map((p) => (
+          {situation.map((p) => (
             <p key={p}>{p}</p>
           ))}
           {f.role.length ? (

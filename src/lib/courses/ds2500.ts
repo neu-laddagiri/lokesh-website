@@ -32,8 +32,8 @@ export const ds2500 = {
   about: {
     heading: "The first course where the dataset was real.",
     paragraphs: [
-      "DS 2500 focused on intermediate Python programming for data science, object-oriented design, working with APIs, cleaning messy real-world datasets, building visualizations, and introducing machine learning fundamentals within a collaborative software engineering workflow.",
-      "The semester’s team project analyzed consumer banking complaints using live CFPB data. We collected 35,000 records through the CFPB API and compared complaint patterns across seven banks, with enforcement actions as context. Our conclusions stayed descriptive. It was my first complete end-to-end data science pipeline.",
+      "DS 2500 focused on intermediate Python programming for data science, object-oriented design, working with APIs, cleaning messy datasets, building visualizations, and introducing machine learning fundamentals within a collaborative software engineering workflow.",
+      "The semester’s team project analyzed consumer banking complaints using live CFPB data. We collected 35,000 records through the CFPB API and compared complaint patterns across seven banks, with enforcement actions as context. Our conclusions stayed descriptive. It was my first complete data science pipeline.",
     ],
   },
 
@@ -110,6 +110,7 @@ export const ds2500 = {
       href: "/documents/ds2500-syllabus.pdf",
       kind: "syllabus",
       authorship: "instructor",
+      pages: 12,
       sizeBytes: 318972,
     },
   ],
@@ -152,10 +153,10 @@ export const ds2500 = {
   refs: { instructors: "ds2500", team: "ds2500" },
 
   reflection: {
-    heading: "My first end-to-end data science workflow.",
+    heading: "My first data science workflow from start to finish.",
     paragraphs: [
-      "DS 2500 took my programming past introductory Python. I learned to work with real-world APIs, clean messy datasets that never arrive in tidy CSV form, and build reproducible analysis pipelines my teammates could trust. Creating professional visualizations and communicating technical findings through written reports and presentations became as important as writing the code itself.",
-      "The CFPB banking project was my first complete end-to-end data science workflow, from API collection through exploratory analysis to a written, descriptive conclusion. Collaborating with Git, dividing analytical responsibilities, and integrating our work into a single narrative taught me how data science actually happens in teams. That foundation directly prepared me for future machine learning and analytics coursework, where rigor, reproducibility, and clear communication are non-negotiable.",
+      "DS 2500 took my programming past introductory Python. I learned to work with live APIs, clean messy datasets that never arrive in tidy CSV form, and build reproducible analysis pipelines my teammates could trust. Creating professional visualizations and communicating technical findings through written reports and presentations became as important as writing the code itself.",
+      "The CFPB banking project was my first complete data science workflow, from API collection through exploratory analysis to a written, descriptive conclusion. Collaborating with Git, dividing analytical responsibilities, and integrating our work into a single narrative taught me how data science actually happens in teams. That foundation directly prepared me for future machine learning and analytics coursework, where rigor, reproducibility, and clear communication are non-negotiable.",
     ],
   },
 

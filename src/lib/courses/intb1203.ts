@@ -169,6 +169,7 @@ export const intb1203 = {
       href: "/documents/intb1203-costco-chile-final-paper.pdf",
       kind: "report",
       authorship: "mine",
+      pages: 51,
       sizeBytes: 2039697,
     },
     {

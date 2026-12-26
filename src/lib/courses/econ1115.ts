@@ -27,7 +27,7 @@ export const econ1115 = {
   metaDescription:
     "Macroeconomics: GDP, inflation, fiscal and monetary policy, trade, and a partnered analysis of Malaysia’s savings and investment on IMF data.",
   summary:
-    "Studying economic growth, inflation, unemployment, fiscal policy, monetary policy, international trade, and global capital flows through real-world macroeconomic analysis.",
+    "Studying economic growth, inflation, unemployment, fiscal policy, monetary policy, international trade, and global capital flows.",
   tags: [
     "Macroeconomics",
     "Economic Growth",
@@ -117,7 +117,7 @@ export const econ1115 = {
     heading: "Macro theory, checked against IMF numbers",
     paragraphs: [
       "ECON 1115 strengthened my understanding of national economic growth, international capital flows, and the institutions that shape global performance. Working with IMF datasets, evaluating fiscal and monetary policy responses, and studying open-economy macroeconomics gave me a framework for reading economic news with far more precision than before.",
-      "The Malaysia project gave me hands-on experience using real-world international economic data to evaluate investment, savings, and policy decisions, which put abstract macroeconomic theory to work.",
+      "For the Malaysia project I used international economic data to evaluate investment, savings, and policy decisions, which put abstract macroeconomic theory to work.",
     ],
   },
 

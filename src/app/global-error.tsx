@@ -10,7 +10,7 @@ export default function GlobalError({ unstable_retry }: { error: Error & { diges
       <body style={{ margin: 0, minHeight: "100vh", display: "grid", placeItems: "center", background: "#e8e6df", color: "#131313", font: "16px/1.5 system-ui, sans-serif" }}>
         <title>Something went wrong | Lokesh Addagiri</title>
         <main style={{ maxWidth: 460, padding: 24 }}>
-          <h1 style={{ margin: "0 0 12px", fontSize: 32, lineHeight: 1.1 }}>Something went wrong.</h1>
+          <h1 style={{ margin: "0 0 12px", fontSize: 32, lineHeight: 1.1 }}>Something went wrong</h1>
           <p style={{ margin: "0 0 20px" }}>The site hit an error while it loaded. Try again, or start from the home page.</p>
           <p style={{ display: "flex", gap: 10, margin: 0 }}>
             <button

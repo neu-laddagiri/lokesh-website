@@ -54,7 +54,7 @@ export const greeceCourses: readonly GreeceCourse[] = [
     mode: "On campus in Agia Paraskevi",
     credits: "4 semester hours",
     summary:
-      "Planned a Smart Health Monitoring System implementation end to end, from scope definition through deployment strategy, as a graded individual project.",
+      "Planned a Smart Health Monitoring System implementation from scope definition through deployment strategy, as a graded individual project.",
     topics: [
       "Work Breakdown Structure",
       "Gantt scheduling",

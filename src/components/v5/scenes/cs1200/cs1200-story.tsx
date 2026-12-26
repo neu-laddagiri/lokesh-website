@@ -98,12 +98,12 @@ const STEPS: readonly StoryStep[] = [
   {
     id: "count",
     label: "The count",
-    title: "Most of the course was not code",
+    title: "Mostly, I learned how Northeastern works",
     body: (
       <>
         <p>
-          It was learning what Northeastern and Khoury offer, how my degree and co-op fit together, and how to register
-          for the next semester.
+          What Northeastern and Khoury offer, how my degree and co-op fit together, and how to register for the next
+          semester.
         </p>
         <p className="sty-note">
           On the frame: {num(CS1200.weeks.length)} weeks, {num(CS1200.commitments.length)} campus commitments,{" "}

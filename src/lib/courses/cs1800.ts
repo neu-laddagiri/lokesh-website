@@ -75,6 +75,7 @@ export const cs1800 = {
       href: "/documents/cs1800-syllabus.pdf",
       kind: "syllabus",
       authorship: "instructor",
+      pages: 12,
       sizeBytes: 491678,
     },
   ],

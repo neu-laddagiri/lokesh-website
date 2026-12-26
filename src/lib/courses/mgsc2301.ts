@@ -51,7 +51,7 @@ export const mgsc2301 = {
   about: {
     heading: "Foundations of data-driven decision making.",
     paragraphs: [
-      "MGSC 2301 introduced the statistical methods that underpin modern business analytics, from descriptive summaries and probability distributions to inferential techniques used in real-world decision-making. The course emphasized both conceptual understanding and hands-on application through SPSS.",
+      "MGSC 2301 introduced the statistical methods that underpin modern business analytics, from descriptive summaries and probability distributions to inferential techniques used in decision-making. The course covered both the concepts and how to apply them in SPSS.",
       "Across online lessons, weekly homework, three proctored exams, and a team regression project, I developed the ability to formulate hypotheses, select appropriate tests, interpret results with confidence, and communicate findings clearly to non-technical audiences.",
     ],
   },
@@ -89,7 +89,7 @@ export const mgsc2301 = {
         body: "R² = 8.74%. Most variation remains unexplained by spending alone.",
       },
       {
-        title: "Real-world insight",
+        title: "What it means",
         body: "Money helps performance, but coaching, recruiting, facilities, and program culture remain critical factors.",
       },
     ],

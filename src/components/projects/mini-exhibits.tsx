@@ -212,21 +212,21 @@ function ClassMini({ id }: { id: string }) {
   return (
     <figure ref={ref} className="xp" data-xp="ssr">
       <div className="xp-class" style={{ "--c": color } as Vars}>
-        <p className="xp-class-chip xm-fade">
+        <p className="xp-class-chip">
           <span>{c.code}</span>
           <span>{termLabel(c.term)}</span>
         </p>
         {keys.length ? (
           <dl className="xp-class-keys">
-            {keys.map((k, i) => (
-              <div key={k.label} className="xm-fade" style={{ "--d": `${200 + i * 90}ms` } as Vars}>
+            {keys.map((k) => (
+              <div key={k.label}>
                 <dt>{k.label}</dt>
                 <dd className="pnum">{k.value}</dd>
               </div>
             ))}
           </dl>
         ) : (
-          <p className="xp-class-badge xm-fade">{c.featured.badge}</p>
+          <p className="xp-class-badge">{c.featured.badge}</p>
         )}
       </div>
       <figcaption className="xp-cap">{`From ${c.code}, ${c.title}.`}</figcaption>

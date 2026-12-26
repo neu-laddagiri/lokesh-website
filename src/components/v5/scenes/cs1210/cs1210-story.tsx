@@ -140,7 +140,7 @@ const STEPS: readonly StoryStep[] = [
       <>
         <p>
           I accepted on {OFFER.acceptedOn}, {num(SEARCH.daysToYes)} days after my first application. The co-op is in{" "}
-          {OFFER.company}&apos;s {OFFER.team} in {OFFER.city}, {OFFER.dates}, {OFFER.summary.charAt(0).toLowerCase()}
+          {OFFER.company}&rsquo;s {OFFER.team} in {OFFER.city}, {OFFER.dates}, {OFFER.summary.charAt(0).toLowerCase()}
           {OFFER.summary.slice(1)}
         </p>
         <p className="sty-note">

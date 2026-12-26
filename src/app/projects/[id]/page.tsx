@@ -181,7 +181,17 @@ export default async function CasePage({ params }: Props) {
   );
 }
 
-function PrimaryLink({ label, href }: { label: string; href: string }) {
+/** A main button says what it does; in the lists of links further down the bare names are enough. */
+const DOES: Record<string, string> = {
+  "Course page": "Open the course page",
+  "Final paper": "Read the final paper",
+  "Research paper": "Read the research paper",
+  "Live app": "Open the app",
+  Source: "See the code",
+};
+
+function PrimaryLink({ label: name, href }: { label: string; href: string }) {
+  const label = DOES[name] ?? name;
   if (href.startsWith("/") && !href.endsWith(".pdf")) {
     return (
       <Link href={href} transitionTypes={["nav-forward"]} className="btn-primary press">
@@ -269,6 +279,7 @@ function ClassCase({ id }: { id: string }) {
   const size = teamSize(cp);
   const primary = links[0] ?? { label: "Course page", href: `/coursework/${c.slug}` };
   const colors = courseColors[c.slug];
+  const premise = f.question ?? entry.summary;
   return (
     // The course's colour, for its exhibits and accents (the course page sets the same variables).
     <main className="pj-case" style={{ "--c": colors.accent, "--c-rgb": colors.rgb } as CSSProperties}>
@@ -283,7 +294,7 @@ function ClassCase({ id }: { id: string }) {
           <ViewTransition name={entry.vt} share="morph" default="none">
             <h1 className="pj-case-title">{entry.title}</h1>
           </ViewTransition>
-          <p className="pj-case-premise">{f.question ?? entry.summary}</p>
+          <p className="pj-case-premise">{premise}</p>
           <dl className="pj-case-meta">
             <div>
               <dt>Project</dt>
@@ -328,7 +339,7 @@ function ClassCase({ id }: { id: string }) {
         </StoryHeadingLevel>
 
         <div className="pj-class-body">
-          <FeaturedBody course={c} f={f} keyNumbers={false} />
+          <FeaturedBody course={c} f={f} keyNumbers={false} said={premise} />
         </div>
 
         <div className="pj-case-body">

@@ -130,7 +130,7 @@ export const cs1200 = {
     heading: "What stuck from the course",
     paragraphs: [
       "The Version Control droplet is where I opened my first pull request on GitHub, on the repository I submitted for the course.",
-      "Most of the course was not code. It was learning what Northeastern and Khoury offer, how my degree and co-op fit together, and how to register for the next semester.",
+      "Most of the course was learning what Northeastern and Khoury offer, how my degree and co-op fit together, and how to register for the next semester.",
     ],
   },
 

@@ -336,7 +336,7 @@ export const mktg2201 = {
   headings: {
     work: {
       label: "Semester Projects",
-      heading: "Strategy, research, and real-world marketing analysis.",
+      heading: "Strategy, research, and marketing analysis.",
       intro:
         "Each project put the same frameworks against a different brand, from a flower retailer to a Super Bowl spot.",
     },

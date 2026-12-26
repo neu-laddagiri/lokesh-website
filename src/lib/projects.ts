@@ -55,7 +55,7 @@ export const projects: readonly Project[] = [
       { label: "Course page", href: "/coursework/ds2500", internal: true },
     ],
     accent: "#f59e0b",
-    note: "My first complete end-to-end data science pipeline.",
+    note: "My first complete data science pipeline.",
   },
   {
     id: "rifflect",
@@ -116,7 +116,7 @@ export const projects: readonly Project[] = [
     role: "Solo build",
     period: "June 2026 to present",
     premise:
-      "A mobile-first poker and blackjack decision trainer. The interesting part is the simulation, not the card game.",
+      "A mobile-first poker and blackjack decision trainer. The equity math is simulated in the browser.",
     tagline:
       "Poker and blackjack decision trainer, with the equity math simulated in the browser.",
     bullets: [

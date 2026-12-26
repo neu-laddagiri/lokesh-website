@@ -43,7 +43,7 @@ export const math1231 = {
   about: {
     heading: "Mathematics that powers business decisions",
     paragraphs: [
-      "MATH 1231 applied calculus to business and economic problems, bridging abstract mathematics with the quantitative tools used in finance, marketing, and operations. The course built a foundation in how rates of change and accumulation inform real-world decision making.",
+      "MATH 1231 applied calculus to business and economic problems, bridging abstract mathematics with the quantitative tools used in finance, marketing, and operations. The course built a foundation in how rates of change and accumulation inform business decisions.",
       "Core topics included derivatives, marginal revenue, marginal cost, marginal profit, optimization, antiderivatives, definite integrals, and business/economic applications. Through applied projects, I learned to model demand, analyze revenue and cost functions, and use calculus to find optimal pricing and production strategies.",
     ],
   },
@@ -98,6 +98,7 @@ export const math1231 = {
       href: "/documents/math1231-tshirt-sales-campaign.pdf",
       kind: "slides",
       authorship: "mine",
+      pages: 23,
       sizeBytes: 2330627,
     },
     {
@@ -151,7 +152,7 @@ export const math1231 = {
       },
       {
         title: "Market research improves mathematical models",
-        body: "Survey data from 50 participants gave the demand model real-world validity. Without it, optimization would have been purely theoretical.",
+        body: "Survey data from 50 participants grounded the demand model. Without it, optimization would have been purely theoretical.",
       },
       {
         title: "Profit optimization is different from revenue optimization",
