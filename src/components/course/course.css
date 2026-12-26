@@ -95,6 +95,7 @@
   margin: 20px 0 0;
   font-size: var(--text-m);
   color: var(--graphite);
+  align-items: baseline;
 }
 .crs-meta a {
   color: var(--ink);

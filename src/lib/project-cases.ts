@@ -228,7 +228,7 @@ export const CASE_ENTRIES: readonly CaseEntry[] = [
     kind: "analysis",
     // The midway check's numbers (team deck, as read in his chats); the final
     // model results live in the team's GitHub.
-    title: "At the midway check, quarterback spending tracked win percentage only weakly (about 0.13)",
+    title: "At the midway check, quarterback spending tracked win percentage only weakly (about\u00a00.13)",
     vt: `project-${nfl.id}`,
     href: `/projects/${nfl.id}`,
     meta: meta(nfl),

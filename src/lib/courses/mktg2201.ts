@@ -45,10 +45,10 @@ export const mktg2201 = {
   ],
 
   stats: [
-    { value: "11", label: "Course Deliverables", derive: "ownDeliverables" },
-    { value: "5", label: "Presentation Projects" },
-    { value: "1", label: "Semester Simulation" },
-    { value: "30+", label: "Marketing Concepts" },
+    { value: "11", label: "Course deliverables", derive: "ownDeliverables" },
+    { value: "5", label: "Presentation projects" },
+    { value: "1", label: "Semester simulation" },
+    { value: "30+", label: "Marketing concepts" },
   ],
 
   featured: {
