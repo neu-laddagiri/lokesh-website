@@ -255,6 +255,57 @@
   font-weight: 700;
   letter-spacing: -0.01em;
 }
+/* The Project Manager's words, set large and plain. */
+.fbc-quote {
+  max-width: 56rem;
+  margin: 64px 0 72px;
+}
+.fbc-quote blockquote {
+  margin: 0;
+}
+.fbc-quote p {
+  margin: 0;
+  font-size: clamp(21px, 1rem + 0.95vw, 30px);
+  font-weight: 600;
+  line-height: 1.36;
+  letter-spacing: -0.012em;
+  text-indent: -0.42em;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+.fbc-quote figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  margin-top: 20px;
+  font-size: var(--text-m);
+  line-height: 1.5;
+  color: var(--graphite);
+}
+.fbc-quote a {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .fbc-quote a:hover {
+    text-decoration-color: var(--ink);
+  }
+}
+@media (pointer: coarse) {
+  .fbc-quote a {
+    padding-block: 10px;
+  }
+}
+@media (max-width: 767px) {
+  .fbc-quote {
+    margin: 48px 0 56px;
+  }
+}
 .fbc-talks {
   margin: 16px 0 0;
 }

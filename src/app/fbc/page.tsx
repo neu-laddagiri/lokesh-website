@@ -6,7 +6,7 @@ import { SplitWords } from "@/components/motion/split-words";
 import { TeamList } from "@/components/team-list";
 import { ChapterFunnel } from "@/components/v4/chapters/funnel/chapter-funnel";
 import { RIFFLECT } from "@/lib/lab/findings";
-import { rifflectClient, rifflectTeam, websiteAuditPartner } from "@/lib/teams";
+import { linkedinUrl, rifflectClient, rifflectTeam, websiteAuditPartner } from "@/lib/teams";
 
 /**
  * The Family Business Consulting Club, as Lokesh's consulting page.
@@ -17,6 +17,17 @@ import { rifflectClient, rifflectTeam, websiteAuditPartner } from "@/lib/teams";
  */
 
 const TITLE = `Rifflect should launch at ${RIFFLECT.launch} of ${RIFFLECT.schools} New England campuses`;
+
+/**
+ * From the recommendation the team's Project Manager wrote on Lokesh's LinkedIn profile, December 17, 2026. Two of its
+ * sentences, in its order and word for word; "[...]" stands for the ones between them.
+ */
+const RECOMMENDED = {
+  name: "Elizabeth Finn",
+  href: linkedinUrl("elizabeth-g-finn"),
+  words:
+    "As his Project Manager, I could provide him with an overarching vision and trust him to take ownership of his work and turn that vision into reality. [...] You would never have known that this was his first semester as a consultant, given the professionalism, initiative, and dedication he brought to the role.",
+} as const;
 
 const facts = [
   { term: "Role", detail: "Technology Consultant, September 2026 to present" },
@@ -187,6 +198,23 @@ export default function FbcPage() {
             </li>
           ))}
         </ul>
+
+        <figure className="fbc-quote">
+          <blockquote cite={RECOMMENDED.href}>
+            <p>
+              {"\u201C"}
+              {RECOMMENDED.words}
+              {"\u201D"}
+            </p>
+          </blockquote>
+          <figcaption>
+            <a href={RECOMMENDED.href} target="_blank" rel="noopener noreferrer">
+              {RECOMMENDED.name}
+              <span className="sr-only"> (LinkedIn, opens in a new tab)</span>
+            </a>
+            <span>my Project Manager on Rifflect (LinkedIn, December 2026)</span>
+          </figcaption>
+        </figure>
 
         <div className="fbc-client">
           <h3 className="fbc-client-title">In front of the client</h3>
