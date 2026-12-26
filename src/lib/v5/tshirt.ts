@@ -56,10 +56,10 @@ export const TSHIRT = {
   situation: featured.situation[0],
   result: featured.result,
   team: (courseTeams.math1231?.members.length ?? 0) + 1,
-  poll: Number(keyNumber("Poll participants")),
-  revenuePrice: dollars(keyNumber("Revenue-maximizing price")),
-  profitPrice: dollars(keyNumber("Profit-maximizing price")),
-  finalPrice: dollars(keyNumber("Final recommended price")),
+  poll: Number(keyNumber("poll participants")),
+  revenuePrice: dollars(keyNumber("revenue-maximizing price")),
+  profitPrice: dollars(keyNumber("profit-maximizing price")),
+  finalPrice: dollars(keyNumber("final recommended price")),
   /** Slide 16, word for word. */
   question: "What is the maximum price you would pay for one of our T-Shirts?",
   /** Slide 16's average answer, $21.7. */

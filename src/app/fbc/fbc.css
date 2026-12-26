@@ -212,38 +212,7 @@
 }
 
 .fbc-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0 32px;
   margin: 24px 0 0;
-}
-.fbc-stat {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  padding-top: 16px;
-  border-top: 1px solid var(--rule);
-}
-.fbc-stat-value {
-  margin: 0;
-  font-size: clamp(2.5rem, 1.6rem + 2.2vw, 3.5rem);
-  line-height: 1;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-}
-.fbc-stat-label {
-  margin-top: 10px;
-  max-width: 24em;
-  font-size: var(--text-m);
-  line-height: 1.5;
-  color: var(--graphite);
-}
-@media (max-width: 899px) {
-  .fbc-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 24px;
-  }
 }
 .fbc-funnel {
   margin-top: 64px;

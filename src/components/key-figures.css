@@ -1,0 +1,72 @@
+/* Key numbers (key-figures.tsx): one leads, the others follow on its baseline. They fit the room they are given. */
+.kf-box {
+  container-type: inline-size;
+}
+.kf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 28px clamp(24px, 4.4cqi, 60px);
+  margin: 0;
+}
+.kf > div {
+  display: grid;
+  gap: 8px;
+  max-width: 12em;
+}
+.kf dt {
+  order: 2;
+  font-size: var(--text-s);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.kf dd {
+  margin: 0;
+  font: 900 clamp(30px, 3.4cqi, 40px) / 0.95 var(--font-v4-display), system-ui, sans-serif;
+  font-variation-settings: "wdth" 68;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.kf small {
+  font-size: 0.42em;
+  font-weight: 650;
+  font-variation-settings: "wdth" 100;
+  letter-spacing: 0;
+}
+.kf > div:first-child {
+  gap: 14px;
+  max-width: 100%;
+}
+.kf > div:first-child dd {
+  font-size: clamp(72px, 13cqi, 136px);
+  line-height: 0.84;
+  font-variation-settings: "wdth" 62;
+  letter-spacing: -0.02em;
+}
+.kf > div:first-child dt {
+  max-width: 22em;
+  font-size: var(--text-m);
+}
+.kf > div:first-child small {
+  font-size: 0.24em;
+}
+
+/* A narrow column: the first on a line of its own, the others two and two under it. */
+@container (max-width: 640px) {
+  .kf {
+    gap: 26px 24px;
+  }
+  .kf > div {
+    flex: 1 1 calc(50% - 12px);
+    max-width: calc(50% - 12px);
+  }
+  .kf > div:first-child {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+  .kf > div:first-child dd {
+    font-size: clamp(64px, 22cqi, 112px);
+  }
+}

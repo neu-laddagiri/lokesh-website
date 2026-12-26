@@ -1,7 +1,7 @@
 import "./fbc.css";
 import Link from "next/link";
 import { ViewTransition } from "react";
-import { CountUp } from "@/components/motion/count-up";
+import { KeyFigures } from "@/components/key-figures";
 import { SplitWords } from "@/components/motion/split-words";
 import { TeamList } from "@/components/team-list";
 import { ChapterFunnel } from "@/components/v4/chapters/funnel/chapter-funnel";
@@ -165,16 +165,7 @@ export default function FbcPage() {
             <p>Fall 2026, nine-person team.</p>
             <p className="fbc-case-role">I led the expansion strategy.</p>
           </div>
-          <dl className="fbc-stats">
-            {rifflectStats.map((stat) => (
-              <div key={stat.value} className="fbc-stat">
-                <dt className="fbc-stat-label">{stat.label}</dt>
-                <dd className="fbc-stat-value">
-                  <CountUp value={stat.value} />
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <KeyFigures className="fbc-stats" items={rifflectStats} count />
         </div>
         <div className="fbc-funnel">
           <ChapterFunnel head={false} />

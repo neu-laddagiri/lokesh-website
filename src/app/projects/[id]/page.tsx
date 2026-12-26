@@ -16,6 +16,7 @@ import { metaDescription } from "@/lib/meta-description";
 import { projects } from "@/lib/projects";
 import type { ProjectTeam } from "@/lib/teams";
 import { TeamList } from "@/components/team-list";
+import { KeyFigures } from "@/components/key-figures";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -118,14 +119,7 @@ export default async function CasePage({ params }: Props) {
         </header>
 
         {detail.keyNumbers.length > 0 ? (
-          <ul className="pj-keys" aria-label="Key numbers">
-            {detail.keyNumbers.map((k) => (
-              <li key={k.label}>
-                <b className="pnum">{k.value}</b>
-                <span>{k.label}</span>
-              </li>
-            ))}
-          </ul>
+          <KeyFigures className="pj-keys" items={detail.keyNumbers} />
         ) : null}
 
         {/* v5: the project told as a model, where one exists. */}
@@ -287,14 +281,7 @@ function ClassCase({ id }: { id: string }) {
         </header>
 
         {f.keyNumbers?.length ? (
-          <ul className="pj-keys" aria-label="Key numbers">
-            {f.keyNumbers.slice(0, 4).map((k) => (
-              <li key={k.label}>
-                <b className="pnum">{k.value}</b>
-                <span>{k.label}</span>
-              </li>
-            ))}
-          </ul>
+          <KeyFigures className="pj-keys" items={f.keyNumbers.slice(0, 4)} />
         ) : null}
 
         {/* v5: the project told as a model, where one exists. */}

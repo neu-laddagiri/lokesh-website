@@ -325,18 +325,18 @@ export function paintRoleCard(f: Fonts, role: Role, seed: number) {
   g.fillStyle = INK;
   condensed(g, true);
   // Long titles take a fourth line rather than shrinking out of reach.
+  const room = c.width - 112;
   let px = 78;
   let lines: string[] = [];
-  for (; px >= 62; px -= 4) {
+  const set = (at: number, most: number) => {
+    px = at;
     g.font = `850 ${px}px ${f.display}`;
-    lines = wrap(g, role.role, c.width - 112, 99);
-    if (lines.length <= 3) break;
-  }
-  if (lines.length > 3) {
-    px = 62;
-    g.font = `850 ${px}px ${f.display}`;
-    lines = wrap(g, role.role, c.width - 112, 4);
-  }
+    lines = wrap(g, role.role, room, most);
+    // A long word stays on a line of its own, however wide it is.
+    return lines.every((line) => g.measureText(line).width <= room);
+  };
+  while (!(set(px, 99) && lines.length <= 3) && px > 62) px -= 4;
+  if (lines.length > 3) while (!set(px, 4) && px > 46) px -= 2;
   let y = 262 + px;
   for (const line of lines) {
     g.fillText(line, 48, y);

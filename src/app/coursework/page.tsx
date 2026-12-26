@@ -1,7 +1,7 @@
 import Link from "next/link";
 import "./coursework.css";
 import { CoursePeek } from "./course-peek";
-import { CountUp } from "@/components/motion/count-up";
+import { KeyFigures } from "@/components/key-figures";
 import { SplitWords } from "@/components/motion/split-words";
 import { Transcript } from "@/components/scenes/transcript";
 import { ChapterIndex } from "@/components/v4/chapters/index-box/chapter-index";
@@ -47,32 +47,16 @@ export default function CourseworkPage() {
           {abroadSchool ? `, including ${countWord(abroad.length)} at the ${abroadSchool} in Athens` : null}. Each
           has its own page, and {withDocuments} of the {coursesCompleted} have documents you can open.
         </p>
-        <dl className="cw-stats">
-          <div className="cw-stat">
-            <dt>Courses completed</dt>
-            <dd>
-              <CountUp value={coursesCompleted} />
-            </dd>
-          </div>
-          <div className="cw-stat">
-            <dt>Terms completed</dt>
-            <dd>
-              <CountUp value={termsCompleted} />
-            </dd>
-          </div>
-          <div className="cw-stat">
-            <dt>Documents published</dt>
-            <dd>
-              <CountUp value={documentsPublished} />
-            </dd>
-          </div>
-          <div className="cw-stat">
-            <dt>Current GPA, out of {gpaScale}</dt>
-            <dd>
-              <CountUp value={Number(gpaValue)} decimals={2} />
-            </dd>
-          </div>
-        </dl>
+        <KeyFigures
+          className="cw-stats"
+          count
+          items={[
+            { value: coursesCompleted, label: "courses completed" },
+            { value: documentsPublished, label: "documents published" },
+            { value: termsCompleted, label: "terms completed" },
+            { value: Number(gpaValue), decimals: 2, label: `current GPA, out of ${gpaScale}` },
+          ]}
+        />
       </section>
 
       <section className="section-pad" data-section="All courses" aria-labelledby="cw-grid-title">

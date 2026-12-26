@@ -474,8 +474,7 @@ html.dark .v4 .fd-mat {
   min-height: 2.9em;
   margin: 12px 0 14px;
   font:
-    500 var(--text-s)/1.45 var(--font-v4-mono),
-    monospace;
+    500 var(--text-s) / 1.45 var(--font-v4-display), sans-serif;
   font-variant-numeric:
     tabular-nums;
   color: var(--ink);

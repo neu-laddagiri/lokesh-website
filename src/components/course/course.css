@@ -220,32 +220,6 @@
   border-radius: 2px;
   background: var(--c);
 }
-.crs-keynums {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 24px;
-  margin: 0;
-}
-.crs-keynums > div {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  padding: 16px 0;
-  border-top: 1px solid var(--rule);
-}
-.crs-keynums dd {
-  margin: 0;
-  font-size: 32px;
-  line-height: 1.1;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-}
-.crs-keynums dt {
-  margin-top: 4px;
-  order: -1;
-  font-size: var(--text-m);
-  color: var(--graphite);
-}
 
 .crs-exhibits {
   display: grid;

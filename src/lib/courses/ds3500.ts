@@ -67,8 +67,8 @@ export const ds3500 = {
       "I created the repo and project setup, wrote the data load script and the genres endpoint, and wrote the README and the home page.",
     ],
     keyNumbers: [
-      { value: "114,000", label: "raw Spotify track rows" },
       { value: "89,740", label: "unique songs after cleaning" },
+      { value: "114,000", label: "raw Spotify track rows" },
       { value: "114", label: "genres" },
       { value: "6", label: "API endpoints" },
       { value: "51", label: "test functions" },

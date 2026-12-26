@@ -669,9 +669,6 @@ export function ChapterField({ variant = "home" }: { variant?: "home" | "trip" }
                     aria-current={active === i ? "step" : undefined}
                     onClick={() => goPanel(i)}
                   >
-                    <span className="fd-step__n" aria-hidden="true">
-                      {i + 1}
-                    </span>
                     {p.step}
                   </button>
                 ))}

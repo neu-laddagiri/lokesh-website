@@ -74,10 +74,10 @@ export const mgsc2301 = {
     ],
     role: [],
     keyNumbers: [
-      { value: "70", label: "Program seasons" },
-      { value: "$285.36M", label: "Largest athletic department spending" },
-      { value: "0.0874", label: "R²" },
-      { value: "0.0130", label: "P-value" },
+      { value: "8.7%", label: "of the variance in standings explained (R²\u00a0=\u00a00.0874)" },
+      { value: "0.013", label: "p-value of the slope" },
+      { value: "70", label: "program-seasons" },
+      { value: "$285.36M", label: "largest athletic department spending" },
     ],
     findings: [
       {

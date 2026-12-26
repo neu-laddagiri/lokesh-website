@@ -274,9 +274,9 @@ export const CASE_DETAILS: Record<string, CaseDetail> = {
       "Kept the conclusions descriptive: the window is about four months, counts are not normalized by bank size, and a complaint is not proof of wrongdoing.",
     ],
     keyNumbers: [
+      { value: "Over 82%", label: "of the complaints were about three products" },
       { value: CFPB.n.toLocaleString("en-US"), label: "complaints" },
       { value: String(CFPB_WINDOW.banks), label: `banks, ${CFPB_WINDOW.perBank.toLocaleString("en-US")} complaints each` },
-      { value: "Over 82%", label: "in three products" },
       { value: "45.5%", label: "of Wells Fargo\u2019s complaints were about checking or savings" },
     ],
     team: courseTeams.ds2500,
@@ -349,8 +349,8 @@ export const CASE_DETAILS: Record<string, CaseDetail> = {
     didTitle: "What I did",
     did: nfl.bullets,
     keyNumbers: [
-      { value: "About 2,633", label: "games in the merged modeling set, at the midway check" },
       { value: "About 0.13", label: "correlation of quarterback spending with win percentage, at the midway check" },
+      { value: "About 2,633", label: "games in the merged modeling set, at the midway check" },
       { value: "10", label: "seasons of salary allocation, 2013 to 2022" },
       { value: "4", label: "people on the team, which I led" },
     ],
@@ -378,9 +378,9 @@ export const CASE_DETAILS: Record<string, CaseDetail> = {
       "Flagged the limits: spending is department-wide, not football-only, and standings are ranks, so the linear fit is a first pass.",
     ],
     keyNumbers: [
-      { value: String(SEC_FIT.n), label: `program-seasons, ${SEC_FIT.programs} programs by ${SEC_FIT.seasons} seasons` },
+      { value: `${(SEC_FIT.r2 * 100).toFixed(1)}%`, label: `of the variance in standings explained (R\u00B2\u00a0=\u00a0${SEC_FIT.r2})` },
       { value: `p = ${SEC.p}`, label: `t = ${signed(SEC_FIT.t, 2)} on the slope` },
-      { value: `R\u00B2 = ${SEC_FIT.r2}`, label: "share of the variance in standings explained" },
+      { value: String(SEC_FIT.n), label: `program-seasons, ${SEC_FIT.programs} programs by ${SEC_FIT.seasons} seasons` },
       { value: signed(SEC_FIT.r, 3), label: "correlation, weak and negative (1 is the best rank)" },
     ],
     team: courseTeams.mgsc2301,

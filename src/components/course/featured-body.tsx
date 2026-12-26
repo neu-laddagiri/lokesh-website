@@ -1,4 +1,4 @@
-import { CountUp } from "@/components/motion/count-up";
+import { KeyFigures } from "@/components/key-figures";
 import type { CourseData, FeaturedProject } from "@/lib/course-schema";
 import { EntryLink } from "@/components/projects/entry-link";
 import { ExhibitFigure } from "./exhibits";
@@ -96,18 +96,5 @@ export function FeaturedBody({
 
 /** The featured project's key numbers, counting up where the value is a plain number. */
 export function KeyNumbers({ f, limit }: { f: FeaturedProject; limit?: number }) {
-  const keys = (f.keyNumbers ?? []).slice(0, limit ?? undefined);
-  return (
-    <dl className="crs-keynums">
-      {keys.map((k) => {
-        const n = Number(k.value.replace(/,/g, ""));
-        return (
-          <div key={k.label}>
-            <dt>{k.label}</dt>
-            <dd>{/^\d[\d,]*$/.test(k.value) && Number.isFinite(n) ? <CountUp value={n} /> : k.value}</dd>
-          </div>
-        );
-      })}
-    </dl>
-  );
+  return <KeyFigures items={(f.keyNumbers ?? []).slice(0, limit)} count />;
 }

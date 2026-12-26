@@ -41,14 +41,14 @@ export const CLASS_PROJECTS: readonly ClassProject[] = [
   { id: "costco-chile", slug: "intb1203", kind: "consulting", title: "A market entry plan for Costco in Chile", docs: ["final-paper", "presentation"] },
   { id: "rate-shifts", slug: "cs3200", kind: "analysis" },
   { id: "referee", slug: "ds3000", kind: "analysis" },
-  { id: "vibe-check", slug: "ds3500", kind: "apps", stat: 1 },
+  { id: "vibe-check", slug: "ds3500", kind: "apps", stat: 0 },
   { id: "spotify-match", slug: "mktg2201", kind: "consulting", title: "Spotify Match: a music-based dating feature, pitched in class", solo: true },
   { id: "seoul-nyc-tourism", slug: "gbst1012", kind: "research", title: "Comparing tourism in Seoul and New York City" },
   { id: "more-than-a-game", slug: "engw1111", kind: "research", title: "More Than a Game: how sports spaces shape Boston" },
   { id: "tesla-vs-ford", slug: "acct1201", kind: "analysis" },
   { id: "malaysia-poster", slug: "econ1115", kind: "analysis", title: "Malaysia: savings, investment and capital flows, 2000 to 2026" },
   { id: "honors-storymap", slug: "honr1102", kind: "research" },
-  { id: "tshirt-campaign", slug: "math1231", kind: "analysis", stat: 0 },
+  { id: "tshirt-campaign", slug: "math1231", kind: "analysis", stat: 3 },
 ];
 
 /** A course's project page, for the course page's link: class projects, plus the three older ones. */

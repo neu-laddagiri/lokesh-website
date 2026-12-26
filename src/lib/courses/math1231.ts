@@ -71,10 +71,10 @@ export const math1231 = {
     ],
     role: [],
     keyNumbers: [
-      { value: "50", label: "Poll participants" },
-      { value: "$17.65", label: "Revenue-maximizing price", n: 50 },
-      { value: "$20.39", label: "Profit-maximizing price", n: 50 },
-      { value: "$20", label: "Final recommended price", n: 50 },
+      { value: "$20", label: "final recommended price", n: 50 },
+      { value: "$17.65", label: "revenue-maximizing price", n: 50 },
+      { value: "$20.39", label: "profit-maximizing price", n: 50 },
+      { value: "50", label: "poll participants" },
     ],
     findings: [
       { body: "Designed a hockey-themed Northeastern T-shirt product" },
