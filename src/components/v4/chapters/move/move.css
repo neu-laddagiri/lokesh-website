@@ -48,9 +48,7 @@ html.dark .mv-mat {
 .mv-kicker,
 .mv-fig {
   margin: 0;
-  font: 500 11px/1.2 var(--font-v4-mono), monospace;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font: var(--label);
   color: var(--muted);
 }
 
@@ -68,7 +66,7 @@ html.dark .mv-mat {
 .mv-lede {
   max-width: 32em;
   margin: 0;
-  font-size: clamp(16px, calc(0.95 * var(--cm)), 20px);
+  font-size: var(--text-l);
   line-height: 1.5;
   color: color-mix(in srgb, var(--ink) 82%, transparent);
 }
@@ -81,9 +79,7 @@ html.dark .mv-mat {
 
 .mv-roles legend {
   margin-bottom: 10px;
-  font: 500 11px/1.2 var(--font-v4-mono), monospace;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font: var(--label);
   color: var(--muted);
 }
 
@@ -100,7 +96,7 @@ html.dark .mv-mat {
   padding: 0 16px;
   border: 1.5px solid var(--line-strong);
   border-radius: 4px;
-  font: 600 14px/1 var(--font-v4-display), sans-serif;
+  font: 600 var(--text-s)/1 var(--font-v4-display), sans-serif;
   cursor: pointer;
   transition:
     background 0.2s,
@@ -129,7 +125,8 @@ html.dark .mv-mat {
 
 .mv-subject {
   margin: 16px 0 0;
-  font: 500 13px/1.4 var(--font-v4-mono), monospace;
+  font: 500 var(--text-s)/1.4 var(--font-v4-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
 .mv-subject span {
@@ -137,7 +134,7 @@ html.dark .mv-mat {
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-size: 11px;
+  font-size: var(--text-s);
 }
 
 .mv-actions {
@@ -157,7 +154,7 @@ html.dark .mv-mat {
   border-radius: 4px;
   background: transparent;
   color: var(--ink);
-  font: 650 15px/1 var(--font-v4-display), sans-serif;
+  font: 650 var(--text-m)/1 var(--font-v4-display), sans-serif;
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -198,7 +195,7 @@ html.dark .mv-mat {
   flex-wrap: wrap;
   gap: 0 26px;
   margin: 5px 0 -7px;
-  font: 650 15px/1.2 var(--font-v4-display), sans-serif;
+  font: 650 var(--text-m)/1.2 var(--font-v4-display), sans-serif;
 }
 
 /* Plain links, with room above and below to tap. */
@@ -223,7 +220,8 @@ html.dark .mv-mat {
 
 .mv-email {
   margin: 14px 0 0;
-  font: 500 12px/1 var(--font-v4-mono), monospace;
+  font: 500 var(--text-s)/1 var(--font-v4-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 

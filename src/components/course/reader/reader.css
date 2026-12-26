@@ -149,7 +149,7 @@ html.dark .rdr-page {
 }
 .rdr-title {
   margin: 0;
-  font: 900 20px/1.05 var(--font-v4-display), sans-serif;
+  font: 900 var(--text-l)/1.05 var(--font-v4-display), sans-serif;
   font-variation-settings: "wdth" 62;
   text-transform: uppercase;
   text-wrap: balance;
@@ -177,7 +177,7 @@ html.dark .rdr-page {
   min-width: 5.6em;
   margin: 0;
   text-align: center;
-  font-size: 16px;
+  font-size: var(--text-m);
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -204,7 +204,7 @@ html.dark .rdr-page {
   border-radius: 4px;
   background: var(--ink);
   color: var(--mat);
-  font-size: 15px;
+  font-size: var(--text-m);
 }
 .rdr-fail a {
   color: inherit;
@@ -270,6 +270,6 @@ html.dark .rdr-page {
     clip-path: inset(50%);
   }
   .rdr-title {
-    font-size: 18px;
+    font-size: var(--text-l);
   }
 }

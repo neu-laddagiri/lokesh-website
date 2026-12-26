@@ -45,7 +45,7 @@
 }
 .cw-stat dt {
   margin-top: 6px;
-  font-size: 15px;
+  font-size: var(--text-m);
   line-height: 1.4;
   color: var(--graphite);
 }
@@ -55,7 +55,7 @@
   }
   .cw-lede {
     margin-top: 20px;
-    font-size: 19px;
+    font-size: var(--text-l);
   }
   .cw-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -123,7 +123,7 @@
 }
 .cw-term-meta p {
   margin: 6px 0 0;
-  font-size: 15px;
+  font-size: var(--text-m);
   line-height: 1.5;
   color: var(--graphite);
 }
@@ -135,7 +135,7 @@
   margin-top: 12px;
   font-family: var(--font-source-serif), Georgia, serif;
   font-weight: 400;
-  font-size: 16px;
+  font-size: var(--text-m);
   color: var(--ink);
 }
 
@@ -215,7 +215,7 @@
 
 .cw-course-title {
   margin: 0;
-  font-size: 20px;
+  font-size: var(--text-l);
   line-height: 1.3;
   letter-spacing: -0.01em;
   font-weight: 700;
@@ -241,13 +241,13 @@
 .cw-code {
   display: block;
   margin-bottom: 2px;
-  font-size: 15px;
+  font-size: var(--text-m);
   letter-spacing: 0;
   color: var(--graphite);
 }
 .cw-note {
   margin: 8px 0 0;
-  font-size: 15px;
+  font-size: var(--text-m);
   line-height: 1.5;
   color: var(--graphite);
 }
@@ -256,7 +256,7 @@
   max-width: 40em;
   font-family: var(--font-source-serif), Georgia, serif;
   font-weight: 400;
-  font-size: 17px;
+  font-size: var(--text-l);
   line-height: 1.55;
   text-wrap: pretty;
 }
@@ -264,7 +264,7 @@
   display: grid;
   gap: 8px;
   margin: 14px 0 0;
-  font-size: 15px;
+  font-size: var(--text-m);
   line-height: 1.5;
 }
 .cw-facts > div {

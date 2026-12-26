@@ -63,14 +63,14 @@
 }
 .gv-words p {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-m);
   font-weight: 500;
   line-height: 1.4;
 }
 .gv-words .gv-count {
   --roll: 0.32s;
   margin-top: 4px;
-  font-size: 13px;
+  font-size: var(--text-s);
   font-weight: 400;
   color: rgb(255 255 255 / 0.74);
 }

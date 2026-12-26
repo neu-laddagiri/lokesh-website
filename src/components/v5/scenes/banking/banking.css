@@ -35,7 +35,7 @@
   translate: -50% calc(-100% - 6px);
   opacity: 0;
   white-space: nowrap;
-  font: 650 13px/1.1 var(--font-v4-display), sans-serif;
+  font: 650 var(--text-s)/1.1 var(--font-v4-display), sans-serif;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   will-change: transform, opacity;
@@ -58,8 +58,8 @@
 /* A bank's name: under its drawer on a wide stage, beside its front on a tall one. */
 .bk-label[data-kind="bank"] {
   translate: -50% 4px;
-  font: 600 12px/1.1 var(--font-v4-mono), monospace;
-  letter-spacing: 0.01em;
+  font: 600 var(--text-s)/1.1 var(--font-v4-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   text-shadow:
     0 0 3px var(--mat),
     0 0 6px var(--mat);
@@ -81,7 +81,7 @@
 
 .bk-label[data-kind="sum"] {
   padding: 6px 11px 7px;
-  font-size: 15px;
+  font-size: var(--text-m);
 }
 
 .bk-label[data-kind="note"],
@@ -115,7 +115,7 @@
   box-shadow:
     0 1px 1px rgba(0, 0, 0, 0.06),
     0 6px 18px rgba(0, 0, 0, 0.08);
-  font: 450 13px/1.3 var(--font-v4-display), sans-serif;
+  font: 450 var(--text-s)/1.3 var(--font-v4-display), sans-serif;
   opacity: 0;
   translate: 0 14px;
   transition:
@@ -178,7 +178,7 @@ html.dark .bk-key {
 .bk-key__rest {
   margin: 6px 0 0 30px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-s);
   line-height: 1.35;
 }
 
@@ -187,7 +187,7 @@ html.dark .bk-key {
   padding-top: 7px;
   border-top: 1.5px solid var(--ink);
   font-weight: 750;
-  font-size: 15px;
+  font-size: var(--text-m);
 }
 
 /* A tall stage (phones, tablets upright) looks along the row, which fills the stage from top to foot less the key:
@@ -226,13 +226,13 @@ html.dark .bk-key {
     width: auto;
   }
   .bk-label {
-    font-size: 11.5px;
+    font-size: var(--text-tag);
   }
   .bk-label[data-kind="bank"] {
-    font-size: 10.5px;
+    font-size: var(--text-tag);
   }
   .bk-label[data-kind="sum"] {
-    font-size: 13px;
+    font-size: var(--text-tag);
   }
 }
 

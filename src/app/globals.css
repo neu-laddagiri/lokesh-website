@@ -599,7 +599,7 @@ html.theme-wipe :not(.v4h-lamp *) {
 }
 .section-intro {
   color: var(--graphite);
-  font-size: 17px;
+  font-size: var(--text-l);
   line-height: 1.6;
   max-width: 40em;
 }
@@ -628,7 +628,7 @@ html.theme-wipe :not(.v4h-lamp *) {
   background: var(--estimate);
   color: var(--on-estimate);
   font-weight: 700;
-  font-size: 17px;
+  font-size: var(--text-l);
   text-decoration: none;
   transition:
     transform var(--dur-press) var(--ease-out),
@@ -650,7 +650,7 @@ html.theme-wipe :not(.v4h-lamp *) {
   padding: 0;
   color: var(--ink);
   font-weight: 700;
-  font-size: 17px;
+  font-size: var(--text-l);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-decoration-color: var(--rule-strong);

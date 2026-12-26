@@ -38,13 +38,13 @@
   border-top: 1px solid var(--rule);
 }
 .gr-fact__label {
-  font-size: 14px;
+  font-size: var(--text-s);
   line-height: 1.4;
   color: var(--graphite);
 }
 .gr-fact__value {
   margin: 4px 0 0;
-  font-size: 17px;
+  font-size: var(--text-l);
   line-height: 1.4;
   font-weight: 700;
 }
@@ -75,7 +75,7 @@
   flex-wrap: wrap;
   gap: 2px 14px;
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-s);
   line-height: 1.4;
   color: var(--graphite);
 }
@@ -92,7 +92,7 @@
 }
 .gr-course__meta {
   margin: 8px 0 0;
-  font-size: 15px;
+  font-size: var(--text-m);
   line-height: 1.45;
   color: var(--graphite);
 }
@@ -100,13 +100,13 @@
   margin: 14px 0 0;
   font-family: var(--font-source-serif), Georgia, serif;
   font-weight: 400;
-  font-size: 17px;
+  font-size: var(--text-l);
   line-height: 1.55;
   text-wrap: pretty;
 }
 .gr-course__topics {
   margin: 12px 0 0;
-  font-size: 15px;
+  font-size: var(--text-m);
   line-height: 1.5;
   color: var(--graphite);
 }

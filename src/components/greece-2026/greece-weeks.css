@@ -87,7 +87,7 @@ html.dark .gw-paper::before {
   text-transform: uppercase;
 }
 .gw-head__note {
-  font-size: clamp(14px, 1.7cqi, 18px);
+  font-size: var(--text-m);
   font-weight: 600;
   color: var(--print);
 }
@@ -323,13 +323,13 @@ html.dark .gw-print img {
   margin: 0;
 }
 .gw-note__date {
-  font-size: 15px;
+  font-size: var(--text-m);
   font-weight: 600;
   line-height: 1.35;
   color: var(--muted);
 }
 .gw-note__label {
-  font-size: 20px;
+  font-size: var(--text-l);
   font-weight: 800;
   font-variation-settings: "wdth" 88;
   line-height: 1.25;
@@ -337,7 +337,7 @@ html.dark .gw-print img {
 .gw-note__text {
   padding-top: 3px;
   max-width: 52ch;
-  font-size: 16px;
+  font-size: var(--text-m);
   line-height: 1.5;
   text-wrap: pretty;
 }
@@ -494,7 +494,7 @@ html.dark .gws[data-ink="boston"] {
   .gw-day__text {
     display: block;
     padding-top: 1px;
-    font-size: 12.5px;
+    font-size: var(--text-s);
     font-weight: 500;
     font-variation-settings: "wdth" 78;
     line-height: 1.16;
@@ -513,7 +513,7 @@ html.dark .gws[data-ink="boston"] {
   .gw-print figcaption {
     display: block;
     padding: 4px 1px 1px;
-    font-size: 12px;
+    font-size: var(--text-s);
     font-weight: 600;
     font-variation-settings: "wdth" 78;
     line-height: 1.1;
@@ -554,7 +554,7 @@ html.dark .gws[data-ink="boston"] {
     box-shadow:
       0 1px 1px rgba(0, 0, 0, 0.16),
       0 8px 12px -8px rgba(0, 0, 0, 0.45);
-    font-size: clamp(13px, 1.27cqi, 14px);
+    font-size: var(--text-s);
     font-weight: 500;
     line-height: 1.38;
     pointer-events: auto;

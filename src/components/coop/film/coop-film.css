@@ -64,7 +64,7 @@
   border-radius: 4px;
   background: #eeede6;
   color: #131313;
-  font: 650 15px/1 var(--font-v4-display), sans-serif;
+  font: 650 var(--text-m)/1 var(--font-v4-display), sans-serif;
   letter-spacing: -0.01em;
   cursor: pointer;
   transition:

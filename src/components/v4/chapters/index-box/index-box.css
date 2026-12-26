@@ -152,9 +152,7 @@ html.dark .v4 .ix-word--num {
   align-items: center;
   gap: 9px;
   margin: 0;
-  font: 500 11px/1.2 var(--font-v4-mono), monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
+  font: var(--label);
   color: var(--muted);
 }
 
@@ -178,9 +176,7 @@ html.dark .v4 .ix-word--num {
 }
 
 .v4 .ix-count dt {
-  font: 500 10.5px/1 var(--font-v4-mono), monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
+  font: var(--label);
   color: var(--muted);
 }
 
@@ -201,7 +197,8 @@ html.dark .v4 .ix-word--num {
 }
 
 .v4 .ix-count__of {
-  font: 600 13px/1 var(--font-v4-mono), monospace;
+  font: 600 var(--text-s)/1 var(--font-v4-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
@@ -209,7 +206,7 @@ html.dark .v4 .ix-word--num {
   max-width: 33em;
   min-height: 2.9em;
   margin: 12px 0 0;
-  font-size: clamp(14px, calc(0.8 * var(--cm)), 16.5px);
+  font-size: var(--text-m);
   line-height: 1.45;
   color: color-mix(in srgb, var(--ink) 84%, transparent);
   text-wrap: pretty;
@@ -245,8 +242,8 @@ html.dark .v4 .ix-word--num {
   border-radius: 6px;
   background: none;
   color: var(--muted);
-  font: 600 12px/1 var(--font-v4-mono), monospace;
-  letter-spacing: 0.06em;
+  font: 600 var(--text-s)/1 var(--font-v4-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
@@ -282,8 +279,8 @@ html.dark .v4 .ix-word--num {
   padding: 0 6px;
   border-radius: 6px;
   color: var(--muted);
-  font: 500 12px/1 var(--font-v4-mono), monospace;
-  letter-spacing: 0.03em;
+  font: 500 var(--text-s)/1 var(--font-v4-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   text-decoration: none;
   transition:
@@ -351,7 +348,7 @@ html.dark .v4 .ix-word--num {
   border-radius: 999px;
   background: transparent;
   color: var(--ink);
-  font: 600 13px/1 var(--font-v4-display), sans-serif;
+  font: 600 var(--text-s)/1 var(--font-v4-display), sans-serif;
   letter-spacing: -0.005em;
   white-space: nowrap;
   cursor: pointer;
@@ -374,16 +371,15 @@ html.dark .v4 .ix-word--num {
 }
 
 .v4 .ix-chip__n {
-  font: 600 11px/1 var(--font-v4-mono), monospace;
+  font: 600 var(--text-s)/1 var(--font-v4-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   opacity: 0.75;
 }
 
 .v4 .ix-status {
   min-height: 1.2em;
   margin: 8px 0 0;
-  font: 500 11px/1.2 var(--font-v4-mono), monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font: var(--label);
   color: var(--muted);
 }
 
@@ -459,7 +455,7 @@ html.dark .v4 .ix-word--num {
   .v4 .ix-caption {
     min-height: 0;
     margin-top: 8px;
-    font-size: 14px;
+    font-size: var(--text-s);
     line-height: 1.4;
   }
 
@@ -476,7 +472,7 @@ html.dark .v4 .ix-word--num {
   .v4 .ix-chip {
     height: 32px;
     padding: 0 11px;
-    font-size: 12.5px;
+    font-size: var(--text-s);
   }
 
   .v4 .ix-status {
@@ -500,7 +496,7 @@ html.dark .v4 .ix-word--num {
   border-radius: 12px;
   background: var(--ink);
   color: var(--mat);
-  font: 450 13.5px/1.4 var(--font-v4-display), sans-serif;
+  font: 450 var(--text-s)/1.4 var(--font-v4-display), sans-serif;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
   transform: translate(-50%, calc(-100% - 14px));
   pointer-events: none;
@@ -526,9 +522,7 @@ html.dark .v4 .ix-word--num {
 }
 
 .v4 .ix-tip__kicker {
-  font: 500 10.5px/1 var(--font-v4-mono), monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
+  font: var(--label);
   color: var(--yellow);
 }
 
@@ -538,7 +532,7 @@ html.dark .v4 .ix-tip__kicker {
 
 .v4 .ix-tip__title {
   font-weight: 750;
-  font-size: 15.5px;
+  font-size: var(--text-m);
   line-height: 1.25;
 }
 
@@ -547,9 +541,7 @@ html.dark .v4 .ix-tip__kicker {
 }
 
 .v4 .ix-tip__hint {
-  font: 500 10px/1 var(--font-v4-mono), monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font: var(--label);
   opacity: 0.74;
 }
 
@@ -563,7 +555,7 @@ html.dark .v4 .ix-tip__kicker {
   border-radius: 999px;
   background: var(--yellow);
   color: #131313;
-  font: 700 14px/1 var(--font-v4-display), sans-serif;
+  font: 700 var(--text-s)/1 var(--font-v4-display), sans-serif;
   text-decoration: none;
 }
 
@@ -651,7 +643,7 @@ html.dark .v4 .ix-tip__kicker {
   .v4 .ix-caption {
     min-height: calc(2 * 1.36em);
     margin-top: 6px;
-    font-size: 13px;
+    font-size: var(--text-s);
     line-height: 1.36;
   }
 
@@ -715,7 +707,7 @@ html.dark .v4 .ix-tip__kicker {
     padding: 0;
     border: 1.5px solid var(--line-strong);
     border-radius: 10px;
-    font-size: 11px;
+    font-size: var(--text-s);
     letter-spacing: 0.03em;
   }
 
@@ -767,7 +759,7 @@ html.dark .v4 .ix-tip__kicker {
     height: 40px;
     padding: 0 10px;
     border: 1px solid var(--line-strong);
-    font-size: 12.5px;
+    font-size: var(--text-s);
   }
 
   .v4 .ix-hint {
@@ -776,9 +768,7 @@ html.dark .v4 .ix-tip__kicker {
     left: 2px;
     top: 64px;
     margin: 0;
-    font: 500 10.5px/1.2 var(--font-v4-mono), monospace;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font: var(--label);
     color: var(--muted);
   }
 

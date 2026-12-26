@@ -193,7 +193,7 @@ html.dark .v4 .fd-mat {
   background: color-mix(in srgb, var(--mat) 88%, transparent);
   color: var(--ink);
   font:
-    600 14px/1 var(--font-v4-display),
+    600 var(--text-s)/1 var(--font-v4-display),
     sans-serif;
   cursor: pointer;
   transition:
@@ -213,6 +213,8 @@ html.dark .v4 .fd-mat {
   font:
     600 11px/1 var(--font-v4-mono),
     monospace;
+  font-variant-numeric:
+    tabular-nums;
 }
 
 @media (hover: hover) {
@@ -251,10 +253,7 @@ html.dark .v4 .fd-mat {
 .v4 .fd-fig {
   margin: 0;
   font:
-    500 11px/1.2 var(--font-v4-mono),
-    monospace;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+    var(--label);
   color: var(--muted);
 }
 
@@ -319,7 +318,7 @@ html.dark .v4 .fd-mat {
 .v4 .fd-lede {
   margin: 0;
   max-width: 34em;
-  font-size: clamp(15px, calc(0.9 * var(--cm)), 18.5px);
+  font-size: var(--text-m);
   font-weight: 450;
   line-height: 1.5;
   color: color-mix(in srgb, var(--ink) 84%, transparent);
@@ -341,23 +340,20 @@ html.dark .v4 .fd-mat {
 
 .v4 .fd-facts dt {
   font:
-    500 10.5px/1.2 var(--font-v4-mono),
-    monospace;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+    var(--label);
   color: var(--muted);
 }
 
 .v4 .fd-facts dd {
   margin: 0;
   font:
-    600 14.5px/1.35 var(--font-v4-display),
+    600 var(--text-s)/1.35 var(--font-v4-display),
     sans-serif;
 }
 
 .v4 .fd-aside {
   margin: 16px 0 0;
-  font-size: 14.5px;
+  font-size: var(--text-s);
   line-height: 1.5;
   color: color-mix(in srgb, var(--ink) 84%, transparent);
 }
@@ -411,7 +407,7 @@ html.dark .v4 .fd-mat {
   background: transparent;
   color: var(--ink);
   font:
-    650 15px/1 var(--font-v4-display),
+    650 var(--text-m)/1 var(--font-v4-display),
     sans-serif;
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -457,7 +453,7 @@ html.dark .v4 .fd-mat {
 .v4 .fd-btn--icon {
   width: 50px;
   padding: 0;
-  font-size: 18px;
+  font-size: var(--text-l);
 }
 
 /* ---------- the trip's counter ---------- */
@@ -503,10 +499,7 @@ html.dark .v4 .fd-mat {
 
 .v4 .fd-counter__label {
   font:
-    500 11px/1.2 var(--font-v4-mono),
-    monospace;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+    var(--label);
   color: var(--muted);
 }
 
@@ -514,8 +507,10 @@ html.dark .v4 .fd-mat {
   min-height: 2.9em;
   margin: 12px 0 14px;
   font:
-    500 13px/1.45 var(--font-v4-mono),
+    500 var(--text-s)/1.45 var(--font-v4-mono),
     monospace;
+  font-variant-numeric:
+    tabular-nums;
   color: var(--ink);
 }
 
@@ -537,10 +532,7 @@ html.dark .v4 .fd-mat {
   padding: 0;
   list-style: none;
   font:
-    500 11px/1.2 var(--font-v4-mono),
-    monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+    var(--label);
   color: var(--muted);
 }
 
@@ -589,7 +581,7 @@ html.dark .v4 .fd-mat {
   left: calc(3.6 * var(--cm));
   bottom: calc(1.4 * var(--cm));
   max-width: calc(100% - 7.2 * var(--cm));
-  font-size: 10.5px;
+  font-size: var(--text-s);
 }
 
 /* A grab handle that follows the ball, so touch can throw it without scrolling. */
@@ -712,7 +704,7 @@ html.dark .v4 .fd-mat {
 .v4 .fd-sub {
   max-width: 26em;
   margin: -4px 0 0;
-  font-size: clamp(17px, calc(1.05 * var(--cm)), 22px);
+  font-size: var(--text-l);
   font-weight: 500;
   line-height: 1.35;
   color: color-mix(in srgb, var(--ink) 86%, transparent);
@@ -769,12 +761,12 @@ html.dark .v4 .fd-still {
     padding: 0 12px 0 18px;
   }
   .v4 .fd-bar__title {
-    font-size: 10px;
+    font-size: var(--text-s);
   }
   .v4 .fd-step {
     gap: 6px;
     padding: 0 12px 0 6px;
-    font-size: 13px;
+    font-size: var(--text-s);
   }
   .v4 .fd-step__n {
     width: 22px;
@@ -803,7 +795,7 @@ html.dark .v4 .fd-still {
     margin-bottom: 14px;
   }
   .v4 .fd-lede {
-    font-size: 16px;
+    font-size: var(--text-m);
     line-height: 1.42;
   }
   .v4 .fd-facts {
@@ -820,10 +812,7 @@ html.dark .v4 .fd-still {
   }
   .v4 .fd-facts dd {
     font:
-      500 11px/1.4 var(--font-v4-mono),
-      monospace;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+      var(--label);
   }
   .v4 .fd-aside {
     display: none;
@@ -834,7 +823,7 @@ html.dark .v4 .fd-still {
   .v4 .fd-btn {
     height: 46px;
     padding: 0 18px;
-    font-size: 14px;
+    font-size: var(--text-s);
   }
   .v4 .fd-btn--icon {
     width: 46px;
@@ -864,7 +853,7 @@ html.dark .v4 .fd-still {
     left: 20px;
     bottom: 14px;
     max-width: calc(100% - 40px);
-    font-size: 9.5px;
+    font-size: var(--text-s);
     line-height: 1.35;
   }
   .v4 .fd-kit {
@@ -892,14 +881,14 @@ html.dark .v4 .fd-still {
     white-space: nowrap;
   }
   .v4 .fd-lede--trip {
-    font-size: 15px;
+    font-size: var(--text-m);
     line-height: 1.4;
   }
   .v4 .fd-stats {
     margin-top: 10px;
   }
   .v4 .fd-stats b {
-    font-size: 18px;
+    font-size: var(--text-l);
   }
   .v4 .fd-log {
     padding: 56px 20px 72px;
@@ -926,7 +915,7 @@ html.dark .v4 .fd-still {
     margin: 0 0 6px;
   }
   .v4 .fd:not(.fd--trip) .fd-lede {
-    font-size: 15px;
+    font-size: var(--text-m);
     line-height: 1.4;
   }
   .v4 .fd:not(.fd--trip) .fd-coach {

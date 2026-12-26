@@ -55,7 +55,7 @@
 }
 
 .v4 .pj-h2 {
-  font-size: 15px;
+  font-size: var(--text-m);
   font-weight: 800;
   font-variation-settings: "wdth" 80;
   text-transform: uppercase;
@@ -72,12 +72,7 @@
 .v4 .crs-stats dt,
 .v4 .fbc-fact dt,
 .v4 .pj-case-meta dt {
-  font-family: var(--font-v4-mono), ui-monospace, monospace;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font: var(--label);
   color: var(--muted);
 }
 
@@ -235,9 +230,7 @@ html.dark .v4 .palette__panel {
   border: 0;
   background: none;
   color: var(--ink);
-  font: 600 12px/1 var(--font-v4-mono), ui-monospace, monospace;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: var(--label);
   cursor: pointer;
 }
 
@@ -257,9 +250,7 @@ html.dark .v4 .palette__panel {
 
 .v4 .palette__group {
   padding: 16px 20px 6px;
-  font: 500 10.5px/1 var(--font-v4-mono), ui-monospace, monospace;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font: var(--label);
   color: var(--muted);
 }
 
@@ -293,22 +284,20 @@ html.dark .v4 .palette__panel {
 }
 
 .v4 .palette__title {
-  font-size: 16px;
+  font-size: var(--text-m);
   font-weight: 650;
   color: var(--ink);
 }
 
 .v4 .palette__hint {
   margin-top: 2px;
-  font-size: 13.5px;
+  font-size: var(--text-s);
   color: var(--muted);
 }
 
 .v4 .palette__kind {
   flex: none;
-  font: 500 10.5px/1 var(--font-v4-mono), ui-monospace, monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: var(--label);
   color: var(--muted);
   opacity: 0;
   transition: opacity 0.12s;
@@ -362,7 +351,7 @@ html.dark .v4 .palette__panel {
   border-radius: 6px;
   background: none;
   color: var(--ink);
-  font: 600 15px/1 var(--font-v4-display), system-ui, sans-serif;
+  font: 600 var(--text-m)/1 var(--font-v4-display), system-ui, sans-serif;
   cursor: pointer;
   transition:
     scale var(--dur-press) var(--ease-out),
@@ -381,7 +370,7 @@ html.dark .v4 .palette__panel {
 .v4 .palette__near {
   padding: 12px 14px 4px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-s);
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -393,9 +382,7 @@ html.dark .v4 .palette__panel {
   gap: 12px;
   padding: 11px 18px;
   border-top: 1px solid var(--line-strong);
-  font: 500 10.5px/1.4 var(--font-v4-mono), ui-monospace, monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: var(--label);
   color: var(--muted);
 }
 
@@ -405,7 +392,7 @@ html.dark .v4 .palette__panel {
   }
   .v4 .palette__input {
     height: 58px;
-    font-size: 18px;
+    font-size: var(--text-l);
   }
 }
 
@@ -435,7 +422,7 @@ html.dark .v4 .palette__panel {
   padding: 0 22px;
   border: 1.5px solid var(--ink);
   border-radius: 4px;
-  font: 650 15px/1 var(--font-v4-display), system-ui, sans-serif;
+  font: 650 var(--text-m)/1 var(--font-v4-display), system-ui, sans-serif;
   letter-spacing: -0.01em;
   transition:
     background-color 0.25s,
@@ -479,7 +466,7 @@ html.dark .v4 .palette__panel {
 }
 
 .v4 .btn-quiet {
-  font: 650 16px/1.2 var(--font-v4-display), system-ui, sans-serif;
+  font: 650 var(--text-m)/1.2 var(--font-v4-display), system-ui, sans-serif;
   text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
 }
 

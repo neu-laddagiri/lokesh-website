@@ -48,9 +48,7 @@
 
 .crs-card-fig {
   margin: 12px 0 0;
-  font: 500 10.5px/1.35 var(--font-v4-mono), ui-monospace, monospace;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font: var(--label);
   color: var(--muted);
 }
 

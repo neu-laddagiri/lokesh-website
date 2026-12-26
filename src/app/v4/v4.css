@@ -102,7 +102,7 @@
   /* Up to the desk's things, which on a small tablet start sooner than 31 em. */
   max-width: min(31em, calc(38 * var(--cm)));
   margin: 0;
-  font-size: clamp(15px, calc(0.98 * var(--cm)), 21px);
+  font-size: var(--text-l);
   font-weight: 450;
   line-height: 1.5;
   letter-spacing: -0.005em;
@@ -190,7 +190,7 @@
   border-radius: 999px;
   background: var(--ink);
   color: var(--mat);
-  font: 650 14px/1 var(--font-v4-display), sans-serif;
+  font: 650 var(--text-s)/1 var(--font-v4-display), sans-serif;
   text-decoration: none;
   outline: 3px solid var(--focus);
   outline-offset: 3px;
@@ -242,7 +242,7 @@
     margin-left: -0.04em;
   }
   .dk-lede {
-    font-size: 16px;
+    font-size: var(--text-m);
   }
   .dk-region {
     top: auto;

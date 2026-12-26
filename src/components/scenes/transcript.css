@@ -56,7 +56,7 @@
   background: transparent;
   color: var(--graphite);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--text-m);
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
@@ -70,7 +70,7 @@
   border: 1px solid var(--rule);
 }
 .tx-pill-n {
-  font-size: 14px;
+  font-size: var(--text-s);
   color: var(--graphite);
 }
 .tx-pill[aria-pressed="true"],
@@ -134,7 +134,7 @@
 
 .tx-summary {
   margin: 20px 0 0;
-  font-size: 16px;
+  font-size: var(--text-m);
   color: var(--graphite);
 }
 .tx-summary .tx-roll {
@@ -171,7 +171,7 @@
 }
 .tx-term {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--text-l);
   line-height: 1.3;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -182,7 +182,7 @@
   display: flex;
   flex-direction: column;
   margin: 2px 0 0;
-  font-size: 14px;
+  font-size: var(--text-s);
   line-height: 1.45;
   color: var(--graphite);
 }
@@ -247,7 +247,7 @@
 }
 .tx-code {
   display: block;
-  font-size: 15px;
+  font-size: var(--text-m);
   line-height: 20px;
   font-weight: 700;
   white-space: nowrap;
@@ -257,7 +257,7 @@
 .tx-n {
   margin-left: auto;
   padding-left: 8px;
-  font-size: 13px;
+  font-size: var(--text-s);
   line-height: 20px;
   white-space: nowrap;
   color: var(--graphite);
@@ -271,7 +271,7 @@
   margin-top: 2px;
   padding-left: 16px;
   overflow: hidden;
-  font-size: 15px;
+  font-size: var(--text-m);
   line-height: 1.35;
   color: var(--graphite);
   -webkit-box-orient: vertical;
@@ -299,13 +299,13 @@
 .tx-reveal-label {
   padding-top: 10px;
   border-top: 1px solid var(--rule);
-  font-size: 13px;
+  font-size: var(--text-s);
   color: var(--graphite);
 }
 .tx-made {
   font-family: var(--font-source-serif), Georgia, serif;
   font-weight: 400;
-  font-size: 15px;
+  font-size: var(--text-m);
   line-height: 1.45;
   color: var(--ink);
   text-wrap: pretty;
@@ -342,7 +342,7 @@
   align-items: center;
   height: var(--tx-row-h);
   border-bottom: 1px solid var(--rule);
-  font-size: 14px;
+  font-size: var(--text-s);
   color: var(--graphite);
 }
 
@@ -498,14 +498,14 @@
   border-collapse: collapse;
   /* Fixed widths, so filtering and sorting never shift the columns. */
   table-layout: fixed;
-  font-size: 15px;
+  font-size: var(--text-m);
   line-height: 1.45;
 }
 .tx-caption {
   caption-side: top;
   padding: 0 0 8px;
   text-align: left;
-  font-size: 14px;
+  font-size: var(--text-s);
   color: var(--graphite);
 }
 .tx-th {
@@ -578,7 +578,7 @@
 .tx-td--made {
   font-family: var(--font-source-serif), Georgia, serif;
   font-weight: 400;
-  font-size: 16px;
+  font-size: var(--text-m);
   color: var(--ink);
   text-wrap: pretty;
 }
@@ -610,7 +610,7 @@
 }
 .tx-code-link .tx-code {
   display: inline;
-  font-size: 15px;
+  font-size: var(--text-m);
 }
 .tx-swatch {
   width: 8px;
@@ -631,7 +631,7 @@
   margin: 2px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 14px;
+  font-size: var(--text-s);
 }
 .tx-t-docs a {
   color: var(--ink);
@@ -652,7 +652,7 @@
 @media (max-width: 1023px) {
   .tx-table {
     min-width: 820px;
-    font-size: 15px;
+    font-size: var(--text-m);
   }
   .tx-th--code {
     width: 120px;

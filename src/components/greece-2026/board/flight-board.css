@@ -20,7 +20,7 @@
   margin: 0;
   /* Two lines for every trip, so picking one never moves the board. */
   min-height: 3em;
-  font-size: 15px;
+  font-size: var(--text-m);
   line-height: 1.5;
   text-wrap: pretty;
   color: color-mix(in srgb, var(--ink) 84%, transparent);
@@ -42,7 +42,7 @@
   border-radius: 4px;
   background: color-mix(in srgb, var(--mat) 70%, #fff);
   color: var(--ink);
-  font: 650 15px/1 var(--font-v4-display), sans-serif;
+  font: 650 var(--text-m)/1 var(--font-v4-display), sans-serif;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -61,7 +61,7 @@ html.dark .fb-trip:not([aria-pressed="true"]) {
   min-width: 30px;
   height: 32px;
   border-radius: 2px;
-  font: 900 18px/1 var(--font-v4-display), sans-serif;
+  font: 900 var(--text-l)/1 var(--font-v4-display), sans-serif;
   font-stretch: 75%;
   font-variant-numeric: tabular-nums;
 }
@@ -133,7 +133,7 @@ html.dark .fb-board {
 .fb-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 15px;
+  font-size: var(--text-m);
   text-align: left;
 }
 

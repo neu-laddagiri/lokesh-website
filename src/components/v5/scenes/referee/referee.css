@@ -47,7 +47,7 @@
   translate: -50% calc(-100% - 6px);
   opacity: 0;
   white-space: nowrap;
-  font: 600 13px/1.1 var(--font-v4-display), sans-serif;
+  font: 600 var(--text-s)/1.1 var(--font-v4-display), sans-serif;
   color: var(--ink);
   will-change: transform, opacity;
 }
@@ -70,7 +70,7 @@
 /* The two sides of the question, on the felt: a little larger. */
 .rf-label[data-kind="side"] {
   padding: 5px 10px 6px;
-  font-size: 14px;
+  font-size: var(--text-s);
   font-weight: 720;
 }
 
@@ -124,7 +124,7 @@ html.dark .rf-label[data-kind="side"] {
   box-shadow:
     0 1px 1px rgba(0, 0, 0, 0.06),
     0 6px 18px rgba(0, 0, 0, 0.08);
-  font: 600 13px/1.25 var(--font-v4-display), sans-serif;
+  font: 600 var(--text-s)/1.25 var(--font-v4-display), sans-serif;
   color: var(--ink);
   opacity: 0;
   translate: 0 10px;
@@ -155,21 +155,21 @@ html.dark .rf-key {
 
 @media (max-width: 760px) {
   .rf-label {
-    font-size: 11.5px;
+    font-size: var(--text-tag);
     gap: 5px;
   }
   .rf-label[data-kind] {
     padding: 3px 6px 4px;
   }
   .rf-label[data-kind="side"] {
-    font-size: 12.5px;
+    font-size: var(--text-tag);
   }
   .rf-key {
     left: 10px;
     right: auto;
     top: 10px;
     padding: 6px 10px 7px;
-    font-size: 12px;
+    font-size: var(--text-tag);
   }
 }
 

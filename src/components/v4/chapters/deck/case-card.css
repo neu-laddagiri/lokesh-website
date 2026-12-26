@@ -130,9 +130,7 @@ html.dark .v4 .dcc-mat {
 .v4 .dcc-fig {
   margin: 10px 0 0;
   white-space: nowrap;
-  font: 500 10.5px/1.4 var(--font-v4-mono), monospace;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font: var(--label);
   color: var(--muted);
 }
 

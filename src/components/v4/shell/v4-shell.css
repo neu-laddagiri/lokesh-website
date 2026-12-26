@@ -159,7 +159,7 @@ html[data-v4-scrolled] .v4h__progress {
 }
 
 .v4h__name {
-  font: 800 15px/1 var(--font-v4-display), sans-serif;
+  font: 800 var(--text-m)/1 var(--font-v4-display), sans-serif;
   letter-spacing: -0.01em;
   text-transform: uppercase;
   font-variation-settings: "wdth" 80;
@@ -180,9 +180,7 @@ html[data-v4-scrolled] .v4h__name {
   position: relative;
   overflow: hidden;
   height: 14px;
-  font: 500 11px/14px var(--font-v4-mono), monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: var(--label);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -217,9 +215,7 @@ html[data-v4-scrolled] .v4h__name {
   padding: 0 12px;
   border-radius: 6px;
   color: var(--ink);
-  font: 500 12px/1 var(--font-v4-mono), monospace;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font: var(--label);
   text-decoration: none;
 }
 
@@ -272,7 +268,8 @@ html.dark .v4h__tab ~ li a:focus-visible {
   border-radius: 8px;
   background: transparent;
   color: var(--ink);
-  font: 500 15px/1 var(--font-v4-mono), monospace;
+  font: 500 var(--text-m)/1 var(--font-v4-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
@@ -287,8 +284,8 @@ html.dark .v4h__tab ~ li a:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font: 500 11px/1 var(--font-v4-mono), monospace;
-  letter-spacing: 0.07em;
+  font: 500 var(--text-s)/1 var(--font-v4-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -388,9 +385,7 @@ html.dark .v4h__tab ~ li a:focus-visible {
 
 .v4h-lamp__label {
   min-width: 32px;
-  font: 500 10.5px/1 var(--font-v4-mono), monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: var(--label);
   color: var(--muted);
 }
 
@@ -402,9 +397,7 @@ html.dark .v4h__tab ~ li a:focus-visible {
   border-radius: 4px;
   background: transparent;
   color: var(--ink);
-  font: 600 12px/1 var(--font-v4-mono), monospace;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: var(--label);
   cursor: pointer;
 }
 
@@ -515,7 +508,8 @@ html[data-v4-scrolled] .v4h-shade::before {
 }
 
 .v4h-sheet__num {
-  font: 500 12px/1 var(--font-v4-mono), monospace;
+  font: 500 var(--text-s)/1 var(--font-v4-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 /* The page one is on, with the yellow dot of the site's captions. */
@@ -546,7 +540,7 @@ html[data-v4-scrolled] .v4h-shade::before {
   border-radius: 4px;
   background: transparent;
   color: var(--ink);
-  font: 500 16px/1.25 var(--font-v4-display), sans-serif;
+  font: 500 var(--text-m)/1.25 var(--font-v4-display), sans-serif;
   text-align: left;
   cursor: pointer;
 }
@@ -683,9 +677,7 @@ html.lenis.lenis-smooth {
 
 .v4f__label {
   margin: 0 0 6px;
-  font: 500 11px/1 var(--font-v4-mono), monospace;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font: var(--label);
   color: color-mix(in srgb, var(--f-fg) 62%, transparent);
 }
 
@@ -695,7 +687,7 @@ html.lenis.lenis-smooth {
   border: 0;
   background: none;
   color: var(--f-fg);
-  font: 600 16px/1.3 var(--font-v4-display), sans-serif;
+  font: 600 var(--text-m)/1.3 var(--font-v4-display), sans-serif;
   text-decoration: none;
   cursor: pointer;
 }
@@ -722,7 +714,8 @@ html.lenis.lenis-smooth {
 
 .v4f__clock {
   margin: 0;
-  font: 500 13px/1.3 var(--font-v4-mono), monospace;
+  font: 500 var(--text-s)/1.3 var(--font-v4-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
 .v4f__top {
@@ -758,7 +751,8 @@ html.lenis.lenis-smooth {
 }
 
 .v4f__tip b {
-  font: 500 11.5px/1 var(--font-v4-mono), monospace;
+  font: 500 var(--text-s)/1 var(--font-v4-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
 .v4f__city canvas {
@@ -816,8 +810,8 @@ html:not(.js) .v4f__city {
   gap: 6px 16px;
   padding-top: 16px;
   border-top: 1px solid color-mix(in srgb, var(--f-fg) 18%, transparent);
-  font: 500 11px/1.4 var(--font-v4-mono), monospace;
-  letter-spacing: 0.06em;
+  font: 500 var(--text-s)/1.4 var(--font-v4-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   color: color-mix(in srgb, var(--f-fg) 66%, transparent);
 }
 

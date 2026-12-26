@@ -67,7 +67,7 @@ html.dark .pl {
   padding: 3px 7px 4px;
   background: var(--mat);
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--text-s);
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -107,7 +107,7 @@ html.dark .pl {
   background: var(--mat);
   color: var(--ink);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-s);
   font-weight: 600;
   cursor: pointer;
 }
@@ -140,7 +140,7 @@ html:not(.js) .pl-stage,
 
 .pl-name {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--text-l);
   line-height: 1.3;
   font-weight: 700;
 }
@@ -184,7 +184,7 @@ html:not(.js) .pl-stage,
   flex: none;
   margin-left: auto;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-s);
   font-weight: 500;
 }
 
@@ -200,7 +200,7 @@ html:not(.js) .pl-stage,
   margin: 0;
   max-width: 46ch;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--text-m);
   line-height: 1.5;
 }
 
@@ -236,7 +236,7 @@ html.dark .pl-photo img {
 .pl-credit {
   margin: 22px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-s);
   line-height: 1.5;
 }
 

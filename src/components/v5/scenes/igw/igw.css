@@ -37,7 +37,7 @@
   white-space: nowrap;
   background: var(--mat);
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
-  font: 650 13px/1.1 var(--font-v4-display), sans-serif;
+  font: 650 var(--text-s)/1.1 var(--font-v4-display), sans-serif;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
   will-change: transform, opacity;
@@ -57,7 +57,7 @@
 
 @media (max-width: 760px) {
   .igw-label {
-    font-size: 11.5px;
+    font-size: var(--text-tag);
     white-space: normal;
     max-width: 62vw;
     text-align: center;
