@@ -60,7 +60,7 @@
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--rule-strong);
-  border-radius: 8px;
+  border-radius: 4px;
   background: transparent;
   color: var(--ink);
   font: 500 var(--text-m)/1 var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
@@ -464,7 +464,7 @@
 .pj-stack li {
   padding: 6px 10px;
   border: 1px solid var(--rule-strong);
-  border-radius: 8px;
+  border-radius: 4px;
   font-size: var(--text-m);
   line-height: 1.2;
 }
@@ -600,7 +600,7 @@
   min-height: 44px;
   padding: 0 18px;
   border: 1px solid var(--ink);
-  border-radius: 8px;
+  border-radius: 4px;
   background: transparent;
   color: var(--ink);
   font: 700 var(--text-m)/1 var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
@@ -1269,7 +1269,7 @@
   height: 30px;
   padding: 0 8px;
   border: 1.5px solid var(--ink);
-  border-radius: 15px;
+  border-radius: 4px;
   background: var(--paper);
   font-size: var(--text-s);
   font-weight: 700;

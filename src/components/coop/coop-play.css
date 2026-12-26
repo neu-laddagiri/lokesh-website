@@ -9,7 +9,7 @@
   margin: 0 0 28px;
   padding: 4px 16px 4px 4px;
   border: 1px solid var(--rule);
-  border-radius: 999px;
+  border-radius: 4px;
   color: var(--ink);
   font-size: var(--text-m);
   font-weight: 500;

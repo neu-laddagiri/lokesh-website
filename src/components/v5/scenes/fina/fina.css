@@ -42,7 +42,7 @@
   opacity: 0;
   max-width: 260px;
   padding: 5px 9px 6px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--mat);
   box-shadow: 0 1px 8px rgba(0, 0, 0, 0.16);
   color: var(--ink);
@@ -86,7 +86,7 @@ html.dark .fn-callout {
   z-index: 1;
   margin: 0;
   padding: 4px 9px 5px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--mat) 88%, transparent);
   color: var(--muted);
   font: 550 var(--text-s)/1.2 var(--font-v4-display), sans-serif;
@@ -116,7 +116,7 @@ html.dark .fn-callout {
   display: inline-block;
   min-width: 2.1em;
   padding: 3px 7px 4px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: #242426;
   color: #f2f2ef;
   font: 700 var(--text-s)/1.2 var(--font-v4-display), sans-serif;
@@ -142,7 +142,7 @@ html.dark .fn-callout {
 /* Digits: darker than the real keys' grey, so white type reads. */
 .fn-key[data-color="grey"] {
   background: #6e6b67;
-  border-radius: 6px;
+  border-radius: 4px;
   font-weight: 600;
 }
 

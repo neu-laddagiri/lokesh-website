@@ -800,14 +800,14 @@ html.dark .crs-sheet-paper {
 }
 .exb-bar-track {
   height: 14px;
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--paper-2);
   overflow: hidden;
 }
 .exb-bar-fill {
   display: block;
   height: 100%;
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--c);
   transform-origin: 0 50%;
   transition: transform 900ms var(--ease-out);

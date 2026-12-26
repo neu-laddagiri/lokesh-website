@@ -73,7 +73,7 @@
 .bk-label[data-kind="count"],
 .bk-label[data-kind="sum"] {
   padding: 3px 7px 4px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--yellow);
   color: #131313;
   font-weight: 750;
@@ -87,7 +87,7 @@
 .bk-label[data-kind="note"],
 .bk-label[data-kind="part"] {
   padding: 4px 8px 5px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--mat);
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
 }
@@ -95,7 +95,7 @@
 .bk-label[data-kind="flag"] {
   translate: -50% calc(-100% - 8px);
   padding: 4px 8px 5px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--ink);
   color: var(--mat);
 }
@@ -166,7 +166,7 @@ html.dark .bk-key {
 .bk-key li i {
   width: 22px;
   height: 9px;
-  border-radius: 1px;
+  border-radius: 2px;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
 

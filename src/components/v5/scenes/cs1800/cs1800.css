@@ -20,7 +20,7 @@
   z-index: 2;
   margin: 0;
   padding: 4px 9px 5px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--mat) 88%, transparent);
   color: var(--muted);
   font: 550 var(--text-s)/1.2 var(--font-v4-display), sans-serif;

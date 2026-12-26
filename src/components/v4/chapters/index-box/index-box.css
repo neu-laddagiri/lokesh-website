@@ -239,7 +239,7 @@ html.dark .v4 .ix-word--num {
   height: 32px;
   padding: 0 6px 0 2px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: none;
   color: var(--muted);
   font: 600 var(--text-s)/1 var(--font-v4-display), system-ui, sans-serif;
@@ -277,7 +277,7 @@ html.dark .v4 .ix-word--num {
   align-items: center;
   height: 30px;
   padding: 0 6px;
-  border-radius: 6px;
+  border-radius: 4px;
   color: var(--muted);
   font: 500 var(--text-s)/1 var(--font-v4-display), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
@@ -345,7 +345,7 @@ html.dark .v4 .ix-word--num {
   height: 36px;
   padding: 0 13px;
   border: 1.5px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 4px;
   background: transparent;
   color: var(--ink);
   font: 600 var(--text-s)/1 var(--font-v4-display), sans-serif;
@@ -552,7 +552,7 @@ html.dark .v4 .ix-tip__kicker {
   gap: 8px;
   height: 44px;
   margin-top: 4px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--yellow);
   color: #131313;
   font: 700 var(--text-s)/1 var(--font-v4-display), sans-serif;
@@ -706,7 +706,7 @@ html.dark .v4 .ix-tip__kicker {
     gap: 5px;
     padding: 0;
     border: 1.5px solid var(--line-strong);
-    border-radius: 10px;
+    border-radius: 4px;
     font-size: var(--text-s);
     letter-spacing: 0.03em;
   }

@@ -33,7 +33,7 @@
   translate: -50% calc(-100% - 6px);
   opacity: 0;
   padding: 4px 8px 5px;
-  border-radius: 3px;
+  border-radius: 4px;
   white-space: nowrap;
   background: var(--mat);
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);

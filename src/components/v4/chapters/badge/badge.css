@@ -172,7 +172,7 @@ html.dark .bdg-after {
   margin-top: calc(1.5 * var(--cm));
   padding: 0 22px 0 8px;
   border: 1.5px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--ink);
   color: var(--mat);
   font: 650 var(--text-m)/1 var(--font-v4-display), sans-serif;
@@ -264,7 +264,7 @@ html.dark .bdg-after {
   margin: 0 -6px;
   padding: 8px 6px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 4px;
   background: transparent;
   color: var(--ink);
   text-align: left;
@@ -382,7 +382,7 @@ html.dark .bdg-after {
 }
 
 .bdg[data-gl="off"] .bdg-slot--rule {
-  border-radius: 3px;
+  border-radius: 2px;
   background: linear-gradient(#b9bdc2, #a7acb2);
 }
 

@@ -123,7 +123,7 @@
   top: -5px;
   width: 2px;
   height: 14px;
-  border-radius: 1px;
+  border-radius: 2px;
   background: var(--estimate);
 }
 .xp-ref-ci::before {

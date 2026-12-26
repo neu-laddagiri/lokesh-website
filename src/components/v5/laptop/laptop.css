@@ -619,7 +619,7 @@ html:not(.js) .lp-pin,
 
 .lp-tag {
   padding: 4px 8px 5px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--ink);
   color: var(--mat);
   font: 650 var(--text-s)/1.1 var(--font-v4-display), sans-serif;

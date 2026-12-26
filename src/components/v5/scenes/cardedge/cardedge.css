@@ -35,7 +35,7 @@
   translate: -50% calc(-100% - 6px);
   opacity: 0;
   padding: 4px 8px 5px;
-  border-radius: 3px;
+  border-radius: 4px;
   white-space: nowrap;
   font: 650 var(--text-s)/1.1 var(--font-v4-display), sans-serif;
   font-variant-numeric: tabular-nums;
@@ -196,7 +196,7 @@ html.dark .ce-readout[data-move="call"] .ce-readout__move dd {
   min-height: 44px;
   padding: 10px 18px;
   border: 1.5px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--yellow);
   color: #131313;
   font: 700 var(--text-m)/1 var(--font-v4-display), sans-serif;

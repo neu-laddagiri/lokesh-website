@@ -402,7 +402,7 @@
   white-space: nowrap;
   background: var(--ink, #161616);
   color: var(--paper, #f3f0e8);
-  border-radius: 6px;
+  border-radius: 4px;
   font: 650 var(--text-s)/1.15 var(--font-v4-display), sans-serif;
 }
 

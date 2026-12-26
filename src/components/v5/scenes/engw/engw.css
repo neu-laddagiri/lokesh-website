@@ -101,7 +101,7 @@ html.dark .engw-key {
   z-index: 2;
   margin: 0;
   padding: 3px 6px 4px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--mat) 80%, transparent);
   font: 500 11px/1.2 var(--font-v4-display), sans-serif;
   color: var(--muted);
