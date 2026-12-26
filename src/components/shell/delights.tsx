@@ -59,6 +59,17 @@ function Note({ toast, onGone }: { toast: Toast; onGone: (id: number) => void })
   );
 }
 
+/** Once per visit. A browser that blocks storage throws at the first look at it: there it says hello on every load. */
+function firstHello() {
+  try {
+    if (sessionStorage.getItem("console-hello")) return false;
+    sessionStorage.setItem("console-hello", "1");
+  } catch {
+    // Storage is blocked.
+  }
+  return true;
+}
+
 /**
  * Small things that reward curiosity: a note in the console, a yellow card
  * for the Konami code, and the toast tray other components use. The toasts
@@ -80,8 +91,7 @@ export function Delights() {
   }, []);
 
   useEffect(() => {
-    if (sessionStorage.getItem("console-hello")) return;
-    sessionStorage.setItem("console-hello", "1");
+    if (!firstHello()) return;
     console.log(
       "%cHi, you opened the console.%c\nThat makes you my kind of reader. The numbers on this site come from typed data files, and every figure has a text version.\nResume: https://www.lokeshaddagiri.com" +
         PROFILE_LINKS.resume +

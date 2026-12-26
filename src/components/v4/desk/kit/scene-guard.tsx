@@ -9,7 +9,7 @@ import { sceneFailed } from "./hooks";
  * here: the page's own bundle uses this.
  */
 
-class Guard extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
+class Guard extends Component<{ onFail: () => void; instead: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -21,18 +21,18 @@ class Guard extends Component<{ onFail: () => void; children: ReactNode }, { fai
   }
 
   render() {
-    return this.state.failed ? null : this.props.children;
+    return this.state.failed ? this.props.instead : this.props.children;
   }
 }
 
 /**
- * A lazily loaded part that may fail without taking the page along. When it does, it draws nothing, and
+ * A lazily loaded part that may fail without taking the page along. When it does, it draws `Instead` or nothing, and
  * `useWebGL(ThatPart)` turns false, so the chapter around it shows what it shows without WebGL.
  */
-export function guarded<P extends object>(Part: ComponentType<P>): ComponentType<P> {
+export function guarded<P extends object>(Part: ComponentType<P>, Instead?: ComponentType): ComponentType<P> {
   function Guarded(props: P) {
     return (
-      <Guard onFail={() => sceneFailed(Guarded)}>
+      <Guard onFail={() => sceneFailed(Guarded)} instead={Instead ? <Instead /> : null}>
         <Part {...props} />
       </Guard>
     );
