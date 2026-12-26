@@ -4,7 +4,7 @@
 //   node tools/v5/og/pages.mjs <baseUrl of a running build> [id,id,...]
 //   e.g. node tools/v5/og/pages.mjs http://localhost:3100
 //
-// Writes public/og/<id>.jpg, which generateMetadata() names. The words are the page's own. Needs Microsoft Edge, and
+// Writes public/og/<id>.jpg, which generateMetadata() names, and src/app/projects/opengraph-image.png (id: projects). The words are the page's own. Needs Microsoft Edge, and
 // playwright-core in TOOL_DEPS (see tools/v4/og/home.mjs).
 import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
@@ -115,6 +115,15 @@ for (const { path, id } of jobs) {
   const jpg = await draw.screenshot({ type: "jpeg", quality: 80, path: join(repo, `public/og/${id}.jpg`) });
   unlinkSync(hf);
   bytes += jpg.length;
+}
+// The projects page itself: the laptop and the filing cabinet it opens with.
+if (!only || only.split(",").includes("projects")) {
+  const hf = resolve(repo, "public/og/projects.html");
+  writeFileSync(hf, page("", "Projects, each with its figure and its sources", uri(join(repo, "public/v5/stills/projects-light.webp")), false));
+  await draw.goto(pathToFileURL(hf).href, { waitUntil: "networkidle" });
+  await draw.waitForSelector("body[data-ready]");
+  await draw.screenshot({ path: join(repo, "src/app/projects/opengraph-image.png") });
+  unlinkSync(hf);
 }
 await b.close();
 console.log(`${jobs.length} images, ${Math.round(bytes / 1024)} KB in all`);
