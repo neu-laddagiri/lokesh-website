@@ -205,3 +205,9 @@
 [data-ring-card][data-out] {
   visibility: hidden !important;
 }
+/* With less motion every change still takes a hair of time (globals.css), and what is hidden can't take the focus. */
+@media (prefers-reduced-motion: reduce) {
+  [data-ring-card] {
+    transition: none !important;
+  }
+}
