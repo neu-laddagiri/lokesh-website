@@ -3,18 +3,32 @@
 import { useEffect, useState, type RefObject } from "react";
 import { settingUp } from "@/components/v4/desk/kit/frame-hold";
 import { sinceScroll } from "@/components/v4/desk/kit/scrolling";
+import { gliding } from "@/components/v4/shell/scroll-place";
 
 /*
  * A scene takes a few hundred milliseconds to set up: a WebGL context, its shaders, the first uploads. Set up in the
  * middle of a scroll, that is a visible hitch (on a phone, a long one). So heavy set-up waits for a pause: no scrolling
- * for a moment and the browser idle. Scenes can mount ahead of time in such a pause, once they are within a few
+ * for a moment, nothing just pressed (what a press starts would stand still half way) and the browser idle. Scenes can mount ahead of time in such a pause, once they are within a few
  * screens, and let go again when far away (sooner on phones, for GPU memory). One set-up at a time: the next waits
  * until the last one has drawn, so two never share a long task, and the one on screen has the machine to itself.
  */
 
 const PAUSE_MS = 220;
 const GAP_MS = 650;
+/** What a press starts has this long to play out, in ms: rows gliding, a photo coming up. */
+const ANSWER_MS = 700;
 let nextSlot = 0;
+let pressed = -1e9;
+if (typeof window !== "undefined") {
+  const press = () => {
+    pressed = performance.now();
+  };
+  addEventListener("pointerdown", press, { capture: true, passive: true });
+  addEventListener("keydown", press, { capture: true, passive: true });
+}
+
+/** Someone is scrolling, or has just pressed something. */
+const busy = () => sinceScroll() < PAUSE_MS || performance.now() - pressed < ANSWER_MS || gliding();
 
 type Idle = { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
 
@@ -32,14 +46,14 @@ export function whenPaused(cb: () => void, latest = 4000): () => void {
     timer = 0;
     const now = performance.now();
     const overdue = now - start > latest;
-    if (!overdue && (sinceScroll() < PAUSE_MS || now < nextSlot || settingUp())) {
+    if (!overdue && (busy() || now < nextSlot || settingUp())) {
       timer = window.setTimeout(attempt, 120);
       return;
     }
     const go = () => {
       idle = 0;
       if (done) return;
-      if (!overdue && sinceScroll() < PAUSE_MS) {
+      if (!overdue && busy()) {
         timer = window.setTimeout(attempt, 120);
         return;
       }

@@ -194,7 +194,7 @@ export function LaptopDesk() {
                 onFocus={() => store.setPeek(i)}
                 onBlur={() => store.setPeek(-1)}
               >
-                <span className="lp-drawer__n" style={{ background: d.kind.color, color: d.kind.ink }}>
+                <span className="lp-drawer__n badge-pop" style={{ background: d.kind.color, color: d.kind.ink, "--i": i } as CSSProperties}>
                   {d.rows.length}
                 </span>{" "}
                 {d.name}

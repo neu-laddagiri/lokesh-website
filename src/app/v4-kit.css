@@ -340,41 +340,113 @@ html.dark .dk-tip__kicker {
   transition: stroke-dashoffset 0.3s cubic-bezier(0.5, 0, 0.2, 1) 0.08s;
 }
 
-/* Two icons in one place (Cross). */
-.cross {
-  display: inline-grid;
-  place-items: center;
+/* Play and pause as one icon (PlayPause): each half of the triangle bends into one of the bars. */
+.plps {
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 14px;
 }
-.cross > span {
-  display: grid;
-  grid-area: 1 / 1;
-  transition:
-    opacity 0.16s,
-    scale 0.2s var(--ease-out),
-    filter 0.16s;
+.plps::before,
+.plps::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transition: clip-path 0.28s var(--ease-in-out);
 }
-.cross:not([data-on]) > :last-child,
-.cross[data-on] > :first-child {
-  opacity: 0;
-  scale: 0.6;
-  filter: blur(2px);
+.plps::before {
+  clip-path: polygon(33% 19%, 60% 34.5%, 60% 65.5%, 33% 81%);
+}
+.plps::after {
+  clip-path: polygon(59% 34%, 86% 50%, 86% 50%, 59% 66%);
+}
+.plps[data-on]::before {
+  clip-path: polygon(25% 20.8%, 42% 20.8%, 42% 79.2%, 25% 79.2%);
+}
+.plps[data-on]::after {
+  clip-path: polygon(58% 20.8%, 75% 20.8%, 75% 79.2%, 58% 79.2%);
+}
+/* A colour of its own would vanish with "forced colours" on; the bars are drawn in the text's. */
+@media (forced-colors: active) {
+  .plps {
+    forced-color-adjust: none;
+    color: ButtonText;
+  }
+}
+
+/* A magnifier's plus folds into a minus (ZoomIcon). */
+.zmi__up {
+  transform-origin: 10.5px 10.5px;
+  transition: transform 0.28s var(--ease-in-out);
+}
+.zmi[data-on] .zmi__up {
+  transform: scaleY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .swap > span,
-  .cross > span {
+  .swap > span {
     translate: none !important;
-    scale: none !important;
     filter: none !important;
+  }
+  .plps::before,
+  .plps::after,
+  .zmi__up {
+    transition: none;
   }
 }
 
 /* ---------- What a tap opens ---------- */
 
+/* A count on a button: it flies in from the button's corner and lands a hair too big, one button after the other. */
+@keyframes badge-pop {
+  from {
+    opacity: 0;
+    translate: -14px -14px;
+    scale: 0.3;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .badge-pop {
+    animation: badge-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.25s + var(--i, 0) * 80ms) backwards;
+  }
+}
+
+/* The arrow on a row that opens (chevron.tsx): it turns over, edge first, as the row does. */
+.chev {
+  flex: none;
+  color: var(--muted);
+  transform: perspective(80px) rotateX(0deg);
+}
+:is([aria-expanded="true"], [open] > summary) .chev {
+  transform: perspective(80px) rotateX(180deg);
+}
+@media (hover: hover) {
+  :is(button, summary):hover .chev {
+    color: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chev {
+    transition:
+      transform 0.3s var(--ease-out),
+      opacity 0.16s,
+      color 0.15s;
+  }
+}
+/* Nothing opens then: every row's words are there. */
+html:not(.js) .chev {
+  display: none;
+}
+
 /*
- * A row that opens while another closes above it stays under the finger (scroll-place.ts), so its height changes at
- * once. What it holds comes in.
+ * A row that opens while another closes above it stays under the finger; the rest glides to its new place
+ * (glideInPlace in scroll-place.ts). What the row holds comes in, and what is on its way out plays nothing again.
  */
+[data-leaving],
+[data-leaving] * {
+  animation: none !important;
+}
 @keyframes row-in {
   from {
     opacity: 0;

@@ -134,6 +134,7 @@ html:not(.js) .pl-stage,
 
 /* Where a picked row may stand: clear of the header (the page's own 88 px) and of the table above it. */
 .pl-item {
+  position: relative;
   border-top: 1px solid var(--rule);
   scroll-margin: calc(var(--stage-top) + var(--stage-h) - 80px) 0 16px;
 }
@@ -178,6 +179,13 @@ html:not(.js) .pl-stage,
 
 .pl-name button[aria-disabled] {
   cursor: default;
+}
+
+.pl-name .chev {
+  align-self: center;
+}
+.pl[data-flat] .chev {
+  display: none;
 }
 
 .pl-region {

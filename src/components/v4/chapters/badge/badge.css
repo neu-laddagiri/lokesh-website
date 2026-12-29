@@ -300,6 +300,11 @@ html.dark .bdg-after {
   display: none;
 }
 
+/* Beside the desk a role shows in the panel, so nothing opens here; on a phone it does (below). */
+.bdg-role__btn .chev {
+  display: none;
+}
+
 .bdg-detail-wrap--side {
   display: grid;
   margin-top: calc(1.4 * var(--cm));
@@ -478,6 +483,7 @@ html.dark .bdg-after {
     row-gap: calc(1 * var(--cm));
   }
   .bdg-role {
+    position: relative;
     grid-template-columns: calc(5.4 * var(--cm)) 1fr;
     column-gap: 12px;
     align-items: start;
@@ -486,8 +492,22 @@ html.dark .bdg-after {
     margin: 0;
   }
   .bdg-role__btn {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
     margin: 0;
     padding: 4px 8px 8px;
+  }
+  .bdg-role__btn > span {
+    grid-column: 1;
+  }
+  .bdg-role__btn .chev {
+    display: block;
+    grid-area: 1 / 2 / span 3;
+    align-self: center;
+  }
+  html:not(.js) .bdg-role__btn .chev,
+  .bdg-role:not([data-on]) .bdg-detail-wrap--inline {
+    display: none;
   }
   .bdg-role__org {
     display: block;

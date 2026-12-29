@@ -5,7 +5,8 @@ import { useRef, useState } from "react";
 import { useCoop, warmFilm } from "@/components/coop/coop-provider";
 import { useDarkTheme, useDeskFonts, useReducedMotion, useWebGL } from "../../desk/kit/hooks";
 import { guarded } from "../../desk/kit/scene-guard";
-import { changeInPlace } from "@/components/v4/shell/scroll-place";
+import { Chevron } from "@/components/v4/shell/chevron";
+import { glideInPlace } from "@/components/v4/shell/scroll-place";
 import { useMountAhead } from "@/components/v5/kit/mount-ahead";
 import { COMPANIES, COOP_LINE, DAYS_TO_OFFER, FIRST_ROLE_YEAR, FIRST_YEAR, ROLES, TOTAL, WATCH } from "./badge-data";
 import { RoleDetail, useNarrow } from "./role-detail";
@@ -39,8 +40,17 @@ export function ChapterWork() {
   // Pointing shows a role beside the desk; in the narrow list it would open under the pointer and push the rest down.
   const shown = (narrow ? null : hovered) ?? picked;
   const sceneOn = Boolean(webgl && fonts && near);
+  const list = useRef<HTMLOListElement>(null);
   // On a phone a role opens under its name: the one tapped stays where it is while the open one above it closes.
-  const pick = (id: string, name: HTMLElement) => (narrow ? changeInPlace(() => setPicked(id), name) : setPicked(id));
+  const pick = (id: string) => {
+    if (id === picked) return;
+    const row = list.current?.children[roles.findIndex((r) => r.id === id)];
+    if (!narrow || !list.current || !row) {
+      setPicked(id);
+      return;
+    }
+    glideInPlace(() => setPicked(id), { list: list.current, fold: ".bdg-detail-wrap--inline", keep: row });
+  };
 
   return (
     <section
@@ -63,7 +73,7 @@ export function ChapterWork() {
               reduced={reduced}
               activeRole={shown}
               onHoverRole={setHovered}
-              onPickRole={setPicked}
+              onPickRole={pick}
               landed={landed}
               onLand={() => setLanded(true)}
             />
@@ -115,8 +125,8 @@ export function ChapterWork() {
             </div>
           </div>
           <div className="bdg-work__desk">
-            <span className="bdg-slot bdg-slot--rule" data-bdg-slot="rule" />
-            <ol className="bdg-roles">
+            <span className="bdg-slot bdg-slot--rule" data-bdg-slot="rule" data-glides />
+            <ol ref={list} className="bdg-roles">
               {roles.map((r) => (
                 <li key={r.id} className="bdg-role" data-on={shown === r.id || undefined} data-coop={r.isCoop || undefined}>
                   <span className="bdg-slot bdg-slot--card" data-bdg-slot={`card-${r.id}`} />
@@ -124,16 +134,18 @@ export function ChapterWork() {
                     type="button"
                     className="bdg-role__btn"
                     aria-expanded={shown === r.id}
-                    onClick={(e) => pick(r.id, e.currentTarget)}
-                    onFocus={(e) => pick(r.id, e.currentTarget)}
+                    onClick={() => pick(r.id)}
+                    onFocus={() => pick(r.id)}
                     onMouseEnter={() => setHovered(r.id)}
                     onMouseLeave={() => setHovered(null)}
                   >
                     <span className="bdg-role__start">{r.start}</span>
                     <span className="bdg-role__name">{r.role}</span>
                     <span className="bdg-role__org">{r.org}</span>
+                    <Chevron />
                   </button>
-                  {shown === r.id ? (
+                  {/* On a phone they are all here, so one can close while the next one opens (badge.css shows the one that is on). */}
+                  {narrow || shown === r.id ? (
                     <div className="bdg-detail-wrap bdg-detail-wrap--inline row-in">
                       <RoleDetail role={r} />
                     </div>

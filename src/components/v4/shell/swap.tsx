@@ -30,13 +30,18 @@ export function SwapOf({ at, of }: { at: number; of: readonly ReactNode[] }) {
   );
 }
 
-/** Two icons in one place: the old one shrinks out of focus while the new one comes up through it. */
-export function Cross({ on, a, b }: { on: boolean; a: ReactNode; b: ReactNode }) {
+/** Play and pause as one icon: the triangle's two halves bend into the two bars, and back. */
+export function PlayPause({ playing }: { playing: boolean }) {
+  return <span className="plps" data-on={playing || undefined} aria-hidden="true" />;
+}
+
+/** A magnifier whose plus folds into a minus once it is zoomed in. */
+export function ZoomIcon({ zoomed }: { zoomed: boolean }) {
   return (
-    <span className="cross" data-on={on || undefined} aria-hidden="true">
-      <span>{a}</span>
-      <span>{b}</span>
-    </span>
+    <svg className="zmi" data-on={zoomed || undefined} viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.4 15.4 20 20M7.8 10.5h5.4" />
+      <path className="zmi__up" d="M10.5 7.8v5.4" />
+    </svg>
   );
 }
 

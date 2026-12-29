@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useBackCloses } from "@/components/shell/back-closes";
 import { holdPage, lockScroll } from "@/components/shell/layer";
-import { Cross, Swap } from "@/components/v4/shell/swap";
+import { Swap, ZoomIcon } from "@/components/v4/shell/swap";
 import { RollNumber } from "@/components/v5/kit/roll-number";
 import type { DocPage } from "../doc-pages";
 import { mountBook, type Book, type View } from "./book";
@@ -128,8 +128,6 @@ function present(dialog: HTMLDialogElement, { href, sheets, pages, start, from }
 const ICONS = {
   back: "M15 5l-7 7 7 7",
   on: "M9 5l7 7-7 7",
-  in: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.4 15.4 20 20M7.8 10.5h5.4M10.5 7.8v5.4",
-  out: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.4 15.4 20 20M7.8 10.5h5.4",
   file: "M8 16 17 7M9.5 6.5H17.5V14.5",
 };
 const Icon = ({ name }: { name: keyof typeof ICONS }) => (
@@ -227,7 +225,7 @@ export function Reader({ reading, onClosed }: { reading: Reading; onClosed: () =
         ) : null}
         <div className="rdr-tools">
           <button type="button" className="dk-btn dk-btn--ghost rdr-tool" onClick={() => openRef.current?.book.zoom(!view.zoomed)}>
-            <Cross on={view.zoomed} a={<Icon name="in" />} b={<Icon name="out" />} />
+            <ZoomIcon zoomed={view.zoomed} />
             <span className="rdr-word">
               <Swap on={view.zoomed} a="Zoom in" b="Zoom out" />
             </span>

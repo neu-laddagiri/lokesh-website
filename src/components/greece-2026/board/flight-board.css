@@ -55,6 +55,11 @@ html.dark .fb-trip:not([aria-pressed="true"]) {
   background: color-mix(in srgb, var(--mat) 85%, #fff);
 }
 
+/* They fly in (badge-pop in v4-kit.css) once someone can see it. */
+.fb-trips:not([data-met]) .fb-trip__n {
+  animation-play-state: paused;
+}
+
 .fb-trip__n {
   display: grid;
   place-items: center;

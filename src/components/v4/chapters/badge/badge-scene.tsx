@@ -1009,7 +1009,7 @@ function Lanyard({ kit, layout }: { kit: BadgeKit; layout: Layout }) {
 
 export function Rule({ kit, rect, vertical }: { kit: BadgeKit; rect: M.Rect; vertical: boolean }) {
   const L = vertical ? rect.d : rect.w;
-  const r = kit.rule(L);
+  const r = kit.rule(L, vertical);
   return (
     <mesh
       geometry={r.geometry}

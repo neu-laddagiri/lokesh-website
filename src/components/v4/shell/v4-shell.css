@@ -345,7 +345,7 @@ html.dark .v4h__tab ~ li a:focus-visible {
   }
   .v4h-lamp__knob {
     transition:
-      transform 0.32s var(--ease-in-out),
+      transform 0.42s cubic-bezier(0.34, 1.8, 0.6, 1),
       transform-origin 0.32s var(--ease-in-out),
       scale 0.3s var(--ease-out),
       background 0.3s !important;
@@ -362,7 +362,7 @@ html.dark .v4h__tab ~ li a:focus-visible {
 /* Pressed, the knob stretches towards the side it is about to go to, and is round again when it gets there. */
 .v4h-lamp:active:not(:disabled) .v4h-lamp__knob {
   scale: 1.22 1;
-  transition-duration: 0.32s, 0.32s, 0.12s, 0.3s !important;
+  transition-duration: 0.42s, 0.32s, 0.12s, 0.3s !important;
 }
 
 .v4h-lamp[data-on="true"] .v4h-lamp__track {

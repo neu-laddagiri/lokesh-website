@@ -6,6 +6,7 @@ import { Suspense, useCallback, useEffect, useRef, useState, type RefObject } fr
 import { DeskCanvas, DeskLights, toNdc, useTopDownCamera, type PointerState } from "../../desk/kit/stage";
 import { useBadgeKit } from "./badge-models";
 import { ROLES } from "./badge-data";
+import { gliding } from "@/components/v4/shell/scroll-place";
 import type * as M from "./badge-motion";
 import type { Fonts } from "./badge-paint";
 import { BadgeModel, Rule, dropY } from "./badge-scene";
@@ -50,7 +51,7 @@ function readWork(root: HTMLElement, work: HTMLElement): WorkLayout {
   return { S, rule, ruleVertical: rule.d > rule.w, cards: ROLES.map((r) => rel(`card-${r.id}`)) };
 }
 
-type Sim = { seen: boolean; dropT0: number; lift: number[]; hovered: number; lastT: number };
+type Sim = { seen: boolean; dropT0: number; lift: number[]; hovered: number; lastT: number; /** Rows were on their way in the last frame. */ glided: boolean };
 
 function setCursor(el: HTMLElement | null, c: string) {
   if (el && el.style.cursor !== c) el.style.cursor = c;
@@ -90,8 +91,9 @@ function World({ section, work, fonts, dark, reduced, activeRole, onHoverRole, o
   const lay = useRef<WorkLayout | null>(null);
   useTopDownCamera(layout?.S ?? 19);
   const workG = useRef<THREE.Group>(null);
+  const ruleG = useRef<THREE.Group>(null);
   const cardGs = useRef<(THREE.Group | null)[]>([]);
-  const sim = useRef<Sim>({ seen: landed, dropT0: 0, lift: ROLES.map(() => 0), hovered: -1, lastT: 0 });
+  const sim = useRef<Sim>({ seen: landed, dropT0: 0, lift: ROLES.map(() => 0), hovered: -1, lastT: 0, glided: false });
   const cb = useRef({ activeRole, onHoverRole, onPickRole, onLand, reduced });
   useEffect(() => {
     cb.current = { activeRole, onHoverRole, onPickRole, onLand, reduced };
@@ -172,6 +174,11 @@ function World({ section, work, fonts, dark, reduced, activeRole, onHoverRole, o
   }, [activeRole, reduced, dark, invalidate]);
 
   useFrame(() => {
+    // Rows on their way to new places take the cards and the rule along: read every frame, and once more when they stand.
+    const glides = gliding();
+    if ((glides || sim.current.glided) && section.current && work.current) lay.current = readWork(section.current, work.current);
+    const again = glides || sim.current.glided;
+    sim.current.glided = glides;
     const Lt = lay.current;
     const wg = workG.current;
     const wk = work.current;
@@ -180,7 +187,8 @@ function World({ section, work, fonts, dark, reduced, activeRole, onHoverRole, o
     const now = performance.now() / 1000;
     const dt = Math.min(0.05, s.lastT ? now - s.lastT : 1 / 60);
     s.lastT = now;
-    let moving = kit.settleMaps();
+    let moving = kit.settleMaps() || again;
+    ruleG.current?.position.set(0, 0, layout ? Lt.rule.z - layout.rule.z : 0);
     const cr = get().gl.domElement.getBoundingClientRect();
     const wr = wk.getBoundingClientRect();
     wg.position.set((wr.left - cr.left - cr.width / 2) / Lt.S, 0, (wr.top - cr.top - cr.height / 2) / Lt.S);
@@ -220,7 +228,7 @@ function World({ section, work, fonts, dark, reduced, activeRole, onHoverRole, o
     <>
       <DeskLights dark={dark} pointer={pointer} areaW={size.width / S} areaH={size.height / S} lampRest={lampRest} />
       <group ref={workG}>
-        {layout && <Rule kit={kit} rect={layout.rule} vertical={layout.ruleVertical} />}
+        <group ref={ruleG}>{layout && <Rule kit={kit} rect={layout.rule} vertical={layout.ruleVertical} />}</group>
         {ROLES.map((role, i) => (
           <group
             key={role.id}

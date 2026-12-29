@@ -430,6 +430,7 @@ html.dark .sty-card {
 }
 
 .sty[data-over] .sty-step {
+  position: relative;
   display: block;
   min-height: 0;
   padding: 0;
@@ -459,8 +460,31 @@ html.dark .sty-card {
   cursor: pointer;
 }
 
-.sty-card__again {
+/* The arrow's place: on the open row it turns over and leaves it to "Play again". */
+.sty-card__end {
   flex: none;
+  display: grid;
+  align-items: center;
+  justify-items: end;
+}
+.sty-card__end > * {
+  grid-area: 1 / 1;
+}
+.sty-card__again + .chev {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sty[data-hand] .sty-card__again {
+    animation: again-in 0.2s 0.12s backwards;
+  }
+}
+@keyframes again-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.sty-card__again {
   color: var(--muted);
   font-size: var(--text-s);
   font-weight: 500;
@@ -484,7 +508,14 @@ html.dark .sty-card {
   padding-bottom: 20px;
 }
 
-.sty[data-over] .sty-step:not([data-open]) :is(.sty-card__title, .sty-card__body) {
+/* A step's title and text, folded together once the story has been told. */
+.sty-card__fold {
+  display: contents;
+}
+.sty[data-over] .sty-card__fold {
+  display: block;
+}
+.sty[data-over] .sty-step:not([data-open]) .sty-card__fold {
   display: none;
 }
 

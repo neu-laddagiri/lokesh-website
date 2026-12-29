@@ -370,10 +370,12 @@ export function paintRoleCard(f: Fonts, role: Role, seed: number) {
 
 const RULE_PX = 80;
 
-export function paintRule(f: Fonts, lengthCm: number) {
+/** `k` draws it smaller; `named` says at which end it says that it is to scale. */
+export function paintRule(f: Fonts, lengthCm: number, k = 1, named: "start" | "end" = "end") {
   const W = Math.round(lengthCm * RULE_PX);
   const H = Math.round(2.6 * RULE_PX);
-  const [c, g] = make(W, H);
+  const [c, g] = make(Math.round(W * k), Math.round(H * k));
+  g.scale(k, k);
   const grd = g.createLinearGradient(0, 0, 0, H);
   grd.addColorStop(0, "#b9bdc2");
   grd.addColorStop(0.5, "#a7acb2");
@@ -399,7 +401,7 @@ export function paintRule(f: Fonts, lengthCm: number) {
   g.textAlign = "left";
   g.font = `600 27px ${f.mono}`;
   const t = "TO SCALE";
-  spaced(g, t, W - spacedWidth(g, t, 5) - 30, H - 22, 5);
+  spaced(g, t, named === "start" ? 30 : W - spacedWidth(g, t, 5) - 30, H - 22, 5);
   return c;
 }
 

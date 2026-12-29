@@ -1112,6 +1112,7 @@
 .pj-details summary {
   display: flex;
   align-items: center;
+  gap: 10px;
   min-height: 48px;
   font-size: var(--text-m);
   font-weight: 700;
@@ -1126,12 +1127,12 @@
     height: 0;
     overflow: clip;
     transition:
-      height 0.2s var(--ease-in-out),
+      height 0.2s var(--ease-out),
       content-visibility 0.2s allow-discrete;
   }
   .pj-details[open]::details-content {
     height: auto;
-    transition-duration: 0.26s;
+    transition-duration: 0.32s;
   }
 }
 .pj-table-wrap {

@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useReducedMotion } from "@/components/v4/desk/kit/hooks";
-import { changeInPlace, undrawn } from "@/components/v4/shell/scroll-place";
+import { Chevron } from "@/components/v4/shell/chevron";
+import { glideInPlace, undrawn } from "@/components/v4/shell/scroll-place";
 import { giveWith, keepStory, recallStory } from "@/components/v5/kit/play-once";
 import { createStoryClock, type StoryClock } from "./clock";
 import { useStoryHeadingLevel } from "./heading-level";
@@ -211,15 +212,17 @@ export function ScrollStory({
   /** Folded: opens a step and plays it again. Stacked, its row stays where it was tapped while another step closes. */
   const again = (i: number, row: HTMLElement) => {
     const end = i + Number(steps[i].rest ?? REST);
-    changeInPlace(
-      () => {
-        setHand(true);
-        setOpen(i);
-        setActive(i);
-        setReached(i);
-      },
-      matchMedia(STACKED).matches ? row : undefined,
-    );
+    const list = row.closest(".sty-steps");
+    if (list)
+      glideInPlace(
+        () => {
+          setHand(true);
+          setOpen(i);
+          setActive(i);
+          setReached(i);
+        },
+        { list, fold: ".sty-card__fold", keep: matchMedia(STACKED).matches ? row : undefined },
+      );
     if (reduced) clock.set(end, true);
     else clock.replay(i, end);
   };
@@ -268,17 +271,22 @@ export function ScrollStory({
               {over ? (
                 <button type="button" className="sty-card__row" aria-expanded={i === open} aria-controls={`${id}-${s.id}`} onClick={(e) => again(i, e.currentTarget)}>
                   <span>{s.label}</span>
-                  {i === open && !reduced ? <span className="sty-card__again">Play again</span> : null}
+                  <span className="sty-card__end">
+                    {i === open && !reduced ? <span className="sty-card__again">Play again</span> : null}
+                    <Chevron />
+                  </span>
                 </button>
               ) : (
                 // Over a title only a date says something the title does not.
                 /\d/.test(s.label) && <p className="sty-card__label">{s.label}</p>
               )}
-              <Title className="sty-card__title" tabIndex={-1}>
-                {s.title}
-              </Title>
-              <div id={`${id}-${s.id}`} className="sty-card__body">
-                {s.body}
+              <div className="sty-card__fold">
+                <Title className="sty-card__title" tabIndex={-1}>
+                  {s.title}
+                </Title>
+                <div id={`${id}-${s.id}`} className="sty-card__body">
+                  {s.body}
+                </div>
               </div>
             </div>
           </li>

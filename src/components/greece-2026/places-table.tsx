@@ -4,7 +4,8 @@ import dynamic from "next/dynamic";
 import { useCallback, useRef, useState } from "react";
 import { useReducedMotion, useWebGL } from "@/components/v4/desk/kit/hooks";
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
-import { changeInPlace } from "@/components/v4/shell/scroll-place";
+import { Chevron } from "@/components/v4/shell/chevron";
+import { glideInPlace } from "@/components/v4/shell/scroll-place";
 import { Swap } from "@/components/v4/shell/swap";
 import { PINS, PLACE_IDS } from "@/components/v5/scenes/places/places-data";
 import { useSceneWake } from "@/components/v5/story/stage-still";
@@ -37,15 +38,19 @@ export function PlacesTable({ places }: { places: typeof greecePlaces }) {
     // must not move for it either, so the page only takes back what has gone by since the table stuck to the top.
     const above = row.getBoundingClientRect().left < box.right;
     const gone = parseFloat(getComputedStyle(frame.current!).top) - frame.current!.parentElement!.getBoundingClientRect().top;
-    changeInPlace(
+    glideInPlace(
       () => {
         setPick(n);
         setAll(false);
       },
-      above ? row : undefined,
-      Math.max(0, gone),
+      {
+        list: list.current!,
+        fold: ".pl-panel",
+        keep: above ? row : undefined,
+        most: Math.max(0, gone),
+        then: () => row.scrollIntoView({ block: "nearest", behavior: still ? "instant" : "smooth" }),
+      },
     );
-    row.scrollIntoView({ block: "nearest", behavior: still ? "instant" : "smooth" });
   };
 
   return (
@@ -78,6 +83,7 @@ export function PlacesTable({ places }: { places: typeof greecePlaces }) {
               <h3 className="pl-name">
                 <button type="button" aria-expanded={flat || open} aria-disabled={flat || (open && !all) || undefined} aria-controls={`place-${place.id}`} onClick={() => go(i + 1)}>
                   <span>{place.name}</span> <span className="pl-region">{place.region}</span>
+                  <Chevron />
                 </button>
               </h3>
               <div id={`place-${place.id}`} className="pl-panel">

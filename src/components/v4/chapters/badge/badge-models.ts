@@ -200,17 +200,38 @@ async function buildKit(fonts: P.Fonts, gl: THREE.WebGLRenderer, step: <R>(make:
     return l;
   }
 
-  /** A steel rule, L cm long. */
-  function rule(L: number) {
-    const k = key(L);
+  const steel = (print: HTMLCanvasElement) => new THREE.MeshPhysicalMaterial({ map: tex(print), metalness: 0.5, roughness: 0.4 });
+  let long: { L: number; face: THREE.Material } | null = null;
+
+  /**
+   * A steel rule, L cm long. Down the side of a phone's list it changes length with every row that opens, so there all
+   * lengths are cut from one print: a print of its own for each froze the page as the row was tapped.
+   */
+  function rule(L: number, vertical: boolean) {
+    const k = key(L, vertical ? 1 : 0);
     let r = rules.get(k);
-    if (!r) {
-      r = {
-        geometry: rectSlab(L, 2.6, 0.08, 0.18),
-        face: new THREE.MeshPhysicalMaterial({ map: tex(P.paintRule(fonts, L)), metalness: 0.5, roughness: 0.4 }),
-      };
+    if (r) return r;
+    const geometry = rectSlab(L, 2.6, 0.08, 0.18);
+    if (!vertical) {
+      r = { geometry, face: steel(P.paintRule(fonts, L)) };
       rules.set(k, r);
+      return r;
     }
+    if (!long || long.L < L) {
+      if (long) disposeMaterial(long.face);
+      for (const [at, was] of rules) {
+        if (was.face !== long?.face) continue;
+        was.geometry.dispose();
+        rules.delete(at);
+      }
+      // The longest role is about 13 cm longer than the one that is open at first.
+      const room = Math.ceil(L / 10 + 3) * 10;
+      long = { L: room, face: steel(P.paintRule(fonts, room, 0.6, "start")) };
+    }
+    const uv = geometry.getAttribute("uv");
+    for (let i = 0; i < uv.count; i++) uv.setX(i, (uv.getX(i) * L) / long.L);
+    r = { geometry, face: long.face };
+    rules.set(k, r);
     return r;
   }
 

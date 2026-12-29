@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useDeskFonts, useReducedMotion } from "@/components/v4/desk/kit/hooks";
+import { useNear } from "@/components/v5/kit/use-near";
 import { createFlapBoard, type FlapBoard } from "./flap-board";
 import { CHIPS, TRIPS, airText, cityOf, dayText, flightsOf, layoutOf, lettersOf, summary, type BoardMode, type TripId } from "./flight-lines";
 import "./flight-board.css";
@@ -18,6 +19,9 @@ const modeFor = (width: number): BoardMode => (width >= 900 ? "wide" : width >= 
 export function FlightBoard() {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const trips = useRef<HTMLDivElement>(null);
+  /** The buttons are on the screen: their counts fly in. */
+  const met = useNear(trips, "0px 0px -6% 0px");
   const fonts = useDeskFonts(root);
   const reduced = useReducedMotion();
   const [trip, setTrip] = useState<TripId>("all");
@@ -82,10 +86,10 @@ export function FlightBoard() {
         <p className="fb-note" aria-live="polite">
           {summary(trip)}
         </p>
-        <div className="fb-trips" role="group" aria-label="Which flights the board shows">
-          {TRIPS.map((t) => (
+        <div ref={trips} className="fb-trips" data-met={met || undefined} role="group" aria-label="Which flights the board shows">
+          {TRIPS.map((t, i) => (
             <button key={t.id} type="button" className="fb-trip" aria-pressed={trip === t.id} aria-label={`${t.count} ${t.label} flights`} onClick={() => pick(t.id)}>
-              <span className="fb-trip__n" style={{ background: t.color, color: t.ink }}>
+              <span className="fb-trip__n badge-pop" style={{ background: t.color, color: t.ink, "--i": i } as CSSProperties}>
                 {t.count}
               </span>{" "}
               {t.label}

@@ -3,6 +3,7 @@
 import "../scenes/exhibit-preview.css";
 import { Fragment } from "react";
 import { dotKind } from "@/components/scenes/rifflect-dots";
+import { Chevron } from "@/components/v4/shell/chevron";
 import { RIFFLECT } from "@/lib/lab/findings";
 import { RIFFLECT_TESTS, SHMS_PHASES, SHMS_RISKS, SHMS_TOTAL, type RiskLevel } from "@/lib/project-figures";
 import { FigureFrame, type Vars } from "./figure-frame";
@@ -98,7 +99,9 @@ export function ShmsGantt() {
         </p>
       </div>
       <details className="pj-details">
-        <summary>All {tasks.length} tasks, with their dates</summary>
+        <summary>
+          All {tasks.length} tasks, with their dates <Chevron />
+        </summary>
         <div className="pj-table-wrap">
           <table className="pj-table">
             <thead>

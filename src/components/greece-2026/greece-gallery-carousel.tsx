@@ -26,8 +26,10 @@ import {
   type FocusEvent,
   type KeyboardEvent,
 } from "react";
-import { Cross } from "@/components/v4/shell/swap";
+import { useNarrow } from "@/components/v4/desk/kit/hooks";
+import { PlayPause } from "@/components/v4/shell/swap";
 import { RollNumber } from "@/components/v5/kit/roll-number";
+import { DotVeil } from "./dot-veil";
 import { type GalleryGroupId, type ResolvedPhoto } from "@/lib/greece-2026";
 import { useMounted } from "@/lib/use-mounted";
 import { ChevronIcon, GreeceLightbox, type Spot } from "./greece-lightbox";
@@ -105,23 +107,6 @@ function subscribeToVisibility(onChange: () => void) {
 const pageIsVisible = () => document.visibilityState === "visible";
 const assumeVisible = () => true;
 
-function PauseIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <rect x="6" y="5" width="4" height="14" rx="1" />
-      <rect x="14" y="5" width="4" height="14" rx="1" />
-    </svg>
-  );
-}
-
-function PlayIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5Z" />
-    </svg>
-  );
-}
-
 const CONTROL_CLASS =
   "press flex h-11 w-11 items-center justify-center rounded-lg border border-rule bg-paper text-ink transition-colors duration-150 hover:bg-paper-2";
 
@@ -136,6 +121,8 @@ type RingCardProps = {
   near: boolean;
   /** Its photo is up in the viewer. */
   isOut: boolean;
+  /** The photo comes up out of printing dots, this many ms after the front one; null when it is simply there. */
+  veil: { deal: number; go: boolean; wait: number; ms: number } | null;
   onPress: (isFront: boolean, target: number, keyed: boolean) => void;
 };
 
@@ -153,6 +140,7 @@ function RingCard({
   isHidden,
   near,
   isOut,
+  veil,
   onPress,
 }: RingCardProps) {
   const { start, end } = fadeLimits(count);
@@ -193,6 +181,7 @@ function RingCard({
           className="object-contain"
         />
       )}
+      {near && veil ? <DotVeil key={veil.deal} go={veil.go} wait={veil.wait} ms={veil.ms} /> : null}
       <motion.span
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-background"
@@ -232,6 +221,11 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
   const mounted = useMounted();
   const reduceMotion = useReducedMotion();
   const inView = useInView(stageRef, { amount: 0.45 });
+  /** The ring has been on the screen: its photos come up out of printing dots then, and again when a place is picked. */
+  const met = useInView(stageRef, { amount: 0.3, once: true });
+  const [deal, setDeal] = useState(0);
+  /** A phone shows the front photo and an edge of the two beside it. */
+  const beside = useNarrow() ? 1 : 2;
   const pageVisible = useSyncExternalStore(
     subscribeToVisibility,
     pageIsVisible,
@@ -289,6 +283,7 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
     setIndex(0);
     setActive(id);
     setViewer(null);
+    if (id !== active) setDeal((n) => n + 1);
   };
 
   /** The viewer takes the photo off the front card, and puts it back there. */
@@ -489,6 +484,12 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
                   isHidden={Math.abs(wrap(slot - index, count)) >= end}
                   near={near}
                   isOut={viewer !== null && slot === front}
+                  veil={
+                    // The ring starts at its first photo each time: that one leads, the ones on either side follow.
+                    mounted && !reduceMotion && Math.abs(wrap(slot, count)) <= beside
+                      ? { deal, go: met, wait: Math.abs(wrap(slot, count)) * (deal ? 60 : 120), ms: deal ? 640 : 950 }
+                      : null
+                  }
                   onPress={pressCard}
                 />
               ))}
@@ -554,7 +555,7 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
                       aria-label={playing ? "Pause slideshow" : "Play slideshow"}
                       className="press flex h-11 w-11 items-center justify-center rounded-lg text-graphite transition-colors duration-150 hover:bg-paper-2 hover:text-ink"
                     >
-                      <Cross on={playing} a={<PlayIcon />} b={<PauseIcon />} />
+                      <PlayPause playing={playing} />
                     </button>
                   </div>
                 )}
