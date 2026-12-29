@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: Object.entries(HEADERS).map(([key, value]) => ({ key, value })) },
       // Other sites can't load the photos, pictures and models off this one. Link previews have theirs outside these folders.
       { source: "/:folder(images|v4|v5)/:path*", headers: [{ key: "Cross-Origin-Resource-Policy", value: "same-site" }] },
+      // Syllabi and assignments are the instructors': they are here to be read beside a course, not to be found under this name.
+      { source: "/documents/:file(.*(?:syllabus|instructions|project-spec|alumni-panel).*)", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
     ];
   },
   // AGENTS.md is written by hand.

@@ -4,6 +4,9 @@ import { CoursePage } from "@/components/course/course-page";
 import type { CourseData } from "@/lib/course-schema";
 import { courses, type MigratedSlug } from "@/lib/courses";
 import { metaDescription } from "@/lib/meta-description";
+import { pageTitle } from "@/lib/page-title";
+import { pageData } from "@/lib/structured-data";
+import { JsonLd } from "@/components/json-ld";
 
 /**
  * Every course renders through one template from its data file in
@@ -30,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Its own link picture (tools/v5/og/pages.mjs): the title beside the model the page builds.
   const images = [{ url: `/og/${course.slug}.jpg`, width: 1200, height: 630, alt: `${title}, one of Lokesh Addagiri\u2019s courses.` }];
   return {
-    title,
+    title: pageTitle(title),
     description,
     alternates: { canonical: `/coursework/${course.slug}` },
     openGraph: { title: `${title} | Lokesh Addagiri`, description, url: `/coursework/${course.slug}`, images },
@@ -42,5 +45,18 @@ export default async function CourseRoute({ params }: Props) {
   const { slug } = await params;
   const course = find(slug);
   if (!course) notFound();
-  return <CoursePage course={course} />;
+  return (
+    <>
+      <CoursePage course={course} />
+      <JsonLd
+        data={pageData({
+          name: `${course.code}: ${course.title}`,
+          description: metaDescription(course.metaDescription ?? course.summary),
+          path: `/coursework/${course.slug}`,
+          section: { name: "Coursework archive", path: "/coursework" },
+          image: `/og/${course.slug}.jpg`,
+        })}
+      />
+    </>
+  );
 }

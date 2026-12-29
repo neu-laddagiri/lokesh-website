@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/json-ld";
 import { DeskHero } from "@/components/v4/hero/desk-hero";
 import { ChapterLaptop } from "@/components/v5/laptop/chapter-laptop";
 import { ChapterIndex } from "@/components/v4/chapters/index-box/chapter-index";
@@ -6,6 +7,7 @@ import { ChapterField } from "@/components/v4/chapters/field/chapter-field";
 import { ChapterWork } from "@/components/v4/chapters/badge/chapter-work";
 import { ChapterMove } from "@/components/v4/chapters/move/chapter-move";
 import { HOME_SHARE } from "@/lib/home-share";
+import { personData } from "@/lib/structured-data";
 import "./v4/v4.css";
 
 /**
@@ -49,6 +51,7 @@ export default function Home() {
       <ChapterIndex />
       <ChapterField />
       <ChapterMove />
+      <JsonLd data={personData()} />
     </main>
   );
 }

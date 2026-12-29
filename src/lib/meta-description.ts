@@ -5,7 +5,8 @@ const ROOM = 160;
 export function metaDescription(text: string) {
   if (text.length <= ROOM) return text;
   let whole = "";
-  for (const [sentence] of text.matchAll(/.+?[.!?](?=\s|$)\s*/g)) {
+  // The point after a single letter ("U.S.") ends no sentence.
+  for (const [sentence] of text.matchAll(/.+?(?<!\b[A-Z])[.!?](?=\s|$)\s*/g)) {
     if ((whole + sentence).trimEnd().length > ROOM) break;
     whole += sentence;
   }

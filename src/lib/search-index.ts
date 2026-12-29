@@ -22,7 +22,7 @@ export type SearchItem = {
 const pages: SearchItem[] = [
   { id: "p-home", title: "Home", group: "Pages", href: "/", hint: "The desk: projects, studies, courses, contact", keywords: "spotify krillion laptop music listening about" },
   { id: "p-projects", title: "Projects", group: "Pages", href: "/projects", hint: "Every project, with reports" },
-  { id: "p-coursework", title: "Coursework", group: "Pages", href: "/coursework", hint: `${coursesCompleted} courses and their documents`, keywords: "classes gpa transcript skills degree major education northeastern data science business administration" },
+  { id: "p-coursework", title: "Coursework", group: "Pages", href: "/coursework", hint: `${coursesCompleted} courses and their documents`, keywords: "classes syllabus syllabi gpa transcript skills degree major education northeastern data science business administration" },
   { id: "p-fbc", title: "Consulting: the FBC case study", group: "Pages", href: "/fbc", hint: "Rifflect expansion strategy", keywords: "family business consulting club rifflect technology consultant project manager" },
   { id: "p-greece", title: "Greece 2026", group: "Pages", href: "/greece-2026", hint: "Study abroad in Athens, with the flight map", keywords: "athens acg study abroad flights travel trip photos pictures" },
   { id: "p-places", title: "Places worth the trip", group: "Pages", href: "/greece-2026#places", hint: "Athens, Santorini, Crete and Rome, each on a map", keywords: "greece chania acropolis lycabettus colosseum vatican photos" },
@@ -128,16 +128,51 @@ const plain = (s: string) =>
     .replace(/-/g, " ")
     .replace(/\b([a-z]{2,4}) ?(\d{4})\b/g, "$1 $2");
 
+/** Everyday words, and what the site calls the same thing. */
+const ALSO: Record<string, readonly string[]> = {
+  ai: ["artificial intelligence"],
+  ml: ["machine learning"],
+  stats: ["statistics"],
+  grade: ["gpa"],
+  grades: ["gpa"],
+  spreadsheet: ["excel", "workbook"],
+  spreadsheets: ["excel", "workbook"],
+  internship: ["coop", "verisk"],
+  internships: ["coop", "verisk"],
+  job: ["coop", "experience"],
+  jobs: ["coop", "experience"],
+  college: ["northeastern"],
+  school: ["northeastern"],
+  university: ["northeastern"],
+  cv: ["resume"],
+};
+
+/** Words around what someone is looking for ("phone number", "contact info", "his resume"). */
+const AROUND = new Set("a about an and find for his in info information lokesh me my number of on or page pages show site the to vs website with your".split(" "));
+
+/** The words of a query that say something; all of them, if none does. */
+function wordsOf(q: string) {
+  const words = q.split(/\s+/);
+  const telling = words.filter((w) => !AROUND.has(w));
+  return telling.length ? telling : words;
+}
+
+/** Whether a text has the word, or another word for it. One or two letters have to stand alone: "ai" is not in "campaign". */
+function has(hay: string, word: string) {
+  const at = (w: string) => (w.length > 2 ? hay.includes(w) : new RegExp(`\\b${w}\\b`).test(hay));
+  return at(word) || Boolean(ALSO[word]?.some(at));
+}
+
 /** Every query word must appear; titles that start with the query rank first. */
 export function searchItems(query: string, items: readonly SearchItem[] = SEARCH_ITEMS): SearchItem[] {
   const q = plain(query).trim();
   if (!q) return items.filter((i) => i.group !== "Documents" && i.group !== "Courses").slice(0, 14);
-  const words = q.split(/\s+/);
+  const words = wordsOf(q);
   const scored: { item: SearchItem; score: number }[] = [];
   for (const item of items) {
     const title = plain(item.title);
     const hay = plain(`${item.title} ${item.hint ?? ""} ${item.keywords ?? ""} ${item.group}`);
-    if (!words.every((w) => hay.includes(w))) continue;
+    if (!words.every((w) => has(hay, w))) continue;
     let score = 0;
     if (title.startsWith(q)) score += 6;
     if (title.includes(q)) score += 3;
@@ -176,8 +211,8 @@ export function nearestQuery(query: string, items: readonly SearchItem[] = SEARC
   const texts = items.map((i) => plain(`${i.title} ${i.hint ?? ""} ${i.keywords ?? ""} ${i.group}`));
   const known = new Set(texts.flatMap((t) => t.split(/[^a-z]+/)).filter((w) => w.length > 3));
   const right: string[] = [];
-  for (const word of plain(query).trim().split(/\s+/)) {
-    if (texts.some((t) => t.includes(word))) {
+  for (const word of wordsOf(plain(query).trim())) {
+    if (texts.some((t) => has(t, word))) {
       right.push(word);
       continue;
     }

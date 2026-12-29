@@ -7,6 +7,8 @@ import { TeamList } from "@/components/team-list";
 import { ChapterFunnel } from "@/components/v4/chapters/funnel/chapter-funnel";
 import { RIFFLECT } from "@/lib/lab/findings";
 import { linkedinUrl, rifflectClient, rifflectTeam, websiteAuditPartner } from "@/lib/teams";
+import { JsonLd } from "@/components/json-ld";
+import { pageData } from "@/lib/structured-data";
 
 /**
  * The Family Business Consulting Club, as Lokesh's consulting page.
@@ -270,6 +272,7 @@ export default function FbcPage() {
           </div>
         </div>
       </section>
+      <JsonLd data={pageData({ name: "Family Business Consulting Club", path: "/fbc" })} />
     </main>
   );
 }

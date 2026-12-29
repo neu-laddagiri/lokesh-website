@@ -1,6 +1,8 @@
 import { ProjectIndex } from "@/components/projects/project-index";
 import { LaptopDesk } from "@/components/v5/laptop/laptop-desk";
 import { CASE_ENTRIES, CASE_FILTERS } from "@/lib/project-cases";
+import { JsonLd } from "@/components/json-ld";
+import { pageData } from "@/lib/structured-data";
 
 /**
  * Every project in src/lib/projects.ts, plus the two course studies that live
@@ -25,6 +27,7 @@ export default function ProjectsPage() {
         </header>
         <ProjectIndex entries={CASE_ENTRIES} filters={CASE_FILTERS} />
       </section>
+      <JsonLd data={pageData({ name: "Projects", path: "/projects" })} />
     </main>
   );
 }

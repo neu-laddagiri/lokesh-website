@@ -307,6 +307,7 @@
   }
 }
 .crs-skills {
+  max-width: 72ch;
   margin-top: 36px;
 }
 

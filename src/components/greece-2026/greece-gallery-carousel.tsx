@@ -406,12 +406,19 @@ export function GreeceGalleryCarousel({ photos, groups }: Props) {
                     type="button"
                     onClick={() => selectGroup(group.id)}
                     aria-pressed={isActive}
-                    className={`press min-h-11 rounded-lg border px-4 text-[15px] font-medium transition-colors duration-150 ${
-                      isActive
-                        ? "border-ink bg-ink text-paper"
-                        : "border-rule text-graphite hover:border-rule-strong hover:text-ink"
+                    className={`press relative isolate min-h-11 rounded-lg border px-4 text-[15px] font-medium transition-colors duration-150 ${
+                      isActive ? "border-ink text-paper" : "border-rule text-graphite hover:border-rule-strong hover:text-ink"
                     }`}
                   >
+                    {isActive ? (
+                      <motion.span
+                        layoutId="ring-place"
+                        aria-hidden="true"
+                        className="absolute -inset-px -z-10 bg-ink"
+                        style={{ borderRadius: 8 }}
+                        transition={{ type: "spring", stiffness: 360, damping: 38 }}
+                      />
+                    ) : null}
                     {group.label}
                   </button>
                 );

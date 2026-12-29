@@ -3,9 +3,10 @@
 import "./projects.css";
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from "framer-motion";
 import Link from "next/link";
-import { useState, useSyncExternalStore, ViewTransition } from "react";
+import { useRef, useState, useSyncExternalStore, ViewTransition } from "react";
 import { CountUp } from "@/components/motion/count-up";
 import type { CaseEntry, CaseKind } from "@/lib/project-cases";
+import { scrollWas } from "@/components/v4/shell/scroll-place";
 import { IndexExhibit } from "./mini-exhibits";
 import { EntryLink } from "./entry-link";
 
@@ -40,11 +41,22 @@ export function ProjectIndex({
   const filter = picked ?? filters.find((f) => f.id === linked)?.id ?? "all";
   const shown = filter === "all" ? entries : entries.filter((e) => e.kind === filter);
   const label = filters.find((f) => f.id === filter)?.label ?? "All";
+  const row = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLOListElement>(null);
+
+  /** Picked from the middle of the list, the new one is read from its start: right under the row, which stays. */
+  const pick = (id: FilterId, pill: HTMLElement) => {
+    setPicked(id);
+    pill.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    const under = row.current?.getBoundingClientRect().bottom ?? 0;
+    const top = list.current?.getBoundingClientRect().top ?? under;
+    if (top < under - 1) scrollWas(scrollY + top - under);
+  };
 
   return (
     <MotionConfig reducedMotion="user">
       <>
-        <div className="pj-pills" role="group" aria-label="Show projects by kind">
+        <div ref={row} className="pj-pills" role="group" aria-label="Show projects by kind">
           {/* Where an address with a kind scrolls to: the row's top, so every pill is in view. */}
           {filters.map((f) => (f.id === "all" ? null : <span key={f.id} id={f.id} className="pj-at" aria-hidden="true" />))}
           <LayoutGroup id="pj-pills">
@@ -57,7 +69,7 @@ export function ProjectIndex({
                   type="button"
                   className="pj-pill press"
                   aria-pressed={on}
-                  onClick={() => setPicked(f.id)}
+                  onClick={(e) => pick(f.id, e.currentTarget)}
                 >
                   {on ? (
                     <motion.span layoutId="pj-pill-on" className="pj-pill-on" style={{ borderRadius: 8 }} transition={SPRING} />
@@ -72,7 +84,7 @@ export function ProjectIndex({
         <p className="sr-only" aria-live="polite">
           {filter === "all" ? `Showing all ${shown.length} projects` : `Showing ${shown.length} projects: ${label}`}
         </p>
-        <ol className="pj-list">
+        <ol ref={list} className="pj-list">
           <AnimatePresence initial={false} mode="popLayout">
             {shown.map((entry) => (
               <motion.li

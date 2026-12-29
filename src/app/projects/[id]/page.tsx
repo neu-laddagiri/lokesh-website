@@ -13,6 +13,9 @@ import { FeaturedBody } from "@/components/course/featured-body";
 import { CLASS_PROJECTS, classProject, courseOf, projectDocs, projectTeam, teamSize, teamWords, termLabel } from "@/lib/course-projects";
 import { CASE_DETAILS, CASE_ORDER, caseEntry } from "@/lib/project-cases";
 import { metaDescription } from "@/lib/meta-description";
+import { pageTitle } from "@/lib/page-title";
+import { pageData } from "@/lib/structured-data";
+import { JsonLd } from "@/components/json-ld";
 import { projects } from "@/lib/projects";
 import type { ProjectTeam } from "@/lib/teams";
 import { TeamList } from "@/components/team-list";
@@ -55,7 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Its own link picture (tools/v5/og/pages.mjs): the title beside the model the page builds.
   const images = [{ url: `/og/${id}.jpg`, width: 1200, height: 630, alt: `${entry.title}. ${project.name}, by Lokesh Addagiri.` }];
   return {
-    title: project.name,
+    title: pageTitle(project.name),
     description,
     alternates: { canonical: url },
     openGraph: {
@@ -75,6 +78,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CasePage({ params }: Props) {
   const { id } = await params;
+  const entry = caseEntry(id);
+  return (
+    <>
+      <Case id={id} />
+      {entry ? (
+        <JsonLd
+          data={pageData({
+            name: nameOf(id),
+            description: metaDescription(`${entry.title}. ${entry.summary}`),
+            path: `/projects/${id}`,
+            section: { name: "Projects", path: "/projects" },
+            image: `/og/${id}.jpg`,
+          })}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function Case({ id }: { id: string }) {
   if (classProject(id)) return <ClassCase id={id} />;
   const found = load(id);
   if (!found) notFound();

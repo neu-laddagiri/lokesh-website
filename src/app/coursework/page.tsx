@@ -10,6 +10,8 @@ import { documentsFor } from "@/lib/course-documents";
 import { courseLinks } from "@/lib/course-links";
 import { academicSemesters, type CourseEntry, type Semester } from "@/lib/coursework-archive";
 import { EDUCATION, coursesCompleted, documentsPublished, termsCompleted } from "@/lib/site-facts";
+import { JsonLd } from "@/components/json-ld";
+import { pageData } from "@/lib/structured-data";
 
 /** "Financial Accounting & Reporting" reads "and" in prose. */
 const plain = (text: string) => text.replaceAll(" & ", " and ");
@@ -88,6 +90,7 @@ export default function CourseworkPage() {
           ))}
         </CoursePeek>
       </section>
+      <JsonLd data={pageData({ name: "Coursework archive", path: "/coursework" })} />
     </main>
   );
 }

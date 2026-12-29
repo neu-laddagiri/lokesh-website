@@ -103,33 +103,48 @@ export function ShmsGantt() {
           All {tasks.length} tasks, with their dates <Chevron />
         </summary>
         <div className="pj-table-wrap">
-          <table className="pj-table">
-            <thead>
-              <tr>
-                <th scope="col">Task</th>
-                <th scope="col" className="pj-table-num">
+          {/* On phones each row lays itself out as a block, which takes a table's roles away: so they are written out. */}
+          <table className="pj-table" role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">
+                  Task
+                </th>
+                <th scope="col" role="columnheader" className="pj-table-num">
                   Working days
                 </th>
-                <th scope="col">Start</th>
-                <th scope="col">Finish</th>
-                <th scope="col">Critical path</th>
+                <th scope="col" role="columnheader">
+                  Start
+                </th>
+                <th scope="col" role="columnheader">
+                  Finish
+                </th>
+                <th scope="col" role="columnheader">
+                  Critical path
+                </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {SHMS_PHASES.map((phase) => (
                 <Fragment key={phase.name}>
-                  <tr className="pj-table-group">
-                    <th scope="rowgroup" colSpan={5}>
+                  <tr className="pj-table-group" role="row">
+                    <th scope="rowgroup" role="rowheader" colSpan={5}>
                       {phase.name}
                     </th>
                   </tr>
                   {phase.tasks.map((task) => (
-                    <tr key={task.id}>
-                      <td>{task.name}</td>
-                      <td className="tnum pj-table-num">{task.days}</td>
-                      <td>{dateText(task.start)}</td>
-                      <td>{dateText(task.end)}</td>
-                      <td>{task.critical ? "Yes" : "No"}</td>
+                    <tr key={task.id} role="row" data-critical={task.critical || undefined}>
+                      <td role="cell">{task.name}</td>
+                      <td role="cell" className="tnum pj-table-num" data-unit={task.days === 1 ? "day" : "days"}>
+                        {task.days}
+                      </td>
+                      <td role="cell">{dateText(task.start)}</td>
+                      <td role="cell" data-to={dateText(task.start) === dateText(task.end) ? "same" : "later"}>
+                        {dateText(task.end)}
+                      </td>
+                      <td role="cell" data-crit>
+                        {task.critical ? "Yes" : "No"}
+                      </td>
                     </tr>
                   ))}
                 </Fragment>
