@@ -128,12 +128,18 @@ export function glideInPlace(change: () => void, { list, fold, keep, most, then 
   }
   // The further it goes the longer it takes, within reason.
   const ms = Math.min(400, 240 + tallest * 0.3);
+  const root = document.documentElement;
   let raf = 0;
   let last = 0;
   let gone = 0;
   const end = () => {
     cancelAnimationFrame(raf);
     onItsWay = null;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (!onItsWay) root.style.overflowAnchor = "";
+      }),
+    );
     for (const m of moves) m.el.style.translate = "";
     for (const el of opens) el.style.clipPath = "";
     for (const c of closes) {
@@ -142,6 +148,8 @@ export function glideInPlace(change: () => void, { list, fold, keep, most, then 
     }
   };
   const step = (at: number) => {
+    // Safari's scroll anchoring goes along with a row that glides, and takes the kept one from under the finger.
+    root.style.overflowAnchor = "none";
     gone += last ? Math.min(34, at - last) : 0;
     last = at;
     if (gone >= ms) return end();
