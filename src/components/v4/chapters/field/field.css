@@ -333,14 +333,13 @@ html.dark .v4 .fd-mat {
   text-underline-offset: 3px;
 }
 
+/* Capitals are for the big titles; a heading this small is set like the site's other small ones. */
 .v4 .fd-subtitle {
   margin: 0 0 8px;
   text-wrap: balance;
-  font-size: clamp(19px, calc(1.3 * var(--cm)), 26px);
-  font-weight: 850;
-  line-height: 1.05;
-  text-transform: uppercase;
-  font-variation-settings: "wdth" 72;
+  font-size: clamp(18px, calc(1.1 * var(--cm)), 22px);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .v4 .fd-coach {

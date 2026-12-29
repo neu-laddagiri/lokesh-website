@@ -74,7 +74,7 @@ export function ChapterMove() {
         </h2>
         <p className="mv-lede">
           I’m at Verisk from January to June 2027, then looking for {AVAILABILITY.search}. Email is the fastest way
-          to reach me.
+          to reach me, and I answer within a day.
         </p>
 
         <fieldset className="mv-roles">
