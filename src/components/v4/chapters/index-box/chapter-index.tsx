@@ -9,6 +9,7 @@ import { guarded } from "../../desk/kit/scene-guard";
 import { useTip } from "../../desk/kit/use-tip";
 import { useMountAhead } from "@/components/v5/kit/mount-ahead";
 import { usePlayOnce } from "@/components/v5/kit/play-once";
+import { RollNumber } from "@/components/v5/kit/roll-number";
 import {
   ALL_STATE,
   HEADLINE,
@@ -363,14 +364,18 @@ export function ChapterIndex({ heading = "h2" }: { heading?: "h1" | "h2" } = {})
             <div className="ix-count">
               <dt>Courses</dt>
               <dd>
-                <span className="ix-count__n">{courses}</span>
+                <span className="ix-count__n">
+                  <RollNumber value={`${courses}`} />
+                </span>
                 <span className="ix-count__of">/{TOTALS.courses}</span>
               </dd>
             </div>
             <div className="ix-count">
               <dt>Documents</dt>
               <dd>
-                <span className="ix-count__n">{docs}</span>
+                <span className="ix-count__n">
+                  <RollNumber value={`${docs}`} />
+                </span>
                 <span className="ix-count__of">/{TOTALS.docs}</span>
               </dd>
             </div>

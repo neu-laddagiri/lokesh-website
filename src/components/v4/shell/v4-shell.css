@@ -178,23 +178,12 @@ html[data-v4-scrolled] .v4h__name {
 
 .v4h__section {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 6px;
   height: 20px;
   font: 600 var(--text-s) / 20px var(--font-v4-display), system-ui, sans-serif;
   color: var(--muted);
   white-space: nowrap;
-}
-
-.v4h__section-roll {
-  display: block;
-  animation: v4h-roll 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes v4h-roll {
-  from {
-    transform: translateY(100%);
-    opacity: 0;
-  }
 }
 
 .v4h__nav ul {
@@ -375,6 +364,32 @@ html.dark .v4h__tab ~ li a:focus-visible {
   background: var(--yellow);
 }
 
+/* Half way over it is longer and flatter, like anything soft that is thrown, and round again before it gets there. */
+@media (prefers-reduced-motion: no-preference) {
+  .v4h-lamp[data-thrown][data-on="true"] .v4h-lamp__knob {
+    animation: knob-over 0.4s ease-out;
+  }
+  .v4h-lamp[data-thrown][data-on="false"] .v4h-lamp__knob {
+    animation: knob-back 0.4s ease-out;
+  }
+}
+@keyframes knob-over {
+  17% {
+    scale: 1.32 0.88;
+  }
+  46% {
+    scale: 1;
+  }
+}
+@keyframes knob-back {
+  17% {
+    scale: 1.32 0.88;
+  }
+  46% {
+    scale: 1;
+  }
+}
+
 .v4h-lamp__label {
   min-width: 32px;
   font: var(--label);
@@ -477,7 +492,7 @@ html[data-v4-scrolled] .v4h-shade::before {
 .v4h-sheet li,
 .v4h-sheet__more {
   animation: v4h-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  animation-delay: calc(var(--i) * 50ms);
+  animation-delay: calc(var(--i) * 35ms);
 }
 
 @keyframes v4h-rise {

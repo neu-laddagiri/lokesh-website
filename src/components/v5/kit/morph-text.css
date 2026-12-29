@@ -1,0 +1,16 @@
+/* A line whose letters can move on their own (morph-text.tsx). */
+.mtxt {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.mtxt > span {
+  display: inline-block;
+}
+
+/* A letter on its way out: it takes no room any more. */
+.mtxt > [data-gone] {
+  position: absolute;
+  top: 0;
+}

@@ -15,8 +15,8 @@ import { gliding } from "@/components/v4/shell/scroll-place";
 
 const PAUSE_MS = 220;
 const GAP_MS = 650;
-/** What a press starts has this long to play out, in ms: rows gliding, a photo coming up. */
-const ANSWER_MS = 700;
+/** From a press to what it starts, in ms: a set-up begun in between would hold it up. Rows that glide say so themselves. */
+const ANSWER_MS = 200;
 let nextSlot = 0;
 let pressed = -1e9;
 if (typeof window !== "undefined") {

@@ -7,7 +7,9 @@ import { holdPage } from "@/components/shell/layer";
 import { clickedAt, type Point } from "@/components/shell/search-button";
 import { SOCIAL } from "@/components/shell/social-marks";
 import { guarded } from "@/components/v4/desk/kit/scene-guard";
+import { MorphText } from "@/components/v5/kit/morph-text";
 import { hasTracks, pagePlace } from "@/components/v5/kit/play-once";
+import { RollNumber } from "@/components/v5/kit/roll-number";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -73,9 +75,12 @@ function LampSwitch() {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   const isDark = mounted && resolvedTheme === "dark";
+  /** It has been thrown: from then on the knob stretches on its way over. */
+  const [thrown, setThrown] = useState(false);
 
   const toggle = (event: React.MouseEvent<HTMLButtonElement>) => {
     const next = isDark ? "light" : "dark";
+    setThrown(true);
     const root = document.documentElement;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (typeof document.startViewTransition !== "function" || reduce) {
@@ -111,6 +116,7 @@ function LampSwitch() {
       type="button"
       className="v4h-lamp"
       data-on={isDark}
+      data-thrown={thrown || undefined}
       onClick={toggle}
       disabled={!mounted}
       aria-label={isDark ? "Lamp: turn the lights on (light theme)" : "Day: turn the lights off (dark theme)"}
@@ -277,9 +283,7 @@ export function V4Header() {
               <span className="sr-only"> (home)</span>
             </Link>
             <span className="v4h__section" aria-hidden="true">
-              <span key={section ?? "none"} className="v4h__section-roll">
-                {section ?? ""}
-              </span>
+              <MorphText text={section ?? ""} />
             </span>
           </div>
 
@@ -326,7 +330,13 @@ export function V4Header() {
               <kbd>/</kbd>
             </button>
             <span className="v4h__clock">
-              {now ? `${now} in Boston` : "Boston"}
+              {now ? (
+                <>
+                  <RollNumber value={now.replace(/\s/g, "\u00a0")} /> in Boston
+                </>
+              ) : (
+                "Boston"
+              )}
             </span>
             <LampSwitch />
             <button
