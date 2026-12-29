@@ -163,21 +163,25 @@ html[data-v4-scrolled] .v4h__progress {
   letter-spacing: -0.01em;
   text-transform: uppercase;
   font-variation-settings: "wdth" 80;
-  opacity: 0;
-  transform: translateY(6px);
-  transition:
-    opacity 0.35s,
-    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+  clip-path: inset(-6px 0);
+  transition: clip-path 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* The big name on the desk is the wordmark until you scroll past it. */
-html[data-v4-scrolled] .v4h__name {
-  opacity: 1;
-  transform: none;
+/* At the top of the home page the big name on the desk is the wordmark. The label for the part of the page stands beside
+   the card meanwhile, and draws the name out as it steps aside. Every other page says whose it is from the start. */
+html:not([data-v4-scrolled]) .v4h[data-home] .v4h__name {
+  clip-path: inset(-6px 100% -6px 0);
+}
+html:not([data-v4-scrolled]) .v4h[data-home] .v4h__section {
+  /* The name's own width (7.875 times its size) and the gap after it. */
+  transform: translateX(calc(-7.875 * var(--text-m) - 16px));
 }
 
 .v4h__section {
   position: relative;
+  pointer-events: none;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: clip;
   overflow-clip-margin: 6px;
   height: 20px;

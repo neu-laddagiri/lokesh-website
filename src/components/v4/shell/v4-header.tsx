@@ -271,7 +271,7 @@ export function V4Header() {
 
   return (
     <>
-      <header ref={barRef} className="v4h" data-menu={menuOpen} onBlur={leaveMenu}>
+      <header ref={barRef} className="v4h" data-home={pathname === "/" || undefined} data-menu={menuOpen} onBlur={leaveMenu}>
         <div className="v4h__bar">
           <div className="v4h__left">
             <Link href="/" className="v4h__mark" replace={menuOpen} onClick={(e) => followLink(e, "/")}>
