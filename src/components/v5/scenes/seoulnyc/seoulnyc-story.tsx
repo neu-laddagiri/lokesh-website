@@ -31,9 +31,8 @@ const STEPS: readonly StoryStep[] = [
       <>
         <p>{S.question}</p>
         <p>
-          We were a team of {WORDS[S.team] ?? S.team}. We compared how the two cities navigate the tension between welcoming
-          visitors and preserving local quality of life: resident attitudes, policy responses, and the cultural norms that
-          shape everyday interactions between hosts and guests.
+          We were a team of {WORDS[S.team] ?? S.team}. We compared how the two cities live with tourism: what residents think,
+          what each city did about it, and the norms between hosts and guests.
         </p>
         <p className="sty-note">On the model: a lane in Seoul’s Bukchon Hanok Village and a block in Brooklyn, one axis between them.</p>
       </>

@@ -523,7 +523,7 @@ export function CoursePage({ course }: { course: CourseData }) {
                 (mine.length === 0
                   ? `Course material from this class. ${course.deliverables.length === 1 ? "It opens" : "Each opens"} in a new tab.`
                   : `${mine.length} ${mine.length === 1 ? "file" : "files"} I submitted${
-                      course.deliverables.length > mine.length ? ", plus the course material they answer" : ""
+                      course.deliverables.length > mine.length ? `, plus the course material ${mine.length === 1 ? "it answers" : "they answer"}` : ""
                     }. ${course.deliverables.length === 1 ? "It opens" : "Each opens"} in a new tab.`)}
             </p>
           </header>

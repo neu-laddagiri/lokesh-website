@@ -37,9 +37,9 @@ export const econ1115 = {
   ],
 
   about: {
-    heading: "Macroeconomics at the national and global scale",
+    heading: "How whole economies work",
     paragraphs: [
-      "ECON 1115 explored how entire economies function, from GDP and inflation to unemployment, fiscal policy, monetary policy, and long-run economic growth. The course extended into open-economy macroeconomics, covering international trade, saving and investment, and capital flows across borders.",
+      "ECON 1115 is about whole economies: GDP, inflation, unemployment, growth, and what fiscal and monetary policy can do. It also covers trade, saving and investment, and capital flows between countries.",
       "The final project was a partnered macroeconomic analysis. Each pair chose one of four topics, and my partner and I took the Savings, Investment, and Net Capital Flows option for Malaysia, using IMF World Economic Outlook data from 2000 to 2026. We looked at how domestic saving finances investment, how policy responded to the 2009 and 2020 downturns, and how net capital flows relate to long-run growth.",
     ],
   },
@@ -116,12 +116,12 @@ export const econ1115 = {
   reflection: {
     heading: "Macro theory, checked against IMF numbers",
     paragraphs: [
-      "ECON 1115 strengthened my understanding of national economic growth, international capital flows, and the institutions that shape global performance. Working with IMF datasets, evaluating fiscal and monetary policy responses, and studying open-economy macroeconomics gave me a framework for reading economic news with far more precision than before.",
-      "For the Malaysia project I used international economic data to evaluate investment, savings, and policy decisions, which put abstract macroeconomic theory to work.",
+      "In most years Malaysia saves more than it invests, so it lends to the rest of the world. That surplus peaked before 2008 and has narrowed since 2012.",
+      "Saving fell from the high 30s as a share of GDP in the early 2000s to the low 20s by 2026. Investment settled at around 22 to 24 percent.",
     ],
   },
 
   headings: {
-    documents: { heading: "Course files and deliverables" },
+    documents: { heading: "The files" },
   },
 } satisfies CourseData;

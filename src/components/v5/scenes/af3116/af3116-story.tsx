@@ -30,9 +30,7 @@ const STEPS: readonly StoryStep[] = [
     body: (
       <>
         <p>
-          {A.code}, {A.title}, taken as {A.takenAs} at {A.school}, on campus in {A.campus}, in {A.term}. It covered how
-          managers use accounting information to make operational and strategic decisions: cost analysis, budgeting,
-          profitability and performance.
+          {A.code}, {A.title}, taken as {A.takenAs} at {A.school}, on campus in {A.campus}, in {A.term}. It is about the numbers managers use to plan, control and decide.
         </p>
         <p>
           The syllabus has six topics: {topics.slice(0, -1).join("; ")}; and {topics[topics.length - 1]}. Two exams

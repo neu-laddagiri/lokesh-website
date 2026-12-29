@@ -332,7 +332,7 @@ export type SectionCopy = {
 
 export const DEFAULT_SECTION_COPY: Readonly<Record<SectionKey, SectionCopy>> = {
   about: { label: "About" },
-  skills: { label: "Skills", heading: "Core competencies from this course." },
+  skills: { label: "Skills", heading: "Skills from this course." },
   featured: { label: "Featured Project" },
   team: { label: "Team" },
   topics: { label: "Coursework" },

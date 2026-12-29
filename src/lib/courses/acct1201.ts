@@ -33,13 +33,13 @@ export const acct1201 = {
   metaDescription:
     "Financial accounting coursework: SEC research, financial statement analysis, Excel modeling, and a Tesla vs Ford comparison built from their 10-K filings.",
   summary:
-    "Analyzing public companies using financial statements, SEC filings, Excel financial modeling, ratio analysis, and professional reporting, plus an exercise in structuring prompts.",
+    "How to read financial statements and SEC filings, with a group project that compares Tesla and Ford.",
 
   about: {
-    heading: "Accounting as the language of business",
+    heading: "How to read a company’s filings",
     paragraphs: [
-      "ACCT 1201 introduced the foundations of financial accounting and reporting: how organizations measure performance, communicate results, and support decisions through standardized financial information. The course built fluency in reading balance sheets, income statements, and cash flow statements under GAAP, while connecting accounting outputs to real business interpretation.",
-      "Across lectures, Excel modeling, SEC EDGAR research, ratio analysis, and written deliverables, I practiced reading public filings, comparing companies, and writing up the conclusions. Topics spanned financial statement analysis, corporate reporting, business decision making, and professional communication, including an assigned exercise in structuring prompts.",
+      "ACCT 1201 is the first accounting course: the balance sheet, the income statement, and the cash flow statement under GAAP, and what each one says about a company.",
+      "The main work was a group project in three parts: a workbook built from Tesla’s and Ford’s 10-K filings, an assigned exercise in structuring prompts, and a final report that compares the two companies.",
     ],
   },
 
@@ -79,7 +79,7 @@ export const acct1201 = {
       title: "Accounting Alumni Panel",
       badge: "Industry event",
       description:
-        "Attended Northeastern University’s Accounting Alumni Panel featuring professionals from Deloitte, PwC, EY, and KPMG discussing public accounting careers, internships, recruiting, and industry expectations.",
+        "I went to a panel with people from Deloitte, PwC, EY, and KPMG, on careers and recruiting in public accounting.",
       deliverables: ["alumni-panel"],
     },
   ],
@@ -89,7 +89,7 @@ export const acct1201 = {
       id: "financial-report",
       title: "Tesla vs Ford final report",
       description:
-        "Written investment analysis synthesizing SEC research, ratio trends, and a buy or hold recommendation.",
+        "The written comparison of Tesla and Ford, from their filings and ratios.",
       href: "/documents/acct1201-financial-report.pdf",
       kind: "report",
       authorship: "mine",
@@ -143,19 +143,19 @@ export const acct1201 = {
     {
       src: "/images/coursework/acct1201/acct1201-financial-data.png",
       size: [1522, 384],
-      alt: "Excel financial model with linked statements and ratio calculations",
-      title: "Excel Financial Model",
+      alt: "Table of Tesla’s net income, sales, assets and liabilities from 2021 to 2024",
+      title: "The workbook",
       caption:
-        "Integrated workbook connecting income statement, balance sheet, and cash flow data.",
+        "Tesla’s figures for 2021 to 2024, filled in from its annual reports.",
       orientation: "landscape",
     },
     {
       src: "/images/coursework/acct1201/acct1201-ratio-analysis.png",
       size: [2316, 448],
-      alt: "Financial ratio analysis spreadsheet comparing Tesla and Ford",
-      title: "Financial Ratio Analysis",
+      alt: "Worksheet with Tesla’s gross margin and net income growth for 2022 to 2024",
+      title: "The ratio sheet",
       caption:
-        "Ratio worksheet evaluating liquidity, profitability, efficiency, and leverage.",
+        "Two ratios for Tesla, gross margin and net income growth, with how each is worked out.",
       orientation: "landscape",
     },
   ],
@@ -164,17 +164,17 @@ export const acct1201 = {
   refs: { instructors: "acct1201", team: "acct1201" },
 
   reflection: {
-    heading: "Carrying accounting forward into my work",
+    heading: "What I worked on",
     paragraphs: [
-      "ACCT 1201 changed how I read business information. Before this course, financial statements felt like abstract tables; by the end, they read as accounts of strategy, risk, and performance. The Tesla vs Ford project pushed me to move from collecting numbers to building an argument from SEC filings, ratio trends, and an Excel model.",
-      "Deliverable 2 was an assigned exercise in structuring prompts. We wrote one prompt, read where its answer was too broad, then rewrote it to be more specific, on debt-to-equity and on whether short-term creditors should lend to Tesla. I carry the spreadsheet skills and that habit of specifying what I am asking into co-op and analytics work.",
+      "In the workbook I filled in Ford’s figures from its 2024 10-K. In the final report I wrote the ratio section: profitability, turnover, liquidity, solvency, and market ratios.",
+      "For the second part we wrote one prompt, read where its answer was too broad, and rewrote it to be more specific, on debt-to-equity and on whether short-term creditors should lend to Tesla.",
     ],
   },
 
   headings: {
     featured: { label: "Projects" },
-    work: { label: "Professional engagement", heading: "Beyond the classroom" },
-    gallery: { label: "Project highlights", heading: "Key visuals from the project" },
-    documents: { heading: "Course files and deliverables" },
+    work: { label: "Professional engagement", heading: "A panel with alumni" },
+    gallery: { label: "Project highlights", heading: "Two sheets from the workbook" },
+    documents: { heading: "The files" },
   },
 } satisfies CourseData;

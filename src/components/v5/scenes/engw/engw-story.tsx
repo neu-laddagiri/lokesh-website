@@ -81,26 +81,22 @@ const STEPS: readonly StoryStep[] = [
       <>
         <p>Back across the city to the finish line, then south to Matthews Arena.</p>
         <p>
-          Building it taught me that strong writing extends beyond the page into digital environments where readers explore
-          ideas through maps, images, and place-based narrative.
+          An introduction of about 300 words opens the map and asks the reader a question.
         </p>
       </>
     ),
   },
   {
     id: "learned",
-    label: "What it taught me",
+    label: "How it is built",
     title: STORYMAP.reflection,
     body: (
       <>
         <p>
-          Building the StoryMap changed how I think about writing for digital audiences. I had to organize a long-form
-          narrative across slides, maps, and media, deciding what readers see first, how geography anchors each argument,
-          and how visual storytelling keeps complex ideas accessible.
+          Each site gets one photo and a short text, so every place has to make its point in a few sentences.
         </p>
         <p>
-          Communicating Boston’s sports history through Knight Lab meant balancing credibility, concision, and multimedia
-          design, skills I now carry into data reports, project documentation, and this portfolio.
+          I took the photos of Fenway Park, TD Garden and Matthews Arena myself. The other three are archive photos.
         </p>
       </>
     ),

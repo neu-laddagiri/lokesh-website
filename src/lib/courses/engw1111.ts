@@ -15,7 +15,8 @@ import {
  * paragraph does not. The fullscreen modal and the "Project Overview" button
  * that scrolled down to the map were page behaviour, not content.
  *
- * The twelve writing principles are `topics`. The embed section takes its
+ * v5.23: `topics` are the seven pieces of writing (the old page listed twelve general principles), and general sentences
+ * are replaced with facts from the course. The embed section takes its
  * wording from the gallery copy, and this course has no gallery, so
  * `headings.gallery` holds the old "Explore the Story." heading.
  *
@@ -32,7 +33,7 @@ export const engw1111 = {
   metaDescription:
     "First-year writing: professional communication, rhetorical analysis, and an interactive StoryMap on how Boston’s sports spaces shape the city’s identity.",
   summary:
-    "Developing professional communication through storytelling, rhetoric, research, digital media, and audience-focused writing.",
+    "Seven pieces of writing in three modules, from an op-ed to an interactive map of Boston’s sports sites.",
   tags: [
     "Professional Writing",
     "Digital Storytelling",
@@ -42,61 +43,41 @@ export const engw1111 = {
   ],
 
   about: {
-    heading: "Writing beyond the classroom.",
+    heading: "Three modules, seven pieces",
     paragraphs: [
-      "ENGW 1111 introduced writing as a process of communication, with the essay as one form of it. Throughout the semester I developed skills in rhetorical analysis, audience awareness, storytelling, revision, and research-based writing while learning how effective communication changes depending on purpose and audience.",
-      "The mid-course Knight Lab StoryMap project pushed that work further, combining research, historical analysis, and multimedia storytelling into one interactive narrative about how Boston’s sports spaces shape the city’s identity. Building the project taught me that strong writing extends beyond the page into digital environments where readers explore ideas through maps, images, and place-based narrative.",
+      "First-Year Writing ran in three modules. Ego Media was about storytelling and how people present themselves. Psychogeography was about cities and the layers of history in them. Imagined Communities was about groups and the rules they live by.",
+      "The longer pieces went through drafts and peer review. Eight short writing lessons ran alongside, on things like signposting, using quotes, and sentence variety.",
     ],
   },
 
   topics: [
     {
-      title: "Clear communication",
-      body: "Write clearly and efficiently without unnecessary complexity.",
+      title: "Critical review",
+      body: "Malcolm Butler’s goal-line interception in the Super Bowl, read as a story told in one second.",
     },
     {
-      title: "Audience awareness",
-      body: "Adapt writing style for different readers and purposes.",
+      title: "Self-portrait",
+      body: "A self-portrait in prose: what one photo shows of me and what it leaves out.",
     },
     {
-      title: "Storytelling",
-      body: "Use narrative to communicate ideas effectively.",
+      title: "Op-ed",
+      body: "Why filming with tripods at peak hours gets in the way at the campus gym.",
     },
     {
-      title: "Persuasion",
-      body: "Apply rhetorical strategies to strengthen arguments.",
+      title: "Site analysis",
+      body: "An hour in Bates Hall at the Boston Public Library, written down without opinion.",
     },
     {
-      title: "Research",
-      body: "Locate and integrate credible academic sources.",
+      title: "StoryMap",
+      body: "Six sports sites in Boston on one interactive map.",
     },
     {
-      title: "Revision",
-      body: "Improve organization and clarity through iterative editing.",
+      title: "Ethnography",
+      body: "Students who play poker and blackjack, studied with Bourdieu’s forms of capital.",
     },
     {
-      title: "Critical reading",
-      body: "Analyze author intent and rhetorical choices.",
-    },
-    {
-      title: "Organization",
-      body: "Structure ideas logically from introduction to conclusion.",
-    },
-    {
-      title: "Professional tone",
-      body: "Communicate appropriately in academic and workplace settings.",
-    },
-    {
-      title: "Grammar",
-      body: "Strengthen clarity through careful editing.",
-    },
-    {
-      title: "Collaboration",
-      body: "Provide and incorporate constructive peer feedback.",
-    },
-    {
-      title: "Confidence",
-      body: "Present ideas effectively in both written and spoken communication.",
+      title: "Comparative essay",
+      body: "The unwritten rules of pickup basketball, next to Shirley Jackson’s “The Lottery.”",
     },
   ],
 
@@ -121,7 +102,7 @@ export const engw1111 = {
     badge: "Knight Lab StoryMap",
     headline: "Boston, mapped through its sports venues",
     situation: [
-      "This interactive StoryMap has six sites: Fenway Park, TD Garden, Matthews Arena, the Huntington Avenue Grounds, the Boston Marathon finish line, and Boston Garden. It explores how these places have shaped Boston’s identity, neighborhoods, history, and culture. Built using Knight Lab StoryMap, the project combines research, writing, geography, historical analysis, and multimedia storytelling into one interactive experience.",
+      "This interactive StoryMap has six sites: Fenway Park, TD Garden, Matthews Arena, the Huntington Avenue Grounds, the Boston Marathon finish line, and Boston Garden. It shows how places like these became part of the city’s identity, the ones that are gone as much as the ones still standing. Each has a photo and a short text, and an introduction of about 300 words opens the map.",
     ],
     role: [],
     links: [{ label: "Launch the StoryMap", href: ENGW1111_STORYMAP_PUBLIC_URL }],
@@ -150,18 +131,18 @@ export const engw1111 = {
   refs: { instructors: "engw1111" },
 
   reflection: {
-    heading: "Communication as a technical skill.",
+    heading: "Six places, one layered city",
     paragraphs: [
-      "Building the StoryMap changed how I think about writing for digital audiences. Rather than delivering a single linear essay, I had to organize a long-form narrative across slides, maps, and media, deciding what readers see first, how geography anchors each argument, and how visual storytelling keeps complex ideas accessible. Combining research with interactive storytelling forced me to think about audience engagement at every step.",
-      "The project also showed me that technical writing extends into web-based environments. Communicating Boston’s sports history through Knight Lab meant balancing credibility, concision, and multimedia design, skills I now carry into data reports, project documentation, and this portfolio. ENGW 1111 proved that clear communication is one of the most transferable skills I have developed at Northeastern, whether the medium is a page, a presentation, or an interactive map.",
+      "The assignment was to teach something about Boston through six places. I took the photos of Fenway Park, TD Garden and Matthews Arena myself, and used archive photos for the other three.",
+      "What ties them together is memory. Games are still played in some of these places, others are gone, and all of them are part of how people talk about Boston.",
     ],
   },
 
   headings: {
     topics: {
-      label: "Writing principles",
-      heading: "What this course taught me to do.",
+      label: "What I wrote",
+      heading: "What I wrote",
     },
-    gallery: { label: "Interactive StoryMap", heading: "Explore the Story." },
+    gallery: { label: "Interactive StoryMap", heading: "Open the StoryMap" },
   },
 } satisfies CourseData;

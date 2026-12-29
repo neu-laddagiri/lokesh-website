@@ -26,9 +26,18 @@ export const FINA2201 = {
   term: "Spring 2026",
   instrument: "BA II Plus",
   syllabus: "/documents/fina2201-syllabus.pdf",
-  /** The ten concept tiles, in the page's order. */
-  concepts: (fina2201.extras ?? []).flatMap((e) => (e.kind === "callout" ? [e.title] : [])),
+  /** The ten concepts, in the order the first site had them. */
+  concepts: [
+    "Time value of money",
+    "Discounted cash flow",
+    "Bond valuation",
+    "Stock valuation",
+    "Capital budgeting",
+    "CAPM",
+    "Cost of capital",
+    "Financial markets",
+    "Risk & return",
+    "Corporate financing",
+  ],
   conceptsTitle: "Major finance concepts from the semester",
 } as const;
-
-if (FINA2201.concepts.length !== 10) throw new Error("FINA 2201: the course page lists ten concepts");

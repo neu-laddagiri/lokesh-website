@@ -36,15 +36,15 @@ export const math1231 = {
   term: "summer-full-2025",
 
   metaDescription:
-    "Applying derivatives, optimization, and mathematical modeling to real business decisions.",
+    "Derivatives and integrals for business problems, with a team project that puts a price on a T-shirt.",
   summary:
-    "Applying derivatives, optimization, and mathematical modeling to real business decisions.",
+    "Derivatives and integrals for business problems, with a team project that puts a price on a T-shirt.",
 
   about: {
-    heading: "Mathematics that powers business decisions",
+    heading: "Derivatives, put to work on a price",
     paragraphs: [
-      "MATH 1231 applied calculus to business and economic problems, bridging abstract mathematics with the quantitative tools used in finance, marketing, and operations. The course built a foundation in how rates of change and accumulation inform business decisions.",
-      "Core topics included derivatives, marginal revenue, marginal cost, marginal profit, optimization, antiderivatives, definite integrals, and business/economic applications. Through applied projects, I learned to model demand, analyze revenue and cost functions, and use calculus to find optimal pricing and production strategies.",
+      "MATH 1231 ran online over the summer of 2025: rates of change, the rules for derivatives, optimization, and then integrals, with word problems about cost, revenue and profit.",
+      "The semester project came in five parts. Our team of five designed a T-shirt, asked 50 people what they would pay for it, fitted a demand curve to the answers, and used derivatives to find the best price.",
     ],
   },
 
@@ -85,7 +85,7 @@ export const math1231 = {
       { body: "Recommended a final selling price of $20" },
     ],
     result:
-      "Using demand, revenue, cost, and profit functions derived from survey data, the profit-maximizing price was calculated at $20.39, while the revenue-maximizing price was $17.65. After balancing profitability against consumer pricing considerations, a final recommended selling price of $20 was selected.",
+      "From the poll, the fitted demand curve and the costs, revenue is highest at a price of $17.65 and profit at $20.39. The team recommended $20, which gives up about $7 of the projected profit.",
     links: [{ label: "View the presentation", deliverable: "tshirt-campaign" }],
   },
 
@@ -94,7 +94,7 @@ export const math1231 = {
       id: "tshirt-campaign",
       title: "Northeastern Hockey T-Shirt Sales Campaign",
       description:
-        "Scroll through the campaign presentation, from market research and demand modeling to optimization results and the final pricing recommendation.",
+        "The team’s slides: the design, the poll, the demand curve, and the price.",
       href: "/documents/math1231-tshirt-sales-campaign.pdf",
       kind: "slides",
       authorship: "mine",
@@ -117,24 +117,24 @@ export const math1231 = {
       src: "/images/coursework/math1231/math1231-shirt-front.png",
       size: [695, 919],
       alt: "Front design of the Northeastern Hockey T-shirt",
-      title: "Front Design",
-      caption: "Minimalist Northeastern Hockey branding used for the primary retail concept.",
+      title: "The front",
+      caption: "A husky over crossed hockey sticks, small on the chest.",
       orientation: "portrait",
     },
     {
       src: "/images/coursework/math1231/math1231-shirt-back.png",
       size: [696, 922],
       alt: "Back design of the Northeastern Hockey T-shirt",
-      title: "Back Design",
+      title: "The back",
       caption:
-        "Heritage-inspired \u201cHome of the Huskies\u201d design created to increase perceived value and fan appeal.",
+        "“Home of the Huskies,” with the same husky, large.",
       orientation: "portrait",
     },
     {
       src: "/images/coursework/math1231/math1231-demand-curve.png",
       size: [2175, 1076],
       alt: "Profit function graph for optimal selling price",
-      caption: "Profit function used to identify the optimal selling price.",
+      caption: "Profit against price. The peak is at $20.39.",
       orientation: "landscape",
     },
   ],
@@ -143,20 +143,20 @@ export const math1231 = {
   refs: { instructors: "math1231", team: "math1231" },
 
   reflection: {
-    heading: "What I carried forward from this course",
+    heading: "What the prices showed",
     paragraphs: [],
     points: [
       {
-        title: "Calculus can directly support pricing strategy",
-        body: "Derivatives and optimization techniques translated abstract math into a concrete $20 price recommendation grounded in demand and cost functions.",
+        title: "Revenue peaks before profit",
+        body: "Revenue is highest at $17.65 and profit at $20.39. The higher price sells fewer shirts and keeps more of each sale.",
       },
       {
-        title: "Market research improves mathematical models",
-        body: "Survey data from 50 participants grounded the demand model. Without it, optimization would have been purely theoretical.",
+        title: "A round price costs almost nothing",
+        body: "At $20 the projected profit is $7,423.63, about $7 below the best price on the curve.",
       },
       {
-        title: "Profit optimization is different from revenue optimization",
-        body: "The revenue-maximizing price ($17.65) and profit-maximizing price ($20.39) diverged, reinforcing that maximizing sales volume is not the same as maximizing bottom-line returns.",
+        title: "It all rests on 50 answers",
+        body: "The demand curve comes from a poll of 50 people, scaled up to the 950 buyers the team thought it could reach.",
       },
     ],
   },
@@ -164,8 +164,8 @@ export const math1231 = {
   headings: {
     gallery: {
       label: "Project design and analysis",
-      heading: "Turning survey data into a product and a pricing recommendation",
+      heading: "The shirt and its profit curve",
     },
-    documents: { heading: "Course deliverables and outputs" },
+    documents: { heading: "The slides" },
   },
 } satisfies CourseData;

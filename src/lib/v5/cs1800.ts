@@ -18,7 +18,7 @@ import { cs1800 } from "@/lib/courses/cs1800";
  *   "Discrete Structures Topics" table, nine rows "covered in roughly the following order" (propositional logic and
  *   predicate logic; representation of numbers, gates and circuits; sets; counting, with overcounting and the
  *   pigeonhole principle; probabilities, random variables and expected value; mathematical induction; summations and
- *   sequences; graph theory; asymptotic time complexity), the same order as the course page's note; "Solutions must
+ *   sequences; graph theory; asymptotic time complexity), the same order as the course page's first paragraph; "Solutions must
  *   be hand-written (not typeset)".
  *
  * Framing: the course has no project, no team and no numbers of its own beyond the homework and quiz counts. Every
@@ -33,7 +33,7 @@ export const CS1800 = {
   quizzes: 4,
   syllabus: "/documents/cs1800-syllabus.pdf",
   /**
-   * The nine topics in the syllabus's order, named as the course page's note names them. `lines` is how each is
+   * The nine topics in the syllabus's order, named as the course page names them. `lines` is how each is
    * etched under its peg.
    */
   topics: [
@@ -64,7 +64,7 @@ export const EXAMPLES = {
 if (!cs1800.about.paragraphs[0].includes("seven homeworks and four in-lecture quizzes")) {
   throw new Error("CS 1800: the course page no longer says seven homeworks and four in-lecture quizzes");
 }
-const ORDER = cs1800.extras?.find((e) => e.title === "How the semester progressed")?.body ?? "";
+const ORDER = cs1800.about.paragraphs[0];
 for (const t of ["formal logic", "number bases and circuits", "sets", "counting", "probability", "induction", "summations", "graph theory", "asymptotic complexity"]) {
   if (!ORDER.includes(t)) throw new Error(`CS 1800: the topic order no longer names "${t}"`);
 }

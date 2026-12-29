@@ -24,7 +24,7 @@ export const mktg2201 = {
   metaDescription:
     "Marketing coursework: strategy, consumer behavior, branding, the Spotify Match class pitch, and a semester-long competitive marketing simulation.",
   summary:
-    "This course explored marketing strategy, consumer behavior, branding, positioning, pricing, promotion, digital marketing, product strategy, and marketing simulations through presentations, case studies, and applied projects.",
+    "The first marketing course at D’Amore-McKim: slide decks on real brands, two talks, and a semester-long simulation run by a team of two.",
 
   skills: [
     "Market Research",
@@ -46,9 +46,8 @@ export const mktg2201 = {
 
   stats: [
     { value: "11", label: "Course deliverables", derive: "ownDeliverables" },
-    { value: "5", label: "Presentation projects" },
-    { value: "1", label: "Semester simulation" },
-    { value: "30+", label: "Marketing concepts" },
+    { value: "6", label: "Quarters simulated" },
+    { value: "3,772", label: "Bicycles sold in the simulation" },
   ],
 
   featured: {
@@ -104,7 +103,7 @@ export const mktg2201 = {
       title: "Calyx Flowers Case Study",
       badge: "Case Study",
       description:
-        "Developed a strategic recommendation for Calyx Flowers using segmentation, targeting, positioning, competitive analysis, value proposition development, and growth strategy frameworks.",
+        "A flower company with healthy margins and weak results. My deck traces that to catalogs mailed to rented lists, which about 1% of people answered, and aims at busy professionals who give flowers as gifts.",
       deliverables: ["calyx-case-study", "calyx-case"],
     },
     {
@@ -113,7 +112,7 @@ export const mktg2201 = {
       title: "Market Research Proposal",
       badge: "Research",
       description:
-        "Designed a complete market research proposal including research design, sampling strategy, data collection methods, and managerial recommendations.",
+        "A plan to find out what makes Northeastern students pick Dunkin’ or Starbucks near campus: price, speed, location, taste, or atmosphere.",
       deliverables: ["dunkin-vs-starbucks"],
     },
     {
@@ -122,7 +121,7 @@ export const mktg2201 = {
       title: "Super Bowl Advertising Analysis",
       badge: "Advertising",
       description:
-        "Analyzed a Super Bowl advertising campaign through segmentation, positioning, branding, promotion mix, and value proposition.",
+        "Dunkin’s 2024 ad “The DunKings,” with Ben Affleck, Matt Damon, and Tom Brady: who it talks to, what it says, and how it fits the brand.",
       deliverables: ["super-bowl-ad"],
     },
     {
@@ -131,7 +130,7 @@ export const mktg2201 = {
       title: "Digital Marketing Audit",
       badge: "Digital Marketing",
       description:
-        "Performed a digital marketing audit by evaluating online advertising, targeting, personalization, customer profiling, and platform strategies.",
+        "I noted the ads I saw over 24 hours on Instagram, TikTok, YouTube, Google, and Spotify, then worked out who was targeting me and why.",
       deliverables: ["digital-marketing-audit"],
     },
     {
@@ -139,39 +138,20 @@ export const mktg2201 = {
       kind: "assignment",
       title: "Apple Promotion & Place Strategy",
       badge: "Branding",
-      tag: "Featured Assignment",
       description:
-        "Presented an analysis of Apple’s value proposition, promotion strategy, retail stores, omnichannel distribution, and global competition.",
-      highlights: [
-        "Quiz 2 presentation",
-        "Promotion strategy",
-        "Distribution strategy",
-        "Consumer targeting",
-        "Value proposition",
-      ],
+        "A five-minute talk on how Apple promotes its products and where it sells them, from keynotes to its own stores.",
       deliverables: ["apple-promotion-place"],
     },
     {
       id: "marketing-simulation",
       kind: "simulation",
       title: "Marketing Strategy Simulation",
-      headline: "Semester-Long Competitive Business Simulation",
+      headline: "Six quarters running a bicycle company",
       description:
-        "Participated in a semester-long competitive marketing simulation where our two-person team managed a bicycle company by making strategic decisions involving pricing, segmentation, product development, advertising, budgeting, distribution, expansion, and competitive positioning while responding to evolving market conditions.",
+        "Chirag Daas and I ran a bicycle company for a semester, as team Scuderia AddaDaas. Each quarter we set prices, designed bikes, bought ads, and decided where to sell. We started with speed bikes in New York City, then added recreation and mountain bikes and opened stores in Rio and Amsterdam.",
       facts: [
-        { label: "Duration", value: "Entire Semester" },
+        { label: "Duration", value: "One semester, six quarters" },
         { label: "Team", value: "Two people: Lokesh and Chirag Daas" },
-        { label: "Focus", value: "Strategic Decision Making" },
-        {
-          label: "Topics",
-          value: [
-            "Segmentation",
-            "Pricing",
-            "Promotion",
-            "Product Strategy",
-            "Competitive Analysis",
-          ],
-        },
       ],
       timeline: ["Market Entry", "Expansion", "Optimization", "Final Defense"],
     },
@@ -182,7 +162,7 @@ export const mktg2201 = {
       phase: "Market Entry",
       title: "Simulation Summary 1",
       description:
-        "Initial market positioning, customer segmentation, and early strategic decisions.",
+        "The first two quarters: one store in New York City, one kind of bike, 118 sold.",
       deliverables: ["simulation-summary-1"],
     },
     {
@@ -192,7 +172,7 @@ export const mktg2201 = {
       phase: "Expansion",
       title: "Simulation Summary 2",
       description:
-        "Pricing refinement, competitive adjustments, advertising strategy, and expansion.",
+        "The middle of the game: prices, advertising, and where to grow.",
       deliverables: ["simulation-summary-2"],
     },
     {
@@ -201,7 +181,7 @@ export const mktg2201 = {
       parent: "marketing-simulation",
       phase: "Optimization",
       title: "Simulation Summary 3",
-      description: "Final strategic performance review and business outcomes.",
+      description: "All six quarters: 3,772 bikes sold, $3.9 million in revenue, and 15% of the market.",
       deliverables: ["simulation-summary-3"],
     },
     {
@@ -211,9 +191,8 @@ export const mktg2201 = {
       phase: "Final Defense",
       title: "Marketing Strategy Defense",
       badge: "Final Defense",
-      tag: "Simulation Final",
       description:
-        "Closed the simulation by defending the team’s decisions in a courtroom-style mock trial titled \u201cThe People v. Scuderia AddaDaas,\u201d using marketing theory, pricing strategy, segmentation, positioning, and simulation performance data.",
+        "We defended our decisions as a mock trial, “The People v. Scuderia AddaDaas.” The verdict: not guilty.",
       deliverables: ["defense-presentation", "defense-script"],
     },
   ],
@@ -231,7 +210,7 @@ export const mktg2201 = {
     {
       id: "calyx-case",
       title: "Calyx Flowers Case",
-      description: "Supporting case document used for strategic analysis.",
+      description: "The case we were given.",
       href: "/documents/mktg2201-calyx-flowers-case.pdf",
       kind: "case",
       authorship: "instructor",
@@ -335,10 +314,10 @@ export const mktg2201 = {
 
   headings: {
     work: {
-      label: "Semester Projects",
-      heading: "Strategy, research, and marketing analysis.",
+      label: "Semester projects",
+      heading: "Five assignments and a simulation",
       intro:
-        "Each project put the same frameworks against a different brand, from a flower retailer to a Super Bowl spot.",
+        "The same tools on one brand after another, from a flower retailer to a Super Bowl spot.",
     },
     team: { heading: "Simulation run with a partner." },
   },

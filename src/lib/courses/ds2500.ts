@@ -32,7 +32,7 @@ export const ds2500 = {
   about: {
     heading: "The first course where the dataset was real.",
     paragraphs: [
-      "DS 2500 focused on intermediate Python programming for data science, object-oriented design, working with APIs, cleaning messy datasets, building visualizations, and introducing machine learning fundamentals within a collaborative software engineering workflow.",
+      "DS 2500 is the second Python course for data work: object-oriented programming, pandas, plotting, APIs, statistics, and a first look at machine learning, with clustering, nearest neighbors and regression. Weekly labs and three homeworks led up to a team project.",
       "The semester’s team project analyzed consumer banking complaints using live CFPB data. We collected 35,000 records through the CFPB API and compared complaint patterns across seven banks, with enforcement actions as context. Our conclusions stayed descriptive. It was my first complete data science pipeline.",
     ],
   },
@@ -84,7 +84,7 @@ export const ds2500 = {
       id: "presentation",
       title: "Presentation slides",
       description:
-        "Team presentation summarizing methodology, findings, and conclusions for the capstone project.",
+        "The team’s slides: method, findings and conclusions.",
       href: "/documents/ds2500-banking-fraud-presentation.pdf",
       kind: "slides",
       authorship: "mine",
@@ -122,7 +122,7 @@ export const ds2500 = {
       title: "Project cover",
       alt: "Banking fraud and corporate misconduct research project cover",
       caption:
-        "Capstone deliverable overview: CFPB consumer complaint analysis across major financial institutions.",
+        "The first slide of the presentation.",
     },
     {
       src: "/images/coursework/ds2500/ds2500-top-complaints.png",
@@ -130,7 +130,7 @@ export const ds2500 = {
       title: "Top complaint categories",
       alt: "Chart of top consumer banking complaint categories",
       caption:
-        "Exploratory breakdown of the most frequent complaint types in the collected CFPB dataset.",
+        "Three products make up most of the complaints: bank accounts, credit cards, and credit reports.",
     },
     {
       src: "/images/coursework/ds2500/ds2500-wells-fargo-analysis.png",
@@ -143,20 +143,20 @@ export const ds2500 = {
     {
       src: "/images/coursework/ds2500/ds2500-td-bank-trends.png",
       size: [2082, 948],
-      title: "TD Bank trends",
-      alt: "TD Bank complaint volume trends over time",
+      title: "Complaints by month",
+      alt: "Monthly complaint counts for all seven banks, May to September 2024",
       caption:
-        "Time-series visualization of TD Bank complaint volume across the collection window.",
+        "Complaints per month at all seven banks, May to September 2024.",
     },
   ],
 
   refs: { instructors: "ds2500", team: "ds2500" },
 
   reflection: {
-    heading: "My first data science workflow from start to finish.",
+    heading: "My first data science workflow from start to finish",
     paragraphs: [
-      "DS 2500 took my programming past introductory Python. I learned to work with live APIs, clean messy datasets that never arrive in tidy CSV form, and build reproducible analysis pipelines my teammates could trust. Creating professional visualizations and communicating technical findings through written reports and presentations became as important as writing the code itself.",
-      "The CFPB banking project was my first complete data science workflow, from API collection through exploratory analysis to a written, descriptive conclusion. Collaborating with Git, dividing analytical responsibilities, and integrating our work into a single narrative taught me how data science actually happens in teams. That foundation directly prepared me for future machine learning and analytics coursework, where rigor, reproducibility, and clear communication are non-negotiable.",
+      "The complaints came from a live API, a page at a time and one bank at a time. We merged them into one table of 35,000 rows before we could ask it anything.",
+      "The four of us split the rest, kept the code in Git, and wrote one report from it. I worked on the analysis and the code.",
     ],
   },
 

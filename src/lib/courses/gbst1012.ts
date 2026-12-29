@@ -11,8 +11,8 @@ import type { CourseData } from "@/lib/course-schema";
  * The page's "Project Preview" showed the paper and the deck as PDF previews
  * with captions, so they are deliverables (the captions are their
  * descriptions), and the preview heading heads the documents. The badge above the title repeated the title word for word, so
- * there is no kicker. The page states no conclusion, so no action title, and
- * it does not say which part of the project was Lokesh's, so `role` is empty.
+ * there is no kicker. The page states no conclusion, so no action title.
+ * v5.23: general sentences are replaced with facts from the paper, which names who wrote each section.
  *
  * Both team files have spaces in their names, so their hrefs are encoded. The
  * check script joins the raw href to public/ without decoding it, so it cannot
@@ -28,7 +28,7 @@ export const gbst1012 = {
   metaDescription:
     "Global citizenship, intercultural communication, Hofstede’s cultural dimensions, and a research project comparing tourism in Seoul and New York City.",
   summary:
-    "An interdisciplinary first-year seminar exploring global citizenship, intercultural communication, globalization, cultural identity, and ethical problem-solving through collaborative international research.",
+    "A first-year seminar on global citizenship and intercultural communication, with a group study of tourism in Seoul and New York City.",
   tags: [
     "Global Citizenship",
     "Intercultural Communication",
@@ -39,10 +39,10 @@ export const gbst1012 = {
   ],
 
   about: {
-    heading: "Developing a global perspective.",
+    heading: "How culture shapes what people see",
     paragraphs: [
-      "GBST 1012 approached global issues as lived realities shaped by culture, economics, history, and power. The seminar built a foundation in global citizenship (understanding how individual choices connect to international systems) while examining how globalization accelerates the exchange of ideas, capital, and people across borders.",
-      "Through intercultural communication frameworks, including Hofstede’s cultural dimensions and Hall’s high- and low-context theory, I learned to read cultural identity as something dynamic rather than fixed. Intercultural praxis pushed that theory into practice: reflecting on my own assumptions, listening across difference, and collaborating on interdisciplinary research that addressed real global problems (from overtourism to social justice) with the rigor and empathy the subject demands.",
+      "GBST 1012 is a first-year seminar on global citizenship and intercultural communication. Weekly readings and discussions went through cultural identity, Hofstede’s cultural dimensions, Hall’s high- and low-context cultures, single stories in the news, and Sorrells’ Intercultural Praxis Model.",
+      "On my own I analyzed how a local news story was framed and wrote up an observation of one place. The big assignment was a group study of tourism.",
     ],
   },
 
@@ -69,7 +69,7 @@ export const gbst1012 = {
     question:
       "How do social norms affect locals’ perception of tourists in Seoul vs. New York City?",
     situation: [
-      "Drawing on overtourism, globalization, stakeholder analysis, social justice, economics, history, and intercultural communication, we compared how two major global cities navigate the tension between welcoming visitors and preserving local quality of life, analyzing resident attitudes, policy responses, and the cultural norms that shape everyday interactions between hosts and guests.",
+      "Our group of five compared how Seoul and New York City live with tourism, through history, economics and social justice. The paper asks where the pressure comes from, who feels it, what each city did about it, and what could come next.",
     ],
     role: [],
     links: [
@@ -116,17 +116,17 @@ export const gbst1012 = {
   refs: { instructors: "gbst1012", team: "gbst1012" },
 
   reflection: {
-    heading: "Seeing global issues through multiple perspectives.",
+    heading: "What the two cities tried",
     paragraphs: [
-      "GBST 1012 changed how I approach complex problems. Rather than relying on a single disciplinary lens, I learned to combine history and economics, culture and ethics, to understand global issues from multiple angles. Working in an interdisciplinary team on the Seoul and New York tourism project required analyzing stakeholder perspectives with care. Residents, businesses, policymakers, and visitors each hold legitimate but competing interests.",
-      "The course strengthened my research and presentation skills while giving me frameworks (Hofstede, Hall, intercultural praxis) I still use when communicating across difference. That combination of analytical rigor and cultural awareness is preparing me for future work in business and data science, where understanding people, context, and global systems counts as much as the numbers.",
+      "My section of the paper compares how governments and the industry responded. In 2024 Seoul put a curfew on visitors in Bukchon Hanok Village, from 5 p.m. to 10 a.m. In New York, Local Law 18 all but banned short-term rentals without a host in the home, and Airbnb listings fell by more than 90 percent.",
+      "Both worked only in part. Late nights in Bukchon got calmer, yet the number of visitors stayed high. New York’s listings fell, yet rents kept rising and hotel prices went up.",
     ],
   },
 
   headings: {
     documents: {
       label: "Project preview",
-      heading: "Research deliverables at a glance.",
+      heading: "The paper and the slides",
     },
   },
 } satisfies CourseData;

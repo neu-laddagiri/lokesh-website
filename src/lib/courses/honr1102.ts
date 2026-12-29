@@ -25,21 +25,19 @@ import {
  * The project's badge is the page's own "capstone project"; the old badge,
  * "Honors StoryMap Capstone", repeated the project's name.
  *
- * The violet badge above the course title repeated that title ("Honors
- * Discovery"); it is kept as the `kicker`. The page's violet and red tints
- * are not carried over.
+ * v5.23: general sentences are replaced with facts from the StoryMap and the essay, and two headings that GBST 1012 has word
+ * for word are this course's own again.
  */
 export const honr1102 = {
   slug: "honr1102",
   code: "HONR 1102",
   title: "Honors Discovery",
   term: "fall-2025",
-  kicker: "Honors Discovery",
 
   metaDescription:
     "Honors Discovery: global citizenship, systems thinking, community engagement, and an interactive StoryMap on youth mental health and digital access.",
   summary:
-    "An interdisciplinary Honors seminar exploring leadership, systems thinking, digital storytelling, community engagement, interdisciplinary research, and reflective learning.",
+    "The first-year seminar of the Honors Program: your own story, one problem you choose, and an interactive map of both.",
   tags: [
     "Honors Program",
     "Leadership",
@@ -49,10 +47,10 @@ export const honr1102 = {
   ],
 
   about: {
-    heading: "Developing a global perspective",
+    heading: "Start with your own story",
     paragraphs: [
-      "Honors Discovery is designed to help first-year Honors students understand how to make a socially conscious impact in the communities they inhabit. Rather than jumping straight into advocacy, the course began with self-exploration, examining personal goals, values, and lived experiences to understand what kinds of change feel authentic. From there, I selected an impact area aligned with those values and used interdisciplinary thinking to study its complexity from multiple angles.",
-      "The capstone Honors StoryMap assignment asked us to translate that learning into digital storytelling: introducing ourselves as Honors students, defining our impact area, and mapping organizations creating change in real places. Along the way, coursework in Asset-Based Community Development, source evaluation, GlobeSmart cultural dimensions, and reflective journaling pushed me to engage communities with care, as partners whose strengths should shape how research is communicated.",
+      "Honors Discovery is the first-year seminar of the John Martinson Honors Program. Everyone starts with their own story and values, picks one problem to work on, and builds a StoryMap about it in three parts over the semester.",
+      "I chose youth mental health and digital access to care. Around the map came source annotations, a group presentation on an Honors resource, a scenario worked through with my cohort, and a comparison of cultural styles with GlobeSmart.",
     ],
   },
 
@@ -77,22 +75,21 @@ export const honr1102 = {
     badge: "Capstone project",
     headline: "Youth mental health, mapped place by place",
     situation: [
-      "My Honors StoryMap unfolds in three movements. It opens with my Honors student biography: the personal background that led me to youth mental health and digital access as an impact area. The narrative then explores that issue in depth, examining who is affected and how geography shapes access. The final section maps organizations creating change, from Boston Children’s Hospital and the Digital Wellness Lab to JED, Crisis Text Line, and community programs across Massachusetts, showing how interdisciplinary teams address a challenge that one institution cannot solve alone.",
-      "The Honors StoryMap capstone unfolded across three major components, each building on the last to move from personal narrative toward community-centered research.",
+      "My StoryMap has three parts. The first is about the places that shaped me, from Weymouth and Milford to Northeastern. The second is the impact area, youth mental health and digital access, at Boston Children’s Hospital, The Home for Little Wanderers, and Minding Your Mind. The third maps organizations the public can support: JED, Crisis Text Line, and the Digital Wellness Lab.",
     ],
     role: [],
     facets: [
       {
-        title: "Personal Biography",
-        body: "Introduce who you are: the values, experiences, and locations that shape how you see the world.",
+        title: "Personal biography",
+        body: "The places that shaped me, from Weymouth and Milford to Northeastern.",
       },
       {
-        title: "Exploring an Impact Area",
-        body: "Define a social or environmental issue aligned with your values and examine who it affects.",
+        title: "Exploring an impact area",
+        body: "Youth mental health and digital access, shown at the places it affects.",
       },
       {
-        title: "Organizations Creating Change",
-        body: "Map the institutions, nonprofits, and community partners working to address your impact area.",
+        title: "Organizations creating change",
+        body: "Who works on it, how their fields combine, and how the public can help.",
       },
     ],
     links: [
@@ -106,7 +103,7 @@ export const honr1102 = {
       id: "reflection-essay",
       title: "Reflection essay",
       description:
-        "Final reflection on how the StoryMap reshaped my understanding of youth mental health, digital access, and community-based solutions.",
+        "How the StoryMap changed my view of youth mental health and digital access, and what I want to find out next.",
       href: "/documents/honr1102-reflection-essay.pdf",
       kind: "report",
       authorship: "mine",
@@ -136,15 +133,15 @@ export const honr1102 = {
   refs: { instructors: "honr1102" },
 
   reflection: {
-    heading: "Seeing global issues through multiple perspectives",
+    heading: "What the map changed for me",
     paragraphs: [
-      "Creating the StoryMap changed how I understand youth mental health and digital access. What began as a broad interest became concrete once I chose places that mattered to me (Weymouth, Milford, Boston, and Northeastern) and mapped the organizations operating in each place. Connecting personal memories from my hometowns with community-level barriers made the issue feel less abstract and far more urgent.",
-      "The project also clarified where I hope to contribute next, whether through research at the Digital Wellness Lab, data roles at organizations like JED or Crisis Text Line, or co-ops in ed-tech. It left real questions I still carry: how schools evaluate digital mental-health tools, how youth data privacy is protected, and how to ensure access reaches students who need it most. Those questions, and the interdisciplinary habits Honors Discovery built, are shaping my long-term path in data science and business administration.",
+      "The StoryMap tied a broad interest to real places. I mapped organizations and the places I know, from Weymouth and Milford to Boston and Northeastern, and saw that digital access takes more than a phone or Wi-Fi. It depends on schools, counselors, parents and organizations that stand behind the tools.",
+      "It left me with questions I want to keep asking: how schools decide which digital tools to use, how young people’s data stays private, and what makes sure the tools reach the students who need them most.",
     ],
   },
 
   headings: {
-    gallery: { label: "Interactive StoryMap", heading: "Explore the capstone project in full" },
-    documents: { label: "Reflection essay", heading: "Connecting research to personal growth" },
+    gallery: { label: "Interactive StoryMap", heading: "Open the StoryMap" },
+    documents: { label: "Reflection essay", heading: "The reflection essay" },
   },
 } satisfies CourseData;

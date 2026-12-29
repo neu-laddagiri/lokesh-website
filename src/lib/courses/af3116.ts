@@ -8,13 +8,9 @@ import type { CourseData } from "@/lib/course-schema";
  * sentence case. Code, title and transferNote repeat the archive card, so the
  * badge reads ACCT 2301 and the kicker carries "Completed as AF 3116".
  *
- * The page has no featured project. Its "Major Coursework" card describes the
- * case exercises across the course, so it is one `work` item (its two
- * paragraphs joined), and the card's four key metrics are course-level
- * `stats`. The page's Documents section shows three labels with no file behind
- * them (Case Study Exercises, Budget Analysis, Cost Planning Models). A
- * deliverable needs a file, so they stay as a fact on that work item. The
- * syllabus is the page's one document link, from its hero.
+ * The course has no project: it was graded on two written exams. The page's four key metrics are course-level `stats`, and
+ * the syllabus is its one document. v5.23: the old "Major Coursework" card is gone. It named case studies, a budget
+ * analysis and cost planning models, and nothing from the course shows them.
  *
  * Credits: Deree's syllabus counts the course as 15 UK credits and 3 US credits,
  * shown here as Deree's. At Northeastern it transfers as ACCT 2301, 4 semester
@@ -33,32 +29,32 @@ export const af3116: CourseData & { slug: "af3116" } = {
   transferNote: "Completed as AF 3116",
 
   summary:
-    "Using accounting information to evaluate performance, guide planning, and strengthen business decision making.",
+    "The numbers managers use inside a company: what a product costs, when it pays off, and what to budget.",
 
   about: {
-    heading: "The financial lens for managerial decision making",
+    heading: "Accounting for the people running the company",
     paragraphs: [
-      "AF 3116 explored how managers use accounting information to make operational and strategic decisions. Rather than focusing on external financial reporting, the course emphasized internal decision support through cost analysis, budgeting, profitability evaluation, and performance measurement.",
-      "Major topics included Cost-Volume-Profit (CVP) analysis, break-even analysis, relevant cost decision making, transfer pricing, budgetary planning and control, responsibility accounting, and cost behavior analysis. Through applied business scenarios and quantitative exercises, I learned how accounting data supports planning, resource allocation, and long-term organizational performance.",
+      "AF 3116 is about the numbers managers use to plan, control and decide. The syllabus has six parts: manufacturing costs, cost-volume-profit analysis, absorption and variable costing, relevant costs, transfer pricing, and budgeting with responsibility accounting.",
+      "I took it in person at Deree in May and June 2026. It was graded on two written exams, with textbook problems to hand in between them.",
     ],
   },
 
   topics: [
     {
       title: "Cost-volume-profit analysis",
-      body: "Understanding how sales volume, costs, and pricing interact to affect profitability.",
+      body: "How price, volume and cost together decide the profit.",
     },
     {
       title: "Break-even analysis",
-      body: "Determining the sales level required to cover costs and begin generating profit.",
+      body: "How many units have to sell before the fixed costs are covered.",
     },
     {
-      title: "Relevant cost decision making",
-      body: "Identifying which costs matter when evaluating alternative business decisions.",
+      title: "Relevant costs",
+      body: "Which costs change with a decision, and which are paid either way.",
     },
     {
       title: "Budgetary control",
-      body: "Using budgets and variance analysis to monitor performance and support planning.",
+      body: "How to compare what was spent with what the budget allows for the volume that was made.",
     },
   ],
 
@@ -80,23 +76,6 @@ export const af3116: CourseData & { slug: "af3116" } = {
     { value: "3", label: "US credits at Deree" },
   ],
 
-  work: [
-    {
-      id: "decision-analysis",
-      kind: "case",
-      badge: "Decision analysis",
-      title: "Management Accounting Decision Analysis",
-      description:
-        "Throughout the course, I analyzed business scenarios involving pricing decisions, production planning, budgeting, and profitability assessment. Using managerial accounting techniques, I evaluated cost structures, identified relevant financial information, and developed recommendations designed to improve organizational performance. Case exercises required interpreting financial data, performing break-even and contribution margin analysis, evaluating alternative courses of action, and assessing how managerial decisions affect profitability and resource allocation.",
-      facts: [
-        {
-          label: "Course deliverables and outputs",
-          value: ["Case study exercises", "Budget analysis", "Cost planning models"],
-        },
-      ],
-    },
-  ],
-
   deliverables: [
     {
       id: "syllabus",
@@ -112,29 +91,25 @@ export const af3116: CourseData & { slug: "af3116" } = {
   refs: { instructors: "af3116" },
 
   reflection: {
-    heading: "What I carried forward from this course",
+    heading: "What I carried forward",
     paragraphs: [],
     points: [
       {
         title: "Costing a decision before it is made",
-        body: "Managerial accounting provides information that helps leaders make better operational and long-term decisions.",
+        body: "In the example above, fixed costs of 1,200 and 20 left from each unit put break-even at 60 units.",
       },
       {
         title: "Not all costs matter equally",
-        body: "Relevant cost analysis showed how decision quality depends on identifying information that actually changes outcomes.",
+        body: "Overhead that is paid either way says nothing about whether to make a part or buy it.",
       },
       {
-        title: "Budgets are management tools",
-        body: "Budgeting and variance analysis provide a framework for planning, monitoring performance, and adapting strategy.",
+        title: "A budget has to move with the volume",
+        body: "A budget for 100 units is the wrong yardstick for a month that made 80. The fair comparison is a budget for 80.",
       },
     ],
   },
 
   headings: {
-    topics: { label: "Key concepts", heading: "Managerial accounting frameworks" },
-    work: {
-      label: "Major coursework",
-      heading: "Applied analysis through real business cases",
-    },
+    topics: { label: "Key concepts", heading: "Four tools from the course" },
   },
 };

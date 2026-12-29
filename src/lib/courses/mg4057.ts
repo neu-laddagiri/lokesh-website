@@ -31,10 +31,8 @@ import type { CourseData } from "@/lib/course-schema";
  * file-less Documents labels (Work Breakdown Structure, Gantt Schedule, Risk
  * Assessment), which name the gallery images and the report's contents.
  *
- * Known content problem, kept as the page has it: mg4057-risk-matrix.png is a
- * second stakeholder power-interest grid, not the governance framework its
- * title, alt and caption describe. The report's own risk figure is Figure 4,
- * the Probability-Impact Matrix.
+ * v5.23: the page's general sentences are replaced with facts from the report. mg4057-risk-matrix.png is left out: it is
+ * a second copy of the stakeholder grid, and the old page called it a governance framework.
  *
  * Typed rather than checked with `satisfies` for the same reason as af3116:
  * the layout set no description, and the route reads `metaDescription` off the
@@ -48,13 +46,13 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
   transferNote: "Completed as MG 4057",
 
   summary:
-    "Planning, scheduling, stakeholder coordination, and risk management for large-scale organizational projects.",
+    "How a project is scoped, scheduled, staffed and controlled, worked through on the rollout of a hospital monitoring system.",
 
   about: {
-    heading: "Delivering projects through structured planning and execution",
+    heading: "One hospital, planned from start to go-live",
     paragraphs: [
-      "MG 4057 introduced project management methodologies used to plan, execute, monitor, and close complex projects. The course emphasized scope definition, stakeholder engagement, scheduling, risk management, governance, and project delivery frameworks.",
-      "For the Smart Health Monitoring System (SHMS) implementation project, I created work breakdown structures, project schedules, stakeholder analyses, risk assessments, and implementation plans.",
+      "MG 4057 covers how projects are scoped, scheduled, staffed and controlled, with cases in class and computer labs on Microsoft Project. I took it in person at Deree, the American College of Greece, in May and June 2026.",
+      "The main piece of work was an individual report. Mine plans the rollout of a Smart Health Monitoring System (SHMS) at a fictional hospital: a work breakdown structure, a schedule, a responsibility matrix for six roles, a stakeholder matrix, and a register of ten risks.",
     ],
   },
 
@@ -93,20 +91,6 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
       { value: "5", label: "phases" },
       { value: "10", label: "risks" },
     ],
-    findings: [
-      {
-        title: "Stakeholder alignment",
-        body: "Successful projects require managing people and expectations as carefully as schedules and budgets.",
-      },
-      {
-        title: "Risk awareness",
-        body: "Early identification of high-impact risks improves project resilience and decision-making.",
-      },
-      {
-        title: "Structured planning",
-        body: "Breaking a complex initiative into smaller tasks creates clarity and improves execution.",
-      },
-    ],
   },
 
   deliverables: [
@@ -114,7 +98,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
       id: "final-report",
       title: "Final report",
       description:
-        "This report contains the complete project plan, stakeholder analysis, risk assessment, work breakdown structure, implementation schedule, governance framework, and deployment strategy developed for the Smart Health Monitoring System case study.",
+        "The whole plan: scope, schedule, responsibilities, stakeholders and risks, with a conclusion and five appendices.",
       href: "/documents/mg4057-shms-final-report.pdf",
       kind: "report",
       authorship: "mine",
@@ -139,7 +123,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
       title: "Project structure",
       alt: "Work Breakdown Structure for SHMS implementation",
       caption:
-        "Work Breakdown Structure defining all phases, deliverables, and implementation activities.",
+        "The work breakdown structure: five phases, from initiation to support after go-live.",
       orientation: "square",
     },
     {
@@ -148,7 +132,7 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
       title: "Schedule and timeline",
       alt: "Microsoft Project Gantt schedule for SHMS",
       caption:
-        "Microsoft Project schedule showing dependencies, milestones, critical activities, and project timeline.",
+        "The schedule in Microsoft Project: 43 work tasks with their dependencies, milestones and critical path.",
       orientation: "landscape",
     },
     {
@@ -157,52 +141,42 @@ export const mg4057: CourseData & { slug: "mg4057" } = {
       title: "Stakeholder management",
       alt: "Stakeholder power-interest matrix for SHMS",
       caption:
-        "Power-interest framework used to prioritize stakeholder engagement and communication strategies throughout the project lifecycle.",
+        "Who to manage closely, keep satisfied, keep informed, or monitor.",
       orientation: "square",
     },
-    {
-      src: "/images/coursework/mg4057/mg4057-risk-matrix.png",
-      size: [1280, 720],
-      title: "Governance framework",
-      alt: "Governance and risk framework for SHMS",
-      caption:
-        "Governance and oversight framework used to coordinate stakeholders, reporting structures, and project execution.",
-      orientation: "landscape",
-    },
   ],
-
 
   refs: { instructors: "mg4057" },
 
   reflection: {
-    heading: "What I carried forward from this course",
+    heading: "What the schedule showed",
     paragraphs: [],
     points: [
       {
-        title: "Projects succeed through planning",
-        body: "Strong planning creates clarity, alignment, and accountability.",
+        title: "Almost everything is critical",
+        body: "34 of the 43 work tasks sit on the critical path. Only nine have slack, among them the five install blocks.",
       },
       {
-        title: "Stakeholders drive outcomes",
-        body: "Managing stakeholder expectations is critical to project success.",
+        title: "Execution is more than half of it",
+        body: "114 of the 195 working days are execution. Planning takes 43 days before that.",
       },
       {
-        title: "Risk management creates resilience",
-        body: "Projects perform better when risks are identified and addressed early.",
+        title: "Training is a phase of its own",
+        body: "More than 100 healthcare professionals have to be trained, so training and go-live get 21 working days.",
       },
     ],
   },
 
   headings: {
-    gallery: { heading: "Building the project foundation" },
-    documents: { heading: "Complete project documentation" },
+    gallery: { heading: "The plan in three figures" },
+    documents: { heading: "The report" },
   },
 
   extras: [
     {
       kind: "note",
-      title: "Governance and risk, planned up front",
-      body: "Stakeholder prioritization, governance structures, and oversight frameworks used to support communication, risk management, and decision-making throughout the SHMS implementation.",
+      title: "Who does what, and what could go wrong",
+      body: "The responsibility matrix gives six roles their part in 15 activities. The risk register holds ten risks, and three are rated high on both probability and impact: a failed EHR integration, GDPR non-compliance, and a cybersecurity breach. The plan answers them with early integration tests, compliance reviews and audits, and security controls with penetration testing.",
     },
   ],
 };

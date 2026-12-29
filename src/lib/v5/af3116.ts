@@ -94,20 +94,14 @@ if (EX.price % EX.coin || EX.variable % EX.coin) throw new Error("AF 3116: a pri
 
 /* The course page must still say what the story repeats. */
 const about = af3116.about?.paragraphs.join(" ") ?? "";
-for (const s of [
-  "how managers use accounting information to make operational and strategic decisions",
-  "cost analysis, budgeting, profitability evaluation, and performance measurement",
-]) {
-  if (!about.includes(s)) throw new Error(`AF 3116: the About paragraphs no longer say "${s}"`);
+if (!about.includes("the numbers managers use to plan, control and decide")) {
+  throw new Error("AF 3116: the About paragraphs no longer say what the story repeats");
 }
 if (af3116.transferNote !== "Completed as AF 3116") throw new Error("AF 3116: the transfer note changed");
 const stat = (label: string) => af3116.stats?.find((s) => s.label === label)?.value;
 if (stat("Syllabus topics") !== String(AF3116.topicCount) || stat("Exams") !== String(AF3116.exams)) {
   throw new Error("AF 3116: the course page’s topic or exam count changed");
 }
-if (!af3116.work?.[0]?.description.includes("performing break-even and contribution margin analysis, evaluating alternative courses of action")) {
-  throw new Error("AF 3116: the case exercises no longer name break-even and contribution margin analysis");
-}
-if (AF3116.carried.join("|") !== "Costing a decision before it is made|Not all costs matter equally|Budgets are management tools") {
+if (AF3116.carried.join("|") !== "Costing a decision before it is made|Not all costs matter equally|A budget has to move with the volume") {
   throw new Error("AF 3116: the reflection’s points changed");
 }

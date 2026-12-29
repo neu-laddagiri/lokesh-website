@@ -28,10 +28,8 @@ import type { CourseData } from "@/lib/course-schema";
  *     Statistical Evidence, Research Findings) were not links and named no
  *     file. They are left out.
  *
- * Two parts have no field, so they are `extras`: the "Project Highlights"
- * list (team activities, so not `role`) is a note, its six lines joined as
- * sentences, and the "Key Findings" panel is four callouts with the page's
- * positive and caution tones.
+ * v5.23: general sentences are replaced with facts from the report and the syllabus, and the "Project highlights" note and
+ * its four callouts are gone: they repeated the project above them.
  *
  * No exhibit: the page prints the statistics but not the 70 data points, and
  * the scatterplot and regression output are already images.
@@ -44,15 +42,15 @@ export const mgsc2301 = {
   institution: "Northeastern University",
 
   metaDescription:
-    "Understanding data through statistical analysis, hypothesis testing, and predictive modeling.",
+    "Statistics from averages to regression, with a team study of spending and standings in SEC football.",
   summary:
-    "Understanding data through statistical analysis, hypothesis testing, and predictive modeling.",
+    "Statistics from averages to regression, with a team study of spending and standings in SEC football.",
 
   about: {
-    heading: "Foundations of data-driven decision making.",
+    heading: "How the course ran",
     paragraphs: [
-      "MGSC 2301 introduced the statistical methods that underpin modern business analytics, from descriptive summaries and probability distributions to inferential techniques used in decision-making. The course covered both the concepts and how to apply them in SPSS.",
-      "Across online lessons, weekly homework, three proctored exams, and a team regression project, I developed the ability to formulate hypotheses, select appropriate tests, interpret results with confidence, and communicate findings clearly to non-technical audiences.",
+      "MGSC 2301 ran online in 14 modules: descriptive statistics, probability, the normal distribution, sampling, confidence intervals, hypothesis tests, and simple and multiple regression.",
+      "There was weekly homework, three proctored exams, and a team project in four stages. We wrote up the question, collected the data, described it with histograms and boxplots, and then ran the regression in SPSS.",
     ],
   },
 
@@ -79,22 +77,8 @@ export const mgsc2301 = {
       { value: "70", label: "program-seasons" },
       { value: "$285.36M", label: "largest athletic department spending" },
     ],
-    findings: [
-      {
-        title: "Statistically significant",
-        body: "t = −2.55, p = .013. Reject H₀.",
-      },
-      {
-        title: "Weak predictive power",
-        body: "R² = 8.74%. Most variation remains unexplained by spending alone.",
-      },
-      {
-        title: "What it means",
-        body: "Money helps performance, but coaching, recruiting, facilities, and program culture remain critical factors.",
-      },
-    ],
     result:
-      "Although spending showed a statistically significant relationship with SEC performance, the low R² value indicates that financial investment alone does not explain success. Factors such as recruiting quality, coaching effectiveness, player development, team culture, and institutional support likely play a much larger role in determining outcomes. The analysis demonstrates that money matters, but it is only one piece of a much larger competitive equation. One limit our report states: final standing is an ordinal variable (a rank from 1 to 14), while linear regression assumes a continuous one. The linear fit is a first pass, not the last word.",
+      "Spending has a statistically significant link with the final standings, but a weak one: it explains 8.7% of the variation. The report names two limits. Spending covers the whole athletic department, not football alone, and final standing is a rank from 1 to 14, while linear regression assumes a continuous outcome.",
     links: [{ label: "View the final report", deliverable: "final-report" }],
   },
 
@@ -103,7 +87,7 @@ export const mgsc2301 = {
       id: "final-report",
       title: "Final report",
       description:
-        "Scroll through the complete regression analysis, from data exploration and model specification to hypothesis testing and business insights.",
+        "The full analysis: the data, the model, both significance tests, and the limits.",
       href: "/documents/mgsc2301-sec-regression-project.pdf",
       kind: "report",
       authorship: "mine",
@@ -126,89 +110,56 @@ export const mgsc2301 = {
       src: "/images/coursework/mgsc2301/mgsc2301-histogram-spending.png",
       size: [1248, 764],
       alt: "Histogram of SEC standings distribution",
-      caption: "Distribution of SEC standings across all observations.",
+      caption: "How the final standings are spread, in four groups.",
     },
     {
       src: "/images/coursework/mgsc2301/mgsc2301-boxplot-spending.png",
       size: [1246, 760],
       alt: "Boxplot of SEC standings variability",
       caption:
-        "Boxplot showing spread, quartiles, and variability within SEC standings.",
+        "The same standings as a boxplot, from 1st to 14th.",
     },
     {
       src: "/images/coursework/mgsc2301/mgsc2301-scatterplot.png",
       size: [1246, 754],
-      title: "Regression analysis",
+      title: "Spending against standing",
       alt: "Scatterplot of athletic spending vs SEC standings with regression line",
       caption:
-        "Scatterplot showing the relationship between athletic spending and final SEC standings with regression trendline.",
+        "Each dot is one team in one season. The line slopes toward 1st place as spending grows.",
     },
     {
       src: "/images/coursework/mgsc2301/mgsc2301-regression-output.png",
       size: [1660, 1016],
-      title: "Statistical evidence",
+      title: "The regression output",
       alt: "SPSS regression output for SEC athletic spending analysis",
-      caption: "Regression model output from SPSS.",
+      caption: "The model’s table from SPSS: R², both tests, and the coefficients.",
     },
   ],
-
 
   refs: { instructors: "mgsc2301", team: "mgsc2301" },
 
   reflection: {
-    heading: "What I carried forward from this course.",
+    heading: "What the numbers say, and what they leave open",
     paragraphs: [],
     points: [
       {
-        title: "Data tells a story, statistics proves it",
-        body: "Statistical analysis transforms observations into evidence-based conclusions.",
+        title: "Significant and small at once",
+        body: "The slope passes its test (p = 0.013), and spending still explains only 8.7% of the differences in standing.",
       },
       {
-        title: "Models are only as good as their assumptions",
-        body: "Understanding limitations counts as much as interpreting results.",
+        title: "The sign takes a second look",
+        body: "The slope is negative because 1st place is the best finish: more spending goes with a lower number.",
       },
       {
-        title: "Significance does not equal importance",
-        body: "A relationship can be statistically significant while still predicting little.",
+        title: "The outcome is a rank",
+        body: "Standing runs from 1 to 14, and linear regression expects a continuous variable. Our report names that as a limit.",
       },
     ],
   },
 
   headings: {
-    gallery: { label: "Exploratory analysis", heading: "Exploring the data." },
-    documents: { heading: "Course deliverables and outputs." },
+    gallery: { label: "Exploratory analysis", heading: "The data and the model" },
+    documents: { heading: "The report" },
   },
 
-  extras: [
-    {
-      kind: "note",
-      title: "Project highlights",
-      body: "Team of four analyzed 70 SEC program-seasons. Evaluated athletic department spending from 2020 to 2024. Built and interpreted a simple linear regression model. Conducted hypothesis testing using t and F statistics. Assessed statistical significance and model fit. Generated business and sports management insights.",
-    },
-    {
-      kind: "callout",
-      tone: "positive",
-      title: "Statistically significant relationship",
-      value: "p = 0.013",
-    },
-    {
-      kind: "callout",
-      tone: "positive",
-      title: "Reject null hypothesis",
-      value: "t = −2.5517",
-    },
-    {
-      kind: "callout",
-      tone: "positive",
-      title: "Spending has measurable impact",
-      body: "Higher spending is associated with improved SEC standings.",
-    },
-    {
-      kind: "callout",
-      tone: "caution",
-      title: "Limited predictive power",
-      value: "R² = 0.0874",
-      body: "Spending explains only a small portion of team performance variation.",
-    },
-  ],
 } satisfies CourseData;
